@@ -13,7 +13,7 @@
     { "binding": "MEDIA_KV", "id": "cf9e2f2f1d324b1c8d3e692eda2b78c1" }
   ],
   "vars": {
-    "SITE_URL": "http://localhost:8787",
+    "SITE_URL": "https://epixo.nextbuilderdiy.workers.dev",
     "AI_MODEL": "claude-sonnet-5-5",
     "FREE_AI_CREDITS": "30"
   }
