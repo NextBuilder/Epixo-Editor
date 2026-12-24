@@ -25,6 +25,7 @@ Every pull request runs the full test suite, a build of the site and security sc
 | `tests/verify.sh v8.4.0 v9.2.2 v9.4.0 v9.6.0` | Builds every test project with real LVGL and compares the exported C pixel for pixel with the editor |
 | `npm --prefix apps/web run smoke` | Opens every page of a local build (`npm --prefix apps/web run cf:build`, then `npx opennextjs-cloudflare preview`) |
 | `npm run e2e` | Drives the website and the editor in a real browser as a maker and a client: settings, social links, likes, comments, notifications, hiring, new widgets, actions, pictures, Try it and export. Needs Playwright and a local build with test sign-in |
+| `npm run e2e:teams` | Checks what owners, editors, viewers and outsiders may do with team projects and libraries. Needs a local build with test sign-in |
 
 ## Code of conduct
 

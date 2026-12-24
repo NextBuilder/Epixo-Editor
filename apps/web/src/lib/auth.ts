@@ -140,8 +140,17 @@ export async function upsertUser(p: Profile) {
   return id;
 }
 
-export async function devLogin(as = "maker") {
-  const client = as === "client";
-  const id = await upsertUser({ provider: "github", providerId: client ? "dev-client" : "dev-local", name: client ? "Priya Client" : "Dev Maker", login: client ? "devclient" : "devmaker", avatar: null });
-  await startSession(id);
+// Made-up people for tests on a local copy. The route that uses them is off on the live site.
+const TESTERS: Record<string, [id: string, name: string, login: string]> = {
+  maker: ["dev-local", "Dev Maker", "devmaker"],
+  client: ["dev-client", "Priya Client", "devclient"],
+  owner: ["dev-owner", "Ann Owner", "devowner"],
+  editor: ["dev-editor", "Ben Editor", "deveditor"],
+  viewer: ["dev-viewer", "Vic Viewer", "devviewer"],
+  guest: ["dev-guest", "Gus Guest", "devguest"],
+};
+
+export async function devLogin(as: string) {
+  const [providerId, name, login] = TESTERS[as] ?? TESTERS.maker;
+  await startSession(await upsertUser({ provider: "github", providerId, name, login, avatar: null }));
 }

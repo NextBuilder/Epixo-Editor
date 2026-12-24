@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { LayoutGrid } from "@/components/icons";
-import { ProjectGrid, type ProjectRow } from "@/components/project-grid";
+import { ProjectGrid } from "@/components/project-grid";
+import { TeamList } from "@/components/team-list";
+import { listProjects, myInvites, myTeams } from "@/lib/teams";
 import { HireInbox, type HireReq } from "@/components/hire-inbox";
 import { Empty } from "@/components/empty";
 import { parseSocials } from "@/lib/profile";
@@ -18,9 +20,11 @@ type SP = Promise<{ tab?: string }>;
 export default async function Dashboard({ searchParams }: { searchParams: SP }) {
   const user = await currentUser();
   if (!user) redirect("/login?next=/dashboard");
-  const tab = ["published", "requests"].includes((await searchParams).tab ?? "") ? (await searchParams).tab! : "projects";
-  const [projects, posts, e, inbox] = await Promise.all([
-    all<ProjectRow>("SELECT p.id, p.name, p.board_label, p.w, p.h, p.screens, p.updated_at, po.id AS post_id FROM projects p LEFT JOIN posts po ON po.project_id = p.id WHERE p.owner_id = ? ORDER BY p.updated_at DESC LIMIT 200", user.id),
+  const tab = ["published", "teams", "requests"].includes((await searchParams).tab ?? "") ? (await searchParams).tab! : "projects";
+  const [projects, teams, invites, posts, e, inbox] = await Promise.all([
+    listProjects(user.id, "mine"),
+    myTeams(user.id),
+    myInvites(user.id),
     listPosts({ owner: user.id, sort: "new", limit: 60, includeHidden: true }),
     env(),
     all<HireReq>(`SELECT h.id, h.name, h.email, h.company, h.kind, h.budget, h.timeline, h.message, h.status, h.created_at, u.handle, u.avatar, ${await badgeSql()} FROM hire_requests h JOIN users u ON u.id = h.from_user WHERE h.to_user = ? AND h.status != 'archived' ORDER BY h.created_at DESC LIMIT 100`, user.id).catch(() => [] as HireReq[]),
@@ -37,7 +41,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const todo = checks.filter(c => !c[1]);
   const pct = Math.round(((checks.length - todo.length) / checks.length) * 100);
   const C = 2 * Math.PI * 20;
-  const tabs: [string, string, number][] = [["projects", "Projects", projects.length], ["published", "Published", posts.length], ["requests", "Requests", unread]];
+  const tabs: [string, string, number][] = [["projects", "Projects", projects.length], ["teams", "Teams", invites.length], ["published", "Published", posts.length], ["requests", "Requests", unread]];
 
   return (
     <div className="wrap pt-12 sm:pt-16">
@@ -72,13 +76,14 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
         {tabs.map(([k, label, n]) => (
           <Link key={k} href={k === "projects" ? "/dashboard" : `/dashboard?tab=${k}`} data-on={tab === k} aria-current={tab === k ? "page" : undefined}>
             {label}
-            {n > 0 && <span className={`rounded-full px-1.5 text-[12px] font-semibold leading-5 ${k === "requests" ? "bg-signal text-white" : "bg-fill text-graphite"}`}>{n}</span>}
+            {n > 0 && <span className={`rounded-full px-1.5 text-[12px] font-semibold leading-5 ${k === "requests" || k === "teams" ? "bg-signal text-white" : "bg-fill text-graphite"}`}>{n}</span>}
           </Link>
         ))}
       </nav>
 
       <div className="mt-8">
-        {tab === "projects" && <ProjectGrid initial={projects} />}
+        {tab === "projects" && <ProjectGrid initial={projects} teams={teams} />}
+        {tab === "teams" && <TeamList teams={teams} invites={invites} handle={user.handle} />}
         {tab === "published" && (posts.length ? <PostGrid posts={posts} /> : <Empty icon={<LayoutGrid size={26} />} title="Nothing published yet" body="Press Publish in the editor to share a project with the community." action={["/editor", "Open the editor"]} />)}
         {tab === "requests" && <HireInbox initial={inbox} hireOpen={!!user.hire_open} />}
       </div>

@@ -12,7 +12,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (g.error) return g.error;
   const user = g.user!;
   const project = await first<{ json: string; owner_id: string }>("SELECT json, owner_id FROM projects WHERE id = ?", id);
-  if (!project || project.owner_id !== user.id) return fail("Save the project to your account first.", 404);
+  if (!project) return fail("Save the project to your account first.", 404);
+  if (project.owner_id !== user.id) return fail("Only the person who made this project can publish it.", 403);
   // Other people open what is published, so only a cleaned copy goes out.
   const safe = readProject(project.json) && core.cleanProject(JSON.parse(project.json));
   const shared = safe ? JSON.stringify(safe) : "";
@@ -34,7 +35,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!PNG.every((v, i) => head[i] === v)) return fail("Screen images must be PNG.");
     bufs.push(b);
   }
-  const existing = await first<{ id: string; images: string }>("SELECT id, images FROM posts WHERE project_id = ?", id);
+  const existing = await first<{ id: string; images: string; owner_id: string }>("SELECT id, images, owner_id FROM posts WHERE project_id = ?", id);
+  if (existing && existing.owner_id !== user.id) return fail("Someone else published this project. Duplicate it to publish your own.", 403);
   const postId = existing?.id ?? newId(10);
   const keys: string[] = [];
   for (let i = 0; i < bufs.length; i++) {

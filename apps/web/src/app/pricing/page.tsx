@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Check } from "@/components/icons";
 import { Waitlist } from "@/components/waitlist";
 
-export const metadata: Metadata = { title: "Pricing", description: "Epixo is free to use. A Pro plan with more AI design credits and team features is on the way." };
+export const metadata: Metadata = { title: "Pricing", description: "Epixo is free to use. A Pro plan with more AI design credits is on the way." };
 
-const FREE = ["The full editor on real LVGL", "All 113 boards and custom sizes", "Every export, including board packs", "Live Mirror over USB", "Unlimited projects", "Community, profiles and hiring", "Design with Claude or ChatGPT", "30 built-in AI requests"];
-const PRO = ["Everything in Free", "Monthly AI credits for whole apps", "Design from a photo or a sketch", "Private projects and team folders", "Version history", "Priority help with new boards"];
+const FREE = ["The full editor on real LVGL", "All 113 boards and custom sizes", "Every export, including board packs", "Live Mirror over USB", "Up to 500 saved projects", "Teams and shared libraries", "Community, profiles and hiring", "Design with Claude or ChatGPT", "30 built-in AI requests"];
+const PRO = ["Everything in Free", "Monthly AI credits for whole apps", "Design from a photo or a sketch", "Version history", "Priority help with new boards"];
 
 export default function Pricing() {
   return (

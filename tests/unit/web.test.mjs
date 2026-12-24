@@ -43,7 +43,7 @@ test("scanners and copying crawlers are refused, and everyone else is not", () =
 test("personal, private and non-page requests are never shared", () => {
   assert.equal(visit("/", { cookie: "a=1; __Host-epx_session=secret" }), null);
   assert.equal(visit("/", { cookie: "epx_session=secret" }), null);
-  for (const p of ["/dashboard", "/settings", "/login?error=failed", "/api/me", "/connect", "/saved", "/notifications", "/community/abc", "/robots.txt", "/?_rsc=1"]) assert.equal(visit(p), null, p);
+  for (const p of ["/dashboard", "/teams/abc", "/settings", "/login?error=failed", "/api/me", "/connect", "/saved", "/notifications", "/community/abc", "/robots.txt", "/?_rsc=1"]) assert.equal(visit(p), null, p);
   assert.equal(visit("/", { rsc: "1" }), null);
   assert.equal(visit("/", { accept: "*/*" }), null);
   assert.equal(visit("/", {}, "POST"), null);

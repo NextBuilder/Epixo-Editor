@@ -1,7 +1,7 @@
 import type { Badge } from "@/components/tick";
 import { all, badgeSql, first, newId, now, run } from "./server";
 
-export type Kind = "like" | "comment" | "follow" | "hire" | "remix";
+export type Kind = "like" | "comment" | "follow" | "hire" | "remix" | "team";
 
 // Tells a maker something happened. Never notifies people about their own actions, and a repeated like or follow
 // from the same person does not stack up.

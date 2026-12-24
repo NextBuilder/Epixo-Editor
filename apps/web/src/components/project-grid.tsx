@@ -2,13 +2,15 @@
 
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal, Plus, Trash2, ExternalLink, Copy } from "@/components/icons";
+import { Copy, ExternalLink, MoreHorizontal, Plus, Trash2, Users, X } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
-import { renderStill } from "@/lib/lvgl";
+import { openedProject, renderStill } from "@/lib/lvgl";
+import { canEdit, type Role } from "@/lib/roles";
 import { timeAgo } from "@/lib/format";
 
 type Proj = { name: string; pid?: string; cur?: string; board?: { round?: boolean }; screens: { id: string }[] };
-export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null };
+export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number };
+type TeamRef = { id: string; name: string; role: Role };
 
 // Draws the project's first screen with LVGL once the card scrolls into view.
 function Thumb({ p }: { p: ProjectRow }) {
@@ -22,8 +24,8 @@ function Thumb({ p }: { p: ProjectRow }) {
       if (!e.isIntersecting) return;
       io.disconnect();
       try {
-        const proj = (await (await fetch(`/api/projects/${p.id}`, { cache: "no-store" })).json()) as Proj;
-        if (dead) return;
+        const proj = (await openedProject(await (await fetch(`/api/projects/${p.id}`, { cache: "no-store" })).json())) as Proj | null;
+        if (dead || !proj) return;
         setRound(!!proj.board?.round);
         const s = Math.max(0, proj.screens.findIndex((x: { id: string }) => x.id === proj.cur));
         await renderStill(el, proj, s);
@@ -41,10 +43,23 @@ function Thumb({ p }: { p: ProjectRow }) {
   );
 }
 
-export function ProjectGrid({ initial }: { initial: ProjectRow[] }) {
+const send = (url: string, method: string, body?: unknown) => fetch(url, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+const item = "flex h-10 w-full items-center gap-3 rounded-xl px-2.5 text-left text-[15px] hover:bg-fill";
+
+// The maker's projects, or those of one team when "team" is given.
+export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; teams: TeamRef[]; team?: TeamRef }) {
   const [list, setList] = useState(initial);
   const [menu, setMenu] = useState<string | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const homes = teams.filter(t => canEdit(t.role));
+  const share = async (p: ProjectRow, to: TeamRef | null) => {
+    setMenu(null);
+    setErr("");
+    const r = await send(`/api/projects/${p.id}`, "PATCH", { team: to?.id ?? null });
+    if (!r.ok) return setErr(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "That did not work. Try again.");
+    setList(l => (team && !to ? l.filter(x => x.id !== p.id) : l.map(x => (x.id === p.id ? { ...x, team_id: to?.id ?? null, team: to?.name ?? null } : x))));
+  };
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
@@ -53,11 +68,13 @@ export function ProjectGrid({ initial }: { initial: ProjectRow[] }) {
   }, [menu]);
 
   return (
+    <>
+    {err && <p className="mb-5 text-[15px] text-danger" role="alert">{err}</p>}
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-      <a href="/editor?new=1" className="press stage flex aspect-[4/3] flex-col items-center justify-center gap-3 text-graphite transition-colors hover:text-signal">
+      {!team && <a href="/editor?new=1" className="press stage flex aspect-[4/3] flex-col items-center justify-center gap-3 text-graphite transition-colors hover:text-signal">
         <span className="grid size-14 place-items-center rounded-full bg-card shadow-[var(--shadow-card)]"><Plus size={26} strokeWidth={2} /></span>
         <span className="text-[15px] font-medium">New project</span>
-      </a>
+      </a>}
       {list.map(p => (
         <div key={p.id} className="group relative">
           <a href={`/editor?open=${p.id}`} className="press stage hover-device flex aspect-[4/3] items-center justify-center overflow-hidden" aria-label={`Open ${p.name}`}>
@@ -66,7 +83,7 @@ export function ProjectGrid({ initial }: { initial: ProjectRow[] }) {
           <div className="mt-3 flex items-start gap-2 px-1">
             <a href={`/editor?open=${p.id}`} className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold tracking-[-0.01em] hover:text-signal">{p.name}</p>
-              <p className="truncate text-[13px] text-mist">{timeAgo(p.updated_at)} · {p.board_label || `${p.w} × ${p.h}`}</p>
+              <p className="truncate text-[13px] text-mist">{timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
             </a>
             {p.post_id && <Link href={`/community/${p.post_id}`} className="tag tag-live mt-0.5">Published</Link>}
             <div className="relative" onPointerDown={e => e.stopPropagation()}>
@@ -75,18 +92,29 @@ export function ProjectGrid({ initial }: { initial: ProjectRow[] }) {
               </button>
               {menu === p.id && (
                 <div className="scale-in absolute bottom-10 right-0 z-20 w-56 origin-bottom-right rounded-2xl bg-raised p-1.5 shadow-[var(--shadow-float)]" role="menu">
-                  <a href={`/editor?open=${p.id}`} className="flex h-10 items-center gap-3 rounded-xl px-2.5 text-[15px] hover:bg-fill" role="menuitem"><ExternalLink size={16} className="text-graphite" />Open</a>
-                  <button className="flex h-10 w-full items-center gap-3 rounded-xl px-2.5 text-[15px] hover:bg-fill" role="menuitem" onClick={async () => {
+                  <a href={`/editor?open=${p.id}`} className={item} role="menuitem"><ExternalLink size={16} className="text-graphite" />Open</a>
+                  <button className={item} role="menuitem" onClick={async () => {
                     const proj = (await (await fetch(`/api/projects/${p.id}`)).json()) as Proj;
                     const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
                     proj.name = `${proj.name} copy`.slice(0, 80);
                     proj.pid = id;
                     const r = await fetch(`/api/projects/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(proj) });
-                    if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
+                    if (r.ok && team) location.href = "/dashboard";
+                    else if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, team_id: null, team: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
                     setMenu(null);
-                  }}><Copy size={16} className="text-graphite" />Duplicate</button>
-                  <div className="divider mx-2.5 my-1" />
-                  {ask === p.id ? (
+                  }}><Copy size={16} className="text-graphite" />{team ? "Copy to your projects" : "Duplicate"}</button>
+                  {!team && !p.team_id && homes.length > 0 && (
+                    <>
+                      <div className="divider mx-2.5 my-1" />
+                      <p className="px-2.5 pb-1 pt-1.5 text-[13px] text-mist">Share with</p>
+                      <div className="max-h-40 overflow-y-auto">
+                        {homes.map(t => <button key={t.id} className={item} role="menuitem" onClick={() => share(p, t)}><Users size={16} className="shrink-0 text-graphite" /><span className="truncate">{t.name}</span></button>)}
+                      </div>
+                    </>
+                  )}
+                  {p.team_id && (p.mine || team?.role === "owner") ? <button className={item} role="menuitem" onClick={() => share(p, null)}><X size={16} className="text-graphite" />Stop sharing</button> : null}
+                  {p.mine ? <div className="divider mx-2.5 my-1" /> : null}
+                  {!p.mine ? null : ask === p.id ? (
                     <button className="flex h-10 w-full items-center gap-3 rounded-xl bg-danger-soft px-2.5 text-[15px] font-medium text-danger" role="menuitem" onClick={async () => {
                       const r = await fetch(`/api/projects/${p.id}`, { method: "DELETE" });
                       if (r.ok) setList(l => l.filter(x => x.id !== p.id));
@@ -102,5 +130,6 @@ export function ProjectGrid({ initial }: { initial: ProjectRow[] }) {
         </div>
       ))}
     </div>
+    </>
   );
 }

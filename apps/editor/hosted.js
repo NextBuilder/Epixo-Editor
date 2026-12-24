@@ -6,7 +6,7 @@ const LOCAL = 'epixo.local.projects';
 const meP = fetch('/api/me', {cache: 'no-store', credentials: 'same-origin'}).then(r => r.ok ? r.json() : null).catch(() => null);
 window.EPX_HOSTED = {me: meP};
 
-const fail = (status, msg) => Object.assign(new Error(msg || 'Request failed'), {code: status == 401 ? 'signed_out' : status == 402 ? 'no_credits' : status == 503 ? 'ai_off' : status == 429 ? 'rate_limited' : status == 413 ? 'too_big' : 'failed', status});
+const fail = (status, msg) => Object.assign(new Error(msg || 'Request failed'), {code: status == 401 ? 'signed_out' : status == 402 ? 'no_credits' : status == 503 ? 'ai_off' : status == 429 ? 'rate_limited' : status == 413 ? 'too_big' : status == 403 ? 'denied' : status == 409 ? 'conflict' : 'failed', status});
 async function api(url, init) {
   let r;
   try { r = await fetch(url, Object.assign({credentials: 'same-origin'}, init)); }
@@ -14,9 +14,6 @@ async function api(url, init) {
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw fail(r.status, j.error); }
   return r;
 }
-
-// Last version of each project this editor saved or loaded, so changes from a connected AI can be told apart.
-const seen = {};
 
 /* ---- local project store for signed-out makers ---- */
 const readLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL) || '{}'); } catch (e) { return {}; } };
@@ -26,10 +23,16 @@ const writeLocal = o => {
   try { localStorage.setItem(LOCAL, JSON.stringify(o)); } catch (e) { throw {code: 'too_big'}; }
 };
 
+const put = (json, from) => ({method: 'PUT', headers: {'content-type': 'application/json', 'x-rev': String((from && from.rev) || 0), 'x-save-key': (from && from.key) || '', 'x-last-key': (from && from.last) || ''}, body: json});
+const putProject = async (pid, json, from) => (await api('/api/projects/' + pid, put(json, from))).json();
+async function getProject(pid) {
+  const r = await api('/api/projects/' + encodeURIComponent(pid), {cache: 'no-store'}), json = await r.text();
+  return {exists: true, rev: +r.headers.get('x-rev'), canEdit: r.headers.get('x-can-edit') == '1', data: () => ({json})};
+}
 function dbFor(signedIn) {
   const doc = pid => signedIn ? {
-    set: async d => { const j = await (await api('/api/projects/' + pid, {method: 'PUT', headers: {'content-type': 'application/json'}, body: d.json})).json(); seen[pid] = j.updated_at; },
-    get: async () => { const t = await (await api('/api/projects/' + pid)).text(); return {exists: true, data: () => ({json: t})}; },
+    set: async (d, from) => (await putProject(pid, d.json, from)).rev,
+    get: () => getProject(pid),
     delete: () => api('/api/projects/' + pid, {method: 'DELETE'})
   } : {
     set: async d => { const o = readLocal(); o[pid] = d; writeLocal(o); },
@@ -39,7 +42,7 @@ function dbFor(signedIn) {
   const list = async () => {
     if (!signedIn) { const o = readLocal(); return Object.keys(o).map(id => { const d = o[id]; return {id, data: () => d}; }).sort((a, b) => (b.data().updated || 0) - (a.data().updated || 0)); }
     const j = await (await api('/api/projects', {cache: 'no-store'})).json();
-    return j.projects.map(p => ({id: p.id, data: () => ({kind: 'epixo-project', name: p.name, board: p.board_label, w: p.w, h: p.h, screens: p.screens, updated: p.updated_at * 1000, published: p.post_id})}));
+    return j.projects.map(p => ({id: p.id, data: () => ({kind: 'epixo-project', name: p.name, board: p.board_label, w: p.w, h: p.h, screens: p.screens, updated: p.updated_at * 1000, published: p.post_id, team: p.team, mine: !!p.mine})}));
   };
   return {collection: () => { const q = {doc, orderBy: () => q, limit: () => q, get: async () => ({docs: await list()})}; return q; }};
 }
@@ -109,12 +112,23 @@ const downloads = {save: async ({filename, data}) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }};
 
+/* ---- saved parts, in the maker's library and those of their teams ---- */
+const postPart = o => api('/api/parts', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(o)});
+const library = {
+  list: async () => (await (await api('/api/parts', {cache: 'no-store'})).json()).parts,
+  teams: async () => (await (await api('/api/teams', {cache: 'no-store'})).json()).teams.filter(t => t.role != 'viewer'),
+  get: async id => (await api('/api/parts/' + id)).json(),
+  add: ({name, team, part}) => postPart({name, team, part}),
+  remove: id => api('/api/parts/' + id, {method: 'DELETE'})
+};
+
 window.epixoHost = {use: async name => {
   const me = await meP, signedIn = !!(me && me.user);
   if (name == 'downloads') return downloads;
   if (name == 'db') return dbFor(signedIn);
   if (name == 'user') return {id: async () => signedIn ? me.user.id : 'local'};
   if (name == 'sample') return sample;
+  if (name == 'library') return signedIn ? library : null;
   return null;
 }};
 
@@ -150,20 +164,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     const local = readLocal(), ids = Object.keys(local);
     if (ids.length) {
       let n = 0;
-      for (const id of ids) { try { await api('/api/projects/' + id, {method: 'PUT', headers: {'content-type': 'application/json'}, body: local[id].json}); delete local[id]; n++; } catch (e) {} }
+      for (const id of ids) {
+        try { const j = await putProject(id, local[id].json); if (A.sync().pid == id && !A.sync().dirty) A.synced(j.rev); }
+        // The account already has this project, so the one from this browser becomes a copy.
+        catch (e) { if (!e || e.code != 'conflict' && e.code != 'denied') continue; const p = JSON.parse(local[id].json); p.pid = A.newPid(); p.name = (p.name + ' copy').slice(0, 80); try { await putProject(p.pid, JSON.stringify(p)); } catch (x) { continue; } }
+        delete local[id]; n++;
+      }
       writeLocal(local);
       if (n) A.toast(n == 1 ? 'Your project from this browser is now in your account.' : n + ' projects from this browser are now in your account.');
     }
+    try {
+      const parts = JSON.parse(localStorage.getItem('epixo.library') || '[]'), left = [];
+      for (const p of parts) { try { await postPart({name: p.name, team: null, part: p.json}); } catch (e) { left.push(p); } }
+      if (parts.length) localStorage.setItem('epixo.library', JSON.stringify(left));
+    } catch (e) {}
   }
 
-  if (user) followAI(A);
+  // A project last opened before saves had versions: find out which one this browser holds.
+  if (user && !A.sync().rev) {
+    try {
+      const pid = A.project().pid, d = await getProject(pid), theirs = JSON.parse(d.data().json), ours = A.project().updated || 0;
+      if (A.sync().pid == pid && !A.sync().rev) {
+        if (ours >= (theirs.updated || 0)) { A.synced(d.rev, ours > (theirs.updated || 0)); A.cloudSave(); }
+        else { theirs.pid = pid; A.applyRemote(theirs, {rev: d.rev, text: 'Updated to the latest version'}); }
+      }
+    } catch (e) {}
+  }
+
+  if (user) follow(A);
 
   const clean = () => history.replaceState(null, '', '/editor/');
   try {
     if (qs.get('open')) {
       if (!user) { location.href = '/login?next=' + encodeURIComponent('/editor?open=' + qs.get('open')); return; }
-      const p = JSON.parse(await (await api('/api/projects/' + encodeURIComponent(qs.get('open')))).text());
-      p.pid = qs.get('open'); await A.open(p, 'Opened ' + (p.name || 'project'));
+      const p = await A.openSaved(qs.get('open'));
+      A.toast(A.sync().view ? 'You can view ' + p.name + '. Changes go in your own copy.' : 'Opened ' + p.name);
     } else if (qs.get('remix')) {
       const id = qs.get('remix'), p = JSON.parse(await (await api('/api/posts/' + encodeURIComponent(id) + '/project')).text());
       p.pid = A.newPid(); p.remixOf = id;
@@ -182,27 +217,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   clean();
 });
 
-// While a project is open, look for changes Claude or ChatGPT made through an AI connection: every few seconds for makers
-// who have a connection, and otherwise only now and then.
-function followAI(A) {
-  let busy = false, wait = 3000, timer = 0;
+// While a project is open, look for changes saved somewhere else: often when it is shared or an AI is connected, and
+// otherwise only now and then. Work that is not saved yet is never replaced; saving it finds the newer version.
+function follow(A) {
+  let busy = false, wait = 3000, timer = 0, told = 0;
   const tick = async () => {
     if (busy || document.hidden) return;
-    const pid = A.project().pid;
+    const at = A.sync(), pid = at.pid;
     busy = true;
     clearTimeout(timer);
     try {
       const r = await fetch('/api/projects/' + pid + '/rev', {credentials: 'same-origin', cache: 'no-store'});
-      const v = await r.json();
       // Not saved yet, or signed out: nothing to follow until the next save.
       if (!r.ok) { wait = 15000; return; }
-      wait = v.linked ? 3000 : 60000;
-      if (seen[pid] == null) { seen[pid] = v.updated_at; return; }
-      if (v.updated_at <= seen[pid] || !v.updated_by) return;
-      seen[pid] = v.updated_at;
-      const p = JSON.parse(await (await api('/api/projects/' + pid, {cache: 'no-store'})).text());
+      const v = await r.json();
+      wait = v.linked ? 3000 : v.shared ? 5000 : 60000;
+      const still = () => A.sync().pid == pid && A.sync().rev && A.sync().rev < v.rev && !A.sync().dirty && !A.busy();
+      if (!still()) return;
+      const d = await getProject(pid); if (!still()) return;
+      const p = JSON.parse(d.data().json), fresh = Date.now() - told > 60000;
       p.pid = pid;
-      A.applyRemote(p, {text: v.updated_by + ': ' + (v.update_note || 'Updated the design'), switchScreen: /^Designed|^Added a template/.test(v.update_note)});
+      if (v.updated_by || fresh) told = Date.now();
+      A.applyRemote(p, {rev: d.rev, by: v.updated_by ? null : v.saver || 'me', switchScreen: /^Designed|^Added a template/.test(v.update_note),
+        text: v.updated_by ? v.updated_by + ': ' + (v.update_note || 'Updated the design') : fresh && (v.saver ? v.saver + ' changed the design' : 'Updated to the latest version')});
     } catch (e) {} finally { busy = false; if (!document.hidden) timer = setTimeout(tick, wait); }
   };
   timer = setTimeout(tick, wait);
@@ -230,7 +267,8 @@ function openPublish(A) {
   m.el.querySelector('#pubForm').onsubmit = async e => {
     e.preventDefault(); go.disabled = true; st.textContent = 'Saving your project';
     try {
-      await api('/api/projects/' + P.pid, {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(P)});
+      await A.save();
+      if (A.sync().dirty || !A.sync().rev) throw new Error('Your project could not be saved to your account. Try again.');
       st.textContent = 'Publishing';
       const f = new FormData(e.target), fd = new FormData();
       ['title', 'description', 'tags'].forEach(k => fd.append(k, f.get(k) || ''));

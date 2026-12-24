@@ -3,7 +3,7 @@
 import type { Badge } from "@/components/tick";
 import { useEffect, useState } from "react";
 
-export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; unread?: number; ai: { enabled: boolean; credits?: number } };
+export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; invites?: number; unread?: number; ai: { enabled: boolean; credits?: number } };
 
 let cache: Promise<Me> | null = null;
 
@@ -22,4 +22,19 @@ export function useMe() {
     };
   }, []);
   return me;
+}
+
+// The editor keeps the open project in the browser. After signing out on a shared computer the next person must not see
+// it, unless its last changes never reached the account.
+export function forgetProject(always = false) {
+  try {
+    const sync = JSON.parse(localStorage.getItem("epixo.sync") ?? "null") as { rev?: number | null; dirty?: boolean } | null;
+    if (always || (sync?.rev && !sync.dirty)) for (const k of ["epixo.project.v2", "epixo.project.v1", "epixo.sync"]) localStorage.removeItem(k);
+  } catch {}
+}
+
+export async function signOut(everywhere = false) {
+  const r = await fetch(`/api/auth/logout${everywhere ? "?all=1" : ""}`, { method: "POST" });
+  if (r.ok) forgetProject();
+  location.href = "/";
 }

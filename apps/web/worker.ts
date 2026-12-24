@@ -128,6 +128,8 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM rate WHERE reset_at <= ?").bind(t),
       env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(t),
+      // An invitation nobody answered in 30 days.
+      env.DB.prepare("DELETE FROM team_members WHERE joined_at IS NULL AND created_at <= ?").bind(t - 30 * 86400),
     ]);
   },
 } satisfies ExportedHandler<CloudflareEnv>;

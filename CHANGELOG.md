@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Teams: share projects with people you invite by handle, as owners, editors or viewers. Changes show up for everyone within seconds. Leaving a team, or deleting it, never takes anyone's work away.
+- A library for widgets you want to use again, on your own or with a team. Save any selection from its right-click menu and add it to any project, scaled to fit the board.
 - Live data: name the reading a widget shows and every export gets a function for it, such as `ui_set_temperature(21.5)`, in C, LVGL XML, MicroPython and ESPHome. Widgets with the same name change together, labels keep their units and decimals, and Try it lets you move each reading by hand.
 - Your own fonts: add a TTF, OTF or WOFF file from the font menu and use it on the canvas and in every export. The file stays in your browser, and the project holds only the letters at the sizes you use.
 - Tabs: put several pages of widgets on one screen, with the bar at the top or bottom. Drop a widget on the open tab and it stays there, moves with it, and is exported inside it to C, LVGL XML, ESPHome and MicroPython.
@@ -59,6 +61,10 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Profiles without a sidebar use the full width, and the tick sits close to names that were stored with a space at the end.
+- Saving never overwrites newer work. When the same project changed in another tab, on another device or by a teammate, the editor asks whether to keep your version as a copy.
+- A save that fails, for example while offline, is tried again until it reaches your account.
+- Signing out clears the open project from the browser, unless it holds changes that are not saved yet.
 - Projects between 240 and 600 KB, such as ones with several fonts or pictures, now save to your account instead of staying in the browser.
 - Closing the font menu while its previews load no longer causes an error.
 - An ESPHome export now builds when a screen has a name ESPHome reserves, such as Open or Setup.

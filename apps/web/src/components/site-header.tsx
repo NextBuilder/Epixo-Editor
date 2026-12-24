@@ -3,11 +3,11 @@
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bell, Bookmark, Inbox, LayoutGrid, LogOut, Menu, Moon, Settings, Sparkles, Sun, SunMoon, User, X } from "@/components/icons";
+import { Bell, Bookmark, Inbox, LayoutGrid, LogOut, Menu, Moon, Settings, Sparkles, Sun, SunMoon, User, Users, X } from "@/components/icons";
 import { Logo } from "./logo";
 import { Named } from "@/components/tick";
 import { Avatar } from "./avatar";
-import { useMe } from "./use-me";
+import { signOut, useMe } from "./use-me";
 
 const NAV = [
   ["/community", "Community"],
@@ -64,7 +64,6 @@ export function SiteHeader() {
   const cycle = () => { const t: Theme = theme === "auto" ? "light" : theme === "light" ? "dark" : "auto"; applyTheme(t); setTheme(t); };
   const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : SunMoon;
   const user = me?.user;
-  const signOut = async () => { await fetch("/api/auth/logout", { method: "POST" }); location.href = "/"; };
 
   return (
     <header data-scrolled={scrolled} className="header-shell glass sticky top-0 z-40">
@@ -107,6 +106,7 @@ export function SiteHeader() {
                   <div className="divider mx-2.5 my-1" />
                   {[
                     ["/dashboard", "Your projects", LayoutGrid, 0],
+                    ["/dashboard?tab=teams", "Teams", Users, me?.invites ?? 0],
                     ["/dashboard?tab=requests", "Hire requests", Inbox, me?.inbox ?? 0],
                     ["/saved", "Saved", Bookmark, 0],
                     [`/u/${user.handle}`, "Profile", User, 0],
@@ -123,7 +123,7 @@ export function SiteHeader() {
                     );
                   })}
                   <div className="divider mx-2.5 my-1" />
-                  <button role="menuitem" onClick={signOut} className="flex h-10 w-full items-center gap-3 rounded-xl px-2.5 text-[15px] text-graphite hover:bg-fill">
+                  <button role="menuitem" onClick={() => signOut()} className="flex h-10 w-full items-center gap-3 rounded-xl px-2.5 text-[15px] text-graphite hover:bg-fill">
                     <LogOut size={17} strokeWidth={1.8} />
                     Sign out
                   </button>

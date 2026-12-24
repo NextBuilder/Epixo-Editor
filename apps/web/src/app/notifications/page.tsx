@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
-import { Bell, Briefcase, Heart, MessageCircle, Repeat2, UserPlus } from "@/components/icons";
+import { Bell, Briefcase, Heart, MessageCircle, Repeat2, UserPlus, Users } from "@/components/icons";
 import { Tick } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
@@ -19,10 +19,12 @@ const KIND = {
   follow: { icon: UserPlus, color: "#5E5CE6", text: "started following you" },
   hire: { icon: Briefcase, color: "#30D158", text: "sent you a project request" },
   remix: { icon: Repeat2, color: "#FF9F0A", text: "remixed your project into" },
+  team: { icon: Users, color: "#0A84FF", text: "invited you to the team" },
 } as const;
 
 function link(n: Note) {
   if (n.kind === "hire") return "/dashboard?tab=requests";
+  if (n.kind === "team") return "/dashboard?tab=teams";
   if (n.kind === "follow") return n.handle ? `/u/${n.handle}` : "/notifications";
   return n.post_id ? `/community/${n.post_id}` : "/notifications";
 }
@@ -61,6 +63,7 @@ export default async function Notifications() {
                       <span className="min-w-0 flex-1 text-[15px] leading-snug">
                         <b className="font-semibold">{n.name ?? "Someone"}</b><Tick kind={n.badge} size={14} /> {k.text}
                         {n.title && n.kind !== "follow" && n.kind !== "hire" ? <> <b className="font-semibold">{n.title}</b></> : null}
+                        {n.kind === "team" && n.body ? <> <b className="font-semibold">{n.body}</b></> : null}
                         {n.kind === "comment" && n.body ? <span className="mt-0.5 block truncate text-graphite">“{n.body}”</span> : null}
                         <span className="mt-0.5 block text-[13px] text-mist">{timeAgo(n.created_at)}</span>
                       </span>

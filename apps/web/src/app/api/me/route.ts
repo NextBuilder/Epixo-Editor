@@ -2,14 +2,16 @@ import { z } from "zod";
 import { all, badgeOf, currentUser, env, fail, first, guard, isAdmin, json, run } from "@/lib/server";
 import { unseen } from "@/lib/notify";
 import { deleteMedia } from "@/lib/media";
+import { leaveAllTeams } from "@/lib/teams";
 import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanName, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
 
 export async function GET() {
   const user = await currentUser();
   const e = await env();
   if (!user) return json({ user: null, ai: { enabled: false } });
-  const [inbox, unread] = await Promise.all([
+  const [inbox, invites, unread] = await Promise.all([
     first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null),
+    first<{ n: number }>("SELECT COUNT(*) AS n FROM team_members WHERE user_id = ? AND joined_at IS NULL", user.id).catch(() => null),
     unseen(user.id),
   ]);
   return json({
@@ -19,6 +21,7 @@ export async function GET() {
       hire_open: !!user.hire_open, hire_types: splitList(user.hire_types), hire_rate: user.hire_rate, hire_note: user.hire_note, pinned_post: user.pinned_post,
     },
     inbox: inbox?.n ?? 0,
+    invites: invites?.n ?? 0,
     unread,
     ai: { enabled: !!e.ANTHROPIC_API_KEY, credits: user.ai_credits },
   });
@@ -87,6 +90,7 @@ export async function DELETE(req: Request) {
   const u = g.user!;
   const b = Remove.safeParse(await req.json().catch(() => null));
   if (!b.success || b.data.confirm.trim().toLowerCase() !== u.handle) return fail("Type your handle to confirm.");
+  await leaveAllTeams(u.id);
   const posts = await all<{ images: string }>("SELECT images FROM posts WHERE owner_id = ?", u.id);
   for (const p of posts) for (const k of JSON.parse(p.images) as string[]) await deleteMedia(k).catch(() => {});
   if (u.avatar?.startsWith("/api/media/avatars/")) await deleteMedia(u.avatar.slice("/api/media/".length)).catch(() => {});

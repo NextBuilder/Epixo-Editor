@@ -6,6 +6,7 @@ declare module "@/data/epixo-core.cjs" {
   const core: {
     BOARDS: Board[];
     PROJECT_LIMIT: number;
+    PART_LIMIT: number;
     TPL: Record<string, { n: string; d: string }>;
     READ_ONLY: Record<string, 1>;
     DESIGN_RULES: string;

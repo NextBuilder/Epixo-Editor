@@ -78,6 +78,10 @@ Start from ten finished templates, from a smart home panel to a Wi-Fi setup scre
 
 Publish your screens with a single click. Anyone can open your project in the editor, remix it and publish their own version, and the original maker is always credited. Follow makers, save projects, get notified about likes, comments and hire requests, and hire makers straight from their profiles.
 
+### Better together
+
+Start a team, invite people by their handle and share projects with them. Changes appear for everyone within seconds, and if two people edit at the same moment Epixo asks instead of overwriting. Save your best widgets to a library and drop them into any project on any board.
+
 ### And more
 
 | Feature | What it does |
@@ -144,7 +148,7 @@ A project is a small JSON file describing the board, the screens and the widgets
 
 ## Privacy and security
 
-Sign-in uses Apple, Google or GitHub, so Epixo never sees a password, and never asks for an email address. Projects stay private until you publish them. You can download everything Epixo keeps about you, sign out of every device, or delete your account from Settings. Every request is validated and rate limited, scanners are turned away before they reach the app, uploads are inspected, and a strict Content Security Policy keeps third-party scripts out. The code is scanned with CodeQL on every change.
+Sign-in uses Apple, Google or GitHub, so Epixo never sees a password, and never asks for an email address. Projects stay private until you publish them or share them with a team. You can download everything Epixo keeps about you, sign out of every device, or delete your account from Settings. Every request is validated and rate limited, scanners are turned away before they reach the app, uploads are inspected, and a strict Content Security Policy keeps third-party scripts out. The code is scanned with CodeQL on every change.
 
 Putting Epixo on your own domain? Follow the [launch guide](LAUNCH.md).
 
@@ -166,7 +170,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] Tabs and tables
 - [x] Your own font files
 - [x] Live data bindings from sensors
-- [ ] Team projects and shared libraries
+- [x] Team projects and shared libraries
 
 <br>
 

@@ -12,6 +12,7 @@ export default function Privacy() {
         <ul>
           <li>Your name and profile picture from GitHub or Google, or just your name from Apple, and an account number that lets you sign in again. We never ask them for your email address.</li>
           <li>Projects you save, posts you publish, their screen images, your likes and comments.</li>
+          <li>The teams you are in, and the widgets you save to a library.</li>
           <li>The email address you give us for the Pro waiting list, used only to tell you when Pro opens.</li>
           <li>A count of AI requests and their size, to manage credits.</li>
           <li>Your network address for up to a day, to stop spam and attacks. It is not linked to what you make.</li>
@@ -23,10 +24,12 @@ export default function Privacy() {
         </ul>
         <h2>AI requests</h2>
         <p>When you use AI design, your prompt, the current screen and any image you attach are sent to Anthropic to generate the design. They are not used to train models under Anthropic&apos;s commercial terms.</p>
+        <h2>Who sees your projects</h2>
+        <p>Only you, until you share one. Publishing shows it to everyone. Sharing it with a team shows it to the people in that team, who also see your name and handle. You can stop sharing at any time. If you leave a team, the projects you shared stay there and you keep a copy of each.</p>
         <h2>Cookies</h2>
         <p>One cookie keeps you signed in, and a short-lived one protects the sign-in step. Nothing else.</p>
         <h2>Deleting your data</h2>
-        <p>Delete projects and unpublish posts from your dashboard at any time. In Settings you can download everything we keep about you as one file, sign out of every device, and delete your account. Deleting your account removes your profile, projects, posts, images, comments and connections straight away.</p>
+        <p>Delete projects and unpublish posts from your dashboard at any time. In Settings you can download everything we keep about you as one file, sign out of every device, and delete your account. Deleting your account removes your profile, projects, posts, images, comments and connections straight away. Projects you shared with a team stay with that team; stop sharing first if you do not want that.</p>
         <h2>AI connections</h2>
         <p>When you connect Claude, ChatGPT or another AI app, that app can read and change your Epixo projects through a private link. It cannot see your sign-in or other account details. We store only a fingerprint of the link, so not even we can read it back. Remove a connection at any time and its link stops working at once.</p>
       </div>

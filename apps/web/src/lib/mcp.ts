@@ -45,39 +45,43 @@ ${core.DESIGN_RULES}`;
 
 const who = (client: string) => (/claude/i.test(client) ? "Claude" : /chatgpt|openai/i.test(client) ? "ChatGPT" : /cursor/i.test(client) ? "Cursor" : client ? client.slice(0, 24) : "AI");
 
-async function loadProject(c: Connection): Promise<{ id: string; p: Project } | null> {
+// The projects an AI may work on: the maker's own, and those of teams where they can edit.
+const MINE = "(owner_id = ?1 OR team_id IN (SELECT team_id FROM team_members WHERE user_id = ?1 AND role != 'viewer' AND joined_at IS NOT NULL))";
+
+async function loadProject(c: Connection): Promise<{ id: string; rev: number; p: Project } | null> {
   const row = c.project_id
-    ? await first<{ id: string; json: string }>("SELECT id, json FROM projects WHERE id = ? AND owner_id = ?", c.project_id, c.user_id)
-    : await first<{ id: string; json: string }>("SELECT id, json FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1", c.user_id);
+    ? await first<{ id: string; rev: number; json: string }>(`SELECT id, rev, json FROM projects WHERE id = ?2 AND ${MINE}`, c.user_id, c.project_id)
+    : await first<{ id: string; rev: number; json: string }>("SELECT id, rev, json FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1", c.user_id);
   if (!row) return null;
   const p = core.cleanProject(JSON.parse(row.json));
   if (!p) throw new Error("This project could not be read.");
   p.pid = row.id;
-  return { id: row.id, p };
+  return { id: row.id, rev: row.rev, p };
 }
 
-async function saveProject(c: Connection, id: string, p: Project, note: string, isNew = false) {
+async function saveProject(c: Connection, id: string, p: Project, note: string, rev = 0) {
   const text = JSON.stringify(p);
   const meta = readProject(text);
   if (!meta) throw new Error("The project grew past the 600 KB limit. Remove some screens and try again.");
   const t = now();
-  if (isNew) {
+  if (!rev) {
     const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", c.user_id);
     if ((count?.n ?? 0) >= 500) throw new Error("This account has 500 saved projects. Delete some to start new ones.");
-    await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, updated_by, update_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, c.user_id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, who(c.client), note);
+    await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, updated_by, update_note, saved_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, c.user_id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, who(c.client), note, c.user_id);
   } else {
-    await run("UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ? WHERE id = ? AND owner_id = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, id, c.user_id);
+    const saved = await run("UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ?, saved_by = ?, save_key = '', rev = rev + 1 WHERE id = ? AND rev = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, c.user_id, id, rev);
+    if (!saved.meta.changes) throw new Error("Someone changed this project a moment ago. Call get_screen to see it as it is now, then try again.");
   }
 }
 
 
 async function callTool(c: Connection, name: string, args: Record<string, unknown>): Promise<unknown> {
   if (name === "list_projects") {
-    return { projects: await all("SELECT id, name, board_label AS board, screens, datetime(updated_at, 'unixepoch') AS updated FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 50", c.user_id) };
+    return { projects: await all(`SELECT id, name, board_label AS board, screens, datetime(updated_at, 'unixepoch') AS updated, (SELECT name FROM teams WHERE id = team_id) AS team FROM projects WHERE ${MINE} ORDER BY updated_at DESC LIMIT 50`, c.user_id) };
   }
   if (name === "open_project") {
     const q = String(args.project ?? "").slice(0, 80);
-    const row = await first<{ id: string; name: string }>("SELECT id, name FROM projects WHERE owner_id = ? AND (id = ? OR lower(name) = lower(?)) ORDER BY updated_at DESC LIMIT 1", c.user_id, q, q);
+    const row = await first<{ id: string; name: string }>(`SELECT id, name FROM projects WHERE ${MINE} AND (id = ?2 OR lower(name) = lower(?2)) ORDER BY owner_id = ?1 DESC, updated_at DESC LIMIT 1`, c.user_id, q);
     if (!row) throw new Error(`No project called "${q}". Use list_projects.`);
     await run("UPDATE ai_connections SET project_id = ? WHERE id = ?", row.id, c.id);
     c.project_id = row.id;
@@ -95,7 +99,7 @@ async function callTool(c: Connection, name: string, args: Record<string, unknow
     p.cur = key ? core.addTemplate(p, key, b.w, b.h, b.round)[0].id : core.mkScreen(p, "Home").id;
     const id = newId(12);
     p.pid = id;
-    await saveProject(c, id, p, `Started ${p.name}`, true);
+    await saveProject(c, id, p, `Started ${p.name}`);
     await run("UPDATE ai_connections SET project_id = ? WHERE id = ?", id, c.id);
     return { ...(core.runTool(p, "get_project", {}) as object), editorLink: `/editor?open=${id}` };
   }
@@ -103,7 +107,7 @@ async function callTool(c: Connection, name: string, args: Record<string, unknow
   if (!l) throw new Error("This account has no saved projects yet. Call new_project to start one.");
   const before = JSON.stringify(l.p);
   const out = core.runTool(l.p, name, args);
-  if (!core.READ_ONLY[name] && JSON.stringify(l.p) !== before) await saveProject(c, l.id, l.p, core.toolNote(name, args));
+  if (!core.READ_ONLY[name] && JSON.stringify(l.p) !== before) await saveProject(c, l.id, l.p, core.toolNote(name, args), l.rev);
   return out;
 }
 

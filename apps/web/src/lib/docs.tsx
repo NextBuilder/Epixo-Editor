@@ -150,6 +150,30 @@ void ui_action_fan(lv_event_t * e)
     ),
   },
   {
+    slug: "teams",
+    group: "Start here",
+    title: "Teams and library",
+    summary: "Work on projects together and reuse your best widgets.",
+    body: (
+      <>
+        <h2>Start a team</h2>
+        <ul>
+          <li>Open <a href="/dashboard?tab=teams">Teams</a> in your projects and name the team.</li>
+          <li>Invite people by their Epixo handle. They see nothing until they accept.</li>
+          <li>In the menu of any project, choose the team under <strong>Share with</strong>.</li>
+        </ul>
+        <h2>Who can do what</h2>
+        <p>Owners invite people and change the team. People who can edit change shared projects and the library. People who can view open projects, and get their own copy when they change something. Only the person who made a project can publish or delete it.</p>
+        <h2>Working at the same time</h2>
+        <p>Changes appear for everyone within a few seconds. If two people change a project at the same moment, the editor asks which version to keep, so nobody&apos;s work is overwritten.</p>
+        <h2>Leaving</h2>
+        <p>What you shared stays with the team, and you keep a copy. If a team is deleted, each project goes back to the person who made it.</p>
+        <h2>The library</h2>
+        <p>Select widgets, right-click and choose <strong>Save to library</strong>. Find them under Templates in the editor, in every project and on every board size. In a team you can save to the shared library too.</p>
+      </>
+    ),
+  },
+  {
     slug: "board-packs",
     group: "Hardware",
     title: "Board packs",
@@ -295,7 +319,7 @@ K  <screen id>                 delete a screen`}</pre>
     body: (
       <>
         <h2>Is Epixo free?</h2>
-        <p>Yes. The editor, every export and the community are free. A Pro plan with more AI credits and team features is planned; see <a href="/pricing">Pricing</a>.</p>
+        <p>Yes. The editor, every export and the community are free. Teams are free too. A Pro plan with more AI credits is planned; see <a href="/pricing">Pricing</a>.</p>
         <h2>Do I own what I make?</h2>
         <p>Yes. Your designs and exported code are yours. When you publish to the community, others can open and remix your project, and remixes link back to you.</p>
         <h2>Which browsers work?</h2>

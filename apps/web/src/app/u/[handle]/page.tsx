@@ -48,6 +48,8 @@ export default async function ProfilePage({ params }: Props) {
   };
   const stats: [string, number][] = [["Projects", m.posts], ["Likes", m.likes], ["Followers", m.followers], ["Following", m.following]];
 
+  const side = isMe || m.hire_open || !!m.bio || m.skills.length > 0 || boards.length > 0;
+
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
@@ -93,7 +95,7 @@ export default async function ProfilePage({ params }: Props) {
         </div>
       </section>
 
-      <div className="wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className={`wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 ${side ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
         <div className="order-2 min-w-0 lg:order-1">
           {pinned && <PinnedProject p={pinned} />}
           {rest.length > 0 ? (
@@ -105,7 +107,7 @@ export default async function ProfilePage({ params }: Props) {
           ) : null}
         </div>
 
-        <aside className="order-1 min-w-0 space-y-7 lg:order-2">
+        {side && <aside className="order-1 min-w-0 space-y-7 lg:order-2">
           {m.hire_open && (
             <section id="hire" className="card scroll-mt-24 overflow-hidden p-5" data-reveal>
               <p className="flex items-center gap-2 text-[13px] font-medium text-live"><span className="size-2 rounded-full bg-live" />Available for work</p>
@@ -170,7 +172,7 @@ export default async function ProfilePage({ params }: Props) {
               <p className="mt-1 text-[15px] text-graphite">Turn on Available for work to get project requests.</p>
             </Link>
           )}
-        </aside>
+        </aside>}
       </div>
     </div>
   );

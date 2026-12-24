@@ -51,6 +51,11 @@ export async function createEngine(w: number, h: number) {
   return Engine.create(WASM, w, h);
 }
 
+// A project from someone else, made safe to draw. Null when it cannot be read.
+export async function openedProject(data: unknown) {
+  return (await lvgl()).E.cleanProject(data);
+}
+
 let shared: any = null;
 let queue: Promise<unknown> = Promise.resolve();
 // Finished renders, keyed by the exact screen script, so a screen seen once draws instantly after.

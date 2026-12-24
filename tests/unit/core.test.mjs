@@ -456,6 +456,21 @@ test("a project without live data exports nothing extra", () => {
   assert.ok(![E.genC(p), E.genH(p), E.genPy(p), E.genYAML(p).yaml, E.genXMLLoader(p)].some(x => /ui_set_|def set_|id: set_|subject/.test(x)));
 });
 
+test("a saved part keeps its look, loses its links, and fits a smaller screen", () => {
+  const p = E.blank(E.BOARDS.find(b => b.w === 800 && b.h === 480)), s = E.mkScreen(p, "Home"), t = E.mkScreen(p, "Next");
+  const add = (type, pr) => { const w = E.mkW(p, type, pr); s.widgets.push(w); return w; };
+  const card = add("panel", { x: 100, y: 50, w: 400, h: 200 }), label = add("label", { x: 120, y: 70, w: 200, h: 40, text: "21.5 C", live: "temperature", font: 24, face: "space" }), btn = add("button", { x: 120, y: 180, w: 120, h: 50, onTap: { to: t.id, anim: "none" }, locked: true });
+  const part = E.makePart(p, [card, label, btn], "Climate card");
+  assert.deepEqual([part.name, part.board.w, part.board.h, part.screens.length], ["Climate card", 400, 200, 1]);
+  assert.deepEqual(part.screens[0].widgets.map(w => [w.x, w.y, w.live, w.onTap ?? null, !!w.locked]), [[0, 0, undefined, null, false], [20, 20, "temperature", null, false], [20, 130, undefined, null, false]]);
+  assert.equal(card.x, 100, "the original stays where it was");
+  const small = E.blank(E.BOARDS.find(b => b.w === 240 && b.h === 320)); E.mkScreen(small, "Home");
+  const ws = E.partWidgets(small, JSON.parse(JSON.stringify(part)));
+  assert.ok(ws.every(w => w.x >= 0 && w.x + w.w <= 240 && w.y + w.h <= 320));
+  assert.equal(part.screens[0].widgets[0].w, 400, "using a part does not change it");
+  assert.deepEqual(E.partWidgets(small, { junk: 1 }), []);
+});
+
 test("changing the project font keeps fonts picked by hand", () => {
   const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
   const a = add("label", {}), b = add("label", { face: "orbitron" }), icon = add("icon", {});

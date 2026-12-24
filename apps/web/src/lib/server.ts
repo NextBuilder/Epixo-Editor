@@ -34,6 +34,12 @@ export async function run(sql: string, ...args: unknown[]) {
   return e.DB.prepare(sql).bind(...args).run();
 }
 
+// Several changes that all happen or none do.
+export async function batch(steps: [sql: string, ...args: unknown[]][]) {
+  const e = await env();
+  return e.DB.batch(steps.map(([sql, ...args]) => e.DB.prepare(sql).bind(...args)));
+}
+
 export type User = {
   id: string;
   handle: string;

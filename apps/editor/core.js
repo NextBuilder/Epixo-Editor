@@ -2178,9 +2178,32 @@ function usedColors(P) {
   return [...n].sort((a, b) => b[1] - a[1]).map(c => c[0]);
 }
 
+// Widgets saved for reuse travel as a small project of one screen, so they are cleaned and drawn like any other.
+const PART_LIMIT = 200000;
+function makePart(P, ws, name) {
+  const x = Math.min(...ws.map(w => w.x)), y = Math.min(...ws.map(w => w.y)), W = Math.max(...ws.map(w => w.x + w.w)) - x, H = Math.max(...ws.map(w => w.y + w.h)) - y;
+  const own = ws.some(w => w.type == 'tabs'), s = P.screens.find(s => s.widgets.includes(ws[0])) || P.screens[0];
+  const widgets = ws.map(w => { const n = {...JSON.parse(JSON.stringify(w)), x: w.x - x, y: w.y - y, onTap: null}; if (!own) delete n.page; delete n.locked; delete n.hidden; return n; });
+  const part = {v: 2, name, board: {id: 'part', brand: '', name: '', w: Math.max(16, R(W)), h: Math.max(16, R(H)), round: false}, screens: [{id: 's1', name: 'Part', bg: s.bg, widgets}]};
+  const fonts = {};
+  for (const w of widgets) { const f = P.fonts && P.fonts[w.face]; if (f && f.sizes[w.font]) { fonts[w.face] = fonts[w.face] || {...f, sizes: {}}; fonts[w.face].sizes[w.font] = f.sizes[w.font]; } }
+  if (Object.keys(fonts).length) part.fonts = fonts;
+  return cleanProject(part);
+}
+// The widgets of a saved part, ready to add to P: made smaller when the screen is, and with the fonts they need.
+function partWidgets(P, part) {
+  part = cleanProject(part); if (!part) return [];
+  const b = P.board, k = Math.min(1, b.w / part.board.w, b.h / part.board.h);
+  if (k < 1) adaptToBoard(part, {...part.board, w: Math.floor(part.board.w * k), h: Math.floor(part.board.h * k)});
+  const fonts = {...P.fonts}, ws = part.screens[0].widgets;
+  for (const id in part.fonts || {}) if (fonts[id] || Object.keys(fonts).length < 6) fonts[id] = fonts[id] ? {...fonts[id], sizes: {...part.fonts[id].sizes, ...fonts[id].sizes}} : part.fonts[id];
+  if (Object.keys(fonts).length) { P.fonts = fonts; useOwnFonts(P); }
+  ws.forEach(w => { if (/^own_/.test(w.face || '') && !fonts[w.face]) delete w.face; });
+  return ws;
+}
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 600000;
-const API = {PROJECT_LIMIT, 
+const API = {PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
   R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, sid,

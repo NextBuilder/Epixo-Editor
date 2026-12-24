@@ -104,12 +104,21 @@ const keys = s => MAC ? s : s.replace(/⇧⌘/g, 'Ctrl Shift ').replace(/⌥⌘/
 
 /* ---------------- capabilities ---------------- */
 const use = n => (window.epixoHost && window.epixoHost.use) ? window.epixoHost.use(n).catch(() => null) : Promise.resolve(null);
-const CAP = {sample: null, downloads: null, db: null, user: null, uid: null};
-const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('user')]).then(async ([sa, dl, db, us]) => {
-  CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us;
+// Saved parts for makers who are not signed in, kept in this browser.
+const partsHere = () => { try { return JSON.parse(localStorage.getItem('epixo.library') || '[]'); } catch (e) { return []; } };
+const LIBRARY = {
+  list: async () => partsHere().map(p => ({id: p.id, name: p.name, w: p.w, h: p.h, can_delete: 1})), teams: async () => [],
+  get: async id => JSON.parse(partsHere().find(p => p.id == id).json),
+  add: async ({name, part, w, h}) => localStorage.setItem('epixo.library', JSON.stringify([{id: newPid(), name, w, h, json: part}, ...partsHere()])),
+  remove: async id => localStorage.setItem('epixo.library', JSON.stringify(partsHere().filter(p => p.id != id)))
+};
+const CAP = {sample: null, downloads: null, db: null, user: null, uid: null, library: LIBRARY};
+const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('user'), use('library')]).then(async ([sa, dl, db, us, li]) => {
+  CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY;
   if (us && db) { try { CAP.uid = await us.id(); } catch (e) { CAP.uid = null; } }
   renderSaveState();
   if (S.left == 'device') renderLeft();
+  cloudSave();
 });
 
 /* ---------------- persistence ---------------- */
@@ -128,33 +137,98 @@ function load() {
   try { const raw = localStorage.getItem(LKEY) || localStorage.getItem('epixo.project.v1'); if (raw) { const p = migrate(JSON.parse(raw)); if (p) return p; } } catch (e) {}
   const p = E.defaultProject(); p.pid = newPid(); return p;
 }
-let saveT, cloudT, cloudBusy = false, cloudOk = null, cloudDirty = false;
+// Where the open project stands in the maker's account: the version last seen there, whether changes still have to be
+// saved, and whether it may only be viewed. Kept in the browser, so a reload never saves over a newer version.
+const SKEY = 'epixo.sync';
+let sync = {pid: null, rev: null, dirty: false, view: false};
+function setSync(o) { sync = Object.assign({pid: S.p.pid, rev: null, dirty: true, view: false}, o); try { localStorage.setItem(SKEY, JSON.stringify(sync)); } catch (e) {} renderSaveState(); }
+function loadSync() { sync.pid = S.p.pid; try { const o = JSON.parse(localStorage.getItem(SKEY)); if (o && o.pid == S.p.pid) sync = o; } catch (e) {} }
+let saveT, cloudT, cloudBusy = false, cloudOk = null, cloudQ = Promise.resolve(), clash = null;
+const keepLocal = () => { try { localStorage.setItem(LKEY, JSON.stringify(S.p)); } catch (e) {} };
 function save() {
+  if (sync.view) ownCopy('You can view this project. Your changes go in your own copy.');
   S.p.updated = Date.now();
-  clearTimeout(saveT);
-  saveT = setTimeout(() => { try { localStorage.setItem(LKEY, JSON.stringify(S.p)); } catch (e) {} }, 200);
-  cloudDirty = true; clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1500);
+  clearTimeout(saveT); saveT = setTimeout(keepLocal, 200);
+  if (!sync.dirty) setSync({...sync, dirty: true});
+  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1500);
   renderSaveState();
   watchers.forEach(fn => fn(S.p));
 }
 const watchers = [];
 function projectRef(pid) { return CAP.db.collection('data/users/' + CAP.uid).doc(pid); }
-async function cloudSave() {
-  if (!CAP.db || !CAP.uid || cloudBusy) return;
-  cloudBusy = true; cloudDirty = false; renderSaveState();
-  const P = S.p, json = JSON.stringify(P);
+// One save at a time, in order. Waiting for it means everything up to now has been tried.
+const cloudSave = () => cloudQ = cloudQ.then(saveNow);
+async function saveNow() {
+  if (!CAP.db || !CAP.uid || !sync.dirty || clash) return;
+  const P = S.p, pid = P.pid, at = P.updated, json = JSON.stringify(P), last = sync.key, key = newPid();
+  cloudBusy = true; renderSaveState();
   try {
     if (json.length > E.PROJECT_LIMIT) throw {code: 'too_big'};
-    await projectRef(P.pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: P.updated || Date.now(), json});
+    setSync({...sync, key});
+    const rev = await projectRef(pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: at || Date.now(), json}, {rev: sync.rev, key, last});
     cloudOk = true;
-  } catch (e) { cloudOk = e && e.code == 'too_big' ? 'big' : false; }
+    if (S.p.pid == pid) setSync({rev, dirty: S.p.updated != at});
+  } catch (e) {
+    const code = e && e.code; cloudOk = code == 'too_big' ? 'big' : false;
+    if (S.p.pid == pid) {
+      if (code == 'denied') ownCopy('This project is not shared with you for changes, so your work is in your own copy.');
+      else if (code == 'conflict') openClash();
+      else if (code != 'too_big') { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 15000); }
+    }
+  }
   cloudBusy = false; renderSaveState();
-  if (cloudDirty) { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 800); }
+}
+addEventListener('online', () => cloudSave());
+// The same work under a new project, which nobody else has.
+function ownCopy(msg) {
+  S.p.pid = newPid(); S.p.name = (S.p.name + ' copy').slice(0, 80); setSync({}); keepLocal();
+  renderHeader(); toast(msg);
+  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 300);
+}
+// Someone saved this project while it was being changed here. Nothing is thrown away, whichever version goes on.
+function openClash() {
+  clash = S.p.pid; let picked = false;
+  const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>There is a newer version</h2><p>This project was saved somewhere else while you were working on it.</p></div></div>
+    <div class="sheet-f"><span class="status" role="status"></span><button class="btn2" data-v="newer">Open the newer one</button><button class="primary" data-v="mine">Keep mine as a copy</button></div></div>`, () => { if (!picked) { clash = null; ownCopy('Your version is now its own project.'); } });
+  m.el.querySelector('[data-v=mine]').onclick = () => m.close();
+  m.el.querySelector('[data-v=newer]').onclick = async () => {
+    try { const d = await projectRef(clash).get(), p = JSON.parse(d.data().json); p.pid = clash; picked = true; clash = null; m.close(); applyRemote(p, {rev: d.rev, text: 'Opened the newer version. Undo brings yours back.'}); }
+    catch (e) { m.el.querySelector('.status').textContent = 'It could not be opened right now.'; }
+  };
+}
+// Replaces the open project with another one.
+function switchTo(p, o) {
+  o = o || {}; const b = S.p.board;
+  S.hist = []; S.fut = []; S.p = p; S.sel = null; S.lv = p.lvgl || 9; fixSel(); boardChanged(b); setSync(o);
+  if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; DOC = E.doctor(S.p, measure);
+  if (o.rev) keepLocal(); else save();
+  renderAll(); requestAnimationFrame(() => fit());
+}
+async function openSaved(pid) {
+  await capsReady;
+  const d = await projectRef(pid).get(), p = migrate(JSON.parse(d.data().json)); if (!p) throw new Error('unreadable');
+  p.pid = pid; await cloudSave(); switchTo(p, {rev: d.rev || null, dirty: !d.rev, view: d.canEdit === false}); return p;
+}
+// A change saved somewhere else: by a teammate, an AI, or this maker on another device. It lands as one undo step and
+// keeps what the maker had open.
+function applyRemote(p, o) {
+  p = migrate(p); if (!p) return false;
+  const b = S.p.board, keepScreen = S.p.cur, keepSel = S.sel, sameProject = p.pid == S.p.pid, view = sameProject && sync.view;
+  if (!sameProject) { S.hist = []; S.fut = []; }
+  else if (o.by && S.remote && S.remote.by == o.by && S.remote.at == S.hist.length) S.fut = [];
+  else { push(); S.remote = {by: o.by, at: S.hist.length}; }
+  S.p = p;
+  if (sameProject && !o.switchScreen && p.screens.some(s => s.id == keepScreen)) S.p.cur = keepScreen;
+  S.sel = keepSel; fixSel(); boardChanged(b); setSync({rev: o.rev || null, dirty: !o.rev, view});
+  if (ENG) { ENG.synced.clear(); syncAll(); } TH = null;
+  keepLocal(); renderAll(); if (!sameProject) requestAnimationFrame(() => fit());
+  if (o.text) toast(o.text);
+  return true;
 }
 function renderSaveState() {
-  const el = $('#saveState'), cloud = CAP.db && CAP.uid && CAP.uid != 'local', busy = cloud && (cloudBusy || cloudDirty);
-  const text = !cloud ? 'Saved in this browser' : busy ? 'Saving' : cloudOk === true ? 'Saved to your account' : cloudOk === 'big' ? 'Too big for your account, saved in this browser' : cloudOk === false ? 'Your account could not be reached, saved in this browser' : 'Saved in this browser';
-  el.className = 'save' + (busy ? ' busy' : cloud && cloudOk === true ? ' cloud' : '');
+  const el = $('#saveState'), cloud = CAP.db && CAP.uid && CAP.uid != 'local', saved = cloud && sync.rev && !sync.dirty, busy = cloud && !sync.view && (cloudBusy || (sync.dirty && cloudOk !== false && cloudOk !== 'big'));
+  const text = !cloud ? 'Saved in this browser' : sync.view ? 'You can view this project. Changes go in your own copy' : busy ? 'Saving' : saved ? 'Saved to your account' : cloudOk === 'big' ? 'Too big for your account, saved in this browser' : cloudOk === false ? 'Your account could not be reached. Saved in this browser, and tried again soon' : 'Saved in this browser';
+  el.className = 'save' + (busy ? ' busy' : saved ? ' cloud' : '');
   el.title = text; el.querySelector('span').textContent = 'Projects. ' + text;
 }
 
@@ -165,7 +239,7 @@ function fixSel() { if (!S.p.screens.some(s => s.id == S.p.cur)) S.p.cur = S.p.s
 function step(from, to) {
   const now = snap(); while (from.length && from[from.length - 1] == now) from.pop();
   if (!from.length) { renderHeader(); return; }
-  to.push(now); const b = S.p.board; S.p = JSON.parse(from.pop()); fixSel(); boardChanged(b); save(); renderAll();
+  to.push(now); const b = S.p.board, {pid, name} = S.p; S.p = JSON.parse(from.pop()); if (S.p.pid != pid) Object.assign(S.p, {pid, name}); fixSel(); boardChanged(b); save(); renderAll();
 }
 const undo = () => step(S.hist, S.fut), redo = () => step(S.fut, S.hist);
 function mutate(fn) { const b = S.p.board, hold = E.holdPages(cur()); push(); fn(); if (S.p.board == b) hold(); boardChanged(b); save(); renderAll(); }
@@ -563,16 +637,16 @@ function setMode(m) {
 let thumbJob = 0;
 const THUMBS = new Map();
 async function paintThumbs(list) {
-  const job = ++thumbJob, b = S.p.board, todo = [];
+  const job = ++thumbJob, todo = [];
   for (const [cv, proj, scr] of list) {
-    const key = b.w + 'x' + b.h + '|' + E.scriptScreen(proj, scr), hit = THUMBS.get(key);
+    const b = proj.board, key = b.w + 'x' + b.h + '|' + E.scriptScreen(proj, scr), hit = THUMBS.get(key);
     if (hit) { cv.width = b.w; cv.height = b.h; cv.getContext('2d').drawImage(hit, 0, 0); } else todo.push([cv, proj, scr, key]);
   }
   if (!todo.length) return;
   const th = await thumbEngine();
   if (!th || job != thumbJob) return;
-  if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
   for (const [cv, proj, scr, key] of todo) {
+    const b = proj.board; if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
     const script = 'X\n' + E.scriptScreen(proj, scr) + '\nL\t' + E.sid(scr.id) + '\n';
     await th.ready(script);
     if (job != thumbJob) return;
@@ -589,7 +663,7 @@ function templatePreview(key, b) {
   if (!TPLS.has(k)) { const tmp = E.blank(b); const ss = E.addTemplate(tmp, key, b.w, b.h, b.round); TPLS.set(k, [tmp, ss[0]]); }
   return TPLS.get(k);
 }
-function miniCanvas(host) { const b = S.p.board, cv = document.createElement('canvas'), r = b.w / b.h, wide = r >= 1.6; if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; cv.style.aspectRatio = r; cv.style.width = wide ? '86%' : 'auto'; cv.style.height = wide ? 'auto' : '86%'; host.replaceChildren(cv); return cv; }
+function miniCanvas(host, of) { const b = of || S.p.board, cv = document.createElement('canvas'), r = b.w / b.h, wide = r >= 1.6; if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; cv.style.aspectRatio = r; cv.style.width = wide ? '86%' : 'auto'; cv.style.height = wide ? 'auto' : '86%'; host.replaceChildren(cv); return cv; }
 let shown = null;
 function head(title, count, btns) { $('#leftHead').innerHTML = `<b>${title}</b>${count != null ? `<span>${count}</span>` : ''}${btns || ''}`; }
 function setLeft(t) {
@@ -656,8 +730,52 @@ function renderScreens(body) {
   });
   $('#addScr').onclick = newScreen;
 }
+function tplHead() {
+  $('#leftHead').innerHTML = `<div class="radio tplseg">${[['', 'Templates'], ['1', 'Library']].map(([v, n]) => `<button data-lib="${v}" class="${!!v == !!S.library ? 'on' : ''}" aria-pressed="${!!v == !!S.library}">${n}</button>`).join('')}</div>`;
+  $('#leftHead').querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { S.library = !!b.dataset.lib; renderLeft(); });
+}
+// Parts already fetched, so they draw at once the next time.
+const PARTS = new Map(); let partList = null;
+async function partOf(id) { if (!PARTS.has(id)) { const p = E.cleanProject(await CAP.library.get(id)); if (!p) throw new Error('unreadable'); PARTS.set(id, p); } return PARTS.get(id); }
+function renderLibrary(body) {
+  const empty = `<div class="empty">${ico(I.tpl)}<p>Right-click any widgets and choose <b>Save to library</b> to use them again in every project.</p></div>`;
+  const draw = () => {
+    if (S.left != 'templates' || !S.library) return;
+    const groups = new Map(); partList.forEach(p => { const k = p.team || ''; groups.set(k, [...(groups.get(k) || []), p]); });
+    body.innerHTML = !partList.length ? empty : [...groups].map(([team, ps]) => `${team || groups.size > 1 ? `<div class="grp">${esc(team || 'Yours')}</div>` : ''}<div class="scards two">${ps.map(p => `<div class="scard" data-part="${esc(p.id)}" tabindex="0" role="button" aria-label="Add ${esc(p.name)}" title="${esc(p.name + (p.team && p.by ? ', by ' + p.by : ''))}"><div class="mini part"></div><div class="meta"><b>${esc(p.name)}</b>${p.can_delete ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(p.name)}">${ico(I.trash)}</button>` : ''}</div></div>`).join('')}</div>`).join('');
+    const cards = [...body.querySelectorAll('[data-part]')];
+    cards.forEach(c => {
+      const p = partList.find(x => x.id == c.dataset.part), go = () => usePart(p.id);
+      c.addEventListener('click', e => { if (!e.target.closest('[data-del]')) return go(); confirmSheet('Delete ' + esc(p.name) + '?', 'Projects that already use it keep their copy.', 'Delete', async () => { try { await CAP.library.remove(p.id); partList = partList.filter(x => x != p); draw(); } catch (x) { toast('It could not be deleted right now.'); } }); });
+      c.addEventListener('keydown', e => { if (e.target == c) onEnter(go)(e); });
+    });
+    Promise.all(cards.map(async c => { try { const p = await partOf(c.dataset.part), cv = miniCanvas(c.querySelector('.mini'), p.board), host = cv.parentElement, k = Math.min(1, (host.clientWidth - 20) / p.board.w, (host.clientHeight - 16) / p.board.h); cv.style.width = p.board.w * k + 'px'; cv.style.height = p.board.h * k + 'px'; return [cv, p, p.screens[0]]; } catch (e) { return null; } })).then(l => { if (S.left == 'templates' && S.library) paintThumbs(l.filter(Boolean)); });
+  };
+  if (partList) draw(); else body.innerHTML = '<div class="empty"><span class="dots"><i></i><i></i><i></i></span></div>';
+  capsReady.then(() => CAP.library.list()).then(l => { if (JSON.stringify(l) != JSON.stringify(partList)) { partList = l; draw(); } }).catch(() => { if (!partList) body.innerHTML = `<div class="empty">${ico(I.tpl)}<p>Your library could not be read right now.</p></div>`; });
+}
+async function usePart(id) {
+  let part; try { part = await partOf(id); } catch (e) { toast('That part could not be opened.'); return; }
+  const ws = E.partWidgets(S.p, part), b = boxOf(ws); addCopies(ws, R((BW() - b.w) / 2) - b.x, R((BH() - b.h) / 2) - b.y, true); closeMob();
+}
+async function saveToLibrary() {
+  const ws = selAll(); if (!ws.length) return;
+  const m = modal(`<div class="sheet sm"><form><div class="sheet-h"><div class="grow"><h2>Save to library</h2></div>${xBtn}</div><div class="sheet-b stack"><label class="f col"><span class="lbl">Name</span><input class="fld" name="name" required maxlength="60" autocomplete="off" value="${esc(ws.length == 1 ? ws[0].name : '')}"></label><label class="f col" hidden><span class="lbl">Where</span><select class="fld" name="team"></select></label></div><div class="sheet-f"><span class="status" role="status"></span><button class="primary">Save</button></div></form></div>`);
+  const f = m.el.querySelector('form'), st = m.el.querySelector('.status'); f.name.focus(); f.name.select();
+  await capsReady;
+  CAP.library.teams().then(ts => { if (ts.length) { f.team.innerHTML = '<option value="">Your library</option>' + ts.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join(''); f.team.closest('label').hidden = false; } }).catch(() => {});
+  f.onsubmit = async e => {
+    e.preventDefault(); const go = f.querySelector('.primary'), name = f.name.value.trim(); if (!name) return;
+    const part = E.makePart(S.p, ws, name), json = JSON.stringify(part);
+    if (json.length > E.PART_LIMIT) { st.textContent = 'That is too big for the library. Try fewer widgets or smaller pictures.'; return; }
+    go.disabled = true;
+    try { await CAP.library.add({name, team: f.team.value || null, part: json, w: part.board.w, h: part.board.h}); partList = null; S.library = true; m.close(); setLeft('templates'); toast('Saved to ' + (f.team.value ? f.team.selectedOptions[0].text : 'your library')); }
+    catch (x) { go.disabled = false; st.textContent = x && x.status ? x.message : 'It could not be saved right now.'; }
+  };
+}
 function renderTemplates(body) {
-  head('Templates');
+  tplHead();
+  if (S.library) { renderLibrary(body); return; }
   body.innerHTML = `<div class="scards two">${Object.entries(E.TPL).map(([k, v]) => `<div class="scard" data-k="${k}" tabindex="0" role="button" title="${v.d}"><div class="mini" data-tmini="${k}"></div><div class="meta"><b>${v.n}</b></div></div>`).join('')}</div>`;
   paintThumbs([...body.querySelectorAll('[data-tmini]')].map(m => { const [tmp, scr] = templatePreview(m.dataset.tmini, S.p.board); return [miniCanvas(m), tmp, scr]; }));
   body.querySelectorAll('[data-k]').forEach(c => { const go = () => useTemplate(c.dataset.k); c.addEventListener('click', go); c.addEventListener('keydown', onEnter(go)); });
@@ -941,7 +1059,7 @@ function menu(x, y, items) {
 function widgetMenu(x, y) {
   const ws = selWs(), one = ws.length == 1 ? ws[0] : null, locked = ws.every(w => w.locked), hidden = ws.every(w => w.hidden);
   menu(x, y, [{i: 'dup', n: 'Duplicate', k: '⌘D', run: dup}, {i: 'copy', n: 'Copy', k: '⌘C', run: copy}, {i: 'paste', n: 'Paste', k: '⌘V', off: !S.clip, run: () => paste()}, '-',
-    {i: 'brush', n: 'Copy style', k: '⌥⌘C', off: !one, run: copyStyle}, {i: 'palette', n: 'Paste style', k: '⌥⌘V', off: !S.look, run: pasteStyle}, '-',
+    {i: 'brush', n: 'Copy style', k: '⌥⌘C', off: !one, run: copyStyle}, {i: 'palette', n: 'Paste style', k: '⌥⌘V', off: !S.look, run: pasteStyle}, '-', {i: 'tpl', n: 'Save to library', run: saveToLibrary}, '-',
     {i: 'front', n: 'Bring to front', k: ']', run: () => order(1)}, {i: 'back', n: 'Send to back', k: '[', run: () => order(0)}, '-',
     {i: locked ? 'unlock' : 'lock', n: locked ? 'Unlock' : 'Lock', run: () => mutate(() => ws.forEach(w => { w.locked = !locked; }))}, {i: hidden ? 'eye' : 'eyeoff', n: hidden ? 'Show' : 'Hide', run: () => mutate(() => ws.forEach(w => { w.hidden = !hidden; }))}, '-',
     {i: 'trash', n: 'Delete', k: '⌫', bad: 1, run: del}]);
@@ -1120,10 +1238,10 @@ function addCopy(src, dx, dy) {
   cur().widgets.push(n); return n;
 }
 // Copied tabs bring what is on them. The copies move together, and only what is not on copied tabs ends up selected.
-function addCopies(list, dx, dy) {
+function addCopies(list, dx, dy, keepNames) {
   const b = boxOf(list); dx = clamp(dx, -b.x, Math.max(-b.x, BW() - b.w - b.x)); dy = clamp(dy, -b.y, Math.max(-b.y, BH() - b.h - b.y));
   mutate(() => {
-    const s = cur(), made = list.map(w => addCopy(w, dx, dy)), own = made.filter(w => { const t = E.tabOf(s, w); if (t && made.includes(t.tabs)) return false; E.settle(s, w); return true; });
+    const s = cur(), made = list.map(w => { const n = addCopy(w, dx, dy); if (keepNames && w.name) n.name = E.uniqueWidgetName(s, w.name, n); return n; }), own = made.filter(w => { const t = E.tabOf(s, w); if (t && made.includes(t.tabs)) return false; E.settle(s, w); return true; });
     S.sel = own[0].id; S.more = own.slice(1).map(w => w.id);
   });
 }
@@ -1483,12 +1601,12 @@ function openExport(preset) {
 }
 function openProjectFile(f, st, m) {
   if (!f) return; const r = new FileReader();
-  r.onload = () => { try { const p = migrate(JSON.parse(r.result)); if (!p) throw 0; p.pid = newPid(); const b = S.p.board; push(); S.p = p; S.sel = null; fixSel(); boardChanged(b); if (ENG) { ENG.synced.clear(); syncAll(); } save(); renderAll(); fit(); m && m.close(); toast('Opened ' + (p.name || 'project')); } catch (x) { if (st) st.textContent = 'That file is not an Epixo project.'; } };
+  r.onload = () => { try { const p = migrate(JSON.parse(r.result)); if (!p) throw 0; p.pid = newPid(); cloudSave().then(() => switchTo(p)); m && m.close(); toast('Opened ' + (p.name || 'project')); } catch (x) { if (st) st.textContent = 'That file is not an Epixo project.'; } };
   r.readAsText(f);
 }
 
 function openVerify() {
-  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '77 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '77 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '77 projects', 'Same pixels on 76, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1509,12 +1627,12 @@ async function openProjects() {
     let docs = [];
     if (cloud) { try { const snap = await CAP.db.collection('data/users/' + CAP.uid).orderBy('updated', 'desc').limit(100).get(); docs = snap.docs.map(d => Object.assign({pid: d.id}, d.data())).filter(d => d.kind == 'epixo-project'); } catch (e) { st.textContent = 'Your saved projects could not be read right now.'; } }
     if (!docs.some(d => d.pid == S.p.pid)) docs.unshift({pid: S.p.pid, name: S.p.name, board: S.p.board.brand + ' ' + S.p.board.name, updated: S.p.updated});
-    list.innerHTML = docs.map(d => `<div class="row two${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${esc(d.pid)}" role="button" tabindex="0">${ico(I.screen)}<span class="nm"><b>${esc(d.name)}</b><small>${esc([d.board, when(d.updated)].filter(Boolean).join(' · '))}</small></span>${d.pid != S.p.pid && cloud ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(d.name)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
+    list.innerHTML = docs.map(d => `<div class="row two${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${esc(d.pid)}" role="button" tabindex="0">${ico(I.screen)}<span class="nm"><b>${esc(d.name)}</b><small>${esc([d.team, d.board, when(d.updated)].filter(Boolean).join(' · '))}</small></span>${d.pid != S.p.pid && cloud && d.mine !== false ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(d.name)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
     list.querySelectorAll('[data-pid]').forEach(r => {
       const pid = r.dataset.pid;
       const open = async () => {
         if (pid == S.p.pid) { m.close(); return; }
-        try { const d = await projectRef(pid).get(); const p = migrate(JSON.parse(d.data().json)); if (!p) throw 0; await cloudSave(); const b = S.p.board; S.hist = []; S.fut = []; S.p = p; S.sel = null; fixSel(); boardChanged(b); if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; save(); renderAll(); fit(); m.close(); } catch (x) { st.textContent = 'That project could not be opened.'; }
+        try { await openSaved(pid); m.close(); } catch (x) { st.textContent = 'That project could not be opened.'; }
       };
       r.addEventListener('click', e => { if (e.target.closest('[data-del]')) confirmSheet('Delete this project?', 'This cannot be undone.', 'Delete', async () => { try { await projectRef(pid).delete(); draw(); } catch (x) { st.textContent = 'It could not be deleted right now.'; } }); else open(); });
       r.addEventListener('keydown', e => { if (e.target == r) onEnter(open)(e); });
@@ -1532,7 +1650,7 @@ function openPalette() {
     c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
     c('chip', 'Change board', openBoards, '', 'display size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
     c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'),
-    c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
+    c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
     c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
     ...Object.entries(E.TYPES).map(([k, v]) => ({i: v.i, n: 'Add ' + v.n, run: () => addWidget(k), more: 'widget ' + k})),
@@ -1572,10 +1690,10 @@ function openWelcome(newProject) {
   const wh = m.el.querySelector('.wh'), wb = m.el.querySelector('.wb'), wf = m.el.querySelector('.wf');
   const start = (key, prompt) => {
     m.close();
-    const b0 = S.p.board, p = E.blank(board); p.pid = newPid();
+    const p = E.blank(board); p.pid = newPid();
     if (key) { p.name = E.TPL[key].n; p.cur = E.addTemplate(p, key, board.w, board.h, board.round)[0].id; } else { p.name = 'My first screen'; p.cur = E.mkScreen(p, 'Home').id; }
     if (S.p.screens.some(s => s.widgets.length)) cloudSave();
-    S.hist = []; S.fut = []; S.p = p; S.sel = null; boardChanged(b0); if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; save(); renderAll(); requestAnimationFrame(() => { fit(); flashFrame(); });
+    switchTo(p); requestAnimationFrame(flashFrame);
     if (prompt) { AI.mode = 'new'; renderAskMode(); askIn.value = prompt; askGo.disabled = false; askForm.requestSubmit(); }
     else if (!newProject) setTimeout(() => coach(0), 700);
   };
@@ -1698,7 +1816,7 @@ document.addEventListener('keydown', e => {
   const design = S.mode == 'design', run = fn => { e.preventDefault(); fn(); };
   if (mod) {
     if (e.altKey) { if (design && e.code == 'KeyC') run(copyStyle); else if (design && e.code == 'KeyV') run(pasteStyle); return; }
-    const act = {z: e.shiftKey ? redo : undo, y: redo, '/': toggleCode, '=': () => setZoom(S.zoom * 1.25), '+': () => setZoom(S.zoom * 1.25), '-': () => setZoom(S.zoom / 1.25), s: () => cloudSave().then(() => toast(cloudOk === true && CAP.uid != 'local' ? 'Saved to your account' : 'Saved in this browser'))}[key]
+    const act = {z: e.shiftKey ? redo : undo, y: redo, '/': toggleCode, '=': () => setZoom(S.zoom * 1.25), '+': () => setZoom(S.zoom * 1.25), '-': () => setZoom(S.zoom / 1.25), s: () => cloudSave().then(() => toast(sync.rev && !sync.dirty ? 'Saved to your account' : 'Saved in this browser'))}[key]
       || (design && {d: S.sel && dup, c: S.sel && copy, x: S.sel && (() => { copy(); del(); }), v: S.clip && (() => paste()), a: selectAll}[key]);
     if (act) run(act);
     return;
@@ -1719,29 +1837,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) cloud
 
 window.EpixoApp = {
   E, project: () => S.p, watch: fn => watchers.push(fn), view: () => ({screen: S.p.cur, selected: S.sel}),
-  // A change made by an AI somewhere else. It lands as one undo step, keeps what the maker had open, and does not save back.
-  applyRemote(p, msg) {
-    p = migrate(p); if (!p) return false;
-    const b = S.p.board, keepScreen = S.p.cur, keepSel = S.sel, sameProject = p.pid == S.p.pid;
-    if (sameProject) push(); else { S.hist = []; S.fut = []; }
-    S.p = p;
-    if (sameProject && !msg.switchScreen && p.screens.some(s => s.id == keepScreen)) S.p.cur = keepScreen;
-    S.sel = keepSel; fixSel(); boardChanged(b);
-    if (ENG) { ENG.synced.clear(); syncAll(); } TH = null;
-    try { localStorage.setItem(LKEY, JSON.stringify(S.p)); } catch (e) {}
-    renderAll(); if (!sameProject) requestAnimationFrame(() => fit());
-    if (msg.text) toast(msg.text);
-    return true;
-  }, toast, modal, xBtn, esc, cloudSave, newPid, engineOn: () => engineState == 'on',
+  applyRemote, openSaved, sync: () => sync, synced: (rev, dirty = false) => setSync({rev, dirty}), busy: () => !!drag || !!clash || !!ovl.querySelector('.inline-edit'),
+  toast, modal, xBtn, esc, cloudSave, newPid, save: () => { setSync({...sync, dirty: true}); return cloudSave(); }, engineOn: () => engineState == 'on',
   async png(scr) { for (let i = 0; i < 100 && engineState == 'loading'; i++) await new Promise(r => setTimeout(r, 100)); return engineState == 'on' ? renderPNG(scr) : null; },
   async open(p, msg) {
     await capsReady; p = migrate(p); if (!p) return false;
-    if (CAP.db && CAP.uid && p.pid != S.p.pid) await cloudSave();
-    const b = S.p.board; S.hist = []; S.fut = []; S.p = p; S.sel = null; S.lv = p.lvgl || 9; fixSel(); boardChanged(b);
-    if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; DOC = E.doctor(S.p, measure); save(); renderAll(); requestAnimationFrame(() => fit()); if (msg) toast(msg); return true;
+    if (p.pid != S.p.pid) await cloudSave();
+    switchTo(p); if (msg) toast(msg); return true;
   }
 };
-S.p = load(); S.lv = S.p.lvgl || 9;
+S.p = load(); S.lv = S.p.lvgl || 9; loadSync();
 DOC = E.doctor(S.p, measure);
 try { S.grid = !!localStorage.getItem('epixo.grid'); } catch (e) {}
 $('#gridBtn').classList.toggle('on', S.grid);

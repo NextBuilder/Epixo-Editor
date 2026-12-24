@@ -92,7 +92,8 @@ await step("settings: add a social link from the picker and see it on the profil
 
 await step("publishing: a saved project appears in the community", async () => {
   const core = require("../../apps/editor/core.js"), p = core.defaultProject(), id = "e2eproject1", headers = { origin: BASE };
-  const put = await maker.request.put(`${BASE}/api/projects/${id}`, { data: { ...p, pid: id, name: "Test bench" }, headers });
+  const rev = (await maker.request.get(`${BASE}/api/projects/${id}`)).headers()["x-rev"] ?? "0";
+  const put = await maker.request.put(`${BASE}/api/projects/${id}`, { data: { ...p, pid: id, name: "Test bench" }, headers: { ...headers, "x-rev": rev } });
   expect(put.ok(), `saving answered ${put.status()}`);
   const post = await maker.request.post(`${BASE}/api/projects/${id}/publish`, { headers, multipart: { title: "Test bench", description: "", tags: "test", images: { name: "a.png", mimeType: "image/png", buffer: png(64, 48) } } });
   expect(post.ok(), `publishing answered ${post.status()}`);
@@ -225,10 +226,11 @@ await step("editor: a project with a big picture or font still saves to the acco
     const p = JSON.parse(JSON.stringify(EpixoApp.project()));
     p.pid = EpixoApp.newPid(); p.name = "Heavy"; p.screens[0].widgets[0].text = "x".repeat(200);
     const w = EpixoCore.mkW(p, "label", { x: 0, y: 0, w: 20, h: 20 }); p.screens[0].widgets.push(...Array.from({ length: 300 }, (_, i) => ({ ...w, id: "h" + i, name: "Heavy" + i, text: "y".repeat(900) })));
-    const back = EpixoApp.project();
+    await EpixoApp.cloudSave();
+    const back = EpixoApp.project().pid;
     await EpixoApp.open(p); await EpixoApp.cloudSave();
     const size = JSON.stringify(EpixoApp.project()).length, r = await fetch("/api/projects/" + p.pid), text = await r.text(), got = r.ok ? JSON.parse(text).screens[0].widgets.length : 0;
-    await EpixoApp.open(back);
+    await EpixoApp.openSaved(back);
     return { size, got, want: p.screens[0].widgets.length };
   });
   expect(saved.size > 240000 && saved.got === saved.want, JSON.stringify(saved));
