@@ -38,7 +38,10 @@
 @keyframes m-roll-down { from { opacity: 0; transform: translateY(-60%) } }
 @keyframes m-grow-x { from { transform: scaleX(0) } }
 @keyframes m-check { from { stroke-dashoffset: 24 } to { stroke-dashoffset: 0 } }
-@keyframes m-float-in { from { opacity: 0; transform: translateY(60px) rotateX(18deg) scale(0.92); filter: blur(10px) } }
+
+/* No fade: the first picture must be there at once. */
+@keyframes m-settle { from { transform: translateY(28px) scale(0.98) } }
+.settle { animation: m-settle 1s var(--ease-out) both }
 
 .page-enter {
   animation: m-rise 0.55s var(--ease-ios) backwards;
@@ -135,12 +138,6 @@
 .stagger > * {
   animation: m-rise-blur 0.65s var(--ease-out) both;
   animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 60ms);
-}
-
-.float-in {
-  animation: m-float-in 0.9s var(--ease-out) both;
-  animation-delay: var(--d, 0ms);
-  transform-origin: 50% 100%;
 }
 
 .shimmer {
@@ -242,7 +239,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .html-m [data-reveal] { opacity: 1; transform: none; filter: none; transition: none }
-  .stagger > *, .float-in, .page-enter, .sheet-in, .scrim-in, .grow-x, .menu-in > *, .rise { animation: none }
+  .stagger > *, .settle, .page-enter, .sheet-in, .scrim-in, .grow-x, .menu-in > *, .rise { animation: none }
   .img-fade { opacity: 1; transform: none }
   .shimmer, .shimmer-dark { animation: none }
   .lift:hover, .group:hover .hover-device > * { transform: none }

@@ -105,7 +105,7 @@ export function SiteHeader() {
                   </Link>
                   <div className="divider mx-2.5 my-1" />
                   {[
-                    ["/dashboard", "Your projects", LayoutGrid, 0],
+                    ["/dashboard", "Your projects", LayoutGrid, me?.offers ?? 0],
                     ["/dashboard?tab=teams", "Teams", Users, me?.invites ?? 0],
                     ["/dashboard?tab=requests", "Hire requests", Inbox, me?.inbox ?? 0],
                     ["/saved", "Saved", Bookmark, 0],

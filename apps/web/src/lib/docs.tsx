@@ -152,8 +152,8 @@ void ui_action_fan(lv_event_t * e)
   {
     slug: "teams",
     group: "Start here",
-    title: "Teams and library",
-    summary: "Work on projects together and reuse your best widgets.",
+    title: "Sharing and teams",
+    summary: "Work together, import projects and give them to other people.",
     body: (
       <>
         <h2>Start a team</h2>
@@ -168,6 +168,10 @@ void ui_action_fan(lv_event_t * e)
         <p>Changes appear for everyone within a few seconds. If two people change a project at the same moment, the editor asks which version to keep, so nobody&apos;s work is overwritten.</p>
         <h2>Leaving</h2>
         <p>What you shared stays with the team, and you keep a copy. If a team is deleted, each project goes back to the person who made it.</p>
+        <h2>Import a project</h2>
+        <p>Choose <strong>Import</strong> in <a href="/dashboard">Your projects</a> and pick one or more Epixo project files. In the editor, open Projects and choose <strong>Save a file</strong> to make one. Exports with everything include it as <code>project.epixo.json</code>.</p>
+        <h2>Give a project to someone</h2>
+        <p>Choose <strong>Transfer</strong> in the menu of a project and type the person&apos;s handle. It stays yours until they accept, and you can take it back until then. After that it is theirs and leaves your projects. A published post stays on your profile. Epixo keeps no record of the transfer.</p>
         <h2>The library</h2>
         <p>Select widgets, right-click and choose <strong>Save to library</strong>. Find them under Templates in the editor, in every project and on every board size. In a team you can save to the shared library too.</p>
       </>

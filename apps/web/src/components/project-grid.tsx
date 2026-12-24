@@ -2,14 +2,15 @@
 
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Eye, ExternalLink, MoreHorizontal, Plus, Trash2, Users, X } from "@/components/icons";
+import { Copy, Eye, ExternalLink, MoreHorizontal, Plus, Transfer, Trash2, Users, X } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { openedProject, renderStill } from "@/lib/lvgl";
 import { canEdit, type Role } from "@/lib/roles";
-import { timeAgo } from "@/lib/format";
+import { newProjectId, timeAgo } from "@/lib/format";
+import { TransferSheet } from "./transfer";
 
 type Proj = { name: string; pid?: string; cur?: string; board?: { round?: boolean }; screens: { id: string }[] };
-export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number };
+export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number; to: string | null };
 type TeamRef = { id: string; name: string; role: Role };
 
 // Draws the project's first screen with LVGL once the card scrolls into view.
@@ -52,6 +53,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
   const [menu, setMenu] = useState<string | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [give, setGive] = useState<ProjectRow | null>(null);
   const homes = teams.filter(t => canEdit(t.role));
   const share = async (p: ProjectRow, to: TeamRef | null) => {
     setMenu(null);
@@ -59,6 +61,12 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
     const r = await send(`/api/projects/${p.id}`, "PATCH", { team: to?.id ?? null });
     if (!r.ok) return setErr(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "That did not work. Try again.");
     setList(l => (team && !to ? l.filter(x => x.id !== p.id) : l.map(x => (x.id === p.id ? { ...x, team_id: to?.id ?? null, team: to?.name ?? null } : x))));
+  };
+  const takeBack = async (p: ProjectRow) => {
+    setMenu(null);
+    const r = await send(`/api/projects/${p.id}/transfer`, "DELETE");
+    if (r.ok) setList(l => l.map(x => (x.id === p.id ? { ...x, to: null } : x)));
+    else setErr("That did not work. Try again.");
   };
   useEffect(() => {
     if (!menu) return;
@@ -69,6 +77,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
 
   return (
     <>
+    {give && <TransferSheet project={give} onClose={() => setGive(null)} onSent={to => { setList(l => l.map(x => (x.id === give.id ? { ...x, to } : x))); setGive(null); }} />}
     {err && <p className="mb-5 text-[15px] text-danger" role="alert">{err}</p>}
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
       {!team && <a href="/editor?new=1" className="press stage flex aspect-[4/3] flex-col items-center justify-center gap-3 text-graphite transition-colors hover:text-signal">
@@ -83,7 +92,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
           <div className="mt-3 flex items-start gap-2 px-1">
             <a href={`/editor?open=${p.id}`} className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold tracking-[-0.01em] hover:text-signal">{p.name}</p>
-              <p className="truncate text-[13px] text-mist">{p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
+              <p className="truncate text-[13px] text-mist">{p.to ? `Waiting for @${p.to}` : p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
             </a>
             <div className="relative" onPointerDown={e => e.stopPropagation()}>
               <button className="btn-icon grid place-items-center" onClick={() => { setMenu(m => (m === p.id ? null : p.id)); setAsk(null); }} aria-label={`More for ${p.name}`} aria-expanded={menu === p.id}>
@@ -95,12 +104,12 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
                   {p.post_id && <Link href={`/community/${p.post_id}`} className={item} role="menuitem"><Eye size={16} className="text-graphite" />View in Community</Link>}
                   <button className={item} role="menuitem" onClick={async () => {
                     const proj = (await (await fetch(`/api/projects/${p.id}`)).json()) as Proj;
-                    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
+                    const id = newProjectId();
                     proj.name = `${proj.name} copy`.slice(0, 80);
                     proj.pid = id;
                     const r = await fetch(`/api/projects/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(proj) });
                     if (r.ok && team) location.href = "/dashboard";
-                    else if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, team_id: null, team: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
+                    else if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, team_id: null, team: null, to: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
                     setMenu(null);
                   }}><Copy size={16} className="text-graphite" />{team ? "Copy to your projects" : "Duplicate"}</button>
                   {!team && !p.team_id && homes.length > 0 && (
@@ -113,6 +122,9 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
                     </>
                   )}
                   {p.team_id && (p.mine || team?.role === "owner") ? <button className={item} role="menuitem" onClick={() => share(p, null)}><X size={16} className="text-graphite" />Stop sharing</button> : null}
+                  {!team && p.mine ? (p.to
+                    ? <button className={item} role="menuitem" onClick={() => takeBack(p)}><X size={16} className="text-graphite" />Cancel transfer</button>
+                    : <button className={item} role="menuitem" onClick={() => { setMenu(null); setGive(p); }}><Transfer size={16} className="text-graphite" />Transfer</button>) : null}
                   {p.mine ? <div className="divider mx-2.5 my-1" /> : null}
                   {!p.mine ? null : ask === p.id ? (
                     <button className="flex h-10 w-full items-center gap-3 rounded-xl bg-danger-soft px-2.5 text-[15px] font-medium text-danger" role="menuitem" onClick={async () => {

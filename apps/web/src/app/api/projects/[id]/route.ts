@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { fail, first, guard, json, now, run } from "@/lib/server";
 import { readProject } from "@/lib/project";
-import { canEdit, projectAccess, teamRole } from "@/lib/teams";
+import { LIMITS, canEdit, projectAccess, teamRole } from "@/lib/teams";
 
 type Ctx = { params: Promise<{ id: string }> };
 const validId = (id: string) => /^[a-z0-9]{6,40}$/i.test(id);
@@ -31,7 +31,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   const p = await projectAccess(id, u.id);
   if (!p) {
     const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", u.id);
-    if ((count?.n ?? 0) >= 500) return fail("You have reached 500 saved projects. Delete some to save more.", 403);
+    if ((count?.n ?? 0) >= LIMITS.projects) return fail(`You have reached ${LIMITS.projects} saved projects. Delete some to save more.`, 403);
     await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, saved_by, save_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, u.id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, u.id, key);
     return json({ ok: true, updated_at: t, rev: 1 });
   }

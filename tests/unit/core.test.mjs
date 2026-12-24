@@ -144,6 +144,46 @@ test("no template has colliding text on any board or rotation", () => {
   }
 });
 
+// Where a widget really draws: a label only its text, a slider also its knob.
+function inkOf(w) {
+  if (w.type === "label") {
+    const tw = Math.min(w.w, E.measureText(w.font, w.text)), th = E.LH[w.font];
+    return { x: w.align === "center" ? w.x + (w.w - tw) / 2 : w.align === "right" ? w.x + w.w - tw : w.x, y: w.y + (w.h - th * 0.76) / 2, w: tw, h: th * 0.76 };
+  }
+  if (w.type === "slider") return { x: w.x - 5, y: w.y - 5, w: w.w + 10, h: w.h + 10 };
+  return w;
+}
+const touches = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+
+test("every template fits every board, both ways round", () => {
+  const shapes = new Map();
+  for (const b0 of E.BOARDS) for (const rot of [0, 90]) { const b = E.withRotation(b0, rot); shapes.set(`${b.w}x${b.h}${b.round ? " round" : ""}`, b); }
+  let seen = 0;
+  for (const [size, b] of shapes) for (const t of templates) {
+    const p = project(b, t);
+    const doctor = E.doctor(p, E.measureText).filter(f => ["overflow", "clipped", "offscreen", "overlap", "tablewide", "tabnames", "round", "chartdata"].includes(f.code));
+    assert.deepEqual(doctor.map(f => f.msg), [], `${t} on ${size}`);
+    for (const s of p.screens) {
+      seen++;
+      const at = `${t}, ${s.name} on ${size}`, solid = s.widgets.filter(w => w.type !== "panel" && w.type !== "tabs");
+      for (const w of s.widgets) {
+        for (const k of ["x", "y", "w", "h", "font", "radius", "thick"]) assert.ok(!(k in w) || Number.isFinite(w[k]), `${at}: ${w.name} has no real ${k}`);
+        assert.ok(w.w > 0 && w.h > 0, `${at}: ${w.name} has no size`);
+        if (w.type === "label") assert.ok(E.LH[w.font] <= w.h + 1, `${at}: "${w.text}" is cut off`);
+        if (w.type === "chart") assert.ok(w.h >= 18, `${at}: the chart is ${w.h} px tall`);
+      }
+      solid.forEach((a, i) => solid.slice(i + 1).forEach(c => {
+        if ((a.page ?? c.page) !== (c.page ?? a.page) || a.type === "arc" || c.type === "arc") return;
+        assert.ok(!touches(inkOf(a), inkOf(c)), `${at}: ${a.text || a.name} meets ${c.text || c.name}`);
+      }));
+      let end = 0, gap = 0;
+      for (const w of s.widgets.map(inkOf).sort((x, y) => x.y - y.y)) { gap = Math.max(gap, w.y - end); end = Math.max(end, w.y + w.h); }
+      assert.ok(Math.max(gap, b.h - end) <= Math.max(48, b.h * 0.25), `${at}: ${Math.round(Math.max(gap, b.h - end) / b.h * 100)}% of the screen is one empty band`);
+    }
+  }
+  assert.ok(seen > 600, `only ${seen} screens were checked`);
+});
+
 test("Design Doctor warns when text overlaps", () => {
   const p = E.blank(E.BOARDS[0]);
   const s = E.mkScreen(p, "Main");

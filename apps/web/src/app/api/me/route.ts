@@ -9,9 +9,10 @@ export async function GET() {
   const user = await currentUser();
   const e = await env();
   if (!user) return json({ user: null, ai: { enabled: false } });
-  const [inbox, invites, unread] = await Promise.all([
+  const [inbox, invites, offers, unread] = await Promise.all([
     first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null),
     first<{ n: number }>("SELECT COUNT(*) AS n FROM team_members WHERE user_id = ? AND joined_at IS NULL", user.id).catch(() => null),
+    first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE to_user = ?", user.id).catch(() => null),
     unseen(user.id),
   ]);
   return json({
@@ -22,6 +23,7 @@ export async function GET() {
     },
     inbox: inbox?.n ?? 0,
     invites: invites?.n ?? 0,
+    offers: offers?.n ?? 0,
     unread,
     ai: { enabled: !!e.ANTHROPIC_API_KEY, credits: user.ai_credits },
   });

@@ -18,5 +18,7 @@ export const SOCIAL = {
   hackster: "https://hackster.io/NEXTBUILDER",
 };
 
+export const newProjectId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
+
 // 940, 1.2K, 3.4M.
 export const shortCount = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);

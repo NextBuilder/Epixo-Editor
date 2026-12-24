@@ -348,6 +348,9 @@ function withRotation(b, rot) {
   return r;
 }
 
+/* ---------------- templates ----------------
+   A template lays itself out for the screen it lands on. u is one percent of the short side, and text never goes below
+   12 px, so every piece is measured first and placed second. */
 function box(W, H, round) {
   const u = Math.min(W, H) / 100;
   if (round) { const m = Math.min(W, H) * .16; return {x: m, y: m, w: W - 2 * m, h: H - 2 * m, u}; }
@@ -356,149 +359,350 @@ function box(W, H, round) {
 }
 function cells(x, y, w, h, cols, rows, gap) {
   const cw = (w - gap * (cols - 1)) / cols, ch = (h - gap * (rows - 1)) / rows, o = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) o.push({x: R(x + c * (cw + gap)), y: R(y + r * (ch + gap)), w: R(cw), h: R(ch)});
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) o.push({x: R(x + c * (cw + gap)), y: R(y + r * (ch + gap)), w: Math.floor(cw), h: Math.floor(ch)});
   return o;
 }
-function header(A, b, title, sub, opts) {
-  opts = opts || {};
-  const u = b.u, land = opts.land, th = R(u * (land ? 9 : 10));
-  let x = b.x;
-  if (opts.back) { const s = R(u * 9.5); A.push(['icon', {x: b.x, y: b.y + R((th - s) / 2), w: s, h: s, icon: 'left', fg: C.acc, onTap: opts.back}]); x = b.x + s + R(u * 2); }
-  A.push(['label', {x, y: b.y, w: R(b.x + b.w - x - u * (opts.icon ? 12 : 0)), h: th, text: title, font: F(u * (land ? 7 : 8)), fg: C.ink}]);
-  if (sub) A.push(['label', {x, y: b.y + th, w: R(b.x + b.w - x - u * (opts.icon ? 12 : 0)), h: R(u * 6), text: sub, font: F(u * (land ? 3.8 : 4.6)), fg: C.ink2}]);
-  return b.y + th + R(u * (sub ? 9 : 4));
+// The first wording that fits the width at close to the wanted size. The last one may shrink down to 12 px.
+function fitText(w, want, ...options) {
+  const wide = (f, t) => Math.ceil(measureText(f, t) * 1.04), top = FONTS.indexOf(F(want));
+  for (const t of options) {
+    const low = t == options[options.length - 1] ? 12 : Math.max(12, want * .78);
+    let i = top;
+    while (i > 0 && FONTS[i - 1] >= low && wide(FONTS[i], t) > w) i--;
+    if (wide(FONTS[i], t) <= w || low == 12 && t == options[options.length - 1]) return {text: t, font: FONTS[i], w: Math.min(R(w), wide(FONTS[i], t)), h: LH[FONTS[i]]};
+  }
 }
-function settingsRows(A, b, top, items, land) {
-  const u = b.u, gap = R(u * 2), avail = b.y + b.h - top;
-  const n = clamp(Math.floor((avail + gap) / (u * (land ? 12 : 15) + gap)), 2, items.length);
-  const rh = R((avail - gap * (n - 1)) / n);
-  items.slice(0, n).forEach((it, i) => {
-    const y = top + i * (rh + gap), p = R(u * 3);
-    A.push(['panel', {x: b.x, y, w: R(b.w), h: rh, radius: R(Math.min(rh / 2.6, u * 5)), shadow: false}]);
-    const isz = R(rh * .5);
-    A.push(['icon', {x: b.x + p, y: y + R((rh - isz) / 2), w: isz, h: isz, icon: it[1], fg: it[3] || C.acc}]);
-    A.push(['label', {x: b.x + p + isz + R(u * 2.5), y, w: R(b.w * .55), h: rh, text: it[0], font: F(Math.min(rh * .36, u * (land ? 4.4 : 5))), fg: C.ink}]);
-    const sh = R(Math.min(rh * .55, u * (land ? 7 : 8))), sw = R(sh * 1.75);
-    A.push(['switch', {x: R(b.x + b.w - p - sw), y: y + R((rh - sh) / 2), w: sw, h: sh, checked: it[2]}]);
-  });
+function put(A, t, x, y, w, fg, align) { A.push(['label', {x, y, w, h: t.h, text: t.text, font: t.font, fg, align: align || 'left'}]); }
+// Tops for pieces stacked in a column: the room left over goes between them, up to a limit, and the rest around them.
+function column(y, h, heights, most) {
+  const n = heights.length, sum = heights.reduce((a, b) => a + b, 0), gap = clamp((h - sum) / (n + 1), 0, most);
+  let at = y + (h - sum - gap * (n - 1)) / 2;
+  return heights.map(v => { const top = R(at); at += v + gap; return top; });
 }
+// The split into cards that shows the most of them at a comfortable shape.
+function split(w, h, gap, most, lowW, lowH) {
+  let best = [1, 1], top = -9;
+  for (let c = 1; c <= most; c++) for (let r = 1; r * c <= most; r++) {
+    const cw = (w - gap * (c - 1)) / c, ch = (h - gap * (r - 1)) / r, score = c * r - 1.2 * Math.abs(Math.log(cw / ch / 1.3));
+    if (cw >= lowW && ch >= lowH && score > top) { top = score; best = [c, r]; }
+  }
+  return best;
+}
+const edge = (c, u) => R(clamp(Math.min(u * 3.6, c.h * .16), 6, 40));
+const curve = (c, u) => R(Math.min(u * 5, c.h * .3));
+function header(A, b, title, sub, o) {
+  o = o || {};
+  const u = b.u, z = R(Math.max(u * 9.5, 18)), end = b.x + b.w - (o.icon ? z + u * 3 : 0), x = b.x + (o.back ? z + u * 2 : 0);
+  const t = fitText(end - x, u * (b.w > b.h ? 7 : 7.6), ...[].concat(title)), th = Math.max(t.h, o.icon || o.back ? z : 0);
+  if (o.back) A.push(['icon', {x: b.x, y: b.y + (th - z) / 2, w: z, h: z, icon: 'left', fg: C.acc, onTap: o.back}]);
+  if (o.icon) A.push(['icon', {x: b.x + b.w - z, y: b.y + (th - z) / 2, w: z, h: z, icon: o.icon, fg: C.ink2, onTap: o.tap}]);
+  put(A, t, x, R(b.y + (th - t.h) / 2), end - x, C.ink);
+  if (!sub || b.h < 190) return b.y + th + Math.max(5, u * 3.4);
+  const s = fitText(end - x, u * 4.2, ...[].concat(sub));
+  put(A, s, x, b.y + th, end - x, C.ink2);
+  return b.y + th + s.h + Math.max(6, u * 4);
+}
+// Where the parts of a row go: a name at the left, and a switch or a reading at the right.
+function rowParts(c, u, it, icon) {
+  const p = edge({h: c.h * 1.4}, u) + 1, gap = Math.max(5, R(u * 2.4)), size = Math.min(u * 4.8, c.h * .4), names = [].concat(it.name), o = {x: c.x + p, end: c.x + c.w - p};
+  const least = Math.min(...names.map(n => fitText(999, 12, n).w));
+  if (icon && it.icon) { o.icon = R(clamp(c.h * .5, 14, u * 10)); o.at = o.x; o.x += o.icon + gap; }
+  if (it.on != null) { o.sh = R(clamp(c.h * .5, 14, c.w < 120 ? 14 : Math.max(18, u * 7.5))); o.sw = R(o.sh * 1.75); o.end -= o.sw; o.swx = o.end; o.end -= gap; }
+  if (it.value) {
+    const fits = v => o.end - v.w - gap - o.x >= least, all = [].concat(it.value).map(t => fitText(o.end - o.x, size, t));
+    o.value = all.find(fits) || all[all.length - 1]; o.end -= o.value.w; o.vx = o.end; o.end -= gap;
+  }
+  o.name = fitText(o.end - o.x, size, ...names);
+  o.sub = it.sub && fitText(999, o.name.font * .82, it.sub);
+  o.fits = o.end - o.x >= least;
+  o.two = !!o.sub && o.sub.w <= o.end - o.x && c.h >= o.name.h + o.sub.h + 14;
+  return o;
+}
+function row(A, c, u, it, icon = true, two = false) {
+  const o = rowParts(c, u, it, icon), y = R(c.y + (c.h - o.name.h - (two ? o.sub.h : 0)) / 2);
+  A.push(['panel', {...c, radius: curve(c, u), shadow: false, onTap: it.tap || null}]);
+  if (o.icon) A.push(['icon', {x: o.at, y: c.y + (c.h - o.icon) / 2, w: o.icon, h: o.icon, icon: it.icon, fg: it.color || C.acc}]);
+  if (o.sw) A.push(['switch', {x: o.swx, y: c.y + (c.h - o.sh) / 2, w: o.sw, h: o.sh, checked: it.on, ...(it.action && {action: it.action})}]);
+  if (o.value) put(A, o.value, o.vx, R(c.y + (c.h - o.value.h) / 2), o.value.w, it.fg || C.ink, 'right');
+  put(A, o.name, o.x, y, o.end - o.x, it.value ? C.ink2 : C.ink);
+  if (two) put(A, o.sub, o.x, y + o.name.h, o.end - o.x, C.ink2);
+}
+// As many rows as fit, sharing the height. They all show their icon and second line, or none of them do.
+function list(A, x, y, w, h, u, items, cols, low, high) {
+  cols = cols || 1;
+  const gap = Math.max(4, u * 2), least = Math.max(26, u * (low || 11)), n = clamp(Math.floor((h + gap) / (least + gap)), 1, Math.ceil(items.length / cols)), rh = Math.min((h - gap * (n - 1)) / n, u * (high || 56));
+  const cs = cells(x, y, w, rh * n + gap * (n - 1), cols, n, gap).slice(0, items.length), icon = cs.every((c, i) => rowParts(c, u, items[i], true).fits), two = cs.every((c, i) => rowParts(c, u, items[i], icon).two);
+  cs.forEach((c, i) => row(A, c, u, items[i], icon, two));
+  return rh * n + gap * (n - 1);
+}
+function dial(A, x, y, z, o) { A.push(['arc', {x, y, w: z, h: z, thick: Math.max(4, z * .08), font: F(z * .25), showValue: z >= 40, ...o}]); }
+// A reading as a card: dial above its name, or beside it when the card is wide.
+function gauge(A, c, u, names, sub, o) {
+  const p = edge(c, u), wide = c.w > c.h * 1.35;
+  A.push(['panel', {...c, radius: curve(c, u)}]);
+  if (wide) {
+    const z = R(Math.min(c.h - p * 2, Math.max(28, c.w - p * 3 - Math.max(58, c.w * .4)))), room = c.w - z - p * 3, t = fitText(room, u * 4.8, ...names), s = sub && fitText(room, u * 4, ...sub), two = s && c.h >= t.h + s.h + p * 2, y = R(c.y + (c.h - t.h - (two ? s.h : 0)) / 2);
+    dial(A, c.x + c.w - p - z, R(c.y + (c.h - z) / 2), z, o);
+    put(A, t, c.x + p, y, room, C.ink);
+    if (two) put(A, s, c.x + p, y + t.h, room, C.ink2);
+  } else {
+    const t = fitText(c.w - p * 2, u * 4.4, ...names), z = R(Math.min(c.w - p * 2, c.h - p * 2 - t.h)), y = R(c.y + (c.h - z - t.h) / 2);
+    dial(A, R(c.x + (c.w - z) / 2), y, z, o);
+    put(A, t, c.x + p, y + z, c.w - p * 2, C.ink2, 'center');
+  }
+}
+function slider(A, x, y, w, u, value, accent) { const h = Math.max(4, R(u * 1.8)); A.push(['slider', {x: x + h / 2 + 5, y: y + 5, w: w - h - 10, h, value, accent}]); return h + 10; }
+const long = (W, H) => W > H * 2;
+const wideOf = (W, H) => W > H * 1.25;
+const twoUp = (W, H) => W >= 300 && (long(W, H) || W > H * 1.25 && H < 200);
+
+const SETTINGS = [
+  {name: 'Wi-Fi', sub: 'Home 5G', icon: 'wifi', on: true},
+  {name: 'Bluetooth', sub: 'Connected', icon: 'bluetooth', on: true, color: '#2F6BFF'},
+  {name: ['Notifications', 'Alerts'], sub: 'Muted', icon: 'bell', on: false, color: C.red},
+  {name: ['Auto brightness', 'Brightness', 'Display'], sub: 'Follows the room', icon: 'eye', on: true, color: C.orange},
+  {name: 'Sounds', sub: 'Off', icon: 'volume', on: false, color: C.pink},
+  {name: 'Location', sub: 'On', icon: 'gps', on: true, color: C.green}
+];
+
+const HOME = [
+  (A, c, u) => {
+    const o = {value: 22, min: 16, max: 30, accent: C.orange};
+    if (c.h < 44) return row(A, c, u, {name: 'Climate', value: '22 C'});
+    gauge(A, c, u, ['Climate'], ['Heating'], o);
+  },
+  (A, c, u) => {
+    if (c.h < 44) return row(A, c, u, {name: 'Lights', on: true, tap: '@Lights'});
+    const p = edge(c, u), sh = R(clamp(u * 7, 16, c.h * .4)), sw = R(sh * 1.75), z = R(Math.max(16, u * 9)), wide = c.w > c.h * 1.35, room = c.w - p * 2 - (wide ? sw + p : 0);
+    const t = fitText(room, u * 4.8, 'Lights'), s = fitText(room, u * 4, '4 of 6 on', '4 on'), tall = c.h >= p * 2 + z + t.h + s.h + 4;
+    A.push(['panel', {...c, radius: curve(c, u), onTap: '@Lights'}]);
+    A.push(['switch', {x: c.x + c.w - p - sw, y: tall ? c.y + p : R(c.y + (c.h - sh) / 2), w: sw, h: sh, checked: true}]);
+    if (tall && c.w >= z + sw + p * 2 + 4) A.push(['icon', {x: c.x + p, y: c.y + p, w: z, h: z, icon: 'charge', fg: C.orange}]);
+    const y = tall ? c.y + c.h - p - t.h - s.h : R(c.y + (c.h - t.h - s.h) / 2);
+    put(A, t, c.x + p, y, room, C.ink); put(A, s, c.x + p, y + t.h, room, C.ink2);
+  },
+  (A, c, u) => {
+    if (c.h < 44) return row(A, c, u, {name: 'Energy', value: ['12.4 kWh', '12 kWh', '12.4']});
+    const p = edge(c, u), wide = c.w > c.h * 1.35, room = wide ? R((c.w - p * 3) * .5) : c.w - p * 2, t = fitText(room, u * 4, 'Energy today', 'Energy'), v = fitText(room, u * 6.5, '12.4 kWh', '12 kWh');
+    const plot = {bg: C.card, radius: 0, accent: C.green, data: '4,6,5,9,7,11,10,13'};
+    A.push(['panel', {...c, radius: curve(c, u)}]);
+    const y = wide ? R(c.y + (c.h - t.h - v.h) / 2) : c.y + p, top = y + t.h + v.h + p;
+    put(A, t, c.x + p, y, room, C.ink2); put(A, v, c.x + p, y + t.h, room, C.ink);
+    A.push(['chart', wide ? {x: c.x + p * 2 + room, y: c.y + p, w: c.w - room - p * 3, h: c.h - p * 2, ...plot} : {x: c.x + p, y: top, w: room, h: c.y + c.h - p - top, ...plot}]);
+  },
+  (A, c, u) => {
+    if (c.h < 44) return row(A, c, u, {name: ['Lo-fi Beats', 'Music'], value: 'Play', fg: C.acc});
+    const p = edge(c, u), wide = c.w > c.h * 1.35, k = R(clamp(u * 8.5, 16, (c.w - p * 2) / 3.8)), side = wide && c.h < p * 2 + LH[F(u * 4)] + LH[F(u * 5)] + k + 8, one = side && c.w < u * 60 + 60, names = one ? ['play'] : ['prev', 'play', 'next'], g = R(k * .4), kw = names.length * (k + g) - g;
+    const room = side ? c.w - kw - p * 3 : c.w - p * 2, t = fitText(room, u * 4, 'Now playing', 'Playing', 'Now'), v = fitText(room, u * 5, 'Lo-fi Beats', 'Lo-fi');
+    A.push(['panel', {...c, radius: curve(c, u)}]);
+    const y = side ? R(c.y + (c.h - t.h - v.h) / 2) : c.y + p;
+    put(A, t, c.x + p, y, room, C.ink2); put(A, v, c.x + p, y + t.h, room, C.ink);
+    const x = side ? c.x + c.w - p - kw : R(c.x + (c.w - kw) / 2), ky = side ? R(c.y + (c.h - k) / 2) : R(Math.max(y + t.h + v.h + 2, c.y + c.h - p - k - Math.max(0, c.h * .5 - t.h - v.h - k) * .3));
+    names.forEach((n, i) => A.push(['icon', {x: x + i * (k + g), y: ky, w: k, h: k, icon: n, fg: n == 'play' ? C.acc : C.ink}]));
+  }
+];
 
 const TPL = {
-  home:{n:'Smart Home',d:'Dashboard, lights and settings with live navigation',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25;
-    const A=[];const top=header(A,b,'Good evening','5 devices on',{land,icon:1});const isz=R(u*10);A.push(['icon',{x:R(b.x+b.w-isz),y:b.y,w:isz,h:isz,icon:'settings',fg:C.ink2,onTap:'@Settings'}]);
-    const cols=land?3:2,rows=land||rd?1:2,cs=cells(b.x,top,b.w,b.y+b.h-top,cols,rows,R(u*3)).slice(0,rd?2:6),p=R(u*3.2);
-    let c=cs[0];A.push(['panel',{...c,radius:R(u*5)}]);A.push(['label',{x:c.x+p,y:c.y+p,w:c.w-2*p,h:R(u*6),text:'Climate',font:F(u*4),fg:C.ink2}]);
-    let s=R(Math.min(c.w-2*p,c.h-p*2-u*8)*.9);A.push(['arc',{x:R(c.x+(c.w-s)/2),y:R(c.y+p+u*7+(c.h-p*2-u*7-s)/2),w:s,h:s,value:22,min:16,max:30,accent:C.orange,thick:R(s*.09),font:F(s*.24)}]);
-    c=cs[1];A.push(['panel',{...c,radius:R(u*5),onTap:'@Lights'}]);const ic=R(u*(land?9:10));A.push(['icon',{x:c.x+p,y:c.y+p,w:ic,h:ic,icon:'charge',fg:C.orange}]);
-    const sh=R(u*(land?6.5:7)),sw=R(sh*1.75);A.push(['switch',{x:c.x+c.w-p-sw,y:c.y+p,w:sw,h:sh,checked:true}]);
-    A.push(['label',{x:c.x+p,y:R(c.y+c.h-p-u*13),w:c.w-2*p,h:R(u*7),text:'Lights',font:F(u*5),fg:C.ink}]);A.push(['label',{x:c.x+p,y:R(c.y+c.h-p-u*6),w:c.w-2*p,h:R(u*6),text:'4 of 6 on',font:F(u*3.8),fg:C.ink2}]);
-    c=cs[2];if(c){A.push(['panel',{...c,radius:R(u*5)}]);A.push(['label',{x:c.x+p,y:c.y+p,w:c.w-2*p,h:R(u*6),text:'Energy today',font:F(u*4),fg:C.ink2}]);
-    A.push(['label',{x:c.x+p,y:R(c.y+p+u*6),w:c.w-2*p,h:R(u*9),text:'12.4 kWh',font:F(u*6.5),fg:C.ink}]);
-    const chy=R(c.y+p+u*17);A.push(['chart',{x:c.x+p,y:chy,w:c.w-2*p,h:Math.max(20,R(c.y+c.h-p-chy)),bg:C.card,radius:0,accent:C.green,data:'4,6,5,9,7,11,10,13'}]);}
-    if(cs[3]){c=cs[3];A.push(['panel',{...c,radius:R(u*5)}]);A.push(['label',{x:c.x+p,y:c.y+p,w:c.w-2*p,h:R(u*6),text:'Now playing',font:F(u*4),fg:C.ink2}]);
-      A.push(['label',{x:c.x+p,y:R(c.y+p+u*6),w:c.w-2*p,h:R(u*8),text:'Lo-fi Beats',font:F(u*5),fg:C.ink}]);const k=R(u*9),gy=R(c.y+c.h-p-k),gx=R(c.x+(c.w-k*3-u*6)/2);
-      ['prev','play','next'].forEach((n,i)=>A.push(['icon',{x:R(gx+i*(k+u*3)),y:gy,w:k,h:k,icon:n,fg:n=='play'?C.acc:C.ink}]))}
-    const L=[];const t2=header(L,b,'Lights','Tap a room to switch it',{land,back:'@Home'});const rs=cells(b.x,t2,b.w,b.y+b.h-t2-u*16,land?2:1,land?2:3,R(u*2.5));
-    ['Living room','Bedroom','Kitchen','Office'].slice(0,rs.length).forEach((n,i)=>{const c=rs[i];L.push(['panel',{...c,radius:R(Math.min(c.h/2.8,u*5))}]);L.push(['label',{x:c.x+p,y:c.y,w:R(c.w*.6),h:c.h,text:n,font:F(Math.min(c.h*.32,u*4.8)),fg:C.ink}]);
-      const sh2=R(Math.min(c.h*.5,u*7.5)),sw2=R(sh2*1.75);L.push(['switch',{x:c.x+c.w-p-sw2,y:R(c.y+(c.h-sh2)/2),w:sw2,h:sh2,checked:i!=1}])});
-    L.push(['label',{x:b.x,y:R(b.y+b.h-u*12),w:R(b.w*.5),h:R(u*6),text:'Brightness',font:F(u*4),fg:C.ink2}]);L.push(['slider',{x:R(b.x+u*2),y:R(b.y+b.h-u*4),w:R(b.w-u*4),h:R(u*2.4),value:72,accent:C.orange}]);
-    const S=[];const t3=header(S,b,'Settings',null,{land,back:'@Home'});settingsRows(S,b,t3,[['Wi-Fi','wifi',true],['Bluetooth','bluetooth',true,'#2F6BFF'],['Notifications','bell',false,C.red],['Auto brightness','eye',true,C.orange],['Sounds','volume',false,C.pink]],land);
-    return[{name:'Home',w:A},{name:'Lights',w:L},{name:'Settings',w:S}]}},
-  thermostat:{n:'Thermostat',d:'Big arc dial with plus and minus',build(W,H,rd){const b=box(W,H,rd),u=b.u,A=[];
-    const lh=R(u*7);A.push(['label',{x:b.x,y:b.y,w:R(b.w),h:lh,text:'Living room',font:F(u*5),fg:C.ink2,align:'center'}]);
-    const k=R(u*13);const s=R(Math.min(b.w,b.h-lh-k*.6)*.94);const ax=R(b.x+(b.w-s)/2),ay=R(b.y+lh+u*1);
-    A.push(['arc',{x:ax,y:ay,w:s,h:s,value:22,min:16,max:30,accent:C.orange,thick:R(s*.07),font:F(s*.26)}]);
-    A.push(['label',{x:ax,y:R(ay+s*.64),w:s,h:R(u*6),text:'Heating',font:F(u*4),fg:'#C2410C',align:'center'}]);
-    const by=R(ay+s-k*.55);A.push(['button',{x:R(ax+s*.12-k/2),y:by,w:k,h:k,radius:R(k/2),text:'-',bg:C.card,fg:C.ink,font:F(k*.5)}]);
-    A.push(['button',{x:R(ax+s*.88-k/2),y:by,w:k,h:k,radius:R(k/2),text:'+',bg:C.card,fg:C.ink,font:F(k*.5)}]);
-    return[{name:'Thermostat',w:A}]}},
-  weather:{n:'Weather',d:'Today, sun and a 4-day forecast',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[];
-    A.push(['label',{x:b.x,y:b.y,w:R(b.w*.6),h:R(u*7),text:'Today',font:F(u*4.6),fg:C.ink2}]);
-    const sun=R(u*(land?22:24));A.push(['panel',{x:R(b.x+b.w-sun),y:b.y,w:sun,h:sun,radius:R(sun/2),bg:C.orange,shadow:false}]);
-    A.push(['label',{x:b.x,y:R(b.y+u*7),w:R(b.w*.6),h:R(u*16),text:'28 C',font:F(u*14),fg:C.ink}]);
-    A.push(['label',{x:b.x,y:R(b.y+u*23),w:R(b.w*.7),h:R(u*6),text:'Partly sunny - feels like 31',font:F(u*3.8),fg:C.ink2}]);
-    const top=R(b.y+u*33),fh=R(Math.min(u*30,b.y+b.h-top-u*12));const fc=cells(b.x,top,b.w,fh,4,1,R(u*2));
-    [['Fri','29 / 21'],['Sat','30 / 22'],['Sun','27 / 20'],['Mon','26 / 19']].forEach((d,i)=>{const c=fc[i];A.push(['panel',{...c,radius:R(u*4)}]);A.push(['label',{x:c.x,y:R(c.y+c.h*.18),w:c.w,h:R(c.h*.3),text:d[0],font:F(Math.min(u*4,c.w*.18)),fg:C.ink2,align:'center'}]);A.push(['label',{x:c.x,y:R(c.y+c.h*.5),w:c.w,h:R(c.h*.32),text:d[1],font:F(Math.min(u*4,c.w*.15)),fg:C.ink,align:'center'}])});
-    const hy=R(top+fh+u*4);A.push(['label',{x:b.x,y:hy,w:R(b.w*.5),h:R(u*5),text:'Humidity 62%',font:F(u*3.8),fg:C.ink2}]);A.push(['bar',{x:b.x,y:R(hy+u*6.5),w:R(b.w),h:R(u*2.4),value:62,accent:'#32ADE6',radius:R(u*1.2)}]);
-    return[{name:'Weather',w:A}]}},
-  music:{n:'Music Player',d:'Artwork, progress and transport controls',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.2,A=[];
-    let ax,ay,s,tx,ty,tw;if(land){s=R(Math.min(b.h,b.w*.42));ax=b.x;ay=R(b.y+(b.h-s)/2);tx=R(ax+s+u*6);tw=R(b.x+b.w-tx);ty=R(b.y+b.h*.12)}else{s=R(Math.min(b.w*.8,b.h*.42));ax=R(b.x+(b.w-s)/2);ay=b.y;tx=b.x;tw=R(b.w);ty=R(ay+s+u*5)}
-    A.push(['panel',{x:ax,y:ay,w:s,h:s,radius:R(s*.12),bg:C.pink}]);const ik=R(s*.34);A.push(['icon',{x:R(ax+(s-ik)/2),y:R(ay+(s-ik)/2),w:ik,h:ik,icon:'audio',fg:'#FFFFFF'}]);
-    A.push(['label',{x:tx,y:ty,w:tw,h:R(u*9),text:'Midnight Drive',font:F(u*6.5),fg:C.ink,align:land?'left':'center'}]);
-    A.push(['label',{x:tx,y:R(ty+u*9),w:tw,h:R(u*6),text:'Next Builder',font:F(u*4.2),fg:C.ink2,align:land?'left':'center'}]);
-    const sy=R(ty+u*20);A.push(['slider',{x:R(tx+u),y:sy,w:R(tw-u*2),h:R(u*1.8),value:35,accent:C.ink}]);
-    A.push(['label',{x:tx,y:R(sy+u*3),w:R(tw/2),h:R(u*5),text:'1:12',font:F(u*3.4),fg:C.ink2}]);A.push(['label',{x:R(tx+tw/2),y:R(sy+u*3),w:R(tw/2),h:R(u*5),text:'3:45',font:F(u*3.4),fg:C.ink2,align:'right'}]);
-    const k=R(u*(land?11:13)),cy=R(sy+u*11),cx=R(tx+tw/2);A.push(['icon',{x:R(cx-k*2.2),y:R(cy+k*.18),w:R(k*.64),h:R(k*.64),icon:'prev',fg:C.ink}]);
-    A.push(['panel',{x:R(cx-k/2),y:cy,w:k,h:k,radius:R(k/2),bg:C.ink,shadow:false}]);A.push(['icon',{x:R(cx-k*.22),y:R(cy+k*.28),w:R(k*.44),h:R(k*.44),icon:'pause',fg:'#FFFFFF'}]);
-    A.push(['icon',{x:R(cx+k*1.56),y:R(cy+k*.18),w:R(k*.64),h:R(k*.64),icon:'next',fg:C.ink}]);
-    return[{name:'Player',w:A}]}},
-  fitness:{n:'Activity Rings',d:'Three concentric rings with goals',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[];
-    const s=R(rd?b.w*.56:land?Math.min(b.h,b.w*.5):Math.min(b.w,b.h*.56,b.h-u*5-LH[12]*7.2)),ox=land?b.x:R(b.x+(b.w-s)/2),oy=land?R(b.y+(b.h-s)/2):b.y,t=R(s*.1);
-    [['#FA114F',1,72,'#3D0A18'],['#92E82A',.74,54,'#22340B'],['#1EEAEF',.48,88,'#0A3637']].forEach(([c,f,v,tr])=>{const z=R(s*f);A.push(['arc',{x:R(ox+(s-z)/2),y:R(oy+(s-z)/2),w:z,h:z,value:v,accent:c,bg:tr,thick:t,showValue:false}])});
-    const lx=land?R(ox+s+u*7):b.x,ly=land?R(b.y+b.h*.14):R(oy+s+u*5),lw=land?R(b.x+b.w-lx):R(b.w);
-    if(rd){[['430 / 600 CAL','#FA114F'],['16 / 30 MIN','#5CC51C'],['7 / 8 HRS','#0FB5BA']].forEach((r,i)=>A.push(['label',{x:b.x,y:R(oy+s+u*4+i*u*7),w:R(b.w),h:R(u*6.5),text:r[0],font:F(u*5),fg:r[1],align:'center'}]));return[{name:'Activity',bg:'#000000',w:A}]}
-    // Upright screens share the space under the rings between the three goals, so tall narrow boards do not crowd them.
-    const room=b.y+b.h-ly,tf=land?F(u*4):F(Math.min(room*.09,u*4.5)),vf=land?F(u*6):F(Math.min(room*.13,u*6.5)),th=land?R(u*5):LH[tf],vh=land?R(u*8):LH[vf];
-    const step=land?u*16:Math.max(th+vh,Math.min(room/3,(th+vh)*1.5)),y0=land?ly:R(ly+(room-step*3+step-th-vh)/2);
-    [['Move','430 / 600 CAL','#FA114F'],['Exercise','16 / 30 MIN','#5CC51C'],['Stand','7 / 8 HRS','#0FB5BA']].forEach((r,i)=>{const yy=R(y0+i*step);A.push(['label',{x:lx,y:yy,w:lw,h:th,text:r[0],font:tf,fg:'#8D93A1',align:land?'left':'center'}]);A.push(['label',{x:lx,y:yy+th,w:lw,h:vh,text:r[1],font:vf,fg:r[2],align:land?'left':'center'}])});
-    return[{name:'Activity',bg:'#000000',w:A}]}},
-  energy:{n:'Energy Monitor',d:'Stat cards, live chart and battery',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[];const top=header(A,b,'Energy','Live from your inverter',{land});
-    const p=R(u*3),cw=(b.w-2*R(u*2.5))/3,cf=F(Math.min(u*3.8,cw*.14)),vf=F(Math.min(u*6,cw*.2)),ch=Math.max(R(u*5),LH[cf]),vh=Math.max(R(u*8),LH[vf]);
-    const sh=Math.max(R(u*(land?20:18)),2*p+ch+vh+2),sc=cells(b.x,top,b.w,sh,3,1,R(u*2.5));
-    [['Solar','3.2 kW','#B45309'],['Usage','1.8 kW',C.acc],['Battery','76%','#15803D']].forEach((d,i)=>{const c=sc[i];A.push(['panel',{...c,radius:R(u*4.5)}]);A.push(['label',{x:c.x+p,y:c.y+p,w:c.w-2*p,h:ch,text:d[0],font:cf,fg:C.ink2}]);A.push(['label',{x:c.x+p,y:R(c.y+c.h-p-vh),w:c.w-2*p,h:vh,text:d[1],font:vf,fg:d[2]}])});
-    const cy=R(top+sh+u*3),chh=R(b.y+b.h-cy);A.push(['panel',{x:b.x,y:cy,w:R(b.w),h:chh,radius:R(u*4.5)}]);A.push(['label',{x:b.x+p,y:cy+p,w:R(b.w*.6),h:R(u*5),text:'Last 12 hours',font:F(u*3.8),fg:C.ink2}]);
-    A.push(['chart',{x:b.x+p,y:R(cy+p+u*7),w:R(b.w-2*p),h:Math.max(24,R(chh-p*2-u*7)),radius:0,accent:C.orange,data:'1,2,4,7,9,10,11,10,8,6,3,2'}]);
-    return[{name:'Energy',w:A}]}},
-  settings:{n:'Settings List',d:'iOS-style rows with icons and switches',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[];const top=header(A,b,'Settings',null,{land});
-    settingsRows(A,b,top,[['Wi-Fi','wifi',true],['Bluetooth','bluetooth',true,'#2F6BFF'],['Notifications','bell',false,C.red],['Auto brightness','eye',true,C.orange],['Sounds','volume',false,C.pink],['Location','gps',true,C.green]],land);
-    return[{name:'Settings',w:A}]}},
-  wifi:{n:'Wi-Fi Setup',d:'Pick a network, type the password, join',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[];
-    const nets='Home 5G\nOffice\nGuest\nWorkshop',ink={bg:C.card,fg:C.ink,accent:C.acc};
-    // Round and very short screens have no room for a keyboard, so they pick a network and join.
-    if(rd||H<300){
-      const bh=R(Math.max(u*13,Math.min(44,b.h*.25))),top=rd?R(b.y+u*12):header(A,b,'Wi-Fi','',{land}),rh=R(b.y+b.h-bh-u*3-top);
-      if(rd) A.push(['label',{x:b.x,y:b.y,w:b.w,h:R(u*9),text:'Wi-Fi',font:F(u*7),fg:C.ink,align:'center'}]);
-      A.push(['roller',{x:b.x,y:top,w:b.w,h:rh,options:nets,value:0,font:F(Math.min(u*5,rh/3.4)),...ink,radius:R(u*(rd?5:3.5)),action:'pick_network'}]);
-      A.push(['button',{x:rd?R(b.x+b.w*.2):b.x,y:R(b.y+b.h-bh),w:rd?R(b.w*.6):b.w,h:bh,text:'Join',font:F(Math.min(u*5,bh*.45)),bg:C.acc,fg:'#FFFFFF',radius:R(bh/2),action:'join_wifi'}]);
-      return[{name:'WiFi',bg:C.bg,w:A}];
+  home: {n: 'Smart Home', d: 'Dashboard, lights and settings with live navigation', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, end = b.y + b.h, A = [], L = [], S = [], land = wideOf(W, H);
+    const top = header(A, b, ['Good evening', 'Evening', 'Home'], '5 devices on', {icon: 'settings', tap: '@Settings'}), gap = Math.max(6, u * 3);
+    const [cols, rows] = rd ? [2, 1] : split(b.w, end - top, gap, 4, 66, 28);
+    cells(b.x, top, b.w, end - top, cols, rows, gap).forEach((c, i) => HOME[i](A, c, u));
+
+    const t2 = header(L, b, 'Lights', ['Tap a room to switch it', 'Tap a room'], {back: '@Home'}), low = fitText(b.w * .6, u * 4.2, 'Brightness'), sh = Math.max(4, R(u * 1.8)) + 10, bright = end - t2 - low.h - sh - 4 - gap >= 56;
+    const rooms = [['Living room', '80%'], ['Bedroom', 'Off'], ['Kitchen', '65%'], ['Office', '40%'], ['Hallway', '20%'], ['Garden', 'Off']].map(([name, sub]) => ({name: name == 'Living room' ? [name, 'Living'] : name, sub, on: sub != 'Off'}));
+    list(L, b.x, t2, b.w, end - t2 - (bright ? low.h + sh + 4 + gap : 0), u, rooms, land ? 2 : 1, 13);
+    if (bright) {
+      put(L, low, b.x, R(end - sh - 4 - low.h), R(b.w * .6), C.ink2);
+      put(L, fitText(b.w * .35, low.font, '72%'), R(b.x + b.w * .65), R(end - sh - 4 - low.h), R(b.w * .35), C.ink, 'right');
+      slider(L, b.x, end - sh, b.w, u, 72, C.orange);
+    }
+    const t3 = header(S, b, 'Settings', null, {back: '@Home'});
+    list(S, b.x, t3, b.w, end - t3, u, SETTINGS, twoUp(W, H) ? 2 : 1);
+    return [{name: 'Home', w: A}, {name: 'Lights', w: L}, {name: 'Settings', w: S}];
+  }},
+  thermostat: {n: 'Thermostat', d: 'Big arc dial with plus and minus', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), warm = '#C2410C';
+    const facts = [{name: ['Humidity', 'Humid'], value: '45%'}, {name: 'Outside', value: '9 C'}, {name: ['Schedule', 'Until'], value: ['Until 22:00', '22:00']}, {name: 'Fan', value: 'Auto'}];
+    const button = (text, x, y, w, h) => A.push(['button', {x, y, w, h, radius: h / 2, text, bg: C.card, fg: C.ink, font: F(Math.min(h, w) * .5)}]);
+    const face = (x, y, z, k) => { const t = fitText(z * .5, z * .085, 'Heating'), y0 = R(y + Math.min(z * .67, z * .9 - k / 2 - t.h - 3)); dial(A, x, y, z, {value: 22, min: 16, max: 30, accent: C.orange, thick: Math.max(5, z * .07), font: F(z * .26)}); if (y0 >= y + z / 2 + LH[F(z * .26)] * .4) put(A, t, R(x + z * .25), y0, R(z * .5), warm, 'center'); };
+    if (land) {
+      // The dial's open end hangs below the middle, so it sits a little lower than centred.
+      const z = R(Math.min(b.h, b.w * (long(W, H) ? .36 : .5))), x = b.x + z + u * 6, more = long(W, H) && b.w - z > 330, w = R(more ? (b.x + b.w - x - u * 6) * .5 : b.x + b.w - x);
+      face(b.x, R(b.y + (b.h - z) / 2 + z * .05), z, 0);
+      const t = fitText(w, u * 6.5, 'Living room', 'Living'), s = fitText(w, u * 4.4, 'Warming up to 22 C', 'Set to 22 C', '22 C'), k = R(Math.max(30, u * 15)), fh = more ? 0 : b.h - t.h - s.h - k - u * 8, n = clamp(Math.floor(fh / Math.max(32, u * 14)), 0, 2), lh = n * Math.max(30, R(u * 12)) + (n - 1) * Math.max(4, u * 2);
+      const ys = column(b.y, b.h, n ? [t.h + s.h, lh, k] : [t.h + s.h, k], u * 9), by = ys[ys.length - 1], g = Math.max(6, R(u * 3)), bw = R((w - g) / 2);
+      put(A, t, x, ys[0], w, C.ink); put(A, s, x, ys[0] + t.h, w, C.ink2);
+      if (n) list(A, x, ys[1], w, lh, u, facts.slice(0, n), 1, 11);
+      button('-', x, by, bw, k); button('+', x + w - bw, by, bw, k);
+      if (more) list(A, x + w + u * 6, b.y, b.x + b.w - x - w - u * 6, b.h, u, facts, 1, 13);
+      return [{name: 'Thermostat', w: A}];
+    }
+    const t = fitText(b.w, u * 5.4, 'Living room'), k = R(Math.max(28, u * 14)), z = R(Math.min(b.w, (b.h - t.h - k * .5 - u * 2) / .9)), dh = z * .9 + k * .5, left = b.h - t.h - dh - u * 6;
+    const rows = left > Math.max(34, u * 16) ? facts.slice(0, clamp(Math.floor(left / Math.max(34, u * 20)), 1, 4)) : [], fh = rows.length * Math.min(u * 26, Math.max(30, (left - u * 6) / rows.length)) || 0;
+    const ys = column(b.y, b.h, rows.length ? [t.h, dh, fh] : [t.h, dh], u * 12), x = R(b.x + (b.w - z) / 2), by = R(ys[1] + z * .9 - k / 2), g = Math.max(8, u * 5);
+    put(A, t, b.x, ys[0], b.w, C.ink2, 'center');
+    face(x, ys[1], z, k);
+    button('-', R(b.x + b.w / 2 - g / 2 - k), by, k, k); button('+', R(b.x + b.w / 2 + g / 2), by, k, k);
+    if (rows.length) list(A, b.x, ys[2], b.w, fh, u, rows, 1, 9);
+    return [{name: 'Thermostat', w: A}];
+  }},
+  weather: {n: 'Weather', d: 'Today, sun and the days ahead', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], side = long(W, H), end = b.y + b.h, gap = Math.max(6, u * 4), w = side ? R(b.w * .4) : b.w;
+    const days = [['Fri', '29 / 21', '29'], ['Sat', '30 / 22', '30'], ['Sun', '27 / 20', '27'], ['Mon', '26 / 19', '26'], ['Tue', '28 / 20', '28'], ['Wed', '31 / 23', '31'], ['Thu', '30 / 22', '30']];
+    const t = fitText(w * .6, u * 4.8, 'Today'), v = fitText(w * .6, u * 14, '28 C'), s = fitText(w, u * 4.4, 'Partly sunny, feels like 31', 'Feels like 31', 'Sunny'), hum = fitText(w, u * 4.2, 'Humidity 62%'), bar = Math.max(4, R(u * 2.2)), hh = hum.h + bar + 4, th = t.h + v.h + s.h;
+    // Days sit side by side, or one under another on an upright screen.
+    const tallCards = side && b.h > u * 75 && W < H * 3, upright = H > W * 1.15 || tallCards, cols = upright ? 1 : clamp(Math.floor(((side ? b.w - w - gap * 2 : b.w) + gap) / (Math.max(46, u * 12) + gap)), 3, side ? 5 : 4), low = upright ? 3 * Math.max(28, u * 13) : LH[12] * 2 + 12;
+    const wet = b.h - th - hh - gap * 2 >= (side ? 0 : low), y0 = side ? R(b.y + (b.h - th - (wet ? hh + gap : 0)) / 2) : b.y;
+    put(A, t, b.x, y0, R(w * .6), C.ink2); put(A, v, b.x, y0 + t.h, R(w * .6), C.ink); put(A, s, b.x, y0 + t.h + v.h, w, C.ink2);
+    const sun = R(Math.min((t.h + v.h) * .92, w * .3));
+    A.push(['panel', {x: b.x + w - sun - (rd ? 4 : 0), y: y0, w: sun, h: sun, radius: sun / 2, bg: C.orange, shadow: false}]);
+    const hy = side ? R(y0 + th + gap) : R(end - hh);
+    if (wet) { put(A, hum, b.x, hy, w, C.ink2); A.push(['bar', {x: b.x, y: hy + hum.h + 4, w, h: bar, value: 62, accent: '#32ADE6', radius: bar / 2}]); }
+    const x = side ? b.x + w + gap * 2 : b.x, top = side ? b.y : y0 + th + gap, fw = b.x + b.w - x, fh = (side || !wet ? end : hy - gap) - top;
+    if (upright) { list(A, x, top, fw, fh, u, days.map(([name, value]) => ({name, value})), 1, 13); return [{name: 'Weather', w: A}]; }
+    cells(x, top, fw, fh, cols, 1, Math.max(5, u * 2)).forEach((c, i) => {
+      const d = fitText(c.w - 4, u * 4.2, days[i][0]), hi = fitText(c.w - 4, u * 4.4, days[i][1], days[i][2]), ys = column(c.y, c.h, [d.h, hi.h], u * 3);
+      A.push(['panel', {...c, radius: curve(c, u)}]);
+      put(A, d, c.x, ys[0], c.w, C.ink2, 'center'); put(A, hi, c.x, ys[1], c.w, C.ink, 'center');
+    });
+    return [{name: 'Weather', w: A}];
+  }},
+  music: {n: 'Music Player', d: 'Artwork, progress and transport controls', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), align = land ? 'left' : 'center', k = R(Math.max(28, u * 13));
+    const art = land ? R(Math.min(b.h, b.w * .48)) : 0, x = land ? b.x + art + Math.max(12, u * 7) : b.x, w = b.x + b.w - x;
+    const t = fitText(w, u * 6.8, 'Midnight Drive', 'Midnight'), s = fitText(w, u * 4.4, 'Next Builder'), c = fitText(w / 2 - 4, u * 3.6, '1:12'), sh = Math.max(4, R(u * 1.8)) + 10, g = Math.max(4, u * 3);
+    // Small screens keep the title, progress and controls, and give up the rest first.
+    let who = true, times = !rd; const need = () => t.h + (who ? s.h : 0) + sh + (times ? c.h : 0) + k + g * (land ? 2 : 3), least = land ? 0 : b.h * .28;
+    if (b.h - need() < least) times = false;
+    if (b.h - need() < least) who = false;
+    const z = land ? art : R(Math.min(b.w * (rd ? .6 : 1), b.h * (rd ? .4 : .62), b.h - need()));
+    const songs = [{name: ['Paper Planes', 'Planes'], value: '3:12'}, {name: 'Low Tide', value: '4:05'}, {name: 'Afterglow', value: '2:58'}, {name: ['Northern Line', 'Northern'], value: '3:33'}];
+    const spare = land ? 0 : b.h - need() - z - g * 4, n = spare > Math.max(30, u * 14) ? clamp(Math.floor(spare / Math.max(34, u * 17)), 1, 4) : 0, lh = n * clamp(spare / n * .8, Math.max(28, u * 12), u * 24);
+    const parts = [t.h + (who ? s.h : 0), sh + (times ? c.h : 0), k];
+    if (!land) parts.unshift(z);
+    if (n) parts.push(lh);
+    const ys = column(b.y, b.h, parts, u * 14), at = land ? 0 : 1, ay = land ? R(b.y + (b.h - z) / 2) : ys[0], ax = land ? b.x : R(b.x + (b.w - z) / 2), i = R(z * .36);
+    A.push(['panel', {x: ax, y: ay, w: z, h: z, radius: z * .12, bg: C.pink}]);
+    A.push(['icon', {x: R(ax + (z - i) / 2), y: R(ay + (z - i) / 2), w: i, h: i, icon: 'audio', fg: '#FFFFFF'}]);
+    put(A, t, x, ys[at], w, C.ink, align);
+    if (who) put(A, s, x, ys[at] + t.h, w, C.ink2, align);
+    slider(A, x, ys[at + 1], w, u, 35, C.ink);
+    if (times) { put(A, c, x, ys[at + 1] + sh, R(w / 2), C.ink2); put(A, {...c, text: '3:45'}, R(x + w / 2), ys[at + 1] + sh, R(w / 2), C.ink2, 'right'); }
+    const cy = ys[at + 2], mid = x + w / 2, m = R(k * .66), far = Math.min(k * 1.7, w / 2 - m / 2), p = R(k * .5);
+    A.push(['icon', {x: R(mid - far - m / 2), y: R(cy + (k - m) / 2), w: m, h: m, icon: 'prev', fg: C.ink}]);
+    A.push(['panel', {x: R(mid - k / 2), y: cy, w: k, h: k, radius: k / 2, bg: C.ink, shadow: false}]);
+    A.push(['icon', {x: R(mid - p / 2), y: R(cy + (k - p) / 2), w: p, h: p, icon: 'pause', fg: '#FFFFFF'}]);
+    A.push(['icon', {x: R(mid + far - m / 2), y: R(cy + (k - m) / 2), w: m, h: m, icon: 'next', fg: C.ink}]);
+    if (n) list(A, b.x, ys[at + 3], b.w, lh, u, songs.slice(0, n), 1, 11);
+    return [{name: 'Player', w: A}];
+  }},
+  fitness: {n: 'Activity Rings', d: 'Three concentric rings with goals', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], goals = [['Move', '430 / 600 CAL', '#FA114F', 72, '#3D0A18'], ['Exercise', '16 / 30 MIN', '#5CC51C', 54, '#22340B'], ['Stand', '7 / 8 HRS', '#0FB5BA', 88, '#0A3637']];
+    const cols = long(W, H) && H < 220 && b.w - b.h > 420 ? 3 : 1, fit = land ? R(Math.min(b.h, b.w * .54)) : 0, x = land ? b.x + fit + u * 8 : b.x, w = R((b.x + b.w - x - (cols - 1) * u * 6) / cols), align = land ? 'left' : 'center';
+    const vals = goals.map(g => fitText(w, u * 6, g[1])), v = {...vals[0], font: Math.min(...vals.map(t => t.font))}, small = fitText(w, u * 4.2, 'Exercise');
+    v.h = LH[v.font];
+    const named = !rd && b.h >= (small.h + v.h) * 3 + 8 && (land || b.h - (small.h + v.h) * 3 >= b.h * .34), block = (named ? small.h : 0) + v.h;
+    // On an upright screen the rings take what the three goals leave.
+    const s = land ? fit : R(Math.min(b.w * (rd ? .78 : 1), b.h - block * 3 - u * (rd ? 4 : 8))), bars = named && b.h - (land ? 0 : s) - block * 3 > (cols > 1 ? 0 : 3 * (u * 9 + 10)), one = block + (bars ? Math.max(4, u * 2) + 6 : 0);
+    const ys = land ? column(b.y, b.h, cols > 1 ? [one] : [one, one, one], u * 14) : column(b.y, b.h, [s, one, one, one], rd ? u * 1.5 : u * 24), ox = land ? b.x : R(b.x + (b.w - s) / 2), oy = land ? R(b.y + (b.h - s) / 2 + s * .05) : ys.shift();
+    [['#FA114F', 1], ['#92E82A', .74], ['#1EEAEF', .48]].forEach(([accent, f], i) => { const z = R(s * f); A.push(['arc', {x: R(ox + (s - z) / 2), y: R(oy + (s - z) / 2), w: z, h: z, value: goals[i][3], accent, bg: goals[i][4], thick: R(s * .1), showValue: false}]); });
+    goals.forEach(([name, text, fg, value, bg], i) => {
+      const gx = cols > 1 ? R(x + i * (w + u * 6)) : x, y = cols > 1 ? ys[0] : ys[i];
+      if (named) put(A, {...small, text: name}, gx, y, w, '#8D93A1', align);
+      put(A, {...v, text}, gx, y + (named ? small.h : 0), w, fg, align);
+      if (bars) { const bh = Math.max(4, R(u * 2)); A.push(['bar', {x: gx, y: y + one - bh, w, h: bh, value, accent: fg, bg, radius: bh / 2}]); }
+    });
+    return [{name: 'Activity', bg: '#000000', w: A}];
+  }},
+  energy: {n: 'Energy Monitor', d: 'Stat cards, live chart and battery', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], end = b.y + b.h, side = long(W, H), g = Math.max(5, u * 2.5), top = header(A, b, 'Energy', ['Live from your inverter', 'Live from solar', 'Live']);
+    const all = [['Solar', '3.2 kW', '#B45309'], ['Usage', '1.8 kW', C.acc], ['Battery', '76%', '#15803D']], fits = n => (b.w - g * (n - 1)) / n >= 60, rows = side || H > W * 1.3 && !(b.w >= 280), stats = rows ? all : all.slice(0, fits(3) ? 3 : 2);
+    let x = b.x, y = top, w = b.w;
+    if (rows) {
+      const lw = side ? R(b.w * .34) : b.w, lh = side ? end - top : Math.min((end - top) * .46, 3 * u * 20);
+      const used = list(A, b.x, top, lw, lh, u, stats.map(([name, value, fg]) => ({name, value, fg})), 1, 9);
+      if (side) { x += lw + g; w -= lw + g; } else y = top + used + g;
+    } else {
+      const cw = (b.w - g * (stats.length - 1)) / stats.length, p = clamp(u * 3.2, 5, cw * .12), t = fitText(cw - p * 2, u * 4, 'Battery'), v = fitText(cw - p * 2, u * 6.2, '3.2 kW'), sh = Math.max(t.h + v.h + p * 2, Math.min(u * 24, (end - top) * .3));
+      cells(b.x, top, b.w, sh, stats.length, 1, g).forEach((c, i) => {
+        const ys = column(c.y, c.h, [t.h, v.h], u);
+        A.push(['panel', {...c, radius: curve(c, u)}]);
+        put(A, {...t, text: stats[i][0]}, R(c.x + p), ys[0], R(c.w - p * 2), C.ink2); put(A, {...v, text: stats[i][1]}, R(c.x + p), ys[1], R(c.w - p * 2), stats[i][2]);
+      });
+      y = top + sh + g;
+    }
+    const c = {x, y, w, h: end - y}, p = edge(c, u), t = fitText(w - p * 2, u * 4, 'Last 12 hours', '12 hours'), th = c.h - p * 2 - t.h > 26 ? t.h + p * .6 : 0;
+    A.push(['panel', {...c, radius: curve(c, u)}]);
+    if (th) put(A, t, x + p, R(y + p), w - p * 2, C.ink2);
+    A.push(['chart', {x: x + p, y: R(y + p + th), w: w - p * 2, h: c.h - p * 2 - th, radius: 0, accent: C.orange, data: '1,2,4,7,9,10,11,10,8,6,3,2'}]);
+    return [{name: 'Energy', w: A}];
+  }},
+  settings: {n: 'Settings List', d: 'Rows with icons and switches', build(W, H, rd) {
+    const b = box(W, H, rd), A = [], top = header(A, b, 'Settings');
+    list(A, b.x, top, b.w, b.y + b.h - top, b.u, SETTINGS, twoUp(W, H) ? 2 : 1);
+    return [{name: 'Settings', w: A}];
+  }},
+  wifi: {n: 'Wi-Fi Setup', d: 'Pick a network, type the password, join', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], nets = 'Guest\nHome 5G\nOffice\nWorkshop', ink = {bg: C.card, fg: C.ink, accent: C.acc};
+    const pick = (x, y, w, h) => A.push(['roller', {x, y, w, h, options: nets, value: 1, font: F(clamp(h / 5, 12, u * 5)), ...ink, radius: u * 3.5, action: 'pick_network'}]);
+    const join = (x, y, w, h) => A.push(['button', {x, y, w, h, text: 'Join', font: F(Math.min(u * 5, h * .45)), bg: C.acc, fg: '#FFFFFF', radius: h / 2, action: 'join_wifi'}]);
+    const secret = (x, y, w, h) => A.push(['textarea', {x, y, w, h, text: 'Password', oneLine: true, password: true, font: F(Math.min(u * 4.5, h * .42)), ...ink, radius: u * 3, action: 'join_wifi'}]);
+    // Round, short and narrow screens have no room for a keyboard, so they pick a network and join.
+    if (rd || H < 300 || W < 230) {
+      const side = long(W, H) || W > H * 1.5 && H < 150, g = Math.max(6, u * 4), bh = R(Math.max(u * 13, Math.min(44, b.h * .25))), bottom = b.y + b.h;
+      let top;
+      if (rd) { const t = fitText(b.w, u * 7, 'Wi-Fi'); put(A, t, b.x, b.y, b.w, C.ink, 'center'); top = b.y + t.h + g; } else top = header(A, b, 'Wi-Fi', 'Pick a network');
+      if (side) { const lw = R(b.w * .58); pick(b.x, top, lw, bottom - top); const x = b.x + lw + g, w = b.x + b.w - x, t = fitText(w, u * 6, 'Home 5G'), s = fitText(w, u * 4.2, 'Saved network', 'Saved'), ys = column(top, bottom - top, [t.h + s.h, bh], u * 14); put(A, t, x, ys[0], w, C.ink, 'center'); put(A, s, x, ys[0] + t.h, w, C.ink2, 'center'); join(x, ys[1], w, bh); }
+      else if (bottom - bh - g - top < 58) A.push(['dropdown', {x: b.x, y: top + 2, w: b.w, h: Math.min(36, bottom - bh - g - top - 2), options: 'Home 5G\nGuest\nOffice\nWorkshop', font: 12, ...ink, radius: u * 6, action: 'pick_network'}]), join(b.x, bottom - bh, b.w, bh);
+      else { pick(b.x, top, b.w, bottom - bh - g - top); join(rd ? R(b.x + b.w * .2) : b.x, bottom - bh, rd ? R(b.w * .6) : b.w, bh); }
+      return [{name: 'WiFi', bg: C.bg, w: A}];
     }
     // The keyboard runs edge to edge along the bottom, like the one on a phone.
-    const kh=R(H*(land?.46:.42)),ky=H-kh,top=header(A,b,'Wi-Fi','Pick a network',{land}),room=ky-R(u*3)-top,fh=R(Math.min(Math.max(u*12,36),room*.4));
-    if(land){
-      const lw=R(b.w*.44),rx=R(b.x+lw+u*4),rw=R(b.x+b.w-rx);
-      A.push(['roller',{x:b.x,y:top,w:lw,h:room,options:nets,value:0,font:F(Math.min(u*5,room/3.4)),...ink,radius:R(u*3.5),action:'pick_network'}]);
-      A.push(['textarea',{x:rx,y:top,w:rw,h:fh,text:'Password',oneLine:true,password:true,font:F(Math.min(u*4.5,fh*.5)),...ink,radius:R(u*3),action:'join_wifi'}]);
-      A.push(['button',{x:rx,y:R(top+room-fh),w:rw,h:fh,text:'Join',font:F(Math.min(u*4.5,fh*.5)),bg:C.acc,fg:'#FFFFFF',radius:R(fh/2),action:'join_wifi'}]);
-    } else {
-      const rh=R(room-fh-u*3);
-      A.push(['roller',{x:b.x,y:top,w:b.w,h:rh,options:nets,value:0,font:F(Math.min(u*5,rh/3.4)),...ink,radius:R(u*3.5),action:'pick_network'}]);
-      A.push(['textarea',{x:b.x,y:R(top+rh+u*3),w:b.w,h:fh,text:'Password',oneLine:true,password:true,font:F(Math.min(u*4.5,fh*.5)),...ink,radius:R(u*3),action:'join_wifi'}]);
-    }
-    A.push(['keyboard',{x:0,y:ky,w:W,h:kh,font:F(clamp(kh/11,12,24)),bg:'#D1D5DB',accent:'#FFFFFF',fg:C.ink,radius:R(Math.max(4,u*1.6))}]);
-    return[{name:'WiFi',bg:C.bg,w:A}]}},
-  station:{n:'Sensor Station',d:'Readings, a table and controls on three tabs',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[],top=R(rd?b.y:header(A,b,'Greenhouse',null,{land})),bx=R(b.x)+1,bw=R(b.w)-2;
-    const bar=R(Math.max(u*(rd?15:12),34)),x0=rd?bx-1:0,w0=rd?bw+2:W,th=Math.floor(rd?b.y+b.h:H)-top,area=th-bar,g=R(u*3),low=R(top+area-g),on=(page,t,o)=>A.push([t,{...o,page}]);
-    A.push(['tabs',{x:x0,y:top,w:w0,h:th,options:'Now\nRooms\nControl',valign:'bottom',thick:bar,font:F(Math.min(u*4.4,w0*.05)),bg:rd?'transparent':C.card}]);
-    const cs=cells(bx,top,bw,low-top,2,land||rd?1:2,g);
-    [['Air','24',C.orange,0,40,'temperature'],['Humidity','58','#32ADE6',0,100,'humidity'],['Soil','41',C.green,0,100,'soil'],['Light','72','#B45309',0,100,'light']].slice(0,cs.length).forEach(([n,v,k,lo,hi,live],i)=>{const c=cs[i],lh=R(Math.min(u*7,c.h*.2)),z=R(Math.min(c.w-g*2,c.h-lh-g*2));
-      on(0,'panel',{...c,radius:R(u*4)});on(0,'arc',{x:R(c.x+(c.w-z)/2),y:R(c.y+(c.h-lh-z)/2),w:z,h:z,value:+v,min:lo,max:hi,accent:k,thick:R(Math.max(4,z*.09)),font:F(z*.24),live});
-      on(0,'label',{x:c.x,y:R(c.y+c.h-lh-g*.6),w:c.w,h:lh,text:n,font:F(Math.min(lh*.7,u*4.4)),fg:C.ink2,align:'center'})});
-    let rows=['Room | Temp | Soil','North | 24 C | 41%','South | 26 C | 38%','Nursery | 28 C | 63%','Store | 19 C | -'].slice(0,area/5<u*7?4:5);
-    if(bw<220)rows=rows.map(r=>r.split(' | ').slice(0,2).join(' | '));
-    const tb={x:bx,y:top,w:bw,h:low-top,options:rows.join('\n'),radius:R(u*4)};tb.font=FONTS.filter(f=>f<=(low-top)/rows.length*.42).reverse().find(f=>!tableLayout({...tb,font:f}).scroll)||FONTS[0];on(1,'table',tb);
-    const rs=cells(bx,top,bw,low-top,1,rd?2:3,R(u*2.5));
-    [['Fan','fan',true],['Pump','pump',false],['Grow light','grow_light',true]].slice(0,rs.length).forEach(([n,act,ck],i)=>{const c=rs[i],pd=R(u*4),sh=R(Math.min(c.h*.55,u*(rd?11:9))),sw=R(sh*1.75);
-      on(2,'panel',{...c,radius:R(Math.min(c.h/2.8,u*4))});on(2,'label',{x:c.x+pd,y:c.y,w:R(c.w-pd*3-sw),h:c.h,text:n,font:F(Math.min(c.h*.34,u*5)),fg:C.ink});on(2,'switch',{x:c.x+c.w-pd-sw,y:R(c.y+(c.h-sh)/2),w:sw,h:sh,checked:ck,action:act})});
-    return[{name:'Greenhouse',w:A}]}},
-  lock:{n:'Door Keypad',d:'PIN pad with status LED',build(W,H,rd){const b=box(W,H,rd),u=b.u,A=[];const land=W>H*1.25;
-    const kw=land?R(b.w*.5):R(b.w),kx=land?R(b.x+b.w-kw):b.x;
-    const lx=land?b.x:b.x,lw=land?R(b.w*.44):R(b.w);
-    A.push(['label',{x:lx,y:b.y,w:lw,h:R(u*9),text:'Front door',font:F(u*(land?7:6.5)),fg:C.ink,align:land?'left':'center'}]);
-    A.push(['label',{x:lx,y:R(b.y+u*9),w:lw,h:R(u*6),text:'Enter your PIN',font:F(u*4),fg:C.ink2,align:land?'left':'center'}]);
-    const ld=R(u*5);A.push(['led',{x:land?lx:R(b.x+b.w/2-ld/2),y:R(b.y+u*17),w:ld,h:ld,accent:C.red,checked:true}]);
-    const top=land?b.y:R(b.y+u*26),kh=R(b.y+b.h-top),ks=cells(kx,top,kw,kh,3,4,R(u*2.2));
-    ['1','2','3','4','5','6','7','8','9','C','0','OK'].forEach((t,i)=>{const c=ks[i];A.push(['button',{...c,text:t,radius:R(Math.min(c.w,c.h)*.3),bg:t=='OK'?'#15803D':t=='C'?C.track:C.card,fg:t=='OK'?'#FFFFFF':C.ink,font:F(Math.min(c.h*.4,u*7))}])});
-    return[{name:'Keypad',w:A}]}}
+    const kh = R(Math.min(H * (land ? .46 : .42), W * .62)), ky = H - kh, top = header(A, b, 'Wi-Fi', 'Pick a network'), g = R(u * 3), room = ky - g - top, fh = R(clamp(u * 12, 34, room * .42));
+    if (land) {
+      const lw = R(b.w * .44), rx = b.x + lw + R(u * 4), rw = b.x + b.w - rx;
+      pick(b.x, top, lw, room); secret(rx, top, rw, fh); join(rx, top + room - fh, rw, fh);
+    } else { const rh = room - fh - g; pick(b.x, top, b.w, rh); secret(b.x, top + rh + g, b.w, fh); }
+    A.push(['keyboard', {x: 0, y: ky, w: W, h: kh, font: F(clamp(kh / 11, 12, 24)), bg: '#D1D5DB', accent: '#FFFFFF', fg: C.ink, radius: Math.max(4, u * 1.6)}]);
+    return [{name: 'WiFi', bg: C.bg, w: A}];
+  }},
+  station: {n: 'Sensor Station', d: 'Readings, a table and controls on three tabs', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], top = R(rd || H < 150 ? b.y : header(A, b, 'Greenhouse')), bx = R(b.x) + 1, bw = R(b.w) - 2;
+    const bar = R(Math.max(u * (rd ? 15 : 11), 30)), x0 = rd ? bx - 1 : 0, w0 = rd ? bw + 2 : W, th = Math.floor(rd ? b.y + b.h : H) - top, g = Math.max(5, R(u * 3)), low = top + th - bar - g, page = n => ({push: ([t, o]) => A.push([t, {...o, page: n}])});
+    A.push(['tabs', {x: x0, y: top, w: w0, h: th, options: w0 < 165 ? 'Now\nAll\nSet' : 'Now\nRooms\nControl', valign: 'bottom', thick: bar, font: F(Math.min(u * 4.4, w0 * .05)), bg: rd ? 'transparent' : C.card}]);
+    const [cols, rows] = rd ? [2, 1] : split(bw, low - top, g, 4, 62, 34);
+    cells(bx, top, bw, low - top, cols, rows, g).forEach((c, i) => { const [name, value, accent, max, live, sub] = [['Air', 24, C.orange, 40, 'temperature', 'Warm'], ['Humidity', 58, '#32ADE6', 100, 'humidity', 'Good'], ['Soil', 41, C.green, 100, 'soil', 'Moist'], ['Light', 72, '#B45309', 100, 'light', 'Bright']][i]; gauge(page(0), c, u, name == 'Humidity' ? [name, 'Humid'] : [name], [sub], {value, min: 0, max, accent, live}); });
+    let lines = ['Room | Temp | Soil', 'North | 24 C | 41%', 'South | 26 C | 38%', 'Nursery | 28 C | 63%', 'Store | 19 C | -'];
+    lines = lines.slice(0, clamp(Math.floor((low - top) / 26), 2, 5));
+    if (bw < 220) lines = lines.map(r => r.split(' | ').slice(0, 2).join(' | '));
+    const table = {x: bx, y: top, w: bw, h: low - top, options: lines.join('\n'), radius: R(u * 4)};
+    table.font = FONTS.filter(f => f <= Math.min(u * 6, (low - top) / lines.length * .42)).reverse().find(f => !tableLayout({...table, font: f}).scroll) || FONTS[0];
+    // A very narrow screen gets the same readings as rows.
+    if (tableLayout(table).wraps) list(page(1), bx, top, bw, low - top, u, [['North', '24 C'], ['South', '26 C'], ['Nursery', '28 C'], ['Store', '19 C']].map(([name, value]) => ({name, value})));
+    else page(1).push(['table', table]);
+    list(page(2), bx, top, bw, low - top, u, [{name: 'Fan', sub: 'Low speed', on: true, action: 'fan'}, {name: 'Pump', sub: 'Off', on: false, action: 'pump'}, {name: ['Grow light', 'Lamp'], sub: 'Until 20:00', on: true, action: 'grow_light'}, {name: ['Roof vent', 'Vent'], sub: 'Closed', on: false, action: 'vent'}], long(W, H) ? 2 : 1, 14);
+    return [{name: 'Greenhouse', w: A}];
+  }},
+  lock: {n: 'Door Keypad', d: 'PIN pad with status LED', build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), side = long(W, H), g = Math.max(4, u * 2.2), rows = side ? 2 : 4, cols = side ? 6 : 3;
+    const kw = land ? R(b.w * (side ? .62 : .54)) : b.w, w = land ? b.w - kw - u * 5 : b.w, align = land || b.h < 130 ? 'left' : 'center', t = fitText(w, u * 7, 'Front door', 'Door'), s = fitText(w, u * 4.4, 'Enter your PIN', 'Enter PIN', 'PIN'), d = R(Math.max(7, u * 3.4)), roomy = b.h > 180 || land, tiny = b.h < 130 && !land;
+    // Keys stay close to square, and tall screens give the rest to the status above them.
+    const head = t.h + (tiny ? 0 : (roomy ? s.h : 0) + d + 12), kh = land ? b.h : Math.min(b.h - head - g * (tiny ? 1 : 2), ((b.w - g * 2) / 3 * 1.2 + g) * 4), kx = b.x + b.w - kw, ky = b.y + b.h - kh, room = land ? b.h : ky - g - b.y, z = R(Math.min(u * 34, room - head - u * 8)), parts = [t.h + (roomy ? s.h : 0), d];
+    const lamp = !tiny && z >= Math.max(34, u * 16);
+    if (lamp) parts.unshift(z);
+    const ys = tiny ? [b.y] : column(b.y, room, parts, Math.max(12, u * 5)), at = lamp ? 1 : 0;
+    if (lamp) { const x = land ? b.x : R(b.x + (b.w - z) / 2), i = R(z * .46); A.push(['panel', {x, y: ys[0], w: z, h: z, radius: z / 2, shadow: false}]); A.push(['icon', {x: R(x + (z - i) / 2), y: R(ys[0] + (z - i) / 2), w: i, h: i, icon: 'home', fg: C.acc}]); }
+    put(A, t, b.x, ys[at], w, C.ink, align);
+    if (roomy) put(A, s, b.x, ys[at] + t.h, w, C.ink2, align);
+    // Two of four digits typed, then the status light.
+    const dots = 4 * d + 3 * d * .9, x0 = tiny ? b.x + b.w - dots - d * 3 : land ? b.x : R(b.x + (b.w - dots - d * 2.6) / 2), dy = tiny ? R(b.y + (t.h - d) / 2) : ys[at + 1];
+    if (!tiny) for (let i = 0; i < 4; i++) A.push(['panel', {x: R(x0 + i * d * 1.9), y: dy, w: d, h: d, radius: d / 2, shadow: false, bg: i < 2 ? C.ink : '#C9CED8'}]);
+    A.push(['led', {x: R(x0 + dots + d * 1.6), y: dy, w: d, h: d, accent: C.red, checked: true}]);
+    const keys = side ? ['1', '2', '3', '4', '5', 'C', '6', '7', '8', '9', '0', 'OK'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
+    cells(tiny ? kx - 3 : kx, ky, tiny ? kw + 6 : kw, kh, cols, rows, g).forEach((c, i) => { const k = keys[i]; A.push(['button', {...c, text: k, radius: Math.min(c.w, c.h) * .3, bg: k == 'OK' ? '#15803D' : k == 'C' ? C.track : C.card, fg: k == 'OK' ? '#FFFFFF' : C.ink, font: F(Math.min(c.h * .42, c.w * .34, u * 7.5))}]); });
+    return [{name: 'Keypad', w: A}];
+  }}
 };
 
 function blank(board) { return {v: 2, name: 'Untitled UI', board, cur: null, seq: 0, counts: {}, screens: [], lvgl: 9, updated: Date.now()}; }
@@ -523,7 +727,7 @@ function mkW(p, type, props) {
   if (!t) return null;
   p.counts[type] = (p.counts[type] || 0) + 1;
   const w = Object.assign({id: 'w' + (++p.seq), type, name: (t.cn || t.n.replace(/\W/g, '')) + p.counts[type], x: 0, y: 0, opacity: 100, hidden: false, locked: false}, JSON.parse(JSON.stringify(t.d)), p.face && t.d.font && type != 'icon' ? {face: p.face} : null, props || {});
-  for (const k of ['x', 'y', 'w', 'h']) w[k] = R(w[k]);
+  for (const k of ['x', 'y', 'w', 'h', 'radius', 'thick']) if (k in w) w[k] = R(w[k]);
   if (w.font) w.font = F(w.font);
   if (!faceOf(w)) delete w.face;
   if (props && props.name) w.name = String(props.name).replace(/[^A-Za-z0-9_]/g, '') || w.name;

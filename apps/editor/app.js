@@ -1620,7 +1620,7 @@ async function openProjects() {
   const cloud = CAP.db && CAP.uid;
   const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Projects</h2></div>${xBtn}</div>
     <div class="sheet-b"><div class="rows" id="plist"></div><div class="status" id="pst" role="status"></div></div>
-    <div class="sheet-f"><label class="btn2" title="Open a project file">${ico(I.folder)}Open<input type="file" id="pOpen" accept=".json,application/json" hidden></label><button class="btn2" id="pFile" title="Save as a project file">${ico(I.dl)}Save a copy</button><span class="grow"></span><button class="primary" id="pNew">${ico(I.plus)}New</button></div></div>`);
+    <div class="sheet-f"><label class="btn2" title="Import an Epixo project file">${ico(I.folder)}Import<input type="file" id="pOpen" accept=".json,application/json" hidden></label><button class="btn2" id="pFile" title="Save this project as a file you can import again">${ico(I.dl)}Save a file</button><span class="grow"></span><button class="primary" id="pNew">${ico(I.plus)}New</button></div></div>`);
   const list = m.el.querySelector('#plist'), st = m.el.querySelector('#pst'), when = t => t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
   const draw = async () => {
     let docs = [];

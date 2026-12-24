@@ -155,7 +155,7 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 .t-display { font-family: var(--font-display); font-size: var(--text-display); line-height: var(--text-display--line-height); letter-spacing: var(--text-display--letter-spacing); font-weight: 600 }
 .t-title { font-family: var(--font-display); font-size: clamp(1.625rem, 1.45rem + 0.75vw, 2.125rem); line-height: 1.14; letter-spacing: -0.024em; font-weight: 600 }
 .t-name { font-family: var(--font-display); font-size: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem); line-height: 1.2; letter-spacing: -0.021em; font-weight: 600 }
-.t-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.45; letter-spacing: -0.017em; color: var(--color-graphite) }
+.t-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.45; letter-spacing: -0.017em; color: var(--color-graphite); text-wrap-style: balance }
 .t-label { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; color: var(--color-mist) }
 
 .btn {

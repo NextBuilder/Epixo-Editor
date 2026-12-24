@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { fail, first, guard, json, now, run } from "@/lib/server";
 import { notify } from "@/lib/notify";
-import { LIMITS, RoleName, lastOwner, removeMember, teamRole } from "@/lib/teams";
+import { Handle, LIMITS, RoleName, lastOwner, removeMember, teamRole } from "@/lib/teams";
 
 type Ctx = { params: Promise<{ id: string }> };
-const Handle = z.string().trim().toLowerCase().transform(s => s.replace(/^@/, "")).pipe(z.string().regex(/^[a-z0-9_-]{1,40}$/));
 const Person = z.object({ handle: Handle, role: RoleName });
 const Leaving = z.object({ handle: Handle });
 

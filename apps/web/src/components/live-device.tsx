@@ -5,31 +5,49 @@ import { useEffect, useRef, useState } from "react";
 import { Device } from "./device";
 import { createEngine, lvgl, templateProject, type LvBoard } from "@/lib/lvgl";
 
-export function LiveDevice({ board, templates, width, every = 7000, offset = 0, className, onTemplate }: { board: LvBoard; templates: string[]; width: number | string; every?: number; offset?: number; className?: string; onTemplate?: (key: string) => void }) {
+// A template as a picture that becomes the real thing, running on LVGL, as soon as someone reaches for it.
+export function LiveDevice({ board, template, picture, width }: { board: LvBoard; template: string; picture: string; width: number | string }) {
   const cv = useRef<HTMLCanvasElement>(null);
-  const [state, setState] = useState<"loading" | "on" | "off">("loading");
-  const cb = useRef(onTemplate);
-  cb.current = onTemplate;
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
-    let eng: any = null, raf = 0, timer: any = 0, dead = false, visible = true, last = 0, idx = 0, touchedAt = 0, downAt = 0, relT: any = 0;
-    const el = cv.current!;
-    const ctx = el.getContext("2d")!;
-    el.width = board.w;
-    el.height = board.h;
+    const el = cv.current!, ctx = el.getContext("2d")!;
+    let eng: any = null, raf = 0, dead = false, started = false, visible = true, last = 0, downAt = 0, up: any = 0, early: number[] | null = null;
 
-    async function load(i: number) {
-      const { E } = await lvgl();
-      const p = await templateProject(templates[i % templates.length], board);
-      if (dead) return;
-      eng.exec(E.toScript(p));
-      cb.current?.(templates[i % templates.length]);
-    }
     const frame = (t: number) => {
       const dt = last ? Math.min(100, t - last) : 16;
       last = t;
-      if (eng && visible && !document.hidden && eng.tick(dt)) eng.paint(ctx);
+      if (visible && !document.hidden && eng.tick(dt)) eng.paint(ctx);
       raf = requestAnimationFrame(frame);
+    };
+    const press = ([x, y]: number[]) => {
+      clearTimeout(up);
+      downAt = performance.now();
+      eng.pointer(x, y, true);
+      eng.tick(1);
+    };
+    const release = ([x, y]: number[]) => {
+      eng.pointer(x, y, true);
+      up = setTimeout(() => eng.pointer(x, y, false), Math.max(0, 70 - (performance.now() - downAt)));
+    };
+    const start = async () => {
+      if (started) return;
+      started = true;
+      try {
+        const { E } = await lvgl();
+        const p = await templateProject(template, board), script = E.toScript(p), e = await createEngine(board.w, board.h);
+        await e.ready(script);
+        if (dead) return;
+        eng = e;
+        eng.exec(script);
+        eng.renderTo(ctx, 300);
+        setLive(true);
+        raf = requestAnimationFrame(frame);
+        // The first tap, made while the engine was still on its way.
+        if (early) { press(early); release(early); }
+      } catch {
+        started = false;
+      }
     };
     const xy = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -37,74 +55,35 @@ export function LiveDevice({ board, templates, width, every = 7000, offset = 0, 
     };
     const down = (e: PointerEvent) => {
       if (!eng) return;
-      touchedAt = performance.now();
-      downAt = touchedAt;
-      clearTimeout(relT);
       el.setPointerCapture(e.pointerId);
-      const [x, y] = xy(e);
-      eng.pointer(x, y, true);
-      eng.tick(1);
+      press(xy(e));
     };
     const move = (e: PointerEvent) => {
-      if (!eng || !el.hasPointerCapture(e.pointerId)) return;
-      const [x, y] = xy(e);
-      eng.pointer(x, y, true);
+      if (eng && el.hasPointerCapture(e.pointerId)) eng.pointer(...xy(e), true);
     };
-    const up = (e: PointerEvent) => {
-      if (!eng) return;
-      touchedAt = performance.now();
-      const [x, y] = xy(e);
-      eng.pointer(x, y, true);
-      relT = setTimeout(() => eng.pointer(x, y, false), Math.max(0, 70 - (performance.now() - downAt)));
+    const lift = (e: PointerEvent) => {
+      if (eng) return release(xy(e));
+      early = xy(e);
+      start();
     };
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
+    const cancel = (e: PointerEvent) => eng && release(xy(e));
     const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting));
     io.observe(el);
-
-    (async () => {
-      try {
-        eng = await createEngine(board.w, board.h);
-        if (dead) return;
-        await load(0);
-        eng.renderTo(ctx, 300);
-        setState("on");
-        raf = requestAnimationFrame(frame);
-        if (templates.length > 1) {
-          const start = () => {
-            timer = setInterval(() => {
-              if (!visible || document.hidden || performance.now() - touchedAt < 12000) return;
-              idx++;
-              load(idx);
-            }, every);
-          };
-          setTimeout(start, offset);
-        }
-      } catch {
-        setState("off");
-      }
-    })();
-
+    const on: [string, any][] = [["pointerenter", (e: PointerEvent) => e.pointerType === "mouse" && start()], ["pointerdown", down], ["pointermove", move], ["pointerup", lift], ["pointercancel", cancel]];
+    on.forEach(([k, f]) => el.addEventListener(k, f));
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
-      clearInterval(timer);
-      clearTimeout(relT);
+      clearTimeout(up);
       io.disconnect();
-      el.removeEventListener("pointerdown", down);
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", up);
+      on.forEach(([k, f]) => el.removeEventListener(k, f));
     };
-  }, [board, templates, every, offset]);
+  }, [board, template]);
 
   return (
-    <Device w={board.w} h={board.h} round={board.round} width={width} className={className}>
-      <canvas ref={cv} className={`block size-full touch-none select-none transition-opacity duration-500 ${state === "on" ? "opacity-100" : "opacity-0"}`} style={{ cursor: "pointer" }} aria-label={`Live LVGL screen on ${board.name ?? "a device"}. Tap to interact.`} />
-      {state === "loading" && <span className="shimmer-dark absolute inset-0" aria-hidden />}
-      {state === "off" && <span className="absolute inset-0 grid place-items-center p-4 text-center text-xs text-white/60">The LVGL engine needs WebAssembly to run here.</span>}
+    <Device w={board.w} h={board.h} round={board.round} width={width}>
+      <img src={picture} alt="" width={board.w} height={board.h} fetchPriority="high" className="absolute inset-0 size-full" />
+      <canvas ref={cv} width={board.w} height={board.h} className={`relative block size-full cursor-pointer touch-pan-y select-none transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`} role="img" aria-label="A smart home screen made with Epixo. Tap it to try it." />
     </Device>
   );
 }

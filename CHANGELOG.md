@@ -5,6 +5,11 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Templates opens on All boards: every board as a picture, with search. Pick one and see each template built for it.
+- Import: add one or more Epixo project files to your account from Your projects, including the file from Settings. Everything is checked and cleaned first.
+- Transfer: give a project to someone by their handle. It becomes theirs when they accept, and nothing about the transfer is kept.
+- All ten templates are redrawn. They fit every board in both directions with no cut text, no touching widgets and no empty bands, and a test checks each one on every board.
+- A new homepage: one screen you can try, clearer sections and about half the download. The live engine loads only when someone reaches for the screen.
 - `SIGN_IN` in `wrangler.jsonc` decides who may have an account. It is set to `admins`, so only the owner can sign in for now. Everyone can still browse, design, export and open published projects. Set it to `open` to let anyone join.
 - Community opens with one project shown large, and a pinned project gets the same treatment on a profile.
 - Teams: share projects with people you invite by handle, as owners, editors or viewers. Changes show up for everyone within seconds. Leaving a team, or deleting it, never takes anyone's work away.
