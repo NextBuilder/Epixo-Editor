@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
 import { b64url, fromB64url } from "../../apps/web/src/lib/encoding.ts";
+import { cleanName } from "../../apps/web/src/lib/profile.ts";
 
 const SITE = "https://epixo.example";
 const visit = (path, headers = {}, method = "GET") => sharedPageKey({ url: SITE + path, method, headers: new Headers({ accept: "text/html", ...headers }) });
@@ -82,4 +83,9 @@ test("only the site's own inline scripts are allowed to run", () => {
   for (const code of [site, ...editor]) assert.ok(rule.includes(`'sha256-${createHash("sha256").update(code).digest("base64")}'`), "update the hash in _headers");
   assert.ok(!/<[^>]+\son\w+=/.test(read("editor/index.html")));
   assert.match(withNonce(policy, "abc"), /script-src 'self' 'nonce-abc' /);
+});
+
+test("a name cannot carry its own tick", () => {
+  assert.equal(cleanName("Asha \u2705 Rao\uFE0F\u2714"), "Asha Rao");
+  assert.equal(cleanName("  \u0915\u094D\u200D\u0937  "), "\u0915\u094D\u200D\u0937");
 });

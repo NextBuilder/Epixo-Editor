@@ -742,13 +742,13 @@ function renderInspector() {
     const up = () => { l.removeEventListener('pointermove', mv); l.removeEventListener('pointerup', up); save(); renderAll(); }; l.addEventListener('pointermove', mv); l.addEventListener('pointerup', up); }));
 }
 function renderScreenInfo() {
-  const s = cur(), b = S.p.board, V = E.VERIFY[b.v] || E.VERIFY.spec;
+  const s = cur(), b = S.p.board, pins = E.boardPins(b);
   rb.innerHTML = `<div class="insp-h">${ico(I.screen)}<input id="scrName" value="${esc(s.name)}" aria-label="Screen name" spellcheck="false"></div>
   <div class="sec"><div class="frow"><span class="lbl">Background</span>${colorF('bg', s.bg)}</div></div>
   <div class="sec"><h4>Theme</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}" title="${t.n}" aria-label="${t.n} theme"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i></button>`).join('')}</div></div>
   <div class="sec"><h4>Font for all screens</h4>${faceBtn(S.p.face || '')}</div>
-  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b>${esc(b.name)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
-    <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd>${b.src ? `<dt title="${esc(V.note)}">Source</dt><dd><a href="${esc(b.src)}" target="_blank" rel="noopener">${V.label}</a></dd>` : ''}</dl></div>`;
+  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
+    <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd></dl>${pins.length ? `<details class="pins"><summary>Pins${ico(I.right)}</summary><dl class="kv"><dt>Bus</dt><dd>${E.BUSES[b.bus]}</dd>${pins.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a href="${esc(b.src)}" target="_blank" rel="noopener">Source</a></details>` : ''}</div>`;
   $('#scrName').addEventListener('change', e => setScreenName(s, e.target.value.trim()));
   rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
   $('#chgBoard').onclick = openBoards;
@@ -1016,10 +1016,11 @@ function modal(html, onClose) {
 }
 const xBtn = `<button class="x" data-x aria-label="Close">${ico(I.close)}</button>`;
 function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="${title}"><div class="sheet-h"><div class="grow"><h2>${title}</h2><p>${body}</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Cancel</button><button class="primary bad" id="cfm">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
+const tick = b => E.isVerified(b) ? `<svg class="tick" viewBox="0 0 256 256" role="img" aria-label="Verified"><title>Pins checked against the maker's code or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
 function boardShape(b, k) { const s = (k || 34) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span>`; }
 
 let brandSel = null, bFilter = 'all', bRot = null;
-const BOARD_FILTERS = {all: ['All', () => true], pack: ['Board pack', b => b.pack], verified: ['Verified', b => b.v != 'spec'], round: ['Round', b => b.round], amoled: ['AMOLED', b => b.panel == 'AMOLED'], touch: ['Touch', b => b.touch]};
+const BOARD_FILTERS = {all: ['All', () => true], pack: ['Board pack', b => b.pack], verified: ['Verified', b => b.verified], round: ['Round', b => b.round], amoled: ['AMOLED', b => b.panel == 'AMOLED'], touch: ['Touch', b => b.touch]};
 function openBoards() {
   const brands = [...new Set(E.BOARDS.map(b => b.brand))];
   brandSel = brandSel || S.p.board.brand; if (!brands.includes(brandSel)) brandSel = 'All';
@@ -1036,7 +1037,7 @@ function openBoards() {
     find('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}<span>${E.BOARDS.filter(b => (n == 'All' || b.brand == n) && ok(b)).length}</span></button>`).join('');
     m.el.querySelectorAll('#bFilter button').forEach(b => b.classList.toggle('on', b.dataset.f == bFilter));
     find('#rotSel').classList.toggle('on', bRot == 90);
-    find('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot), V = E.VERIFY[b.v]; return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${b.v != 'spec' ? `<span title="${esc(V.label + '. ' + V.note)}">${ico(I.sealed, 'i seal ' + b.v)}</span>` : ''}</b><small>${esc(b.size)} ${esc(b.panel)} · ${d.w} × ${d.h}</small><small>${esc(b.chip)}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}No boards found. Set a custom size below.</div>`;
+    find('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot); return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.size)} ${esc(b.panel)} · ${d.w} × ${d.h}</small><small>${esc(b.chip)}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}No boards found. Set a custom size below.</div>`;
     m.el.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { brandSel = x.dataset.b; find('#bq').value = ''; draw(); });
     m.el.querySelectorAll('.bcard').forEach(x => x.onclick = () => { setBoard(E.withRotation(E.BOARDS.find(b => b.id == x.dataset.id), bRot)); m.close(); });
   };
@@ -1338,11 +1339,11 @@ function openProjectFile(f, st, m) {
 
 function openVerify() {
   const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '65 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '65 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '65 projects', 'Accepted by ESPHome 2026.10.0'], ['MicroPython, 9.3', '57 projects', 'Same pixels on 56, spinner drawn as an arc. Pictures, rollers, text fields and keyboards were added later'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
-  const n = v => E.BOARDS.filter(b => v.includes(b.v)).length;
+  const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them for ESP32 yet.</small></div></div>
-    <div class="road-i">${ico(I.screen)}<div><b>Board sizes</b><small>${n(['driver', 'cyd'])} come from driver files, ${n(['web'])} were checked on the maker's page and ${n(['spec'])} are listed specs to confirm.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>Size, display and pins of ${n} of the ${E.BOARDS.length} boards match the maker's code or an official driver. They have a blue tick.</small></div></div>
   </div></div></div>`);
 }
 

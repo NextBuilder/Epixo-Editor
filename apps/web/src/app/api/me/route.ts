@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { all, currentUser, env, fail, first, guard, isAdmin, json, run } from "@/lib/server";
+import { all, badgeOf, currentUser, env, fail, first, guard, isAdmin, json, run } from "@/lib/server";
 import { unseen } from "@/lib/notify";
 import { deleteMedia } from "@/lib/media";
-import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
+import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanName, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
 
 export async function GET() {
   const user = await currentUser();
@@ -14,7 +14,7 @@ export async function GET() {
   ]);
   return json({
     user: {
-      id: user.id, handle: user.handle, name: user.name, avatar: user.avatar, plan: user.plan, bio: user.bio ?? "",
+      id: user.id, handle: user.handle, name: user.name, avatar: user.avatar, badge: await badgeOf(user), plan: user.plan, bio: user.bio ?? "",
       headline: user.headline, location: user.location, socials: parseSocials(user.socials), skills: splitList(user.skills),
       hire_open: !!user.hire_open, hire_types: splitList(user.hire_types), hire_rate: user.hire_rate, hire_note: user.hire_note, pinned_post: user.pinned_post,
     },
@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 const Patch = z.object({
-  name: z.string().trim().min(1).max(60).optional(),
+  name: z.string().max(60).transform(cleanName).pipe(z.string().min(1)).optional(),
   bio: z.string().trim().max(500).optional(),
   handle: z.string().trim().toLowerCase().regex(/^[a-z0-9_-]{3,20}$/).optional(),
   headline: z.string().trim().max(90).optional(),

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bell, Bookmark, Inbox, LayoutGrid, LogOut, Menu, Moon, Settings, Sparkles, Sun, SunMoon, User, X } from "@/components/icons";
 import { Logo } from "./logo";
+import { Named } from "@/components/tick";
 import { Avatar } from "./avatar";
 import { useMe } from "./use-me";
 
@@ -99,7 +100,7 @@ export function SiteHeader() {
                   <Link href={`/u/${user.handle}`} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-fill" role="menuitem">
                     <Avatar src={user.avatar} name={user.name} size={38} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-medium">{user.name}</span>
+                      <span className="block truncate text-[15px] font-medium"><Named kind={user.badge} size={15}>{user.name}</Named></span>
                       <span className="block truncate text-[13px] text-mist">@{user.handle}</span>
                     </span>
                   </Link>

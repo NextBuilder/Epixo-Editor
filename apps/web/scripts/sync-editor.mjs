@@ -59,8 +59,7 @@ fs.writeFileSync(path.join(out, "index.html"), html);
 
 const core = require(path.join(src, "core.js"));
 const data = {
-  boards: core.BOARDS.map(b => ({ id: b.id, brand: b.brand, name: b.name, size: b.size, w: b.w, h: b.h, round: b.round, panel: b.panel, chip: b.chip, touch: b.touch, lcd: b.lcd, tp: b.tp, pack: b.pack, bus: b.bus ?? null, v: b.v, src: b.src })),
-  verify: core.VERIFY,
+  boards: core.BOARDS.map(b => ({ id: b.id, brand: b.brand, name: b.name, size: b.size, w: b.w, h: b.h, round: b.round, panel: b.panel, chip: b.chip, touch: b.touch, lcd: b.lcd, tp: b.tp, pack: b.pack, bus: core.BUSES[b.bus] ?? "", pins: core.boardPins(b), verified: b.verified, src: b.src })),
   templates: Object.entries(core.TPL).map(([key, t]) => ({ key, name: t.n, desc: t.d })),
   widgets: Object.entries(core.TYPES).map(([key, t]) => ({ key, name: t.n, lv: t.lv })),
 };

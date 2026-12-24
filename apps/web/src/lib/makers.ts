@@ -1,4 +1,5 @@
-import { all, first } from "./server";
+import type { Badge } from "@/components/tick";
+import { all, badgeSql, first } from "./server";
 import { parseSocials, splitList, type SocialKey } from "./profile";
 
 export type Maker = {
@@ -6,6 +7,7 @@ export type Maker = {
   handle: string;
   name: string;
   avatar: string | null;
+  badge: Badge;
   bio: string | null;
   headline: string;
   location: string;
@@ -26,7 +28,7 @@ export type Maker = {
 
 type Row = Omit<Maker, "socials" | "skills" | "hire_open" | "hire_types"> & { socials: string; skills: string; hire_open: number; hire_types: string };
 
-const SEL = `SELECT u.id, u.handle, u.name, u.avatar, u.bio, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.created_at,
+const select = async () => `SELECT ${await badgeSql()}, u.id, u.handle, u.name, u.avatar, u.bio, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.created_at,
   (SELECT COUNT(*) FROM posts p WHERE p.owner_id = u.id AND p.hidden = 0) AS posts,
   (SELECT COALESCE(SUM(likes), 0) FROM posts p WHERE p.owner_id = u.id AND p.hidden = 0) AS likes,
   (SELECT COALESCE(SUM(remixes), 0) FROM posts p WHERE p.owner_id = u.id AND p.hidden = 0) AS remixes,
@@ -38,7 +40,7 @@ const shape = (r: Row): Maker => ({ ...r, socials: parseSocials(r.socials), skil
 
 export async function getMaker(handle: string) {
   if (!/^[a-z0-9_-]{2,24}$/i.test(handle)) return null;
-  const r = await first<Row>(`${SEL} WHERE u.handle = ?`, handle.toLowerCase()).catch(() => null);
+  const r = await first<Row>(`${await select()} WHERE u.handle = ?`, handle.toLowerCase()).catch(() => null);
   return r ? shape(r) : null;
 }
 
@@ -53,7 +55,7 @@ export async function listMakers(o: { q?: string; skill?: string; type?: string;
     where.push("(u.name LIKE ? OR u.handle LIKE ? OR u.headline LIKE ? OR u.skills LIKE ? OR u.location LIKE ?)");
     args.push(like, like, like, like, like);
   }
-  const rows = await all<Row>(`${SEL} WHERE ${where.map(w => `(${w})`).join(" AND ")} ORDER BY u.hire_open DESC, likes DESC, posts DESC LIMIT ?`, ...args, Math.min(o.limit ?? 48, 96)).catch(() => []);
+  const rows = await all<Row>(`${await select()} WHERE ${where.map(w => `(${w})`).join(" AND ")} ORDER BY u.hire_open DESC, likes DESC, posts DESC LIMIT ?`, ...args, Math.min(o.limit ?? 48, 96)).catch(() => []);
   return rows.map(shape);
 }
 

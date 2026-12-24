@@ -1,13 +1,3 @@
-import { VERIFY } from "@/lib/data";
-
-const TONE: Record<string, string> = { driver: "tag-signal", cyd: "tag-signal", web: "tag-live", spec: "tag-amber" };
-
-export function VerifyBadge({ v }: { v: string }) {
-  const x = VERIFY[v];
-  if (!x) return null;
-  return <span className={`tag ${TONE[v] ?? ""}`} title={x.note}>{x.label}</span>;
-}
-
 export function Shape({ w, h, round, size = 22 }: { w: number; h: number; round?: boolean; size?: number }) {
   const r = w / h;
   const bw = r >= 1 ? size : Math.max(6, Math.round(size * r));

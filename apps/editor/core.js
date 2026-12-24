@@ -141,159 +141,160 @@ const THEMES = [
   {n:'Sunset',bg:'#FFF4EE',card:'#FFFFFF',ink:'#2A1610',ink2:'#8A6A5E',acc:'#FF5A36',track:'#F5E1D8'}
 ];
 
-const SRC = {
-  espanel:'https://github.com/esp-arduino-libs/ESP32_Display_Panel/tree/master/src/board/supported',
-  cyd:'https://github.com/rzeldent/platformio-espressif32-sunton',
-  ws:'https://www.waveshare.com/wiki/',
-  elecrowAdv:'https://www.elecrow.com/wiki/1_Introduction_to_CrowPanel-Advance-HMI_Screen.html',
-  lilygo:'https://openelab.io/nl/blogs/learn/lilygo-t-display-series-buying-guide',
-  seeedEpd:'https://sensecraft-hmi-docs.seeed.cc/en/supported_hardware/',
-  tab5:'https://www.cnx-software.com/2025/05/09/m5stack-tab5-tablet-esp32-p4-iot-development-kit-5-inch-touchscreen-display-and-front-facing-camera/'
-};
-
-function B(brand, name, size, w, h, o) {
-  o = o || {};
-  const id = (brand + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+// The last two values are the display wiring and the file on GitHub it was checked against: code from the
+// board's maker, or a driver library that supports the board. A board without them is not verified.
+// Data lines run from D0 to D15, which is blue, green, red. "7/54" means the pin changed between board versions.
+function B(brand, name, size, w, h, o, wiring, from) {
+  const id = (brand + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''), pins = {};
+  const [bus, ...list] = wiring ? wiring.split(' ') : [''];
+  for (const p of list) { const [k, v] = p.split(':'); pins[k] = v; }
   return {id, brand, name, size, w, h, round: !!o.r, panel: o.p || 'IPS', chip: o.c || 'ESP32-S3', touch: o.t !== false,
-    lcd: o.lcd || '', tp: o.tp || '', pack: o.pack || null, bus: o.bus || '', v: o.v || 'spec', src: o.src || ''};
+    lcd: o.lcd || '', tp: o.tp || '', pack: o.pack || null, bus, pins, verified: !!from, src: from ? sourceUrl(from) : ''};
 }
-const EP = (macro, bus) => ({pack: 'espanel:' + macro, bus, v: 'driver', src: SRC.espanel});
-const SD = (env) => ({pack: 'smart:' + env, v: 'cyd', src: SRC.cyd});
-const WS = (page, extra) => Object.assign({v: 'web', src: SRC.ws + page}, extra || {});
+function sourceUrl(from) { const [, repo, path] = /^([^/]+\/[^/]+)\/(.+)$/.exec(from); return 'https://github.com/' + repo + '/blob/HEAD/' + encodeURI(path); }
 
 const BOARDS = [
-  B('Waveshare','ESP32-S3-Touch-AMOLED-1.75','1.75"',466,466,Object.assign({r:1,p:'AMOLED',lcd:'CO5300',tp:'CST9217'},WS('ESP32-S3-Touch-AMOLED-1.75'))),
-  B('Waveshare','ESP32-S3-Touch-AMOLED-1.43','1.43"',466,466,Object.assign({r:1,p:'AMOLED',lcd:'SH8601',tp:'FT3168'},WS('ESP32-S3-Touch-AMOLED-1.43'))),
-  B('Waveshare','ESP32-S3-Touch-AMOLED-1.64','1.64"',280,456,Object.assign({p:'AMOLED',lcd:'CO5300',tp:'FT3168'},WS('ESP32-S3-Touch-AMOLED-1.64'))),
-  B('Waveshare','ESP32-S3-Touch-AMOLED-1.8','1.8"',368,448,Object.assign({p:'AMOLED',lcd:'SH8601',tp:'FT3168'},WS('ESP32-S3-Touch-AMOLED-1.8'))),
-  B('Waveshare','ESP32-S3-Touch-AMOLED-2.06','2.06"',410,502,Object.assign({p:'AMOLED',lcd:'CO5300',tp:'FT3168'},WS('ESP32-S3-Touch-AMOLED-2.06'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-1.28','1.28"',240,240,Object.assign({r:1,lcd:'GC9A01A',tp:'CST816S'},WS('ESP32-S3-Touch-LCD-1.28'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-1.46','1.46"',412,412,{r:1,v:'web',src:'https://grobotronics.com/waveshare-esp32-s3-touch-ips-lcd-1-46-412412.html?sl=en'}),
-  B('Waveshare','ESP32-S3-Touch-LCD-1.69','1.69"',240,280,Object.assign({lcd:'ST7789V2',tp:'CST816'},WS('ESP32-S3-Touch-LCD-1.69'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-1.85','1.85"',360,360,Object.assign({r:1,lcd:'ST77916',tp:'CST816S'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85','spi'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-1.85C','1.85"',360,360,Object.assign({r:1,lcd:'ST77916',tp:'CST816S'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85_C','spi'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-2.1','2.1"',480,480,Object.assign({r:1,lcd:'ST7701',tp:'CST816S'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_1','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-2.8','2.8"',240,320,Object.assign({lcd:'ST7789',tp:'CST328'},WS('ESP32-S3-Touch-LCD-2.8'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-2.8C','2.8"',480,480,Object.assign({r:1,lcd:'ST7701',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_8_C','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-3.5','3.5"',320,480,Object.assign({lcd:'ST7796',tp:'FT6336'},WS('ESP32-S3-Touch-LCD-3.5'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-4','4"',480,480,Object.assign({lcd:'ST7701',tp:'GT911'},WS('ESP32-S3-Touch-LCD-4'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-4.3','4.3"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-4.3B','4.3"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3_B','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-5','5"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-5B','5"',1024,600,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5_B','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-7','7"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_7','rgb'))),
-  B('Waveshare','ESP32-S3-Touch-LCD-7B','7"',1024,600,Object.assign({tp:'GT911'},WS('ESP32-S3-Touch-LCD-7B'))),
-  B('Waveshare','ESP32-S3-LCD-1.47','1.47"',172,320,Object.assign({t:false,lcd:'ST7789'},WS('ESP32-S3-LCD-1.47'))),
-  B('Waveshare','ESP32-C6-LCD-1.47','1.47"',172,320,{t:false,c:'ESP32-C6',lcd:'ST7789'}),
-  B('Waveshare','ESP32-P4-Nano + 10.1" DSI','10.1"',800,1280,Object.assign({c:'ESP32-P4',lcd:'JD9365',tp:'GT911'},EP('BOARD_WAVESHARE_ESP32_P4_NANO','rgb'))),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.75', '1.75"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, 'qspi sclk:38 d0:4 d1:5 d2:6 d3:7 cs:12 rst:39 tsda:15 tscl:14 tint:11 trst:40', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_75'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.43', '1.43"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'SH8601', tp: 'FT3168'}, 'qspi sclk:10 d0:11 d1:12 d2:13 d3:14 cs:9 rst:21 tsda:47 tscl:48', 'waveshareteam/ESP32-S3-Touch-AMOLED-1.43/examples/arduino/examples/07_LVGL_Test/lcd_config.h'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.64', '1.64"', 280, 456, {p: 'AMOLED', lcd: 'CO5300', tp: 'FT3168'}, 'qspi sclk:10 d0:11 d1:12 d2:13 d3:14 cs:9 tsda:47 tscl:48', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_amoled_164/pins_arduino.h'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.8', '1.8"', 368, 448, {p: 'AMOLED', lcd: 'SH8601', tp: 'FT3168'}, 'qspi sclk:11 d0:4 d1:5 d2:6 d3:7 cs:12 tsda:15 tscl:14 tint:21', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_8'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-2.06', '2.06"', 410, 502, {p: 'AMOLED', lcd: 'CO5300', tp: 'FT3168'}, 'qspi sclk:11 d0:4 d1:5 d2:6 d3:7 cs:12 rst:8 tsda:15 tscl:14 tint:38 trst:9', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_2_06'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.28', '1.28"', 240, 240, {r: 1, lcd: 'GC9A01A', tp: 'CST816S'}, 'spi sclk:10 mosi:11 cs:9 dc:8 rst:14 bl:2 tsda:6 tscl:7 tint:5 trst:13', 'waveshareteam/ESP32-S3-Touch-LCD-1.28/examples/arduino/examples/ESP32-S3-Touch-LCD-1.28-Test/DEV_Config.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.46', '1.46"', 412, 412, {r: 1, lcd: 'SPD2010', tp: 'SPD2010'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:11 tscl:10 tint:4', 'waveshareteam/ESP32-S3-Touch-LCD-1.46/examples/esp-idf/ESP32-S3-Touch-LCD-1.46-Test/main/LCD_Driver/Display_SPD2010.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.69', '1.69"', 240, 280, {lcd: 'ST7789V2', tp: 'CST816'}, 'spi sclk:6 mosi:7 cs:5 dc:4 rst:8 bl:15 tsda:11 tscl:10 tint:14 trst:13', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_lcd_169/pins_arduino.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.85', '1.85"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:1 tscl:3 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.85C', '1.85"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85_C'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:11 tscl:10 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85_C.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-2.1', '2.1"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_1'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 bl:6 tsda:15 tscl:7 tint:16', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_1.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-2.8', '2.8"', 240, 320, {lcd: 'ST7789', tp: 'CST328'}, 'spi sclk:40 mosi:45 cs:42 dc:41 rst:39 bl:5 tsda:1 tscl:3 tint:4 trst:2', 'rzeldent/platformio-espressif32-sunton/esp32-s3touchlcd2p8.json'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-2.8C', '2.8"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_8_C'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 bl:6 tsda:15 tscl:7 tint:16', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_8_C.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-3.5', '3.5"', 320, 480, {lcd: 'ST7796', tp: 'FT6336'}, 'spi sclk:5 mosi:1 miso:2 dc:3 bl:6 tsda:8 tscl:7', 'waveshareteam/ESP32-S3-Touch-LCD-3.5/examples/arduino/examples/08_gfx_helloworld/08_gfx_helloworld.ino'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-4', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 tsda:15 tscl:7', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_4'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-4.3', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-4.3B', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3_B'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3_B.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-5', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-5B', '5"', 1024, 600, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5_B'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5_B.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-7', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_7'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_7.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-7B', '7"', 1024, 600, {tp: 'GT911'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9', 'waveshareteam/ESP32-S3-Touch-LCD-7B/examples/Arduino/examples/06_LCD/rgb_lcd_port.h'),
+  B('Waveshare', 'ESP32-S3-LCD-1.47', '1.47"', 172, 320, {t: false, lcd: 'ST7789'}, 'spi sclk:40 mosi:45 cs:42 dc:41 rst:39 bl:48', 'waveshareteam/ESP32-S3-LCD-1.47/examples/esp-idf/01_lcd_demo/main/LCD_Driver/ST7789.h'),
+  B('Waveshare', 'ESP32-C6-LCD-1.47', '1.47"', 172, 320, {c: 'ESP32-C6', t: false, lcd: 'ST7789'}, 'spi sclk:7 mosi:6 cs:14 dc:15 rst:21 bl:22', 'waveshareteam/ESP32-C6-LCD-1.47/examples/esp-idf/ESP32-C6-LCD-1.47-Test/main/LCD_Driver/ST7789.h'),
+  B('Waveshare', 'ESP32-P4-Nano + 10.1" DSI', '10.1"', 800, 1280, {c: 'ESP32-P4', lcd: 'JD9365', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_P4_NANO'}, 'dsi bl:26 tsda:7 tscl:8', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_P4_NANO.h'),
 
-  B('Elecrow','CrowPanel 7.0" HMI','7"',800,480,Object.assign({lcd:'EK9716B',tp:'GT911'},EP('BOARD_ELECROW_CROWPANEL_7_0','rgb'))),
-  B('Elecrow','CrowPanel Advance 7.0"','7"',800,480,{tp:'GT911',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel Advance 5.0"','5"',800,480,{tp:'GT911',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel Advance 4.3"','4.3"',800,480,{tp:'GT911',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel Advance 3.5"','3.5"',320,480,{tp:'GT911',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel Advance 2.8"','2.8"',240,320,{tp:'FT6336U',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel Advance 2.4"','2.4"',240,320,{tp:'FT6336U',v:'web',src:SRC.elecrowAdv}),
-  B('Elecrow','CrowPanel 5.0" HMI','5"',800,480,{}),
-  B('Elecrow','CrowPanel 4.3" HMI','4.3"',480,272,{}),
-  B('Elecrow','CrowPanel 3.5" HMI','3.5"',480,320,{c:'ESP32'}),
-  B('Elecrow','CrowPanel 2.8" HMI','2.8"',320,240,{c:'ESP32'}),
-  B('Elecrow','CrowPanel 2.4" HMI','2.4"',320,240,{c:'ESP32'}),
-  B('Elecrow','CrowPanel 1.28" Rotary','1.28"',240,240,{r:1,c:'ESP32-C3',v:'web',src:'https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html'}),
-  B('Elecrow','CrowPanel 2.1" Rotary Knob','2.1"',480,480,{r:1,v:'web',src:'https://www.elecrow.com/crowpanel-2-1inch-hmi-esp32-rotary-display-480-480-ips-round-touch-knob-screen.html'}),
+  B('Elecrow', 'CrowPanel 7.0" HMI', '7"', 800, 480, {lcd: 'EK9716B', tp: 'GT911', pack: 'espanel:BOARD_ELECROW_CROWPANEL_7_0'}, 'rgb hsync:39 vsync:40 de:41 pclk:0 data:15,7,6,5,4,9,46,3,8,16,1,14,21,47,48,45 bl:2 tsda:19 tscl:20 tint:38', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/elecrow/BOARD_ELECROW_CROWPANEL_7_0.h'),
+  B('Elecrow', 'CrowPanel Advance 7.0"', '7"', 800, 480, {tp: 'GT911'}, 'rgb hsync:40 vsync:41 de:42 pclk:39 data:21,47,48,45,38,9,10,11,12,13,14,7,17,18,3,46 tsda:15 tscl:16', 'Elecrow-RD/CrowPanel-Advance-HMI-ESP32-AI-Display/7.0/factory_code/LovyanGFX_Driver.h'),
+  B('Elecrow', 'CrowPanel Advance 5.0"', '5"', 800, 480, {tp: 'GT911'}, 'rgb hsync:40 vsync:41 de:42 pclk:39 data:21,47,48,45,38,9,10,11,12,13,14,7,17,18,3,46 tsda:15 tscl:16', 'Elecrow-RD/CrowPanel-Advance-HMI-ESP32-AI-Display/5.0/factory_code/LovyanGFX_Driver.h'),
+  B('Elecrow', 'CrowPanel Advance 4.3"', '4.3"', 800, 480, {tp: 'GT911'}, 'rgb hsync:40 vsync:41 de:42 pclk:39 data:21,47,48,45,38,9,10,11,12,13,14,7,17,18,3,46 tsda:15 tscl:16', 'Elecrow-RD/CrowPanel-Advance-HMI-ESP32-AI-Display/4.3/factory_code/LovyanGFX_Driver.h'),
+  B('Elecrow', 'CrowPanel Advance 3.5"', '3.5"', 320, 480, {tp: 'GT911'}),
+  B('Elecrow', 'CrowPanel Advance 2.8"', '2.8"', 240, 320, {lcd: 'ST7789', tp: 'FT6336U'}, 'spi sclk:42 mosi:39 cs:40 dc:41 tsda:15 tscl:16 tint:47', 'Elecrow-RD/CrowPanel-Advance-HMI-ESP32-AI-Display/2.8/factory_code/HMI2-8/LovyanGFX_Driver.h'),
+  B('Elecrow', 'CrowPanel Advance 2.4"', '2.4"', 240, 320, {lcd: 'ST7789', tp: 'FT6336U'}, 'spi sclk:42 mosi:39 cs:40 dc:41 tsda:15 tscl:16 tint:47', 'Elecrow-RD/CrowPanel-Advance-HMI-ESP32-AI-Display/2.4/factory_code/HMI2-4/LovyanGFX_Driver.h'),
+  B('Elecrow', 'CrowPanel 5.0" HMI', '5"', 800, 480, {tp: 'GT911'}, 'rgb hsync:39 vsync:41 de:40 pclk:0 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'lovyan03/LovyanGFX/src/lgfx_user/LGFX_Elecrow_ESP32_Display_WZ8048C050.h'),
+  B('Elecrow', 'CrowPanel 4.3" HMI', '4.3"', 480, 272, {tp: 'XPT2046 (resistive)'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tclk:12 tmosi:11 tmiso:13 tcs:0 tint:36', 'Elecrow-RD/CrowPanel-ESP32-Display-Course-File/CrowPanel_ESP32_Tutorial/Code/V1.X/Lesson 10 ESP32 communicates with Arduino via UART/CrowPanel_UART/4.3-5-7inch/CrowPanel_ESP32_LVGL_Demo/gfx_conf.h'),
+  B('Elecrow', 'CrowPanel 3.5" HMI', '3.5"', 480, 320, {c: 'ESP32', lcd: 'ILI9488', tp: 'XPT2046 (resistive)'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tcs:33', 'Elecrow-RD/CrowPanel-ESP32-Display-Course-File/CrowPanel_ESP32_Tutorial/File/TFT_eSPI Setup file/3.5inch/User_Setup.h'),
+  B('Elecrow', 'CrowPanel 2.8" HMI', '2.8"', 320, 240, {c: 'ESP32', lcd: 'ILI9341', tp: 'XPT2046 (resistive)'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tcs:33', 'Elecrow-RD/CrowPanel-ESP32-Display-Course-File/CrowPanel_ESP32_Tutorial/File/TFT_eSPI Setup file/2.8inch/User_Setup.h'),
+  B('Elecrow', 'CrowPanel 2.4" HMI', '2.4"', 320, 240, {c: 'ESP32', lcd: 'ILI9341', tp: 'XPT2046 (resistive)'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tcs:33', 'Elecrow-RD/CrowPanel-ESP32-Display-Course-File/CrowPanel_ESP32_Tutorial/File/TFT_eSPI Setup file/2.4inch/User_Setup.h'),
+  B('Elecrow', 'CrowPanel 1.28" Rotary', '1.28"', 240, 240, {r: 1, lcd: 'GC9A01', tp: 'CST816D'}, 'spi sclk:10 mosi:11 cs:9 dc:3 rst:14 bl:46 tsda:6 tscl:7 tint:5 trst:13', 'Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen/example/Arduino/RotaryScreen_1_28/RotaryScreen_1_28.ino'),
+  B('Elecrow', 'CrowPanel 2.1" Rotary Knob', '2.1"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'CST8xx'}, 'rgb hsync:15 vsync:7 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 bl:6 tsda:38 tscl:39', 'Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen/example/Arduino/RotaryScreen_2_1/RotaryScreen_2_1.ino'),
 
-  B('LilyGO','T-Display','1.14"',240,135,{c:'ESP32',t:false,lcd:'ST7789V',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display-S3','1.9"',170,320,{t:false,lcd:'ST7789V',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display-S3 Touch','1.9"',170,320,{lcd:'ST7789V',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display-S3 AMOLED','1.91"',536,240,{p:'AMOLED',lcd:'RM67162',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display AMOLED Lite','1.47"',194,368,{p:'AMOLED',lcd:'SH8501B0',tp:'CHSC5816',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display-S3 Long','3.4"',180,640,{lcd:'AXS15231B',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display P4 TFT','4.05"',540,1168,{c:'ESP32-P4',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display P4 AMOLED','4.1"',568,1232,{c:'ESP32-P4',p:'AMOLED',v:'web',src:SRC.lilygo}),
-  B('LilyGO','T-Display-S3 Pro','2.33"',222,480,{}),
-  B('LilyGO','T-RGB 2.1"','2.1"',480,480,{r:1}),
-  B('LilyGO','T-Deck','2.8"',320,240,{}),
-  B('LilyGO','T-Watch S3','1.54"',240,240,{}),
+  B('LilyGO', 'T-Display', '1.14"', 240, 135, {c: 'ESP32', t: false, lcd: 'ST7789V'}, 'spi sclk:18 mosi:19 cs:5 dc:16 rst:23 bl:4', 'Xinyuan-LilyGO/TTGO-T-Display/TFT_eSPI/User_Setups/Setup25_TTGO_T_Display.h'),
+  B('LilyGO', 'T-Display-S3', '1.9"', 170, 320, {t: false, lcd: 'ST7789V'}, 'i80 data:39,40,41,42,45,46,47,48 cs:6 dc:7 wr:8 rd:9 rst:5 bl:38', 'Xinyuan-LilyGO/T-Display-S3/examples/PCBClock/pin_config.h'),
+  B('LilyGO', 'T-Display-S3 Touch', '1.9"', 170, 320, {lcd: 'ST7789V', tp: 'CST816 or CST328'}, 'i80 data:39,40,41,42,45,46,47,48 cs:6 dc:7 wr:8 rd:9 rst:5 bl:38 tsda:18 tscl:17 tint:16 trst:21', 'Xinyuan-LilyGO/T-Display-S3/examples/PCBClock/pin_config.h'),
+  B('LilyGO', 'T-Display-S3 AMOLED', '1.91"', 536, 240, {p: 'AMOLED', lcd: 'RM67162', tp: 'CST816T'}, 'qspi sclk:47 d0:18 d1:7 d2:48 d3:5 cs:6 rst:17 tsda:3 tscl:2 tint:21', 'Xinyuan-LilyGO/LilyGo-AMOLED-Series/src/LilyGo_AMOLED.h'),
+  B('LilyGO', 'T-Display AMOLED Lite', '1.47"', 194, 368, {p: 'AMOLED', lcd: 'SH8501B0', tp: 'CHSC5816'}, 'qspi sclk:5 d0:7 d1:10 d2:11 d3:12 cs:4 rst:40 tsda:1 tscl:2 tint:13 trst:14', 'Xinyuan-LilyGO/LilyGo-AMOLED-Series/src/LilyGo_AMOLED.h'),
+  B('LilyGO', 'T-Display-S3 Long', '3.4"', 180, 640, {lcd: 'AXS15231B', tp: 'AXS15231B'}, 'qspi sclk:17 d0:13 d1:18 d2:21 d3:14 cs:12 rst:16 bl:1 tsda:15 tscl:10 tint:11 trst:2', 'Xinyuan-LilyGO/T-Display-S3-Long/examples/factory/pins_config.h'),
+  B('LilyGO', 'T-Display P4 TFT', '4.05"', 540, 1168, {c: 'ESP32-P4', lcd: 'HI8561', tp: 'HI8561'}, 'dsi tsda:7/54 tscl:8/53', 'Xinyuan-LilyGO/lilygo_device_driver/src/device/t_display_p4'),
+  B('LilyGO', 'T-Display P4 AMOLED', '4.1"', 568, 1232, {p: 'AMOLED', c: 'ESP32-P4', lcd: 'RM69A10', tp: 'GT9895'}, 'dsi tsda:7/54 tscl:8/53', 'Xinyuan-LilyGO/lilygo_device_driver/src/device/t_display_p4'),
+  B('LilyGO', 'T-Display-S3 Pro', '2.33"', 222, 480, {lcd: 'ST7796', tp: 'CST226SE'}, 'spi sclk:18 mosi:17 miso:8 cs:39 dc:9 rst:47 bl:48 tsda:5 tscl:6 tint:21 trst:13', 'Xinyuan-LilyGO/T-Display-S3-Pro/examples/factory/utilities.h'),
+  B('LilyGO', 'T-RGB 2.1"', '2.1"', 480, 480, {r: 1, lcd: 'ST7701S', tp: 'FT3267'}, 'rgb hsync:47 vsync:41 de:45 pclk:42 data:21,18,17,16,15,14,13,12,11,10,9,7,6,5,3,2 bl:46 tsda:8 tscl:48 tint:1', 'Xinyuan-LilyGO/T-RGB/src/utilities.h'),
+  B('LilyGO', 'T-Deck', '2.8"', 320, 240, {lcd: 'ST7789', tp: 'GT911'}, 'spi sclk:40 mosi:41 miso:38 cs:12 dc:11 bl:42 tsda:18 tscl:8 tint:16', 'Xinyuan-LilyGO/T-Deck/examples/UnitTest/utilities.h'),
+  B('LilyGO', 'T-Watch S3', '1.54"', 240, 240, {lcd: 'ST7789V3', tp: 'FT6336U'}, 'spi sclk:18 mosi:13 cs:12 dc:38 bl:45 tsda:39 tscl:40 tint:16', 'Xinyuan-LilyGO/LilyGoLib/docs/hardware/lilygo-t-watch-s3.md'),
 
-  B('M5Stack','Core2','2"',320,240,Object.assign({c:'ESP32',lcd:'ILI9341',tp:'FT6336'},EP('BOARD_M5STACK_M5CORE2','spi'))),
-  B('M5Stack','CoreS3','2"',320,240,Object.assign({lcd:'ILI9341',tp:'FT6336'},EP('BOARD_M5STACK_M5CORES3','spi'))),
-  B('M5Stack','Dial','1.28"',240,240,Object.assign({r:1,lcd:'GC9A01',tp:'FT3267'},EP('BOARD_M5STACK_M5DIAL','spi'))),
-  B('M5Stack','Tab5','5"',1280,720,{c:'ESP32-P4',tp:'GT911',v:'web',src:SRC.tab5}),
-  B('M5Stack','Cardputer','1.14"',240,135,{t:false}),
-  B('M5Stack','AtomS3','0.85"',128,128,{t:false}),
-  B('M5Stack','PaperS3','4.7"',960,540,{p:'ePaper'}),
+  B('M5Stack', 'Core2', '2"', 320, 240, {c: 'ESP32', lcd: 'ILI9341', tp: 'FT6336', pack: 'espanel:BOARD_M5STACK_M5CORE2'}, 'spi sclk:18 mosi:23 cs:5 dc:15 tsda:21 tscl:22', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/m5stack/BOARD_M5STACK_M5CORE2.h'),
+  B('M5Stack', 'CoreS3', '2"', 320, 240, {lcd: 'ILI9341', tp: 'FT6336', pack: 'espanel:BOARD_M5STACK_M5CORES3'}, 'spi sclk:36 mosi:37 cs:3 dc:35 tsda:12 tscl:11', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/m5stack/BOARD_M5STACK_M5CORES3.h'),
+  B('M5Stack', 'Dial', '1.28"', 240, 240, {r: 1, lcd: 'GC9A01', tp: 'FT3267', pack: 'espanel:BOARD_M5STACK_M5DIAL'}, 'spi sclk:6 mosi:5 cs:7 dc:4 rst:8 bl:9 tsda:11 tscl:12 tint:14', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/m5stack/BOARD_M5STACK_M5DIAL.h'),
+  B('M5Stack', 'Tab5', '5"', 1280, 720, {c: 'ESP32-P4', tp: 'GT911'}, 'dsi bl:22 tsda:31 tscl:32 tint:23', 'espressif/esp-bsp/bsp/m5stack_tab5'),
+  B('M5Stack', 'Cardputer', '1.14"', 240, 135, {t: false, lcd: 'ST7789'}, 'spi sclk:36 mosi:35 cs:37 dc:34 rst:33 bl:38', 'm5stack/M5GFX/src/board_detect/m5/generated/esp32s3_board_data.hpp'),
+  B('M5Stack', 'AtomS3', '0.85"', 128, 128, {t: false, lcd: 'GC9107'}, 'spi sclk:17 mosi:21 cs:15 dc:33 rst:34 bl:16', 'espressif/esp-bsp/bsp/m5_atom_s3'),
+  B('M5Stack', 'PaperS3', '4.7"', 960, 540, {p: 'ePaper', tp: 'GT911'}, 'epd data:6,14,7,12,9,11,8,10 tsda:41 tscl:42 tint:48', 'm5stack/M5GFX/src/board_detect/m5/generated/esp32s3_board_data.hpp'),
 
-  B('Espressif','ESP32-S3-BOX-3','2.4"',320,240,Object.assign({lcd:'ILI9341',tp:'GT911'},EP('BOARD_ESPRESSIF_ESP32_S3_BOX_3','spi'))),
-  B('Espressif','ESP32-S3-BOX','2.4"',320,240,Object.assign({lcd:'ST7789',tp:'TT21100'},EP('BOARD_ESPRESSIF_ESP32_S3_BOX','spi'))),
-  B('Espressif','ESP32-S3-BOX-Lite','2.4"',320,240,Object.assign({t:false,lcd:'ST7789'},EP('BOARD_ESPRESSIF_ESP32_S3_BOX_LITE','spi'))),
-  B('Espressif','ESP32-S3-Korvo-2','2.4"',320,240,Object.assign({lcd:'ST7789',tp:'TT21100'},EP('BOARD_ESPRESSIF_ESP32_S3_KORVO_2','spi'))),
-  B('Espressif','ESP32-S3-EYE','1.3"',240,240,Object.assign({t:false,lcd:'ST7789'},EP('BOARD_ESPRESSIF_ESP32_S3_EYE','spi'))),
-  B('Espressif','ESP32-S3-USB-OTG','1.3"',240,240,Object.assign({t:false,lcd:'ST7789'},EP('BOARD_ESPRESSIF_ESP32_S3_USB_OTG','spi'))),
-  B('Espressif','ESP32-C3-LCDkit','1.28"',240,240,Object.assign({r:1,t:false,c:'ESP32-C3',lcd:'GC9A01'},EP('BOARD_ESPRESSIF_ESP32_C3_LCDKIT','spi'))),
-  B('Espressif','ESP32-S3-LCD-EV-Board','3.95"',480,480,Object.assign({lcd:'GC9503',tp:'FT5x06'},EP('BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD','rgb'))),
-  B('Espressif','ESP32-S3-LCD-EV-Board-2','4.3"',800,480,Object.assign({lcd:'ST7262',tp:'GT1151'},EP('BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2','rgb'))),
-  B('Espressif','ESP32-P4-Function-EV-Board','7"',1024,600,Object.assign({c:'ESP32-P4',lcd:'EK79007',tp:'GT911'},EP('BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD','rgb'))),
+  B('Espressif', 'ESP32-S3-BOX-3', '2.4"', 320, 240, {lcd: 'ILI9341', tp: 'GT911', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_BOX_3'}, 'spi sclk:7 mosi:6 cs:5 dc:4 rst:48 bl:47 tsda:8 tscl:18 tint:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_BOX_3.h'),
+  B('Espressif', 'ESP32-S3-BOX', '2.4"', 320, 240, {lcd: 'ST7789', tp: 'TT21100', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_BOX'}, 'spi sclk:7 mosi:6 cs:5 dc:4 rst:48 bl:45 tsda:8 tscl:18 tint:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_BOX.h'),
+  B('Espressif', 'ESP32-S3-BOX-Lite', '2.4"', 320, 240, {t: false, lcd: 'ST7789', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_BOX_LITE'}, 'spi sclk:7 mosi:6 cs:5 dc:4 rst:48 bl:45', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_BOX_LITE.h'),
+  B('Espressif', 'ESP32-S3-Korvo-2', '2.4"', 320, 240, {lcd: 'ST7789', tp: 'TT21100', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_KORVO_2'}, 'spi sclk:1 mosi:0 dc:2 tsda:17 tscl:18', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_KORVO_2.h'),
+  B('Espressif', 'ESP32-S3-EYE', '1.3"', 240, 240, {t: false, lcd: 'ST7789', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_EYE'}, 'spi sclk:21 mosi:47 cs:44 dc:43 bl:48', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_EYE.h'),
+  B('Espressif', 'ESP32-S3-USB-OTG', '1.3"', 240, 240, {t: false, lcd: 'ST7789', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_USB_OTG'}, 'spi sclk:6 mosi:7 cs:5 dc:4 rst:8 bl:9', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_USB_OTG.h'),
+  B('Espressif', 'ESP32-C3-LCDkit', '1.28"', 240, 240, {r: 1, c: 'ESP32-C3', t: false, lcd: 'GC9A01', pack: 'espanel:BOARD_ESPRESSIF_ESP32_C3_LCDKIT'}, 'spi sclk:1 mosi:0 cs:7 dc:2 bl:5', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_C3_LCDKIT.h'),
+  B('Espressif', 'ESP32-S3-LCD-EV-Board', '3.95"', 480, 480, {lcd: 'GC9503', tp: 'FT5x06', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:10,11,12,13,14,21,47,48,45,38,39,40,41,42,2,1 tsda:8 tscl:18', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD.h'),
+  B('Espressif', 'ESP32-S3-LCD-EV-Board-2', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT1151', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:10,11,12,13,14,21,47,48,45,38,39,40,41,42,2,1 tsda:8 tscl:18', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2.h'),
+  B('Espressif', 'ESP32-P4-Function-EV-Board', '7"', 1024, 600, {c: 'ESP32-P4', lcd: 'EK79007', tp: 'GT911', pack: 'espanel:BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD.h'),
 
-  B('Sunton (CYD)','ESP32-2432S028R','2.8"',240,320,Object.assign({c:'ESP32',tp:'XPT2046 (resistive)'},SD('esp32-2432S028R'))),
-  B('Sunton (CYD)','ESP32-2432S028Rv3','2.8"',240,320,Object.assign({c:'ESP32',tp:'XPT2046 (resistive)'},SD('esp32-2432S028Rv3'))),
-  B('Sunton (CYD)','ESP32-2432S022C','2.2"',240,320,Object.assign({c:'ESP32'},SD('esp32-2432S022C'))),
-  B('Sunton (CYD)','ESP32-2432S024C','2.4"',240,320,Object.assign({c:'ESP32'},SD('esp32-2432S024C'))),
-  B('Sunton (CYD)','ESP32-2432S032C','3.2"',240,320,Object.assign({c:'ESP32'},SD('esp32-2432S032C'))),
-  B('Sunton (CYD)','ESP32-1732S019C','1.9"',170,320,SD('esp32-1732S019C')),
-  B('Sunton (CYD)','ESP32-2424S012C','1.28"',240,240,Object.assign({r:1,c:'ESP32-C3'},SD('esp32-2424S012C'))),
-  B('Sunton (CYD)','ESP32-3248S035C','3.5"',320,480,Object.assign({c:'ESP32'},SD('esp32-3248S035C'))),
-  B('Sunton (CYD)','ESP32-4827S043C','4.3"',480,272,SD('esp32-4827S043C')),
-  B('Sunton (CYD)','ESP32-4848S040C','4"',480,480,SD('esp32-4848S040CIY3')),
-  B('Sunton (CYD)','ESP32-8048S043C','4.3"',800,480,SD('esp32-8048S043C')),
-  B('Sunton (CYD)','ESP32-8048S050C','5"',800,480,SD('esp32-8048S050C')),
-  B('Sunton (CYD)','ESP32-8048S070C','7"',800,480,SD('esp32-8048S070C')),
+  B('Sunton (CYD)', 'ESP32-2432S028R', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028R'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028R.json'),
+  B('Sunton (CYD)', 'ESP32-2432S028Rv3', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028Rv3'}, 'spi sclk:14 mosi:13 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028Rv3.json'),
+  B('Sunton (CYD)', 'ESP32-2432S022C', '2.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'CST816S', pack: 'smart:esp32-2432S022C'}, 'i80 cs:17 dc:16 wr:4 rd:2 data:15,13,12,14,27,25,33,32 bl:0 tsda:21 tscl:22', 'rzeldent/platformio-espressif32-sunton/esp32-2432S022C.json'),
+  B('Sunton (CYD)', 'ESP32-2432S024C', '2.4"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'CST816S', pack: 'smart:esp32-2432S024C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S024C.json'),
+  B('Sunton (CYD)', 'ESP32-2432S032C', '3.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-2432S032C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S032C.json'),
+  B('Sunton (CYD)', 'ESP32-1732S019C', '1.9"', 170, 320, {lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-1732S019C'}, 'spi sclk:12 mosi:13 cs:10 dc:11 rst:1 bl:14 tsda:9 tscl:46 tint:8 trst:3', 'rzeldent/platformio-espressif32-sunton/esp32-1732S019C.json'),
+  B('Sunton (CYD)', 'ESP32-2424S012C', '1.28"', 240, 240, {r: 1, c: 'ESP32-C3', lcd: 'GC9A01', tp: 'CST816S', pack: 'smart:esp32-2424S012C'}, 'spi sclk:6 mosi:7 cs:10 dc:2 bl:3 tsda:4 tscl:5 tint:0 trst:1', 'rzeldent/platformio-espressif32-sunton/esp32-2424S012C.json'),
+  B('Sunton (CYD)', 'ESP32-3248S035C', '3.5"', 320, 480, {c: 'ESP32', lcd: 'ST7796', tp: 'GT911', pack: 'smart:esp32-3248S035C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-3248S035C.json'),
+  B('Sunton (CYD)', 'ESP32-4827S043C', '4.3"', 480, 272, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-4827S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-4827S043C.json'),
+  B('Sunton (CYD)', 'ESP32-4848S040C', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911', pack: 'smart:esp32-4848S040CIY3'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:4,5,6,7,15,8,20,3,46,9,10,11,12,13,14,0 bl:38 tsda:19 tscl:45', 'rzeldent/platformio-espressif32-sunton/esp32-4848S040CIY3.json'),
+  B('Sunton (CYD)', 'ESP32-8048S043C', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S043C.json'),
+  B('Sunton (CYD)', 'ESP32-8048S050C', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S050C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S050C.json'),
+  B('Sunton (CYD)', 'ESP32-8048S070C', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S070C'}, 'rgb hsync:39 vsync:40 de:41 pclk:42 data:15,7,6,5,4,9,46,3,8,16,1,14,21,47,48,45 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S070C.json'),
 
-  B('Guition','JC2432W328C','2.8"',240,320,Object.assign({c:'ESP32'},SD('JC2432W328C'))),
-  B('Guition','JC3248W535','3.5"',320,480,SD('JC3248W535N')),
-  B('Guition','JC4827W543C','4.3"',480,272,SD('JC4827W543C')),
-  B('Guition','JC8048W550C','5"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_JINGCAI_JC8048W550C','rgb'))),
-  B('Guition','ESP32-4848S040C-I-Y-3','4"',480,480,Object.assign({lcd:'ST7701',tp:'GT911'},EP('BOARD_JINGCAI_ESP32_4848S040C_I_Y_3','rgb'))),
-  B('Guition','JC1060P470','7"',1024,600,{c:'ESP32-P4'}),
+  B('Guition', 'JC2432W328C', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'CST816S', pack: 'smart:JC2432W328C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/JC2432W328C.json'),
+  B('Guition', 'JC3248W535', '3.5"', 320, 480, {lcd: 'AXS15231B', pack: 'smart:JC3248W535N'}, 'qspi sclk:47 d0:21 d1:48 d2:40 d3:39 cs:45 bl:1', 'rzeldent/platformio-espressif32-sunton/JC3248W535N.json'),
+  B('Guition', 'JC4827W543C', '4.3"', 480, 272, {lcd: 'NV3041A', tp: 'GT911', pack: 'smart:JC4827W543C'}, 'qspi sclk:47 d0:21 d1:48 d2:40 d3:39 cs:45 bl:1 tsda:8 tscl:4 tint:3 trst:38', 'rzeldent/platformio-espressif32-sunton/JC4827W543C.json'),
+  B('Guition', 'JC8048W550C', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_JINGCAI_JC8048W550C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/jingcai/BOARD_JINGCAI_JC8048W550C.h'),
+  B('Guition', 'ESP32-4848S040C-I-Y-3', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911', pack: 'espanel:BOARD_JINGCAI_ESP32_4848S040C_I_Y_3'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:4,5,6,7,15,8,20,3,46,9,10,11,12,13,14,0 bl:38 tsda:19 tscl:45', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/jingcai/BOARD_JINGCAI_ESP32_4848S040C_I_Y_3.h'),
+  B('Guition', 'JC1060P470', '7"', 1024, 600, {c: 'ESP32-P4', lcd: 'JD9165', tp: 'GT911'}, 'dsi rst:27 bl:23 tsda:7 tscl:8 tint:21 trst:22', 'esphome/esphome/esphome/components/mipi_dsi/models/guition.py'),
 
-  B('Viewe','UEDX80480070E-WB-A','7"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_VIEWE_UEDX80480070E_WB_A','rgb'))),
-  B('Viewe','UEDX80480050E-WB-A','5"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_VIEWE_UEDX80480050E_WB_A','rgb'))),
-  B('Viewe','UEDX80480043E-WB-A','4.3"',800,480,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_VIEWE_UEDX80480043E_WB_A','rgb'))),
-  B('Viewe','UEDX48270043E-WB-A','4.3"',480,272,Object.assign({lcd:'ST7262',tp:'GT911'},EP('BOARD_VIEWE_UEDX48270043E_WB_A','rgb'))),
-  B('Viewe','UEDX48480040E-WB-A','4"',480,480,Object.assign({lcd:'GC9503',tp:'FT5x06'},EP('BOARD_VIEWE_UEDX48480040E_WB_A','rgb'))),
-  B('Viewe','UEDX48480028-MD80ET','2.8"',480,480,Object.assign({r:1,lcd:'GC9503',tp:'CST820'},EP('BOARD_VIEWE_UEDX48480028_MD80ET','rgb'))),
-  B('Viewe','UEDX48480021-MD80ET','2.1"',480,480,Object.assign({r:1,lcd:'GC9503',tp:'CST820'},EP('BOARD_VIEWE_UEDX48480021_MD80ET','rgb'))),
-  B('Viewe','UEDX32480035E-WB-A','3.5"',320,480,Object.assign({lcd:'ST7789',tp:'CHSC6540'},EP('BOARD_VIEWE_UEDX32480035E_WB_A','spi'))),
-  B('Viewe','UEDX24320028E-WB-A','2.8"',240,320,Object.assign({tp:'CHSC6540'},EP('BOARD_VIEWE_UEDX24320028E_WB_A','spi'))),
-  B('Viewe','UEDX24320024E-WB-A','2.4"',240,320,Object.assign({tp:'CHSC6540'},EP('BOARD_VIEWE_UEDX24320024E_WB_A','spi'))),
-  B('Viewe','UEDX24240013-MD50E','1.3"',240,240,Object.assign({r:1,t:false,lcd:'GC9A01'},EP('BOARD_VIEWE_UEDX24240013_MD50E','spi'))),
-  B('Viewe','UEDX46460015-MD50ET','1.5"',472,466,Object.assign({r:1,p:'AMOLED',lcd:'SH8601',tp:'CST820'},EP('BOARD_VIEWE_UEDX46460015_MD50ET','spi'))),
-  B('Viewe','SmartRing','1.5"',472,466,Object.assign({r:1,p:'AMOLED',lcd:'SH8601',tp:'CST820'},EP('BOARD_VIEWE_SMARTRING','spi'))),
+  B('Viewe', 'UEDX80480070E-WB-A', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_VIEWE_UEDX80480070E_WB_A'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX80480070E_WB_A.h'),
+  B('Viewe', 'UEDX80480050E-WB-A', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_VIEWE_UEDX80480050E_WB_A'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX80480050E_WB_A.h'),
+  B('Viewe', 'UEDX80480043E-WB-A', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_VIEWE_UEDX80480043E_WB_A'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX80480043E_WB_A.h'),
+  B('Viewe', 'UEDX48270043E-WB-A', '4.3"', 480, 272, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_VIEWE_UEDX48270043E_WB_A'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX48270043E_WB_A.h'),
+  B('Viewe', 'UEDX48480040E-WB-A', '4"', 480, 480, {lcd: 'GC9503', tp: 'FT5x06', pack: 'espanel:BOARD_VIEWE_UEDX48480040E_WB_A'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0 bl:38 tsda:40 tscl:41', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX48480040E_WB_A.h'),
+  B('Viewe', 'UEDX48480028-MD80ET', '2.8"', 480, 480, {r: 1, lcd: 'GC9503', tp: 'CST820', pack: 'espanel:BOARD_VIEWE_UEDX48480028_MD80ET'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:10,11,12,13,14,21,47,48,45,38,39,40,41,42,2,1 rst:8 bl:7 tsda:16 tscl:15', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX48480028_MD80ET.h'),
+  B('Viewe', 'UEDX48480021-MD80ET', '2.1"', 480, 480, {r: 1, lcd: 'GC9503', tp: 'CST820', pack: 'espanel:BOARD_VIEWE_UEDX48480021_MD80ET'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:10,11,12,13,14,21,47,48,45,38,39,40,41,42,2,1 rst:8 bl:7 tsda:16 tscl:15', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX48480021_MD80ET.h'),
+  B('Viewe', 'UEDX32480035E-WB-A', '3.5"', 320, 480, {lcd: 'ST7789', tp: 'CHSC6540', pack: 'espanel:BOARD_VIEWE_UEDX32480035E_WB_A'}, 'spi sclk:40 mosi:45 cs:42 dc:41 bl:13 tsda:1 tscl:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX32480035E_WB_A.h'),
+  B('Viewe', 'UEDX24320028E-WB-A', '2.8"', 240, 320, {tp: 'CHSC6540', pack: 'espanel:BOARD_VIEWE_UEDX24320028E_WB_A'}, 'spi sclk:40 mosi:45 cs:42 dc:41 bl:13 tsda:1 tscl:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX24320028E_WB_A.h'),
+  B('Viewe', 'UEDX24320024E-WB-A', '2.4"', 240, 320, {tp: 'CHSC6540', pack: 'espanel:BOARD_VIEWE_UEDX24320024E_WB_A'}, 'spi sclk:40 mosi:45 cs:42 dc:41 bl:13 tsda:1 tscl:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX24320024E_WB_A.h'),
+  B('Viewe', 'UEDX24240013-MD50E', '1.3"', 240, 240, {r: 1, t: false, lcd: 'GC9A01', pack: 'espanel:BOARD_VIEWE_UEDX24240013_MD50E'}, 'spi sclk:1 mosi:0 cs:10 dc:4 bl:8', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX24240013_MD50E.h'),
+  B('Viewe', 'UEDX46460015-MD50ET', '1.5"', 472, 466, {r: 1, p: 'AMOLED', lcd: 'SH8601', tp: 'CST820', pack: 'espanel:BOARD_VIEWE_UEDX46460015_MD50ET'}, 'qspi sclk:10 d0:13 d1:11 d2:14 d3:9 cs:12 rst:8 tsda:1 tscl:3', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_UEDX46460015_MD50ET.h'),
+  B('Viewe', 'SmartRing', '1.5"', 472, 466, {r: 1, p: 'AMOLED', lcd: 'SH8601', tp: 'CST820', pack: 'espanel:BOARD_VIEWE_SMARTRING'}, 'qspi sclk:13 d0:12 d1:8 d2:14 d3:9 cs:7 rst:11 bl:40 tsda:41 tscl:45 tint:42 trst:46', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/viewe/BOARD_VIEWE_SMARTRING.h'),
 
-  B('Wireless-Tag','WTP4C5MP07S','7"',1024,600,Object.assign({c:'ESP32-P4',lcd:'EK79007',tp:'GT911'},EP('BOARD_WIRELESSTAG_WTP4C5MP07S','rgb'))),
+  B('Wireless-Tag', 'WTP4C5MP07S', '7"', 1024, 600, {c: 'ESP32-P4', lcd: 'EK79007', tp: 'GT911', pack: 'espanel:BOARD_WIRELESSTAG_WTP4C5MP07S'}, 'dsi rst:23 bl:20 tsda:7 tscl:8 tint:21', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/wirelesstag/BOARD_WIRELESSTAG_WTP4C5MP07S.h'),
 
-  B('Seeed Studio','SenseCAP Indicator','4"',480,480,{}),
-  B('Seeed Studio','XIAO Round Display','1.28"',240,240,{r:1}),
-  B('Seeed Studio','Wio Terminal','2.4"',320,240,{c:'ATSAMD51',t:false}),
-  B('Seeed Studio','reTerminal E1001','7.5"',800,480,{p:'ePaper',t:false,v:'web',src:SRC.seeedEpd}),
-  B('Seeed Studio','reTerminal E1002','7.3"',800,480,{p:'ePaper',t:false,v:'web',src:SRC.seeedEpd}),
-  B('Seeed Studio','reTerminal E1003','10.3"',1404,1872,{p:'ePaper',t:false,v:'web',src:SRC.seeedEpd}),
+  B('Seeed Studio', 'SenseCAP Indicator', '4"', 480, 480, {lcd: 'ST7701S', tp: 'FT5x06'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0 bl:45 tsda:39 tscl:40', 'Seeed-Solution/SenseCAP_Indicator_ESP32/components/bsp/src/boards/sensecap_indicator_board.c'),
+  B('Seeed Studio', 'XIAO Round Display', '1.28"', 240, 240, {r: 1, lcd: 'GC9A01', tp: 'CHSC6X'}, 'spi sclk:D8 mosi:D10 miso:D9 cs:D1 dc:D3 bl:D6 tsda:D4 tscl:D5 tint:D7', 'Seeed-Studio/Seeed_GFX/User_Setups/Setup501_Seeed_XIAO_Round_Display.h'),
+  B('Seeed Studio', 'Wio Terminal', '2.4"', 320, 240, {c: 'ATSAMD51', t: false, lcd: 'ILI9341'}, 'spi sclk:68 mosi:67 miso:66 cs:69 dc:70 rst:71 bl:72', 'Seeed-Studio/ArduinoCore-samd/variants/wio_terminal/variant.h'),
+  B('Seeed Studio', 'reTerminal E1001', '7.5"', 800, 480, {p: 'ePaper', t: false, lcd: 'UC8179'}, 'epd sclk:7 mosi:9 cs:10 dc:11 rst:12 busy:13', 'Seeed-Studio/Seeed_GFX/User_Setups/Setup520_Seeed_reTerminal_E1001.h'),
+  B('Seeed Studio', 'reTerminal E1002', '7.3"', 800, 480, {p: 'ePaper', t: false, lcd: 'ED2208'}, 'epd sclk:7 mosi:9 cs:10 dc:11 rst:12 busy:13', 'Seeed-Studio/Seeed_GFX/User_Setups/Setup521_Seeed_reTerminal_E1002.h'),
+  B('Seeed Studio', 'reTerminal E1003', '10.3"', 1404, 1872, {p: 'ePaper', t: false, lcd: 'ED103TC2'}, 'epd sclk:7 mosi:9 miso:8 cs:10 rst:12 busy:13', 'Seeed-Studio/Seeed_GFX/User_Setups/Setup522_Seeed_reTerminal_E1003.h'),
 
-  B('Makerfabs','MaTouch 2.1" Rotary','2.1"',480,480,{r:1,lcd:'ST7701',v:'web',src:'https://www.elektor.com/matouch-esp32-s3-rotary-2-1-touch-display-st7701'}),
-  B('Makerfabs','MaTouch 1.28" Round','1.28"',240,240,{r:1}),
-  B('Makerfabs','MaTouch 3.5" Parallel','3.5"',480,320,{}),
-  B('Makerfabs','MaTouch 7"','7"',1024,600,{}),
+  B('Makerfabs', 'MaTouch 2.1" Rotary', '2.1"', 480, 480, {r: 1, lcd: 'ST7701'}, 'rgb hsync:3 vsync:42 de:2 pclk:45 data:4,41,5,40,6,39,7,47,8,48,9,11,15,12,16,21 bl:38 tsda:17 tscl:18', 'Makerfabs/MaTouch-ESP32-S3-Rotary-IPS-Display-with-Touch-2.1-ST7701/example/fw_test/fw_test.ino'),
+  B('Makerfabs', 'MaTouch 1.28" Round', '1.28"', 240, 240, {r: 1}),
+  B('Makerfabs', 'MaTouch 3.5" Parallel', '3.5"', 480, 320, {lcd: 'ILI9488', tp: 'FT6236'}, 'i80 data:47,21,14,13,12,11,10,9,3,8,16,15,7,6,5,4 dc:17 wr:18 rd:48 bl:45 tsda:38 tscl:39', 'Makerfabs/Makerfabs-ESP32-S3-Parallel-TFT-with-Touch/firmware/SD16_3.5/SD16_3.5.ino'),
+  B('Makerfabs', 'MaTouch 7"', '7"', 1024, 600, {tp: 'GT911'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:10 tsda:17 tscl:18 trst:38', 'lovyan03/LovyanGFX/src/lgfx_user/LGFX_Makerfabs_MaTouchESP32S3ParallelTFTwithTouch7.h'),
 
-  B('Arduino','GIGA Display Shield','3.97"',800,480,{c:'STM32H747'}),
-  B('Adafruit','PyPortal','3.2"',320,240,{c:'ATSAMD51'}),
-  B('Adafruit','ESP32-S3 Reverse TFT Feather','1.14"',240,135,{t:false})
+  B('Arduino', 'GIGA Display Shield', '3.97"', 800, 480, {c: 'STM32H747', lcd: 'ST7701', tp: 'GT911'}, 'dsi tint:PI1 trst:PI2', 'arduino-libraries/Arduino_GigaDisplayTouch/src/Arduino_GigaDisplayTouch.h'),
+
+  B('Adafruit', 'PyPortal', '3.2"', 320, 240, {c: 'ATSAMD51', lcd: 'ILI9341', tp: '4-wire (resistive)'}, 'i80 data:34,35,36,37,38,39,40,41 cs:11 dc:10 wr:26 rd:9 rst:24 bl:25', 'adafruit/ArduinoCore-samd/variants/pyportal_m4/variant.cpp'),
+  B('Adafruit', 'ESP32-S3 Reverse TFT Feather', '1.14"', 240, 135, {t: false, lcd: 'ST7789'}, 'spi sclk:36 mosi:35 cs:42 dc:40 rst:41 bl:45', 'espressif/arduino-esp32/variants/adafruit_feather_esp32s3_reversetft/pins_arduino.h')
 ];
 
-const VERIFY = {
-  driver:{label:'Driver-verified',note:'Resolution, LCD and touch chips taken from Espressif\'s ESP32_Display_Panel board configs.'},
-  cyd:{label:'Driver-verified',note:'Resolution taken from the board definitions used by the esp32-smartdisplay library.'},
-  web:{label:'Maker-checked',note:'Resolution checked against the maker\'s product or wiki page.'},
-  spec:{label:'Listed spec',note:'Not yet cross-checked against a primary source. Confirm before you ship.'}
-};
+const BUSES = {spi: 'SPI', qspi: 'Quad SPI', rgb: 'RGB', i80: 'Parallel', dsi: 'MIPI DSI', epd: 'ePaper'};
+const PIN_NAMES = {sclk: 'SCLK', mosi: 'MOSI', miso: 'MISO', cs: 'CS', dc: 'DC', wr: 'WR', rd: 'RD', hsync: 'HSYNC', vsync: 'VSYNC', de: 'DE', pclk: 'PCLK', rst: 'Reset', bl: 'Backlight', busy: 'Busy',
+  tsda: 'Touch SDA', tscl: 'Touch SCL', tclk: 'Touch SCLK', tmosi: 'Touch MOSI', tmiso: 'Touch MISO', tcs: 'Touch CS', tint: 'Touch interrupt', trst: 'Touch reset'};
+function boardPins(b) {
+  const known = BOARDS.find(x => x.id == b.id), out = [];
+  for (const [k, v] of Object.entries((known && known.pins) || {})) {
+    if (k == 'data') { v.split(',').forEach((p, i) => out.push(['D' + i, p])); continue; }
+    const [old, now] = v.split('/');
+    out.push([PIN_NAMES[k] || k.toUpperCase(), now ? old + ' (V1), ' + now + ' (V2)' : v]);
+  }
+  return out;
+}
+const byteSwap = b => b.bus == 'spi' || b.bus == 'qspi' ? 1 : 0;
+const isVerified = b => { const known = BOARDS.find(x => x.id == b.id); return !!(known && known.verified); };
 
 function boardDims(b) { return b.rot === 90 ? {w: b.nh || b.h, h: b.nw || b.w} : {w: b.nw || b.w, h: b.nh || b.h}; }
 function withRotation(b, rot) {
@@ -1204,7 +1205,7 @@ function packOf(b) {
 function boardPlatformio(P, pack) {
   const b = P.board;
   if (pack.kind == 'espanel') {
-    const swap = b.bus == 'spi' ? 1 : 0;
+    const swap = byteSwap(b);
     return ['; Generated by Epixo Editor for ' + b.brand + ' ' + b.name, '; Based on the official ESP32_Display_Panel PlatformIO example (LVGL 8.4)', '',
       '[platformio]', 'default_envs = ' + pack.id, '',
       '[env]', 'framework = arduino', 'platform = https://github.com/pioarduino/platform-espressif32/releases/download/53.03.11/platform-espressif32.zip',
@@ -1253,7 +1254,9 @@ function mainForPack(P, pack, mode) {
 }
 
 function genGenericMain(P) {
-  return ['#include <Arduino.h>', '#include <lvgl.h>', '#include "ui.h"', '',
+  const pins = boardPins(P.board).map(([k, v]) => '     ' + (k + ' ').padEnd(17, '.') + ' ' + v);
+  const wiring = pins.length ? ['/* ' + P.board.name + ' wiring, ' + BUSES[P.board.bus] + ' display:', ...pins, '   Checked against ' + P.board.src.replace('/blob/HEAD/', '/').replace('https://github.com/', '') + ' */', ''] : [];
+  return [...wiring, '#include <Arduino.h>', '#include <lvgl.h>', '#include "ui.h"', '',
     '#define SCREEN_W ' + P.board.w, '#define SCREEN_H ' + P.board.h, '',
     'static uint8_t draw_buf[SCREEN_W * 40 * 2];', '',
     'static void flush_cb(lv_display_t * disp, const lv_area_t * area, uint8_t * px_map)', '{',
@@ -1459,7 +1462,7 @@ function safeBoard(b) {
   if (known) return withRotation(known, rot);
   const size = (v, or) => R(safeNumber(v, 16, 4096, or)), o = {id: words(b.id, 80).replace(/[^\w.-]/g, '-') || 'custom'};
   for (const k of ['brand', 'name', 'size', 'panel', 'chip', 'lcd', 'tp']) o[k] = words(b[k], 60);
-  Object.assign(o, {w: size(b.w, 320), h: size(b.h, 240), round: !!b.round, touch: b.touch !== false, pack: null, bus: '', v: 'spec', src: '', rot});
+  Object.assign(o, {w: size(b.w, 320), h: size(b.h, 240), round: !!b.round, touch: b.touch !== false, pack: null, bus: '', pins: {}, verified: false, src: '', rot});
   return b.nw && b.nh ? Object.assign(o, {nw: size(b.nw, o.w), nh: size(b.nh, o.h)}) : o;
 }
 
@@ -1551,7 +1554,7 @@ function widgetBrief(P, w) {
   if (w.type == 'image') o.picture = !!(w.image && w.image.src);
   return o;
 }
-function boardBrief(b) { return {id: b.id, maker: b.brand, model: b.name, size: b.size, width: b.w, height: b.h, round: !!b.round, panel: b.panel, chip: b.chip, touch: !!b.touch, rotation: b.rot || 0}; }
+function boardBrief(b) { return {id: b.id, maker: b.brand, model: b.name, size: b.size, width: b.w, height: b.h, round: !!b.round, panel: b.panel, chip: b.chip, touch: !!b.touch, rotation: b.rot || 0, verified: isVerified(b)}; }
 function issuesOf(P, measure, s) { return doctor(P, measure).filter(i => !s || i.screen == s.id).map(i => { const sc = P.screens.find(x => x.id == i.screen), w = sc && sc.widgets.find(x => x.id == i.widget); return {severity: i.sev, screen: sc ? sc.name : null, widget: w ? w.name : null, problem: i.msg, autoFix: !!i.fix}; }); }
 function placeWidgets(P, s, list) {
   const made = [];
@@ -1717,7 +1720,7 @@ function usedColors(P) {
 }
 
 const API = {
-  R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, VERIFY, TPL, SRC,
+  R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,

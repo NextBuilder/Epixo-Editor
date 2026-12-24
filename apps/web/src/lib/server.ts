@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
+import type { Badge } from "@/components/tick";
 
 export async function env(): Promise<CloudflareEnv> {
   return (await getCloudflareContext({ async: true })).env as CloudflareEnv;
@@ -53,6 +54,7 @@ export type User = {
   hire_rate: string;
   hire_note: string;
   pinned_post: string | null;
+  verified: number;
 };
 
 export const isProduction = (e: CloudflareEnv) => e.SITE_URL.startsWith("https://");
@@ -64,7 +66,7 @@ export async function currentUser(): Promise<User | null> {
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
   return first<User>(
-    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
+    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
     sid,
     now(),
   );
@@ -137,7 +139,7 @@ export async function guard(req: Request, opts: { auth?: boolean; rate?: [name: 
   return { user };
 }
 
-export const adminIds = (e: CloudflareEnv) => (e.ADMIN_GITHUB_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean);
+export const adminIds = (e: CloudflareEnv) => (e.ADMIN_GITHUB_IDS ?? "").split(",").map(s => s.trim()).filter(s => /^\d+$/.test(s));
 
 // Moderators are named by GitHub account number, which nobody else can take, unlike a handle.
 export async function isAdmin(u: User | null) {
@@ -145,3 +147,11 @@ export async function isAdmin(u: User | null) {
   if (u.role === "admin") return true;
   return !!u.github_id && adminIds(await env()).includes(u.github_id);
 }
+
+// The tick beside a name: blue for admins, green for makers an admin has verified. For queries where users is "u".
+export async function badgeSql() {
+  const ids = adminIds(await env()).map(id => `'${id}'`).join(",");
+  return `CASE WHEN u.role = 'admin'${ids ? ` OR u.github_id IN (${ids})` : ""} THEN 'admin' WHEN u.verified = 1 THEN 'verified' END AS badge`;
+}
+
+export const badgeOf = async (u: User): Promise<Badge> => ((await isAdmin(u)) ? "admin" : u.verified ? "verified" : null);

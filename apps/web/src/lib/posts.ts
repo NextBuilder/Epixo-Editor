@@ -1,4 +1,5 @@
-import { all, first } from "./server";
+import type { Badge } from "@/components/tick";
+import { all, badgeSql, first } from "./server";
 
 export type PostRow = {
   id: string;
@@ -25,6 +26,7 @@ export type PostRow = {
   handle: string;
   name: string;
   avatar: string | null;
+  badge: Badge;
   hire_open?: number;
   headline?: string;
 };
@@ -54,7 +56,7 @@ export async function listPosts(o: { q?: string; brand?: string; board?: string;
       : o.sort === "top"
         ? "(p.likes * 3 + p.remixes * 5) DESC, p.created_at DESC"
         : "((p.likes * 3 + p.remixes * 5 + p.comments * 2 + p.views * 0.05 + 1) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2)) DESC";
-  const sql = `SELECT ${COLS} FROM posts p JOIN users u ON u.id = p.owner_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT ? OFFSET ?`;
+  const sql = `SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT ? OFFSET ?`;
   args.push(Math.min(o.limit ?? 24, 60), o.offset ?? 0);
   try {
     return await all<PostRow>(sql, ...args);
@@ -65,7 +67,7 @@ export async function listPosts(o: { q?: string; brand?: string; board?: string;
 
 export async function getPost(id: string) {
   try {
-    return await first<PostRow>(`SELECT ${COLS} FROM posts p JOIN users u ON u.id = p.owner_id WHERE p.id = ?`, id);
+    return await first<PostRow>(`SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id WHERE p.id = ?`, id);
   } catch {
     return null;
   }

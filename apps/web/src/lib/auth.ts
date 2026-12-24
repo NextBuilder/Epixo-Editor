@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { appleClientSecret, appleClaims } from "./apple";
 import { b64url } from "./encoding";
-import { RESERVED_HANDLES } from "./profile";
+import { RESERVED_HANDLES, cleanName } from "./profile";
 import { adminIds, env, first, isProduction, newId, now, run, startSession } from "./server";
 
 export const PROVIDERS = ["github", "google", "apple"] as const;
@@ -135,7 +135,7 @@ export async function upsertUser(p: Profile) {
   const owner = p.provider === "github" && adminIds(e).includes(p.providerId);
   await run(
     `INSERT INTO users (id, handle, name, avatar, ${col}, ai_credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    id, await uniqueHandle(p.login, owner), p.name.slice(0, 60), p.avatar, p.providerId, Number(e.FREE_AI_CREDITS || 0), now(),
+    id, await uniqueHandle(p.login, owner), cleanName(p.name).slice(0, 60) || "Maker", p.avatar, p.providerId, Number(e.FREE_AI_CREDITS || 0), now(),
   );
   return id;
 }

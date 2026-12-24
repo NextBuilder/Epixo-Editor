@@ -3,10 +3,11 @@
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "@/components/icons";
+import { Named, type Badge } from "@/components/tick";
 import { Avatar } from "./avatar";
 import { timeAgo } from "@/lib/format";
 
-type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; user_id: string };
+type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; badge: Badge; user_id: string };
 
 export function Comments({ postId, me, ownerId, admin }: { postId: string; me: { id: string; name: string; avatar: string | null } | null; ownerId: string; admin: boolean }) {
   const [list, setList] = useState<C[] | null>(null);
@@ -58,7 +59,7 @@ export function Comments({ postId, me, ownerId, admin }: { postId: string; me: {
             <div className="min-w-0 flex-1">
               <div className="inline-block max-w-full rounded-[18px] rounded-tl-md bg-card px-4 py-2.5 shadow-[var(--shadow-card)]">
                 <p className="text-[13px]">
-                  <Link href={`/u/${c.handle}`} className="font-semibold hover:text-signal">{c.name}</Link>
+                  <Link href={`/u/${c.handle}`} className="font-semibold hover:text-signal"><Named kind={c.badge} size={14}>{c.name}</Named></Link>
                   {c.user_id === ownerId && <span className="tag tag-signal ml-2 h-5 px-2 text-[11px]">Maker</span>}
                 </p>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px]">{c.body}</p>

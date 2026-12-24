@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { all, fail, first, guard, json, newId, now, run } from "@/lib/server";
+import { all, badgeOf, badgeSql, fail, first, guard, json, newId, now, run } from "@/lib/server";
 import { notify } from "@/lib/notify";
 
 const Body = z.object({ body: z.string().trim().min(2).max(1000) });
@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const rows = await all(
-    "SELECT c.id, c.body, c.created_at, u.handle, u.name, u.avatar, u.id AS user_id FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.created_at ASC LIMIT 300",
+    `SELECT c.id, c.body, c.created_at, u.handle, u.name, u.avatar, ${await badgeSql()}, u.id AS user_id FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.created_at ASC LIMIT 300`,
     id,
   );
   return json({ comments: rows });
@@ -28,5 +28,5 @@ export async function POST(req: Request, ctx: Ctx) {
   await run("INSERT INTO comments (id, post_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)", cid, id, g.user!.id, body, now());
   await run("UPDATE posts SET comments = comments + 1 WHERE id = ?", id);
   await notify(post.owner_id, g.user!.id, "comment", id, body);
-  return json({ ok: true, comment: { id: cid, body, created_at: now(), handle: g.user!.handle, name: g.user!.name, avatar: g.user!.avatar, user_id: g.user!.id } });
+  return json({ ok: true, comment: { id: cid, body, created_at: now(), handle: g.user!.handle, name: g.user!.name, avatar: g.user!.avatar, badge: await badgeOf(g.user!), user_id: g.user!.id } });
 }

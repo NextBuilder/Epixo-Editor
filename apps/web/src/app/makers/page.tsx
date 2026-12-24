@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Search, Users } from "@/components/icons";
+import { Named } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
 import { HIRE_TYPES } from "@/lib/profile";
@@ -76,7 +77,7 @@ export default async function Makers({ searchParams }: { searchParams: SP }) {
                   <div className="flex items-center gap-3">
                     <Avatar src={m.avatar} name={m.name} size={44} />
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate font-sans text-[17px] font-semibold tracking-[-0.015em] group-hover:text-signal">{m.name}</h2>
+                      <h2 className="truncate font-sans text-[17px] font-semibold tracking-[-0.015em] group-hover:text-signal"><Named kind={m.badge}>{m.name}</Named></h2>
                       <p className="truncate text-[13px] text-mist">{[m.location, `${m.posts} ${m.posts === 1 ? "project" : "projects"}`].filter(Boolean).join(" · ")}</p>
                     </div>
                     {m.hire_open && <span className="tag tag-live">Available</span>}

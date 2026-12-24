@@ -38,6 +38,22 @@ test("every board has complete, unique data", () => {
   }
 });
 
+test("a verified board has a source and real, unshared pins", () => {
+  const top = { "ESP32": 39, "ESP32-S3": 48, "ESP32-C3": 21, "ESP32-C6": 30, "ESP32-P4": 54 };
+  const needs = { spi: ["sclk", "mosi", "cs", "dc"], qspi: ["sclk", "d0", "d1", "d2", "d3", "cs"], rgb: ["hsync", "vsync", "de", "pclk", "data"], i80: ["data", "dc", "wr"], dsi: [], epd: [] };
+  const noChipSelect = ["waveshare-esp32-s3-touch-lcd-3-5", "espressif-esp32-s3-korvo-2"]; // Not on an ESP32 pin in the source.
+  for (const b of E.BOARDS) {
+    assert.equal(b.verified, E.isVerified({ id: b.id, verified: !b.verified }), "the tick comes from the list, not from a project");
+    if (!b.verified) { assert.equal(E.boardPins(b).length, 0); continue; }
+    assert.match(b.src, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/HEAD\/\S+$/, b.id);
+    for (const k of needs[b.bus]) if (!(k === "cs" && noChipSelect.includes(b.id))) assert.ok(b.pins[k], `${b.id} has no ${k} pin`);
+    const used = Object.values(b.pins).flatMap(v => v.split(/[,/]/));
+    assert.equal(new Set(used).size, used.length, `${b.id} uses a pin twice`);
+    if (b.pins.data) assert.equal(b.pins.data.split(",").length, b.bus === "rgb" ? 16 : b.id === "makerfabs-matouch-3-5-parallel" ? 16 : 8, b.id);
+    for (const p of used) if (top[b.chip] && !/^D\d+$/.test(p)) assert.ok(+p >= 0 && +p <= top[b.chip] && !(b.chip === "ESP32-S3" && +p >= 22 && +p <= 25), `${b.id}: the ${b.chip} has no pin ${p}`);
+  }
+});
+
 test("every template exports cleanly on every board", () => {
   for (const b of E.BOARDS) {
     for (const t of templates) {

@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink } from "@/components/icons";
 import { TemplateStill } from "@/components/template-still";
 import { PostGrid } from "@/components/post-card";
-import { Shape, VerifyBadge } from "@/components/verify-badge";
-import { BOARDS, TEMPLATES, VERIFY, findBoard, packName } from "@/lib/data";
+import { Shape } from "@/components/board-shape";
+import { Named, Tick } from "@/components/tick";
+import { BOARDS, TEMPLATES, findBoard, packName } from "@/lib/data";
 import { listPosts } from "@/lib/posts";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +36,9 @@ export default async function BoardPage({ params }: Props) {
     ["Screen", `${b.size} ${b.panel}${b.round ? ", round" : ""}`],
     ["Resolution", `${b.w} × ${b.h}`],
     ["Chip", b.chip],
-    ["Display driver", b.lcd || "Not listed"],
+    ...(b.lcd ? [["Display driver", b.lcd] as [string, string]] : []),
     ["Touch", b.touch ? b.tp || "Yes" : "No touch"],
-    ["Bus", b.bus ? b.bus.toUpperCase() : "Not listed"],
+    ...(b.bus ? [["Display bus", b.bus] as [string, string]] : []),
   ];
 
   return (
@@ -52,8 +53,7 @@ export default async function BoardPage({ params }: Props) {
         </div>
         <div className="order-1 lg:order-2">
           <p className="text-[15px] text-mist">{b.brand}</p>
-          <h1 className="t-display mt-1">{b.name}</h1>
-          <div className="mt-4" title={VERIFY[b.v]?.note}><VerifyBadge v={b.v} /></div>
+          <h1 className="t-display mt-1">{b.name}{b.verified && <Tick kind="board" size={28} />}</h1>
           <dl className="inset-group mt-8">
             {specs.map(([k, v]) => (
               <div key={k} className="row justify-between gap-6 text-[15px]">
@@ -64,11 +64,6 @@ export default async function BoardPage({ params }: Props) {
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={`/editor?board=${b.id}`} className="btn btn-primary btn-lg">Design for this board</a>
-            {b.src && (
-              <a href={b.src} target="_blank" rel="noopener" className="btn btn-quiet btn-lg">
-                Maker page <ExternalLink size={15} />
-              </a>
-            )}
           </div>
           <p className="mt-6 text-[14px] text-mist">
             {pack
@@ -77,6 +72,23 @@ export default async function BoardPage({ params }: Props) {
           </p>
         </div>
       </div>
+
+      {b.pins.length > 0 && (
+        <section className="mt-20">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 className="t-display text-[32px]">Pins</h2>
+            <a href={b.src} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[15px] text-signal hover:underline">Source <ExternalLink size={14} /></a>
+          </div>
+          <dl className="mt-8 grid grid-cols-2 gap-x-10 sm:grid-cols-3 lg:grid-cols-5">
+            {b.pins.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-3 border-b border-line py-2.5 text-[15px]">
+                <dt className="text-graphite">{k}</dt>
+                <dd className="text-right font-medium tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <section className="mt-20">
         <h2 className="t-display text-[32px]">Templates for this screen</h2>
@@ -112,8 +124,7 @@ export default async function BoardPage({ params }: Props) {
               <li key={s.id}>
                 <Link href={`/boards/${s.id}`} className="flex items-center gap-4 px-4 py-3 text-[15px] transition-colors hover:bg-fill">
                   <Shape w={s.w} h={s.h} round={s.round} />
-                  <span className="truncate">{s.brand} {s.name}</span>
-                  <span className="ml-auto"><VerifyBadge v={s.v} /></span>
+                  <span className="min-w-0"><Named kind={s.verified ? "board" : null}>{s.brand} {s.name}</Named></span>
                 </Link>
               </li>
             ))}

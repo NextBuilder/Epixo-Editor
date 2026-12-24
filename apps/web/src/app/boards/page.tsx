@@ -12,7 +12,7 @@ export default function BoardsPage() {
     <div className="wrap pt-12 sm:pt-16">
       <h1 className="t-display">Boards</h1>
       <p className="t-lead mt-3 max-w-xl">{BOARDS.length} displays from {BRANDS.length} makers. Pick one and the editor is set up for it.</p>
-      <BoardDirectory boards={BOARDS} brands={BRANDS} />
+      <BoardDirectory boards={BOARDS.map(({ pins: _pins, src: _src, ...b }) => b)} brands={BRANDS} />
     </div>
   );
 }

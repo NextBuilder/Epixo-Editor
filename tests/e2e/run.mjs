@@ -63,6 +63,17 @@ await step("every page opens without errors", async () => {
   }
 });
 
+await step("ticks: nobody can verify themselves, and boards show their pins", async () => {
+  const headers = { origin: BASE }, account = async () => (await (await client.request.get(BASE + "/api/me")).json()).user;
+  await client.request.patch(BASE + "/api/me", { headers, data: { verified: true, role: "admin", badge: "admin" } });
+  const r = await client.request.post(`${BASE}/api/users/${(await account()).handle}/verify`, { headers, data: { verified: true } });
+  expect(r.status() === 403, `verify answered ${r.status()} for someone who is not an admin`);
+  expect((await account()).badge === null, "a maker gave themselves a tick");
+  await go(maker, "/boards/lilygo-t-deck");
+  expect(await maker.isVisible('h1 svg[aria-label="Verified"]'), "the board has no tick");
+  expect(await maker.isVisible('dt:has-text("Touch SDA")'), "the board page has no pins");
+});
+
 await step("settings: add a social link from the picker and see it on the profile", async () => {
   await go(maker, "/settings");
   await maker.click('button:has-text("Add link")');
@@ -71,7 +82,7 @@ await step("settings: add a social link from the picker and see it on the profil
   await maker.click('button:has-text("Save changes")');
   await maker.waitForSelector("text=Profile saved");
   await go(maker, `/u/${handle}`);
-  expect(await maker.isVisible("text=Mastodon"), "Mastodon is not on the profile");
+  expect(await maker.isVisible('a[aria-label="Mastodon"]'), "Mastodon is not on the profile");
   await go(maker, "/settings");
   await maker.click('button[aria-label="Remove Mastodon"]');
   await maker.click('button:has-text("Save changes")');

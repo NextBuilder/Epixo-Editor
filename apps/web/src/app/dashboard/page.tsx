@@ -8,7 +8,7 @@ import { Empty } from "@/components/empty";
 import { parseSocials } from "@/lib/profile";
 import { PostGrid } from "@/components/post-card";
 import { listPosts } from "@/lib/posts";
-import { all, currentUser, env } from "@/lib/server";
+import { all, badgeSql, currentUser, env } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your projects", robots: { index: false } };
@@ -23,7 +23,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
     all<ProjectRow>("SELECT p.id, p.name, p.board_label, p.w, p.h, p.screens, p.updated_at, po.id AS post_id FROM projects p LEFT JOIN posts po ON po.project_id = p.id WHERE p.owner_id = ? ORDER BY p.updated_at DESC LIMIT 200", user.id),
     listPosts({ owner: user.id, sort: "new", limit: 60, includeHidden: true }),
     env(),
-    all<HireReq>("SELECT h.id, h.name, h.email, h.company, h.kind, h.budget, h.timeline, h.message, h.status, h.created_at, u.handle, u.avatar FROM hire_requests h JOIN users u ON u.id = h.from_user WHERE h.to_user = ? AND h.status != 'archived' ORDER BY h.created_at DESC LIMIT 100", user.id).catch(() => [] as HireReq[]),
+    all<HireReq>(`SELECT h.id, h.name, h.email, h.company, h.kind, h.budget, h.timeline, h.message, h.status, h.created_at, u.handle, u.avatar, ${await badgeSql()} FROM hire_requests h JOIN users u ON u.id = h.from_user WHERE h.to_user = ? AND h.status != 'archived' ORDER BY h.created_at DESC LIMIT 100`, user.id).catch(() => [] as HireReq[]),
   ]);
   const unread = inbox.filter(r => r.status === "new").length;
   const checks: [string, boolean, string][] = [

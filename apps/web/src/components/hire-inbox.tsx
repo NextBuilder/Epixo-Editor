@@ -3,10 +3,11 @@
 import Link from "@/components/link";
 import { useState } from "react";
 import { Archive, Building2, Check, Clock, Reply, Wallet } from "@/components/icons";
+import { Tick, type Badge } from "@/components/tick";
 import { Avatar } from "./avatar";
 import { timeAgo } from "@/lib/format";
 
-export type HireReq = { id: string; name: string; email: string; company: string; kind: string; budget: string; timeline: string; message: string; status: string; created_at: number; handle: string; avatar: string | null };
+export type HireReq = { id: string; name: string; email: string; company: string; kind: string; budget: string; timeline: string; message: string; status: string; badge: Badge; created_at: number; handle: string; avatar: string | null };
 
 export function HireInbox({ initial, hireOpen }: { initial: HireReq[]; hireOpen: boolean }) {
   const [list, setList] = useState(initial);
@@ -48,7 +49,7 @@ export function HireInbox({ initial, hireOpen }: { initial: HireReq[]; hireOpen:
                   {r.status === "replied" && <span className="tag tag-live scale-in"><Check size={11} />Replied</span>}
                 </p>
                 <p className="mt-0.5 text-sm text-mist">
-                  <Link href={`/u/${r.handle}`} className="hover:text-ink">@{r.handle}</Link>, {timeAgo(r.created_at)}
+                  <Link href={`/u/${r.handle}`} className="hover:text-ink">@{r.handle}</Link><Tick kind={r.badge} size={13} />, {timeAgo(r.created_at)}
                 </p>
               </div>
               {r.kind && <span className="tag">{r.kind}</span>}

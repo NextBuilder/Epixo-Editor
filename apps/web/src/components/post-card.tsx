@@ -3,6 +3,7 @@ import { Heart, MessageCircle } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { Avatar } from "./avatar";
 import { firstImage, type PostRow } from "@/lib/posts";
+import { Named } from "@/components/tick";
 import { FadeImg } from "./motion/motion";
 
 export function PostCard({ p, i = 0 }: { p: PostRow; i?: number }) {
@@ -25,7 +26,7 @@ export function PostCard({ p, i = 0 }: { p: PostRow; i?: number }) {
             <Link href={`/community/${p.id}`} className="hover:text-signal">{p.title}</Link>
           </h3>
           <p className="truncate text-[13px] text-mist">
-            <Link href={`/u/${p.handle}`} className="text-graphite hover:text-ink">{p.name}</Link>
+            <Link href={`/u/${p.handle}`} className="text-graphite hover:text-ink"><Named kind={p.badge} size={13}>{p.name}</Named></Link>
             {p.brand ? ` · ${p.brand}` : ""}
           </p>
         </div>

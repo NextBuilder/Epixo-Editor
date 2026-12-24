@@ -6,6 +6,7 @@ import { Comments } from "@/components/comments";
 import { LikeButton, OwnerTools, ReportButton, SaveButton, ShareButton } from "@/components/post-actions";
 import { FollowButton } from "@/components/profile/follow-button";
 import { ScreenGallery } from "@/components/screen-gallery";
+import { Named } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { findBoard } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
@@ -71,7 +72,7 @@ export default async function PostPage({ params }: Props) {
             <Link href={`/u/${p.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
               <Avatar src={p.avatar} name={p.name} size={40} />
               <span className="min-w-0">
-                <span className="block truncate font-medium hover:text-signal">{p.name}</span>
+                <span className="block truncate font-medium hover:text-signal"><Named kind={p.badge}>{p.name}</Named></span>
                 <span className="block truncate text-[13px] text-mist">{timeAgo(p.created_at)}</span>
               </span>
             </Link>

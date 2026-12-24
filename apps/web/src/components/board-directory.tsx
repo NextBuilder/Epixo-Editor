@@ -3,8 +3,11 @@
 import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { Search } from "@/components/icons";
-import { Shape, VerifyBadge } from "./verify-badge";
+import { Shape } from "./board-shape";
+import { Named } from "./tick";
 import type { Board } from "@/lib/data";
+
+type Row = Omit<Board, "pins" | "src">;
 
 type Brand = { name: string; slug: string; count: number };
 const FILTERS = [
@@ -15,7 +18,7 @@ const FILTERS = [
   ["checked", "Verified"],
 ] as const;
 
-export function BoardDirectory({ boards, brands }: { boards: Board[]; brands: Brand[] }) {
+export function BoardDirectory({ boards, brands }: { boards: Row[]; brands: Brand[] }) {
   const [q, setQ] = useState("");
   const [f, setF] = useState<(typeof FILTERS)[number][0]>("all");
   const shown = useMemo(() => {
@@ -24,7 +27,7 @@ export function BoardDirectory({ boards, brands }: { boards: Board[]; brands: Br
       if (f === "round" && !b.round) return false;
       if (f === "touch" && !b.touch) return false;
       if (f === "pack" && !b.pack) return false;
-      if (f === "checked" && b.v !== "driver" && b.v !== "cyd") return false;
+      if (f === "checked" && !b.verified) return false;
       if (!s) return true;
       return `${b.brand} ${b.name} ${b.chip} ${b.lcd} ${b.tp} ${b.w}x${b.h} ${b.size} ${b.panel}`.toLowerCase().includes(s);
     });
@@ -66,10 +69,10 @@ export function BoardDirectory({ boards, brands }: { boards: Board[]; brands: Br
               <ul className="inset-group">
                 {list.map(b => (
                   <li key={b.id}>
-                    <Link href={`/boards/${b.id}`} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-200 hover:bg-fill sm:grid-cols-[28px_minmax(0,1.6fr)_100px_minmax(0,1fr)_auto]">
+                    <Link href={`/boards/${b.id}`} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-200 hover:bg-fill sm:grid-cols-[28px_minmax(0,1.6fr)_100px_minmax(0,1fr)]">
                       <Shape w={b.w} h={b.h} round={b.round} />
                       <span className="min-w-0">
-                        <span className="block truncate text-[15px] font-medium">{b.name}</span>
+                        <span className="block text-[15px] font-medium"><Named kind={b.verified ? "board" : null}>{b.name}</Named></span>
                         <span className="block truncate text-[13px] text-mist sm:hidden">
                           {b.w} × {b.h}, {b.size} {b.panel}
                         </span>
@@ -80,7 +83,6 @@ export function BoardDirectory({ boards, brands }: { boards: Board[]; brands: Br
                       <span className="hidden truncate text-[14px] text-mist sm:block">
                         {b.size} {b.panel}, {b.chip}
                       </span>
-                      <VerifyBadge v={b.v} />
                     </Link>
                   </li>
                 ))}

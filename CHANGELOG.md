@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- A blue tick on every board whose size, chip, display and pins were checked against code from its maker or a driver library that supports it: 111 of 113. Each board page and the editor's board panel list the pins with a link to the file, and the generic main file starts with the wiring.
+- Ticks beside names: green for makers an admin has verified, blue for admins. Only the server decides who has one, and tick symbols are removed from names.
 - 16 more fonts for your screens, each in 19 sizes: Montserrat Bold, Inter, Inter Bold, Poppins, Manrope, Outfit, Nunito, Space Grotesk, Barlow Condensed, Rajdhani, Oswald, Bebas Neue, Orbitron, JetBrains Mono, Fraunces and Instrument Serif. Choose one for all screens or for a single widget, and see every name in its own font. The canvas draws the same font data that goes into C, LVGL XML, MicroPython and Live Mirror, and ESPHome loads the same families from Google Fonts. Only the fonts and sizes you use go into the export.
 - A `set_font` tool, so Claude, ChatGPT and the built-in AI can choose fonts too.
 - Select several widgets with a box or Shift-click, then move, align, space out, restyle, copy or delete them together.
@@ -27,6 +29,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- Social links are a clean row of official logos on round badges in each brand's colour, on profiles, in the footer and in Settings.
 - Pages run only Epixo's own scripts. Every page carries a one-time code, so script slipped into a page by an attacker is refused by the browser.
 - Public pages are shared from memory as well, so signed-out visitors get them at once on a `workers.dev` address too, not only on a custom domain.
 - Export zips are compressed, so they download faster.
@@ -50,6 +53,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- The CrowPanel 1.28 Rotary is listed with its ESP32-S3 chip, and displays on Quad SPI get the byte order they need.
 - Typing text directly on the canvas no longer stops after one letter when the mouse moves.
 - The runtime compiles with GCC 14 and newer on LVGL 9.4 and 9.6, where a missing declaration had become an error.
 - Links in page previews use the site's real address.

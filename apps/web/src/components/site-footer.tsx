@@ -3,7 +3,6 @@
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
-import { SOCIAL } from "@/lib/format";
 
 const COLS = [
   ["Product", [["/editor", "Editor"], ["/templates", "Templates"], ["/boards", "Boards"], ["/connect", "AI connections"], ["/pricing", "Pricing"]]],
@@ -11,7 +10,7 @@ const COLS = [
   ["Learn", [["/docs/getting-started", "Getting started"], ["/docs/ai", "Designing with AI"], ["/docs/export", "Exporting code"], ["/docs/faq", "Questions"]]],
 ] as const;
 
-export function SiteFooter() {
+export function SiteFooter({ social }: { social: React.ReactNode }) {
   const path = usePathname();
   if (path.startsWith("/editor")) return null;
   return (
@@ -22,6 +21,7 @@ export function SiteFooter() {
           <div>
             <Logo size={20} />
             <p className="mt-4 max-w-[260px] text-graphite">Screens for ESP32 displays, designed on real LVGL.</p>
+            <div className="mt-5 flex">{social}</div>
           </div>
           {COLS.map(([title, links]) => (
             <div key={title}>
@@ -38,7 +38,6 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-mist">
           <span>© {new Date().getFullYear()} Next Builder</span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
-            {SOCIAL.map(([n, href]) => <a key={n} href={href} target="_blank" rel="noopener" className="hover:text-ink">{n}</a>)}
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
             <Link href="/terms" className="hover:text-ink">Terms</Link>
           </span>

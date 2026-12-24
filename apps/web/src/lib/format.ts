@@ -8,12 +8,12 @@ export function timeAgo(t: number) {
   return new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: s > 86400 * 300 ? "numeric" : undefined });
 }
 
-export const SOCIAL = [
-  ["YouTube", "https://youtube.com/@NextBuilderIO"],
-  ["GitHub", "https://github.com/NextBuilder"],
-  ["Instagram", "https://instagram.com/next_builder"],
-  ["X", "https://x.com/NEXTBUILDERIO"],
-  ["Hackster", "https://hackster.io/NEXTBUILDER"],
-  ["Instructables", "https://www.instructables.com/member/Next%20Builder%20DIY/"],
-  ["LinkedIn", "https://www.linkedin.com/company/nextbuilderio/"],
-] as const;
+export const SOCIAL = {
+  youtube: "https://youtube.com/@NextBuilderIO",
+  instagram: "https://instagram.com/next_builder",
+  github: "https://github.com/NextBuilder",
+  linkedin: "https://www.linkedin.com/company/nextbuilderio/",
+  x: "https://x.com/NEXTBUILDERIO",
+  instructables: "https://www.instructables.com/member/Next%20Builder%20DIY/",
+  hackster: "https://hackster.io/NEXTBUILDER",
+};

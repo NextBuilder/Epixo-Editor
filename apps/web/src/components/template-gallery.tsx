@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TemplateStill } from "./template-still";
-import { Shape } from "./verify-badge";
+import { Shape } from "./board-shape";
 import type { Board } from "@/lib/data";
 
 type T = { key: string; name: string; desc: string };

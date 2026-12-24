@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const names = [...new Set([...fs.readFileSync(path.join(root, "src/components/icons.tsx"), "utf8").matchAll(/make\(shapes\.(\w+)\)/g)].map(m => m[1]))].sort();
+const names = [...new Set(["CheckCircle", "SealCheck", ...[...fs.readFileSync(path.join(root, "src/components/icons.tsx"), "utf8").matchAll(/make\(shapes\.(\w+)\)/g)].map(m => m[1])])].sort();
 
 const outline = node => {
   if (!node) return "";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus, X } from "./icons";
-import { BrandTile } from "./brand";
+import { BrandMark } from "./brand";
 import { PLATFORMS, type SocialKey } from "@/lib/profile";
 
 type Links = Partial<Record<SocialKey, string>>;
@@ -44,7 +44,7 @@ export function SocialEditor({ value, onChange }: { value: Links; onChange: (v: 
               <button type="button" onClick={() => remove(k)} className="grid size-[22px] shrink-0 place-items-center rounded-full bg-danger text-white transition-transform active:scale-90" aria-label={`Remove ${p.label}`}>
                 <span className="block h-[2px] w-[10px] rounded-full bg-white" />
               </button>
-              <BrandTile k={k} size={29} />
+              <BrandMark k={k} size={30} />
               <label htmlFor={`link-${k}`} className="w-[96px] shrink-0 truncate text-[16px]">{p.label}</label>
               <input id={`link-${k}`} ref={el => { inputs.current[k] = el; }} className="row-input" value={value[k] ?? ""} placeholder={p.hint} maxLength={200} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={e => onChange({ ...value, [k]: e.target.value })} />
             </div>
@@ -75,7 +75,7 @@ export function SocialEditor({ value, onChange }: { value: Links; onChange: (v: 
                       return (
                         <button key={p.key} type="button" onClick={() => add(p.key)} className="press flex flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center hover:bg-fill">
                           <span className="relative">
-                            <BrandTile k={p.key} size={52} />
+                            <BrandMark k={p.key} size={48} />
                             {has && <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-signal text-white ring-2 ring-paper"><Check size={11} weight="bold" /></span>}
                           </span>
                           <span className="line-clamp-2 text-[12px] leading-tight text-graphite">{p.label}</span>

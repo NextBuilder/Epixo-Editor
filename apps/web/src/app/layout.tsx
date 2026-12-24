@@ -5,6 +5,8 @@ import "./globals.css";
 import { SITE } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SocialLinks } from "@/components/profile/social-links";
+import { SOCIAL } from "@/lib/format";
 import { RevealObserver } from "@/components/motion/motion";
 
 export const metadata: Metadata = {
@@ -36,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RevealObserver />
         <SiteHeader />
         <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <SiteFooter social={<SocialLinks socials={SOCIAL} rel="noopener" size={30} />} />
       </body>
     </html>
   );

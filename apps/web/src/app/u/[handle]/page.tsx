@@ -3,18 +3,21 @@ import { notFound } from "next/navigation";
 import Link from "@/components/link";
 import { Clock, LayoutGrid, MapPin, Pin, Wallet } from "@/components/icons";
 import { PostCard } from "@/components/post-card";
+import { Tick } from "@/components/tick";
 import { Avatar, tone } from "@/components/avatar";
 import { Empty } from "@/components/empty";
 import { ShareButton } from "@/components/post-actions";
 import { FollowButton } from "@/components/profile/follow-button";
 import { HireButton } from "@/components/profile/hire-sheet";
-import { PlatformTile, SocialLinks } from "@/components/profile/social-links";
+import { VerifyMaker } from "@/components/profile/verify-maker";
+import { BrandMark } from "@/components/brand";
+import { SocialLinks } from "@/components/profile/social-links";
 import { Device, deviceWidth } from "@/components/device";
 import { CountUp, FadeImg } from "@/components/motion/motion";
 import { findBoard } from "@/lib/data";
 import { getMaker, makerBoards } from "@/lib/makers";
 import { imagesOf, listPosts, type PostRow } from "@/lib/posts";
-import { currentUser, first } from "@/lib/server";
+import { currentUser, first, isAdmin } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -55,14 +58,15 @@ export default async function ProfilePage({ params }: Props) {
             <Avatar src={m.avatar} name={m.name} size={112} />
           </div>
           <div className="stagger" style={{ "--d": "120ms" } as React.CSSProperties}>
-            <h1 className="t-display mt-5">{m.name}</h1>
+            <h1 className="t-display mt-5">{m.name}<Tick kind={m.badge} size={24} /></h1>
             {m.headline && <p className="t-lead mx-auto mt-2 max-w-xl">{m.headline}</p>}
             <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[15px] text-mist">
               <span>@{m.handle}</span>
               {m.location && <span className="flex items-center gap-1"><MapPin size={15} />{m.location}</span>}
               <span>Since {since}</span>
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <div className="mt-3"><SocialLinks socials={m.socials} /></div>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
               {isMe ? (
                 <>
                   <Link href="/settings" className="btn btn-quiet">Edit profile</Link>
@@ -73,6 +77,7 @@ export default async function ProfilePage({ params }: Props) {
                   {m.hire_open && <HireButton handle={m.handle} name={m.name} types={m.hire_types} signedIn={!!me} />}
                   <FollowButton handle={m.handle} following={following} followers={m.followers} signedIn={!!me} />
                   <ShareButton title={`${m.name} on Epixo`} />
+                  {m.badge !== "admin" && (await isAdmin(me)) && <VerifyMaker handle={m.handle} verified={m.badge === "verified"} />}
                 </>
               )}
             </div>
@@ -108,8 +113,8 @@ export default async function ProfilePage({ params }: Props) {
               {m.hire_note && <p className="mt-1.5 whitespace-pre-wrap text-[15px] text-graphite">{m.hire_note}</p>}
               {(m.hire_types.length > 0 || m.hire_rate) && (
                 <ul className="mt-4 space-y-2 text-[15px]">
-                  {m.hire_types.length > 0 && <li className="flex gap-2.5"><Clock size={17} className="mt-0.5 shrink-0 text-mist" />{m.hire_types.join(", ")}</li>}
-                  {m.hire_rate && <li className="flex gap-2.5"><Wallet size={17} className="mt-0.5 shrink-0 text-mist" />{m.hire_rate}</li>}
+                  {m.hire_types.length > 0 && <li className="flex gap-2"><Clock size={17} className="mt-0.5 shrink-0 text-mist" />{m.hire_types.join(", ")}</li>}
+                  {m.hire_rate && <li className="flex gap-2"><Wallet size={17} className="mt-0.5 shrink-0 text-mist" />{m.hire_rate}</li>}
                 </ul>
               )}
               {!isMe && <div className="mt-5"><HireButton handle={m.handle} name={m.name} types={m.hire_types} signedIn={!!me} full label="Send a request" /></div>}
@@ -127,13 +132,6 @@ export default async function ProfilePage({ params }: Props) {
                   </div>
                 )}
               </div>
-            </section>
-          )}
-
-          {Object.keys(m.socials).length > 0 && (
-            <section data-reveal>
-              <h2 className="group-title font-sans tracking-normal">Elsewhere</h2>
-              <SocialLinks socials={m.socials} />
             </section>
           )}
 
@@ -156,8 +154,8 @@ export default async function ProfilePage({ params }: Props) {
 
           {isMe && Object.keys(m.socials).length === 0 && (
             <Link href="/settings#links" className="card card-hover flex items-center gap-4 p-5">
-              <span className="flex shrink-0 -space-x-2">
-                {(["github", "youtube", "linkedin"] as const).map(k => <span key={k} className="rounded-[9px] ring-2 ring-card"><PlatformTile k={k} size={30} /></span>)}
+              <span className="flex shrink-0 gap-2">
+                {(["github", "youtube", "linkedin"] as const).map(k => <BrandMark key={k} k={k} size={30} />)}
               </span>
               <span className="min-w-0">
                 <span className="block font-medium">Add your social links</span>
