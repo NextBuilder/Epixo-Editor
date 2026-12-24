@@ -1,11 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "epixo",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true },
+  // Request logs stay off because AI connection links carry their key in the address. Errors are still logged.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // With your own domain, add: "routes": [{ "pattern": "your-domain.com", "custom_domain": true }], and change SITE_URL below.
+  "workers_dev": true,
+  "preview_urls": false,
+  "version_metadata": { "binding": "VERSION" },
+  "triggers": { "crons": ["23 * * * *"] },
+  "ratelimits": [
+    { "name": "EDGE_LIMIT", "namespace_id": "2601", "simple": { "limit": 600, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "2602", "simple": { "limit": 240, "period": 60 } }
+  ],
   "d1_databases": [
     { "binding": "DB", "database_name": "epixo", "database_id": "1938b41d-528f-455c-8935-120f4abcb41e", "migrations_dir": "migrations" }
   ],
@@ -13,8 +23,11 @@
     { "binding": "MEDIA_KV", "id": "cf9e2f2f1d324b1c8d3e692eda2b78c1" }
   ],
   "vars": {
+    // The one address people use. Every other address the site answers on forwards here.
     "SITE_URL": "https://epixo.nextbuilderdiy.workers.dev",
     "AI_MODEL": "claude-sonnet-5-5",
-    "FREE_AI_CREDITS": "30"
+    "FREE_AI_CREDITS": "30",
+    "AI_DAILY_LIMIT": "500",
+    "ADMIN_GITHUB_IDS": "158418132"
   }
 }

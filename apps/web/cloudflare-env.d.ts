@@ -3,6 +3,9 @@ interface CloudflareEnv {
   MEDIA?: R2Bucket;
   MEDIA_KV?: KVNamespace;
   ASSETS: Fetcher;
+  EDGE_LIMIT?: RateLimit;
+  WRITE_LIMIT?: RateLimit;
+  VERSION?: WorkerVersionMetadata;
   SITE_URL: string;
   AI_MODEL: string;
   FREE_AI_CREDITS: string;
@@ -11,6 +14,11 @@ interface CloudflareEnv {
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  APPLE_CLIENT_ID?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  APPLE_PRIVATE_KEY?: string;
   ANTHROPIC_API_KEY?: string;
-  ADMIN_HANDLES?: string;
+  AI_DAILY_LIMIT?: string;
+  ADMIN_GITHUB_IDS?: string;
 }

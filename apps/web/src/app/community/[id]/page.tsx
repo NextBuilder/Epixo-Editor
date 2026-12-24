@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Download, PencilLine, Repeat2 } from "@/components/icons";
 import { Comments } from "@/components/comments";
@@ -7,7 +7,8 @@ import { LikeButton, OwnerTools, ReportButton, SaveButton, ShareButton } from "@
 import { FollowButton } from "@/components/profile/follow-button";
 import { ScreenGallery } from "@/components/screen-gallery";
 import { Avatar } from "@/components/avatar";
-import { findBoard, timeAgo } from "@/lib/data";
+import { findBoard } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 import { getPost, imagesOf } from "@/lib/posts";
 import { currentUser, first, isAdmin, run } from "@/lib/server";
 

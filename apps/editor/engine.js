@@ -11,8 +11,9 @@ function compile(url) {
   if (!modPromise) {
     modPromise = fetch(url).then(r => {
       if (!r.ok) throw new Error('engine download failed (' + r.status + ')');
-      return r.arrayBuffer();
-    }).then(b => WebAssembly.compile(b));
+      // Compiling while it downloads needs the right content type, which a plain file server may not send.
+      return /application\/wasm/.test(r.headers.get('content-type')) ? WebAssembly.compileStreaming(r) : r.arrayBuffer().then(b => WebAssembly.compile(b));
+    });
   }
   return modPromise;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 export function Empty({ title, body, action, icon }: { title: string; body?: string; action?: [string, string]; icon?: React.ReactNode }) {
   return (

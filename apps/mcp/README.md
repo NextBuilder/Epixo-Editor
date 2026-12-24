@@ -9,7 +9,7 @@ It works like the AI connectors for desktop design tools. Your AI app talks to t
 - Draws real LVGL renders, so your AI can look at its own work, using the same engine as the editor.
 - Exports LVGL C, MicroPython, LVGL XML, ESPHome YAML and PNG screens straight into a folder.
 
-Prefer not to run anything? Connect Claude or ChatGPT to your Epixo account on the website instead, at [epixo.app/connect](https://epixo.app/connect).
+Prefer not to run anything? Connect Claude or ChatGPT to your Epixo account on the website instead, at [epixo.nextbuilderdiy.workers.dev/connect](https://epixo.nextbuilderdiy.workers.dev/connect).
 
 ## Set it up
 
@@ -44,7 +44,7 @@ Add a stdio server with the command `node` and the argument `/path/to/Epixo-Edit
 
 ### ChatGPT
 
-ChatGPT connects to servers on the internet, not on your computer. Use the [Epixo website connection](https://epixo.app/connect) for ChatGPT.
+ChatGPT connects to servers on the internet, not on your computer. Use the [Epixo website connection](https://epixo.nextbuilderdiy.workers.dev/connect) for ChatGPT.
 
 ## Watch it live
 

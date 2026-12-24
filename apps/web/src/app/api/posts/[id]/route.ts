@@ -1,5 +1,8 @@
+import { z } from "zod";
 import { fail, first, guard, isAdmin, json, run } from "@/lib/server";
 import { deleteMedia } from "@/lib/media";
+
+const Patch = z.object({ hidden: z.boolean() });
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -20,7 +23,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const g = await guard(req, { auth: true });
   if (g.error) return g.error;
   if (!(await isAdmin(g.user))) return fail("Not allowed", 403);
-  const body = (await req.json().catch(() => ({}))) as { hidden?: boolean };
-  await run("UPDATE posts SET hidden = ? WHERE id = ?", body.hidden ? 1 : 0, id);
+  const p = Patch.safeParse(await req.json().catch(() => null));
+  if (!p.success) return fail("Bad request");
+  await run("UPDATE posts SET hidden = ? WHERE id = ?", p.data.hidden ? 1 : 0, id);
   return json({ ok: true });
 }

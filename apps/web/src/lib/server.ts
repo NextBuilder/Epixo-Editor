@@ -38,6 +38,7 @@ export type User = {
   handle: string;
   name: string;
   avatar: string | null;
+  github_id: string | null;
   bio: string | null;
   role: string;
   plan: string;
@@ -63,7 +64,7 @@ export async function currentUser(): Promise<User | null> {
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
   return first<User>(
-    "SELECT u.id, u.handle, u.name, u.avatar, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
+    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
     sid,
     now(),
   );
@@ -105,33 +106,42 @@ export async function sameOrigin(req: Request) {
   }
 }
 
-export async function limit(key: string, max: number, windowSec: number) {
-  const t = now();
-  const row = await first<{ count: number; reset_at: number }>("SELECT count, reset_at FROM rate WHERE key = ?", key);
-  if (!row || row.reset_at <= t) {
-    await run("INSERT INTO rate (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at", key, t + windowSec);
-    return true;
-  }
-  if (row.count >= max) return false;
-  await run("UPDATE rate SET count = count + 1 WHERE key = ?", key);
-  return true;
+// The address used for rate limits. One home or phone gets a whole IPv6 /64, so those share a limit.
+export function clientIp(req: Request) {
+  const ip = req.headers.get("cf-connecting-ip") ?? "local";
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
 }
 
-export async function guard(req: Request, opts: { auth?: boolean; rate?: [string, number, number] } = {}) {
+// Counts and checks in one statement, so requests sent at the same moment cannot slip past the limit.
+export async function limit(key: string, max: number, windowSec: number, cost = 1) {
+  const t = now();
+  const row = await first<{ count: number }>(
+    `INSERT INTO rate (key, count, reset_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(key) DO UPDATE SET count = CASE WHEN reset_at <= ?4 THEN ?2 ELSE count + ?2 END, reset_at = CASE WHEN reset_at <= ?4 THEN ?3 ELSE reset_at END
+     RETURNING count`,
+    key, cost, t + windowSec, t,
+  );
+  return (row?.count ?? 0) <= max;
+}
+
+export async function guard(req: Request, opts: { auth?: boolean; rate?: [name: string, max: number, windowSec: number]; daily?: number } = {}) {
   if (req.method !== "GET" && !(await sameOrigin(req))) return { error: fail("Cross-site request blocked", 403) };
   const user = await currentUser();
   if (opts.auth && !user) return { error: fail("Please sign in", 401) };
   if (opts.rate) {
     const [name, max, win] = opts.rate;
-    const ip = req.headers.get("cf-connecting-ip") ?? "local";
-    if (!(await limit(`${name}:${user?.id ?? ip}`, max, win))) return { error: fail("Too many requests. Try again in a minute.", 429) };
+    const who = user?.id ?? clientIp(req);
+    if (!(await limit(`${name}:${who}`, max, win))) return { error: fail("Too many requests. Try again in a minute.", 429) };
+    if (opts.daily && !(await limit(`${name}-day:${who}`, opts.daily, 86400))) return { error: fail("You have reached today's limit for this. Try again tomorrow.", 429) };
   }
   return { user };
 }
 
+export const adminIds = (e: CloudflareEnv) => (e.ADMIN_GITHUB_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean);
+
+// Moderators are named by GitHub account number, which nobody else can take, unlike a handle.
 export async function isAdmin(u: User | null) {
   if (!u) return false;
   if (u.role === "admin") return true;
-  const e = await env();
-  return (e.ADMIN_HANDLES ?? "").split(",").map(s => s.trim().toLowerCase()).includes(u.handle.toLowerCase());
+  return !!u.github_id && adminIds(await env()).includes(u.github_id);
 }

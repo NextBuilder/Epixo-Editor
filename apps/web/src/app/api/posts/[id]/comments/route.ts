@@ -1,5 +1,8 @@
+import { z } from "zod";
 import { all, fail, first, guard, json, newId, now, run } from "@/lib/server";
 import { notify } from "@/lib/notify";
+
+const Body = z.object({ body: z.string().trim().min(2).max(1000) });
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -14,10 +17,11 @@ export async function GET(req: Request, ctx: Ctx) {
 
 export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const g = await guard(req, { auth: true, rate: ["comment", 10, 60] });
+  const g = await guard(req, { auth: true, rate: ["comment", 10, 60], daily: 150 });
   if (g.error) return g.error;
-  const body = String(((await req.json().catch(() => ({}))) as { body?: string }).body ?? "").trim();
-  if (body.length < 2 || body.length > 1000) return fail("Comments are 2 to 1,000 characters.");
+  const p = Body.safeParse(await req.json().catch(() => null));
+  if (!p.success) return fail("Comments are 2 to 1,000 characters.");
+  const { body } = p.data;
   const post = await first<{ owner_id: string }>("SELECT owner_id FROM posts WHERE id = ? AND hidden = 0", id);
   if (!post) return fail("Not found", 404);
   const cid = newId(12);

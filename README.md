@@ -54,7 +54,7 @@ Tell Epixo what you build with (Arduino IDE, PlatformIO, ESP-IDF, ESPHome or Mic
 
 ### Ready for real products
 
-Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.app/docs/firmware).
+Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.nextbuilderdiy.workers.dev/docs/firmware).
 
 ### One design, every screen
 
@@ -134,7 +134,9 @@ A project is a small JSON file describing the board, the screens and the widgets
 
 ## Privacy and security
 
-Sign-in uses GitHub or Google, so Epixo never stores a password. Projects stay private until you publish them. You can download everything Epixo keeps about you, sign out of every device, or delete your account from Settings. Every request is validated and rate limited, uploads are inspected, and a strict Content Security Policy keeps third-party scripts out. The code is scanned with CodeQL on every change.
+Sign-in uses Apple, Google or GitHub, so Epixo never sees a password, and never asks for an email address. Projects stay private until you publish them. You can download everything Epixo keeps about you, sign out of every device, or delete your account from Settings. Every request is validated and rate limited, scanners are turned away before they reach the app, uploads are inspected, and a strict Content Security Policy keeps third-party scripts out. The code is scanned with CodeQL on every change.
+
+Putting Epixo on your own domain? Follow the [launch guide](LAUNCH.md).
 
 Found a problem? Please report it privately, as described in the [security policy](SECURITY.md).
 

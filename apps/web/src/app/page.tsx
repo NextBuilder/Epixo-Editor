@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight } from "@/components/icons";
 import { HeroBench } from "@/components/hero-bench";
 import { FirmwareCode, HomeBento } from "@/components/home-bento";

@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import { SITE } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { RevealObserver } from "@/components/motion/motion";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://epixo.app"),
+  metadataBase: new URL(SITE),
   title: { default: "Epixo · Design screens for ESP32 displays", template: "%s · Epixo" },
   description: "Design LVGL screens on a canvas that runs LVGL itself. 113 boards, verified exports, AI that builds with you, and a community of makers.",
   openGraph: { siteName: "Epixo", type: "website", images: [{ url: "/og-image.png", width: 1200, height: 630 }] },

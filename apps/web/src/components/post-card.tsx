@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Heart, MessageCircle } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { Avatar } from "./avatar";

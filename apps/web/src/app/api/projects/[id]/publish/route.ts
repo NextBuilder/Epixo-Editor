@@ -7,7 +7,7 @@ const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  const g = await guard(req, { auth: true, rate: ["publish", 10, 600] });
+  const g = await guard(req, { auth: true, rate: ["publish", 10, 600], daily: 60 });
   if (g.error) return g.error;
   const user = g.user!;
   const project = await first<{ json: string; owner_id: string }>("SELECT json, owner_id FROM projects WHERE id = ?", id);

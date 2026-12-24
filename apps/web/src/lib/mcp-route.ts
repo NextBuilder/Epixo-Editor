@@ -7,7 +7,6 @@ export async function serveMcp(req: Request, token: string) {
   if (origin && !(await sameOrigin(req))) return fail("Cross-site request blocked", 403);
   const c = await connectionFor(token);
   if (!c) return fail("This link is not valid any more. Make a new one at /connect.", 401);
-  if (!(await limit(`mcp:${c.id}`, 240, 60))) return fail("Too many requests. Try again in a minute.", 429);
   const raw = await req.text();
   if (raw.length > 1_000_000) return fail("That request is too large.", 413);
   let body: unknown;
@@ -18,6 +17,7 @@ export async function serveMcp(req: Request, token: string) {
   }
   const many = Array.isArray(body);
   const list = (many ? (body as unknown[]) : [body]).slice(0, 20);
+  if (!(await limit(`mcp:${c.id}`, 240, 60, Math.max(1, list.length)))) return fail("Too many requests. Try again in a minute.", 429);
   if (list.some(m => (m as { method?: string })?.method === "initialize")) await run("UPDATE ai_connections SET last_used_at = ? WHERE id = ?", now(), c.id);
   const out = [];
   for (const m of list) {

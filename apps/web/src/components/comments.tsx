@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "@/components/icons";
 import { Avatar } from "./avatar";
-import { timeAgo } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 
 type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; user_id: string };
 

@@ -5,8 +5,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const g = await guard(req, { auth: true, rate: ["save-post", 60, 60] });
   if (g.error) return g.error;
   if (!(await first("SELECT 1 FROM posts WHERE id = ? AND hidden = 0", id))) return fail("Not found", 404);
-  const had = await first("SELECT 1 FROM saves WHERE post_id = ? AND user_id = ?", id, g.user!.id);
-  if (had) await run("DELETE FROM saves WHERE post_id = ? AND user_id = ?", id, g.user!.id);
-  else await run("INSERT INTO saves (post_id, user_id, created_at) VALUES (?, ?, ?)", id, g.user!.id, now());
-  return json({ saved: !had });
+  const added = (await run("INSERT OR IGNORE INTO saves (post_id, user_id, created_at) VALUES (?, ?, ?)", id, g.user!.id, now())).meta.changes > 0;
+  if (!added) await run("DELETE FROM saves WHERE post_id = ? AND user_id = ?", id, g.user!.id);
+  return json({ saved: added });
 }

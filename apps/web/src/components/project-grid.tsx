@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal, Plus, Trash2, ExternalLink, Copy } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { renderStill } from "@/lib/lvgl";
-import { timeAgo } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 
 type Proj = { name: string; pid?: string; cur?: string; board?: { round?: boolean }; screens: { id: string }[] };
 export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null };

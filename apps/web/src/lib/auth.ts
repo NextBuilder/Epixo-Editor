@@ -1,95 +1,141 @@
 import { cookies } from "next/headers";
-import { env, first, run, newId, now, startSession } from "./server";
+import { z } from "zod";
+import { appleClientSecret, appleClaims } from "./apple";
+import { b64url } from "./encoding";
+import { RESERVED_HANDLES } from "./profile";
+import { adminIds, env, first, isProduction, newId, now, run, startSession } from "./server";
 
-export const OAUTH_COOKIE = "epx_oauth";
-export type Provider = "github" | "google";
+export const PROVIDERS = ["github", "google", "apple"] as const;
+export type Provider = (typeof PROVIDERS)[number];
+export const isProvider = (p: string): p is Provider => (PROVIDERS as readonly string[]).includes(p);
 
 type Profile = { provider: Provider; providerId: string; name: string; login: string; avatar: string | null };
 
-function b64url(bytes: Uint8Array) {
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const COLUMN: Record<Provider, string> = { github: "github_id", google: "google_id", apple: "apple_id" };
+
+// A provider is offered only when every secret it needs is set.
+export function configured(e: CloudflareEnv): Provider[] {
+  const ready: Record<Provider, boolean> = {
+    github: !!(e.GITHUB_CLIENT_ID && e.GITHUB_CLIENT_SECRET),
+    google: !!(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
+    apple: !!(e.APPLE_CLIENT_ID && e.APPLE_TEAM_ID && e.APPLE_KEY_ID && e.APPLE_PRIVATE_KEY),
+  };
+  return PROVIDERS.filter(p => ready[p]);
 }
+
+const oauthCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_oauth" : "epx_oauth");
+const Saved = z.object({ state: z.string().min(20), verifier: z.string().min(43), nonce: z.string().min(20), next: z.string(), provider: z.enum(PROVIDERS) });
 
 // Only paths on this site. Rejects "//host" and "/\\host", which browsers treat as another site, and control characters.
 export function safeNext(n: string | null) {
   return n && n.length < 500 && /^\/(?![/\\])/.test(n) && !/[\\\u0000-\u001f]/.test(n) ? n : "/dashboard";
 }
 
+const callbackUrl = (e: CloudflareEnv, p: Provider) => `${e.SITE_URL}/api/auth/${p}/callback`;
+
 export async function beginOAuth(provider: Provider, next: string) {
   const e = await env();
-  const state = newId(32);
-  const verifier = newId(64);
-  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-  const redirect = `${e.SITE_URL}/api/auth/${provider}/callback`;
-  const c = await cookies();
-  c.set(OAUTH_COOKIE, JSON.stringify({ state, verifier, next, provider }), { httpOnly: true, secure: e.SITE_URL.startsWith("https"), sameSite: "lax", path: "/", maxAge: 600 });
-  if (provider === "github") {
-    if (!e.GITHUB_CLIENT_ID) return null;
-    const u = new URL("https://github.com/login/oauth/authorize");
-    u.search = new URLSearchParams({ client_id: e.GITHUB_CLIENT_ID, redirect_uri: redirect, scope: "read:user", state }).toString();
-    return u.toString();
-  }
-  if (!e.GOOGLE_CLIENT_ID) return null;
-  const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  u.search = new URLSearchParams({ client_id: e.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: "code", scope: "openid profile email", state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account" }).toString();
-  return u.toString();
+  if (!configured(e).includes(provider)) return null;
+  const state = newId(32), nonce = newId(32), verifier = newId(64);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  // Apple answers with a form post from its own site, and browsers only send "none" cookies along with that.
+  const sameSite = provider === "apple" ? "none" : "lax";
+  (await cookies()).set(oauthCookie(e), JSON.stringify({ state, verifier, nonce, next, provider }), { httpOnly: true, secure: isProduction(e), sameSite, path: "/", maxAge: 600 });
+  const redirect_uri = callbackUrl(e, provider);
+  const pkce = { code_challenge: challenge, code_challenge_method: "S256" };
+  const [url, params]: [string, Record<string, string>] =
+    provider === "github"
+      ? ["https://github.com/login/oauth/authorize", { client_id: e.GITHUB_CLIENT_ID!, redirect_uri, scope: "read:user", state, ...pkce }]
+      : provider === "google"
+        ? ["https://accounts.google.com/o/oauth2/v2/auth", { client_id: e.GOOGLE_CLIENT_ID!, redirect_uri, response_type: "code", scope: "openid profile", state, prompt: "select_account", ...pkce }]
+        : ["https://appleid.apple.com/auth/authorize", { client_id: e.APPLE_CLIENT_ID!, redirect_uri, response_type: "code", response_mode: "form_post", scope: "name", state, nonce }];
+  return `${url}?${new URLSearchParams(params)}`;
 }
 
-export async function finishOAuth(provider: Provider, code: string, state: string) {
+async function getJson<T>(schema: z.ZodType<T>, url: string, init: RequestInit): Promise<T | null> {
+  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(10_000) });
+  const p = schema.safeParse(await r.json().catch(() => null));
+  return r.ok && p.success ? p.data : null;
+}
+
+const Token = z.object({ access_token: z.string().min(1) });
+const GitHubUser = z.object({ id: z.number().int().positive(), login: z.string(), name: z.string().nullish(), avatar_url: z.string().url().nullish() });
+const GoogleUser = z.object({ sub: z.string().min(1), name: z.string().nullish(), picture: z.string().url().nullish() });
+const AppleName = z.object({ name: z.object({ firstName: z.string().default(""), lastName: z.string().default("") }) });
+
+async function gitHubProfile(e: CloudflareEnv, code: string, verifier: string): Promise<Profile | null> {
+  const t = await getJson(Token, "https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify({ client_id: e.GITHUB_CLIENT_ID, client_secret: e.GITHUB_CLIENT_SECRET, code, redirect_uri: callbackUrl(e, "github"), code_verifier: verifier }),
+  });
+  const u = t && (await getJson(GitHubUser, "https://api.github.com/user", { headers: { authorization: `Bearer ${t.access_token}`, "user-agent": "Epixo", accept: "application/vnd.github+json" } }));
+  return u && { provider: "github", providerId: String(u.id), name: u.name || u.login, login: u.login, avatar: u.avatar_url ?? null };
+}
+
+async function googleProfile(e: CloudflareEnv, code: string, verifier: string): Promise<Profile | null> {
+  const t = await getJson(Token, "https://oauth2.googleapis.com/token", {
+    method: "POST",
+    body: new URLSearchParams({ code, client_id: e.GOOGLE_CLIENT_ID!, client_secret: e.GOOGLE_CLIENT_SECRET!, redirect_uri: callbackUrl(e, "google"), grant_type: "authorization_code", code_verifier: verifier }),
+  });
+  const u = t && (await getJson(GoogleUser, "https://openidconnect.googleapis.com/v1/userinfo", { headers: { authorization: `Bearer ${t.access_token}` } }));
+  return u && { provider: "google", providerId: u.sub, name: u.name || "Maker", login: u.name || "maker", avatar: u.picture ?? null };
+}
+
+// Apple sends the person's name once, in the form post of their very first sign-in, and has no profile picture.
+async function appleProfile(e: CloudflareEnv, code: string, nonce: string, userField: string | null): Promise<Profile | null> {
+  const t = await getJson(z.object({ id_token: z.string() }), "https://appleid.apple.com/auth/token", {
+    method: "POST",
+    body: new URLSearchParams({ code, client_id: e.APPLE_CLIENT_ID!, client_secret: await appleClientSecret(e, now()), redirect_uri: callbackUrl(e, "apple"), grant_type: "authorization_code" }),
+  });
+  const claims = t && appleClaims(t.id_token, { clientId: e.APPLE_CLIENT_ID!, nonce, now: now() });
+  if (!claims) return null;
+  let name = "";
+  try {
+    const n = AppleName.parse(JSON.parse((userField ?? "").slice(0, 2000))).name;
+    name = `${n.firstName} ${n.lastName}`.trim();
+  } catch {}
+  return { provider: "apple", providerId: claims.sub, name: name || "Maker", login: name || "maker", avatar: null };
+}
+
+export async function finishOAuth(provider: Provider, code: string, state: string, userField: string | null) {
   const e = await env();
+  if (!configured(e).includes(provider)) return null;
   const c = await cookies();
-  const raw = c.get(OAUTH_COOKIE)?.value;
-  c.delete(OAUTH_COOKIE);
+  const raw = c.get(oauthCookie(e))?.value;
+  c.set(oauthCookie(e), "", { httpOnly: true, secure: isProduction(e), path: "/", maxAge: 0 });
   if (!raw) return null;
-  const saved = JSON.parse(raw) as { state: string; verifier: string; next: string; provider: string };
+  const saved = Saved.parse(JSON.parse(raw));
   if (saved.state !== state || saved.provider !== provider) return null;
-  const redirect = `${e.SITE_URL}/api/auth/${provider}/callback`;
-  let profile: Profile | null = null;
-  if (provider === "github") {
-    const t = await fetch("https://github.com/login/oauth/access_token", {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({ client_id: e.GITHUB_CLIENT_ID, client_secret: e.GITHUB_CLIENT_SECRET, code, redirect_uri: redirect }),
-    }).then(r => r.json() as Promise<{ access_token?: string }>);
-    if (!t.access_token) return null;
-    const g = await fetch("https://api.github.com/user", { headers: { authorization: `Bearer ${t.access_token}`, "user-agent": "Epixo", accept: "application/vnd.github+json" } }).then(r => r.json() as Promise<{ id: number; login: string; name: string | null; avatar_url: string }>);
-    if (!g.id) return null;
-    profile = { provider, providerId: String(g.id), name: g.name || g.login, login: g.login, avatar: g.avatar_url };
-  } else {
-    const t = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ code, client_id: e.GOOGLE_CLIENT_ID ?? "", client_secret: e.GOOGLE_CLIENT_SECRET ?? "", redirect_uri: redirect, grant_type: "authorization_code", code_verifier: saved.verifier }),
-    }).then(r => r.json() as Promise<{ access_token?: string }>);
-    if (!t.access_token) return null;
-    const g = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { authorization: `Bearer ${t.access_token}` } }).then(r => r.json() as Promise<{ sub: string; name?: string; email?: string; picture?: string }>);
-    if (!g.sub) return null;
-    profile = { provider, providerId: g.sub, name: g.name || (g.email ?? "Maker").split("@")[0], login: (g.email ?? g.name ?? "maker").split("@")[0], avatar: g.picture ?? null };
-  }
-  const userId = await upsertUser(profile);
-  await startSession(userId);
-  return saved.next;
+  const profile =
+    provider === "github" ? await gitHubProfile(e, code, saved.verifier)
+    : provider === "google" ? await googleProfile(e, code, saved.verifier)
+    : await appleProfile(e, code, saved.nonce, userField);
+  if (!profile) return null;
+  await startSession(await upsertUser(profile));
+  return safeNext(saved.next);
 }
 
-async function uniqueHandle(base: string) {
-  const clean = base.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "maker";
-  let h = clean;
-  for (let i = 2; await first("SELECT 1 FROM users WHERE handle = ?", h); i++) h = `${clean}${i}`;
-  return h;
+async function uniqueHandle(base: string, owner: boolean) {
+  const clean = base.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+  const stem = clean.length >= 3 ? clean : "maker";
+  if ((owner || !RESERVED_HANDLES.has(stem)) && !(await first("SELECT 1 FROM users WHERE handle = ?", stem))) return stem;
+  return `${stem.slice(0, 14)}-${newId(5)}`;
 }
 
 export async function upsertUser(p: Profile) {
-  const col = p.provider === "github" ? "github_id" : "google_id";
+  const col = COLUMN[p.provider];
   const existing = await first<{ id: string }>(`SELECT id FROM users WHERE ${col} = ?`, p.providerId);
   if (existing) {
-    await run("UPDATE users SET avatar = ? WHERE id = ? AND (avatar IS NULL OR avatar NOT LIKE '/api/media/%')", p.avatar, existing.id);
+    if (p.avatar) await run("UPDATE users SET avatar = ? WHERE id = ? AND (avatar IS NULL OR avatar NOT LIKE '/api/media/%')", p.avatar, existing.id);
     return existing.id;
   }
   const e = await env();
   const id = newId(14);
+  const owner = p.provider === "github" && adminIds(e).includes(p.providerId);
   await run(
     `INSERT INTO users (id, handle, name, avatar, ${col}, ai_credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    id, await uniqueHandle(p.login), p.name.slice(0, 60), p.avatar, p.providerId, Number(e.FREE_AI_CREDITS || 0), now(),
+    id, await uniqueHandle(p.login, owner), p.name.slice(0, 60), p.avatar, p.providerId, Number(e.FREE_AI_CREDITS || 0), now(),
   );
   return id;
 }

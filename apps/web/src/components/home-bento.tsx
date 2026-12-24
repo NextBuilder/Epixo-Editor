@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Check, Sparkles, Usb } from "@/components/icons";
 import { TemplateStill } from "@/components/template-still";
 import { BOARDS, BRANDS } from "@/lib/data";

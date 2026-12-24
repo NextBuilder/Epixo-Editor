@@ -10,10 +10,11 @@ export default function Privacy() {
       <div className="prose-epx mt-10">
         <h2>What we store</h2>
         <ul>
-          <li>Your public name, handle and profile picture from GitHub or Google. We do not ask for your email address through GitHub. Google shares it at sign-in; we do not store it.</li>
+          <li>Your name and profile picture from GitHub or Google, or just your name from Apple, and an account number that lets you sign in again. We never ask them for your email address.</li>
           <li>Projects you save, posts you publish, their screen images, your likes and comments.</li>
           <li>The email address you give us for the Pro waiting list, used only to tell you when Pro opens.</li>
           <li>A count of AI requests and their size, to manage credits.</li>
+          <li>Your network address for up to a day, to stop spam and attacks. It is not linked to what you make.</li>
         </ul>
         <h2>What we do not do</h2>
         <ul>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Search } from "@/components/icons";
 import { Empty } from "@/components/empty";
 import { PostGrid } from "@/components/post-card";

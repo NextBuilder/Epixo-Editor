@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Link2, Trash2 } from "@/components/icons";
-import { timeAgo } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 
 type Conn = { id: string; label: string; client: string; created_at: number; last_used_at: number | null };
 type App = "claude" | "chatgpt" | "code" | "local";

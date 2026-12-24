@@ -182,26 +182,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   clean();
 });
 
-// While a project is open, check every few seconds whether Claude or ChatGPT changed it through an AI connection.
+// While a project is open, look for changes Claude or ChatGPT made through an AI connection: every few seconds for makers
+// who have a connection, and otherwise only now and then.
 function followAI(A) {
-  let busy = false;
+  let busy = false, wait = 3000, timer = 0;
   const tick = async () => {
     if (busy || document.hidden) return;
     const pid = A.project().pid;
     busy = true;
+    clearTimeout(timer);
     try {
       const r = await fetch('/api/projects/' + pid + '/rev', {credentials: 'same-origin', cache: 'no-store'});
-      if (!r.ok) return;
       const v = await r.json();
+      // Not saved yet, or signed out: nothing to follow until the next save.
+      if (!r.ok) { wait = 15000; return; }
+      wait = v.linked ? 3000 : 60000;
       if (seen[pid] == null) { seen[pid] = v.updated_at; return; }
       if (v.updated_at <= seen[pid] || !v.updated_by) return;
       seen[pid] = v.updated_at;
       const p = JSON.parse(await (await api('/api/projects/' + pid, {cache: 'no-store'})).text());
       p.pid = pid;
       A.applyRemote(p, {text: v.updated_by + ': ' + (v.update_note || 'Updated the design'), switchScreen: /^Designed|^Added a template/.test(v.update_note)});
-    } catch (e) {} finally { busy = false; }
+    } catch (e) {} finally { busy = false; if (!document.hidden) timer = setTimeout(tick, wait); }
   };
-  setInterval(tick, 3000);
+  timer = setTimeout(tick, wait);
   document.addEventListener('visibilitychange', tick);
 }
 

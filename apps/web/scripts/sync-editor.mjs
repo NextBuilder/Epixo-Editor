@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -18,9 +19,38 @@ fs.copyFileSync(require.resolve("jszip/dist/jszip.min.js"), path.join(out, "vend
 
 let html = fs.readFileSync(path.join(src, "index.html"), "utf8");
 html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="vendor/jszip.min.js"></script>');
+
+// Fonts come from this site: nothing to wait for from other servers, and nobody else learns who visits.
+const FONTS = [
+  ["Montserrat", 400, "@fontsource/montserrat/files/montserrat-latin-400-normal.woff2"],
+  ["Montserrat", 500, "@fontsource/montserrat/files/montserrat-latin-500-normal.woff2"],
+  ["JetBrains Mono", "100 800", "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"],
+];
+// Everything the editor needs to start goes in a folder named after its content, so browsers can keep it for good.
+const boot = {
+  "core.js": fs.readFileSync(path.join(src, "core.js")),
+  "engine.js": fs.readFileSync(path.join(src, "engine.js")),
+  "hosted.js": fs.readFileSync(path.join(src, "hosted.js")),
+  "app.js": fs.readFileSync(path.join(src, "app.js"), "utf8"),
+  "jszip.min.js": fs.readFileSync(path.join(out, "vendor", "jszip.min.js")),
+  "epixo-lvgl.wasm": fs.readFileSync(path.join(src, "epixo-lvgl.wasm")),
+};
+for (const [, , file] of FONTS) boot[path.basename(file)] = fs.readFileSync(path.join(root, "node_modules", file));
+const hash = createHash("sha256");
+for (const [name, data] of Object.entries(boot)) hash.update(name).update(data);
+const v = `v/${hash.digest("hex").slice(0, 12)}`;
+boot["app.js"] = boot["app.js"].replaceAll("'epixo-lvgl.wasm'", `'${v}/epixo-lvgl.wasm'`);
+fs.mkdirSync(path.join(out, v), { recursive: true });
+for (const [name, data] of Object.entries(boot)) fs.writeFileSync(path.join(out, v, name), data);
+for (const name of [...Object.keys(boot), "live.js"]) fs.rmSync(path.join(out, name), { force: true });
+fs.rmSync(path.join(out, "vendor"), { recursive: true });
+
+const face = ([family, weight, file]) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${v}/${path.basename(file)}) format("woff2")}`;
+html = html.replace(/<link rel="(preconnect|stylesheet)" href="https:\/\/fonts[^>]*>\n/g, "").replace("<style>", `<link rel="preload" href="${v}/epixo-lvgl.wasm" as="fetch" crossorigin>\n<style>${FONTS.map(face).join("")}`);
+html = html.replace('<script src="app.js"></script>', '<script src="hosted.js"></script>\n<script src="app.js"></script>');
+html = html.replace("vendor/jszip.min.js", "jszip.min.js").replace(/<script src="([\w.]+)"><\/script>/g, (_, f) => `<script src="${v}/${f}" defer></script>`);
 const head = '<!doctype html><html lang="en"><head><base href="/editor/"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/brand/epixo-icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 const styleEnd = html.indexOf("</style>") + "</style>".length;
-html = html.replace('<script src="app.js"></script>', '<script src="hosted.js"></script>\n<script src="app.js"></script>');
 html = head + html.slice(0, styleEnd) + "</head><body>" + html.slice(styleEnd) + "</body></html>";
 fs.writeFileSync(path.join(out, "index.html"), html);
 
@@ -35,4 +65,5 @@ fs.mkdirSync(path.join(root, "src", "data"), { recursive: true });
 // The AI tools run on the server too, for the MCP endpoint, so they share the editor's own core.
 fs.copyFileSync(path.join(src, "core.js"), path.join(root, "src", "data", "epixo-core.cjs"));
 fs.writeFileSync(path.join(root, "src", "data", "core.json"), JSON.stringify(data));
+fs.writeFileSync(path.join(root, "src", "data", "editor.json"), JSON.stringify({ base: `/editor/${v}/` }));
 console.log(`editor synced, ${data.boards.length} boards, ${data.templates.length} templates`);

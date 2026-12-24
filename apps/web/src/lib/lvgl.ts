@@ -1,9 +1,11 @@
 "use client";
 
+import editor from "@/data/editor.json";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type LvBoard = { id?: string; w: number; h: number; round?: boolean; name?: string; brand?: string };
 
-const WASM = "/editor/epixo-lvgl.wasm";
+const WASM = editor.base + "epixo-lvgl.wasm";
 let ready: Promise<{ E: any; Engine: any }> | null = null;
 
 function script(src: string) {
@@ -28,7 +30,7 @@ function script(src: string) {
 }
 
 export function lvgl() {
-  ready ??= Promise.all([script("/editor/core.js"), script("/editor/engine.js")]).then(() => {
+  ready ??= Promise.all([script(editor.base + "core.js"), script(editor.base + "engine.js")]).then(() => {
     const g = globalThis as any;
     return { E: g.EpixoCore, Engine: g.EpixoEngine };
   });

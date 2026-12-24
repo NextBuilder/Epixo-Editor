@@ -1,89 +1,94 @@
 // One icon family for the whole site: Phosphor (MIT), drawn on a 256 grid with rounded joins, close to SF Symbols in feel.
 // Components keep using simple names; weight follows the props: filled for selected states, bold for small emphasis.
+// scripts/make-icons.mjs picks the three weights used here out of the package, which holds six of every icon.
 import type { CSSProperties } from "react";
-import type { Icon as PhosphorIcon, IconWeight } from "@phosphor-icons/react";
-import { Archive as PArchive, ArrowBendUpLeft as PArrowBendUpLeft, ArrowRight as PArrowRight, ArrowSquareOut as PArrowSquareOut, ArrowUp as PArrowUp, ArrowUpRight as PArrowUpRight, ArrowsClockwise as PArrowsClockwise, Bell as PBell, BookmarkSimple as PBookmarkSimple, Briefcase as PBriefcase, Buildings as PBuildings, CalendarBlank as PCalendarBlank, CaretLeft as PCaretLeft, CaretRight as PCaretRight, ChatCircle as PChatCircle, ChatTeardropText as PChatTeardropText, Check as PCheck, CircleHalf as PCircleHalf, Clock as PClock, Code as PCode, Copy as PCopy, Cpu as PCpu, Cube as PCube, CursorClick as PCursorClick, Devices as PDevices, DotsThree as PDotsThree, DownloadSimple as PDownloadSimple, Export as PExport, Eye as PEye, EyeSlash as PEyeSlash, Flag as PFlag, Gauge as PGauge, Gear as PGear, Globe as PGlobe, GridFour as PGridFour, Heart as PHeart, Heartbeat as PHeartbeat, ImageSquare as PImageSquare, Info as PInfo, Lightning as PLightning, Link as PLink, LinkSimple as PLinkSimple, List as PList, LockSimple as PLockSimple, MagnifyingGlass as PMagnifyingGlass, MapPin as PMapPin, Minus as PMinus, Moon as PMoon, Palette as PPalette, PencilSimple as PPencilSimple, Play as PPlay, Plus as PPlus, PushPin as PPushPin, RocketLaunch as PRocketLaunch, ShieldCheck as PShieldCheck, SignOut as PSignOut, Sparkle as PSparkle, SquaresFour as PSquaresFour, Stack as PStack, Star as PStar, Sun as PSun, TerminalWindow as PTerminalWindow, Trash as PTrash, Tray as PTray, Usb as PUsb, UserCircle as PUserCircle, UserPlus as PUserPlus, UsersThree as PUsersThree, Wallet as PWallet, WarningCircle as PWarningCircle, X as PX } from "@phosphor-icons/react/dist/ssr";
+import * as shapes from "@/data/icons";
 
-export type IconProps = { size?: number; strokeWidth?: number; fill?: string; weight?: IconWeight; className?: string; style?: CSSProperties; "aria-label"?: string };
+type Weight = "regular" | "bold" | "fill";
+export type IconProps = { size?: number; strokeWidth?: number; fill?: string; weight?: Weight; className?: string; style?: CSSProperties; "aria-label"?: string };
 
-function make(I: PhosphorIcon) {
-  function Icon({ size = 20, strokeWidth, fill, weight, className, style, ...rest }: IconProps) {
-    const w: IconWeight = weight ?? (fill && fill !== "none" ? "fill" : strokeWidth && strokeWidth >= 2.2 ? "bold" : "regular");
-    return <I size={size} weight={w} className={className} style={style} aria-hidden={rest["aria-label"] ? undefined : true} {...rest} />;
+function make([regular, bold, fill]: shapes.Shape) {
+  function Icon({ size = 20, strokeWidth, fill: paint, weight, className, style, ...rest }: IconProps) {
+    const w: Weight = weight ?? (paint && paint !== "none" ? "fill" : strokeWidth && strokeWidth >= 2.2 ? "bold" : "regular");
+    return (
+      <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" className={className} style={style} aria-hidden={rest["aria-label"] ? undefined : true} {...rest}>
+        <path d={w === "fill" ? fill : w === "bold" ? bold : regular} />
+      </svg>
+    );
   }
   return Icon;
 }
 
-export const Check = make(PCheck);
-export const Trash2 = make(PTrash);
-export const X = make(PX);
-export const Search = make(PMagnifyingGlass);
-export const MessageCircle = make(PChatCircle);
-export const LayoutGrid = make(PSquaresFour);
-export const Heart = make(PHeart);
-export const Briefcase = make(PBriefcase);
-export const Bookmark = make(PBookmarkSimple);
-export const Wallet = make(PWallet);
-export const Sparkles = make(PSparkle);
-export const Repeat2 = make(PArrowsClockwise);
-export const LogOut = make(PSignOut);
-export const Link2 = make(PLinkSimple);
-export const ExternalLink = make(PArrowSquareOut);
-export const Download = make(PDownloadSimple);
-export const Cpu = make(PCpu);
-export const Copy = make(PCopy);
-export const Clock = make(PClock);
-export const ChevronLeft = make(PCaretLeft);
-export const ChevronRight = make(PCaretRight);
-export const Bell = make(PBell);
-export const Users = make(PUsersThree);
-export const UserPlus = make(PUserPlus);
-export const User = make(PUserCircle);
-export const Usb = make(PUsb);
-export const SunMoon = make(PCircleHalf);
-export const Sun = make(PSun);
-export const Moon = make(PMoon);
-export const Settings = make(PGear);
-export const Reply = make(PArrowBendUpLeft);
-export const Plus = make(PPlus);
-export const Play = make(PPlay);
-export const Pin = make(PPushPin);
-export const PencilLine = make(PPencilSimple);
-export const MoreHorizontal = make(PDotsThree);
-export const MonitorSmartphone = make(PDevices);
-export const Menu = make(PList);
-export const MapPin = make(PMapPin);
-export const Layers = make(PStack);
-export const Inbox = make(PTray);
-export const ImagePlus = make(PImageSquare);
-export const HeartPulse = make(PHeartbeat);
-export const Globe = make(PGlobe);
-export const Flag = make(PFlag);
-export const EyeOff = make(PEyeSlash);
-export const Eye = make(PEye);
-export const Code2 = make(PCode);
-export const Code = make(PCode);
-export const Building2 = make(PBuildings);
-export const ArrowUpRight = make(PArrowUpRight);
-export const ArrowUp = make(PArrowUp);
-export const ArrowRight = make(PArrowRight);
-export const Archive = make(PArchive);
-export const Lightning = make(PLightning);
-export const Cube = make(PCube);
-export const Terminal = make(PTerminalWindow);
-export const Share = make(PExport);
-export const Star = make(PStar);
-export const Lock = make(PLockSimple);
-export const Shield = make(PShieldCheck);
-export const Gauge = make(PGauge);
-export const Palette = make(PPalette);
-export const Cursor = make(PCursorClick);
-export const Chat = make(PChatTeardropText);
-export const Calendar = make(PCalendarBlank);
-export const Info = make(PInfo);
-export const Warning = make(PWarningCircle);
-export const Link = make(PLink);
-export const Trash = make(PTrash);
-export const Minus = make(PMinus);
-export const Grid = make(PGridFour);
-export const Rocket = make(PRocketLaunch);
+export const Check = /* @__PURE__ */ make(shapes.Check);
+export const Trash2 = /* @__PURE__ */ make(shapes.Trash);
+export const X = /* @__PURE__ */ make(shapes.X);
+export const Search = /* @__PURE__ */ make(shapes.MagnifyingGlass);
+export const MessageCircle = /* @__PURE__ */ make(shapes.ChatCircle);
+export const LayoutGrid = /* @__PURE__ */ make(shapes.SquaresFour);
+export const Heart = /* @__PURE__ */ make(shapes.Heart);
+export const Briefcase = /* @__PURE__ */ make(shapes.Briefcase);
+export const Bookmark = /* @__PURE__ */ make(shapes.BookmarkSimple);
+export const Wallet = /* @__PURE__ */ make(shapes.Wallet);
+export const Sparkles = /* @__PURE__ */ make(shapes.Sparkle);
+export const Repeat2 = /* @__PURE__ */ make(shapes.ArrowsClockwise);
+export const LogOut = /* @__PURE__ */ make(shapes.SignOut);
+export const Link2 = /* @__PURE__ */ make(shapes.LinkSimple);
+export const ExternalLink = /* @__PURE__ */ make(shapes.ArrowSquareOut);
+export const Download = /* @__PURE__ */ make(shapes.DownloadSimple);
+export const Cpu = /* @__PURE__ */ make(shapes.Cpu);
+export const Copy = /* @__PURE__ */ make(shapes.Copy);
+export const Clock = /* @__PURE__ */ make(shapes.Clock);
+export const ChevronLeft = /* @__PURE__ */ make(shapes.CaretLeft);
+export const ChevronRight = /* @__PURE__ */ make(shapes.CaretRight);
+export const Bell = /* @__PURE__ */ make(shapes.Bell);
+export const Users = /* @__PURE__ */ make(shapes.UsersThree);
+export const UserPlus = /* @__PURE__ */ make(shapes.UserPlus);
+export const User = /* @__PURE__ */ make(shapes.UserCircle);
+export const Usb = /* @__PURE__ */ make(shapes.Usb);
+export const SunMoon = /* @__PURE__ */ make(shapes.CircleHalf);
+export const Sun = /* @__PURE__ */ make(shapes.Sun);
+export const Moon = /* @__PURE__ */ make(shapes.Moon);
+export const Settings = /* @__PURE__ */ make(shapes.Gear);
+export const Reply = /* @__PURE__ */ make(shapes.ArrowBendUpLeft);
+export const Plus = /* @__PURE__ */ make(shapes.Plus);
+export const Play = /* @__PURE__ */ make(shapes.Play);
+export const Pin = /* @__PURE__ */ make(shapes.PushPin);
+export const PencilLine = /* @__PURE__ */ make(shapes.PencilSimple);
+export const MoreHorizontal = /* @__PURE__ */ make(shapes.DotsThree);
+export const MonitorSmartphone = /* @__PURE__ */ make(shapes.Devices);
+export const Menu = /* @__PURE__ */ make(shapes.List);
+export const MapPin = /* @__PURE__ */ make(shapes.MapPin);
+export const Layers = /* @__PURE__ */ make(shapes.Stack);
+export const Inbox = /* @__PURE__ */ make(shapes.Tray);
+export const ImagePlus = /* @__PURE__ */ make(shapes.ImageSquare);
+export const HeartPulse = /* @__PURE__ */ make(shapes.Heartbeat);
+export const Globe = /* @__PURE__ */ make(shapes.Globe);
+export const Flag = /* @__PURE__ */ make(shapes.Flag);
+export const EyeOff = /* @__PURE__ */ make(shapes.EyeSlash);
+export const Eye = /* @__PURE__ */ make(shapes.Eye);
+export const Code2 = /* @__PURE__ */ make(shapes.Code);
+export const Code = /* @__PURE__ */ make(shapes.Code);
+export const Building2 = /* @__PURE__ */ make(shapes.Buildings);
+export const ArrowUpRight = /* @__PURE__ */ make(shapes.ArrowUpRight);
+export const ArrowUp = /* @__PURE__ */ make(shapes.ArrowUp);
+export const ArrowRight = /* @__PURE__ */ make(shapes.ArrowRight);
+export const Archive = /* @__PURE__ */ make(shapes.Archive);
+export const Lightning = /* @__PURE__ */ make(shapes.Lightning);
+export const Cube = /* @__PURE__ */ make(shapes.Cube);
+export const Terminal = /* @__PURE__ */ make(shapes.TerminalWindow);
+export const Share = /* @__PURE__ */ make(shapes.Export);
+export const Star = /* @__PURE__ */ make(shapes.Star);
+export const Lock = /* @__PURE__ */ make(shapes.LockSimple);
+export const Shield = /* @__PURE__ */ make(shapes.ShieldCheck);
+export const Gauge = /* @__PURE__ */ make(shapes.Gauge);
+export const Palette = /* @__PURE__ */ make(shapes.Palette);
+export const Cursor = /* @__PURE__ */ make(shapes.CursorClick);
+export const Chat = /* @__PURE__ */ make(shapes.ChatTeardropText);
+export const Calendar = /* @__PURE__ */ make(shapes.CalendarBlank);
+export const Info = /* @__PURE__ */ make(shapes.Info);
+export const Warning = /* @__PURE__ */ make(shapes.WarningCircle);
+export const Link = /* @__PURE__ */ make(shapes.Link);
+export const Trash = /* @__PURE__ */ make(shapes.Trash);
+export const Minus = /* @__PURE__ */ make(shapes.Minus);
+export const Grid = /* @__PURE__ */ make(shapes.GridFour);
+export const Rocket = /* @__PURE__ */ make(shapes.RocketLaunch);

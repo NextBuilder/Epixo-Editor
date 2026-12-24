@@ -1,5 +1,5 @@
 const base = process.argv[2] ?? "http://localhost:8787";
-const pages = ["/", "/community", "/makers", "/boards", "/templates", "/docs", "/docs/getting-started", "/docs/ai", "/pricing", "/connect", "/privacy", "/terms", "/login", "/editor/", "/editor/epixo-lvgl.wasm", "/manifest.webmanifest"];
+const pages = ["/", "/community", "/makers", "/boards", "/templates", "/docs", "/docs/getting-started", "/docs/ai", "/pricing", "/connect", "/privacy", "/terms", "/login", "/editor/", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"];
 
 async function waitForServer() {
   for (let i = 0; i < 90; i++) {
@@ -34,6 +34,25 @@ console.log(`${mcp.status === 401 ? "ok  " : "FAIL"} AI connection links are che
 const blocked = await fetch(base + "/api/waitlist", { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ email: "smoke@example.com" }) });
 if (blocked.status !== 403) failed++;
 console.log(`${blocked.status === 403 ? "ok  " : "FAIL"} cross-site request is blocked`);
+
+async function check(name, ok) {
+  if (!ok) failed++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}`);
+}
+
+const html = { headers: { accept: "text/html" } };
+const home = await fetch(base + "/", html);
+await check("pages send a Content Security Policy", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? ""));
+const editor = await (await fetch(base + "/editor/")).text();
+const boot = [...editor.matchAll(/(?:src|href)="(v\/[^"]+)"/g)].map(m => m[1]);
+const parts = await Promise.all(boot.map(f => fetch(`${base}/editor/${f}`)));
+await check("editor files load and are kept by browsers", boot.length >= 6 && parts.every(r => r.ok && /immutable/.test(r.headers.get("cache-control") ?? "")));
+await check("scanner addresses are refused", (await fetch(base + "/.env")).status === 404 && (await fetch(base + "/wp-login.php")).status === 404);
+if (cookie) {
+  const mine = await fetch(base + "/", { headers: { accept: "text/html", cookie } });
+  await check("signed-in visitors never get a shared page", !mine.headers.has("x-epixo-cache"));
+}
+await check("sign-in answers need the cookie that started them", /error=failed/.test((await fetch(base + "/api/auth/github/callback?code=x&state=y", { redirect: "manual" })).headers.get("location") ?? ""));
 
 if (failed) {
   console.error(`${failed} smoke check(s) failed`);

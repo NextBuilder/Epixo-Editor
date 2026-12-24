@@ -78,6 +78,16 @@ await step("settings: add a social link from the picker and see it on the profil
   await maker.waitForSelector("text=Profile saved");
 });
 
+await step("publishing: a saved project appears in the community", async () => {
+  const core = require("../../apps/editor/core.js"), p = core.defaultProject(), id = "e2eproject1", headers = { origin: BASE };
+  const put = await maker.request.put(`${BASE}/api/projects/${id}`, { data: { ...p, pid: id, name: "Test bench" }, headers });
+  expect(put.ok(), `saving answered ${put.status()}`);
+  const post = await maker.request.post(`${BASE}/api/projects/${id}/publish`, { headers, multipart: { title: "Test bench", description: "", tags: "test", images: { name: "a.png", mimeType: "image/png", buffer: png(64, 48) } } });
+  expect(post.ok(), `publishing answered ${post.status()}`);
+  await go(maker, "/community?sort=new");
+  expect(await maker.locator("text=Test bench").count() > 0, "the project is not in the community");
+});
+
 let postPath = "";
 await step("community: like, save and comment on a project", async () => {
   await go(client, "/community");
@@ -100,6 +110,7 @@ await step("notifications: the maker hears about it", async () => {
 });
 
 await step("hiring: a client sends a request and the maker sees it", async () => {
+  await maker.request.patch(`${BASE}/api/me`, { data: { hire_open: true }, headers: { origin: BASE } });
   await go(client, `/u/${handle}`);
   await client.click('button:has-text("Hire")');
   const dlg = client.locator("[role=dialog]");
@@ -156,7 +167,10 @@ await step("editor: build a screen with a roller, text field, keyboard and pictu
 
 await step("editor: Try it says which firmware function a tap runs", async () => {
   await ed.click('#leftBody .row:has-text("TextField") .nm');
-  const box = await ed.evaluate(() => { const el = document.querySelector("#overlay .selbox"); const r = el.getBoundingClientRect(); return { x: r.x + 12, y: r.y + r.height / 2 }; });
+  const place = () => ed.evaluate(() => { const el = document.querySelector("#overlay .selbox"); const r = el.getBoundingClientRect(); return { x: r.x + 12, y: r.y + r.height / 2 }; });
+  // The canvas glides into place after the code panel closes, so wait until it rests.
+  let box = await place();
+  for (let i = 0, was; i < 20 && (!was || was.x !== box.x || was.y !== box.y); i++) { was = box; await ed.waitForTimeout(200); box = await place(); }
   await ed.click("#playBtn");
   await ed.waitForTimeout(800);
   await ed.mouse.move(box.x, box.y); await ed.mouse.down(); await ed.waitForTimeout(80); await ed.mouse.up();

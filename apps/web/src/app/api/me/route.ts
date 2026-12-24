@@ -1,14 +1,17 @@
 import { z } from "zod";
-import { all, currentUser, env, fail, first, guard, json, run } from "@/lib/server";
+import { all, currentUser, env, fail, first, guard, isAdmin, json, run } from "@/lib/server";
 import { unseen } from "@/lib/notify";
 import { deleteMedia } from "@/lib/media";
-import { HIRE_TYPES, PLATFORMS, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
+import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
 
 export async function GET() {
   const user = await currentUser();
   const e = await env();
   if (!user) return json({ user: null, ai: { enabled: false } });
-  const inbox = await first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null);
+  const [inbox, unread] = await Promise.all([
+    first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null),
+    unseen(user.id),
+  ]);
   return json({
     user: {
       id: user.id, handle: user.handle, name: user.name, avatar: user.avatar, plan: user.plan, bio: user.bio ?? "",
@@ -16,7 +19,7 @@ export async function GET() {
       hire_open: !!user.hire_open, hire_types: splitList(user.hire_types), hire_rate: user.hire_rate, hire_note: user.hire_note, pinned_post: user.pinned_post,
     },
     inbox: inbox?.n ?? 0,
-    unread: await unseen(user.id),
+    unread,
     ai: { enabled: !!e.ANTHROPIC_API_KEY, credits: user.ai_credits },
   });
 }
@@ -36,8 +39,6 @@ const Patch = z.object({
   pinned_post: z.string().max(20).nullable().optional(),
 });
 
-const RESERVED = new Set(["admin", "epixo", "support", "help", "api", "settings", "dashboard", "login", "makers", "community", "editor", "nextbuilder-team"]);
-
 export async function PATCH(req: Request) {
   const g = await guard(req, { auth: true, rate: ["profile", 30, 60] });
   if (g.error) return g.error;
@@ -48,7 +49,7 @@ export async function PATCH(req: Request) {
   }
   const u = g.user!, d = p.data;
   if (d.handle && d.handle !== u.handle) {
-    if (RESERVED.has(d.handle)) return fail("That handle is reserved.");
+    if (RESERVED_HANDLES.has(d.handle) && !(await isAdmin(u))) return fail("That handle is reserved.");
     if (await first("SELECT 1 FROM users WHERE handle = ?", d.handle)) return fail("That handle is taken.");
   }
   let socials = u.socials;

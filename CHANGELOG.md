@@ -5,6 +5,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Sign in with Apple, next to Google and GitHub. The sign-in page shows only the ways that are set up.
+- A launch guide, [LAUNCH.md](LAUNCH.md), and `npm run deploy` in `apps/web`, which builds, updates the database and publishes.
+- `robots.txt` and a sitemap with every guide and board.
 - Pictures: an Image widget for logos and photos. Choose a picture in the inspector, or drop or paste one onto the screen. It is exported as LVGL image data for LVGL 9 (RGB565, with an alpha plane when needed) and for LVGL 8 at 16-bit, byte-swapped 16-bit and 32-bit colour, and as an image file for ESPHome.
 - Roller, Text field and Keyboard widgets. A keyboard types into the first text field on its screen and into any field that gets focus, and a text field runs its action when you press Enter. New keyboards sit full width along the bottom of the screen.
 - A Wi-Fi Setup template with a network roller, a password field and a keyboard. Round and very short screens get a compact version.
@@ -17,6 +20,12 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- Pages load the next page only when you point at a link. Opening the community used to start 41 page renders in the background; now it starts none.
+- Signed-out visitors get public pages from a shared copy that refreshes every minute, and guides and other fixed pages are served without starting Next.js.
+- The editor's scripts, engine and fonts are kept by the browser until they change, the engine compiles while it downloads, and fonts come from Epixo instead of Google.
+- A quarter less script on every page: only the icon weights in use are sent, and the board database stays off pages that do not need it. The logos are a third of their old size.
+- The editor checks for AI changes every few seconds only when you have an AI connection.
+- Handles for new Google and Apple accounts come from your name, never your email address.
 - The AI knows the new widgets, pairs text fields with a keyboard and names actions for firmware hooks.
 - Signed-in makers who already have projects no longer see the first-run welcome on a new device.
 - Text fields centre their text and hide the scrollbar.
@@ -29,10 +38,21 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- The runtime compiles with GCC 14 and newer on LVGL 9.4 and 9.6, where a missing declaration had become an error.
+- Links in page previews use the site's real address.
+- Liking, saving and following twice at the same moment can no longer fail or miscount.
 - The home and pricing pages no longer scroll sideways on phones.
 - CI passes again: the dependency review job, which needs a repository setting that is off, is gone, and npm audit already checks every change.
 
 ### Security
+- Next.js 16.5.3, OpenNext for Cloudflare 1.21.2 and Wrangler 4.177, fixing seven Next.js advisories and the critical and high ones in the build tools. `npm audit` finds nothing.
+- Rate limits count in one step, so a burst of requests cannot slip past them, and an IPv6 network counts as one visitor. Comments, publishing and hire requests also have daily limits.
+- Requests from vulnerability scanners, floods from one address and oversized uploads are refused before they reach the app.
+- Moderators are set by GitHub account number (`ADMIN_GITHUB_IDS`) instead of by handle, which someone else could have claimed. `ADMIN_HANDLES` is gone.
+- AI requests are fully validated, and `AI_DAILY_LIMIT` caps what the whole site can spend in a day.
+- GitHub sign-in uses PKCE, Google is no longer asked for an email address, and sign-in cookies are locked to the site.
+- A stricter Content Security Policy without Google Fonts, a honeypot on the waiting list, and no request logs, since AI connection links carry their key in the address.
+- Expired sessions and rate limit records, including network addresses, are deleted every hour.
 - Next.js 16.4.3 with OpenNext for Cloudflare 1.20.13, fixing three critical Next.js advisories (GHSA-2464-fhr4-w9xw, GHSA-p3m5-59mp-jv5r and GHSA-673q-mjm6-r5xr).
 - Wrangler 4.152, PostCSS 8.5.31 and the CodeQL action 4.39.1. Patched glob and undici inside the build tools, so `npm audit` finds nothing.
 

@@ -941,7 +941,7 @@ askForm.addEventListener('submit', async e => {
   if (!CAP.sample) {
     if (document.querySelector('.livepill')) aiSay('ai', 'This editor is linked to your AI app. Ask Claude or ChatGPT there, and every change appears here as it happens.');
     else if (AI.mode == 'new') { const k = pickTemplate(text), b = S.p.board; mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); aiSay('ai', 'AI is not available in this view, so I started you from the closest template: ' + E.TPL[k].n + '. Change anything you like.'); }
-    else aiSay('ai', 'AI is not available in this view. On epixo.app, or with Claude or ChatGPT connected through the Epixo MCP server, I can edit this screen for you.');
+    else aiSay('ai', 'AI is not available in this view. On the Epixo website, or with Claude or ChatGPT connected through the Epixo MCP server, I can edit this screen for you.');
     return;
   }
   runAgent(text);
@@ -1201,7 +1201,7 @@ function openWelcome(newProject) {
   };
   const draw = () => {
     if (step == 0) {
-      wh.innerHTML = `<img class="ico" src="assets/epixo-mark.png" alt=""><h2>${newProject ? 'Start a new project' : 'Welcome to Epixo'}</h2><p>Design touch screens for ESP32 displays. What you see here is drawn by real LVGL, so it looks the same on your board. First, which display are you using?</p>`;
+      wh.innerHTML = `<img class="ico" src="assets/epixo-mark.webp" alt=""><h2>${newProject ? 'Start a new project' : 'Welcome to Epixo'}</h2><p>Design touch screens for ESP32 displays. What you see here is drawn by real LVGL, so it looks the same on your board. First, which display are you using?</p>`;
       wb.innerHTML = `<div class="choices">${POPULAR.map(([id, d]) => { const b = E.BOARDS.find(x => x.id == id); return b ? `<button class="choice${board.id == id ? ' on' : ''}" data-b="${id}">${boardShape(b)}<b>${esc(b.name)}</b><small>${esc(b.brand)} · ${b.size} · ${d}</small></button>` : ''; }).join('')}</div>`;
       wf.innerHTML = `<div class="stepdots"><i class="on"></i><i></i></div><button class="btn2" id="wOther" style="width:auto;margin:0">Find my board</button><button class="primary" id="wNext">Continue</button>`;
       wb.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { board = E.withRotation(E.BOARDS.find(b => b.id == x.dataset.b), 0); step = 1; draw(); });

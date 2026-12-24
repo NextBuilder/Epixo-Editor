@@ -98,3 +98,5 @@ export const splitList = (s: string | null | undefined) => (s || "").split(",").
 export function cleanSkills(list: string[]) {
   return Array.from(new Set(list.map(s => s.replace(/[^\p{L}\p{N} +#.\-/]/gu, "").trim().slice(0, 28)).filter(Boolean))).slice(0, 14).join(",");
 }
+
+export const RESERVED_HANDLES = new Set(["admin", "administrator", "moderator", "official", "staff", "security", "epixo", "nextbuilder", "support", "help", "api", "settings", "dashboard", "login", "makers", "community", "editor", "nextbuilder-team"]);

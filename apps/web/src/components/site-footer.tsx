@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
-import { SOCIAL } from "@/lib/data";
+import { SOCIAL } from "@/lib/format";
 
 const COLS = [
   ["Product", [["/editor", "Editor"], ["/templates", "Templates"], ["/boards", "Boards"], ["/connect", "AI connections"], ["/pricing", "Pricing"]]],

@@ -18,6 +18,9 @@ typedef lv_scr_load_anim_t lv_screen_load_anim_t;
 #define lv_malloc lv_mem_alloc
 #define lv_free lv_mem_free
 typedef lv_img_dsc_t lv_image_dsc_t;
+#else
+/* LVGL 9.4 and later no longer declare this in lvgl.h, and its header moved between versions. */
+void lv_image_cache_drop(const void * src);
 #endif
 
 #define EP_MAX_SCREENS 64

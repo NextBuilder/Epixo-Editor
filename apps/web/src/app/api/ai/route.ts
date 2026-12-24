@@ -1,6 +1,24 @@
-import { env, fail, first, guard, json, newId, now, run } from "@/lib/server";
+import { z } from "zod";
+import { env, fail, first, guard, json, limit, newId, now, run } from "@/lib/server";
 
-type Body = { system?: string; messages?: unknown[]; tools?: { name: string; description: string; input_schema?: unknown }[]; max_tokens?: number };
+const Image = z.object({ type: z.literal("image"), source: z.object({ type: z.literal("base64"), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]), data: z.string() }) });
+const Text = z.object({ type: z.literal("text"), text: z.string() });
+const Block = z.discriminatedUnion("type", [
+  Text,
+  Image,
+  z.object({ type: z.literal("tool_use"), id: z.string().max(200), name: z.string().max(64), input: z.record(z.string(), z.unknown()) }),
+  z.object({ type: z.literal("tool_result"), tool_use_id: z.string().max(200), content: z.union([z.string(), z.array(z.union([Text, Image])).max(20)]).optional(), is_error: z.boolean().optional() }),
+  z.object({ type: z.literal("thinking"), thinking: z.string(), signature: z.string() }),
+  z.object({ type: z.literal("redacted_thinking"), data: z.string() }),
+]);
+const Body = z.object({
+  system: z.string().max(20_000).optional(),
+  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.union([z.string(), z.array(Block).max(60)]) })).min(1).max(80),
+  tools: z.array(z.object({ name: z.string().regex(/^[\w-]{1,64}$/), description: z.string().transform(s => s.slice(0, 1024)), input_schema: z.record(z.string(), z.unknown()).default({ type: "object", properties: {} }) })).max(24).optional(),
+  max_tokens: z.number().int().min(256).max(8000).default(4096),
+});
+
+type Answer = { content?: unknown; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number } };
 
 export async function POST(req: Request) {
   const g = await guard(req, { auth: true, rate: ["ai", 40, 60] });
@@ -9,33 +27,34 @@ export async function POST(req: Request) {
   if (!e.ANTHROPIC_API_KEY) return fail("AI is not switched on for this site yet.", 503);
   const raw = await req.text();
   if (raw.length > 4_000_000) return fail("That request is too large.", 413);
-  let body: Body;
+  let input: unknown = null;
   try {
-    body = JSON.parse(raw);
-  } catch {
-    return fail("Bad request");
-  }
-  if (!Array.isArray(body.messages) || !body.messages.length || body.messages.length > 80) return fail("Bad request");
-  const tools = Array.isArray(body.tools) ? body.tools.slice(0, 24).map(t => ({ name: String(t.name).slice(0, 64), description: String(t.description).slice(0, 1024), input_schema: t.input_schema ?? { type: "object", properties: {} } })) : undefined;
-  const take = await run("UPDATE users SET ai_credits = ai_credits - 1 WHERE id = ? AND ai_credits > 0", g.user!.id);
+    input = JSON.parse(raw);
+  } catch {}
+  const p = Body.safeParse(input);
+  if (!p.success) return fail("Bad request");
+  const id = g.user!.id;
+  const take = await run("UPDATE users SET ai_credits = ai_credits - 1 WHERE id = ? AND ai_credits > 0", id);
   if (!take.meta.changes) return fail("You have used all your AI credits.", 402);
+  const refund = () => run("UPDATE users SET ai_credits = ai_credits + 1 WHERE id = ?", id);
+  // Caps the bill for the whole site, however many accounts someone makes.
+  if (!(await limit("ai:site", Number(e.AI_DAILY_LIMIT) || 500, 86400))) {
+    await refund();
+    return fail("AI is busy today. Try again tomorrow.", 429);
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": e.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({
-      model: e.AI_MODEL || "claude-sonnet-5-5",
-      max_tokens: Math.min(Math.max(Number(body.max_tokens) || 4096, 256), 8000),
-      system: typeof body.system === "string" ? body.system.slice(0, 20000) : undefined,
-      messages: body.messages,
-      tools,
-    }),
-  });
-  const out = (await r.json().catch(() => null)) as { content?: unknown; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number }; error?: { message?: string } } | null;
-  if (!r.ok || !out) {
-    await run("UPDATE users SET ai_credits = ai_credits + 1 WHERE id = ?", g.user!.id);
-    return fail(out?.error?.message ? "The AI service said: " + out.error.message : "The AI service is busy. Try again.", r.status === 429 ? 429 : 502);
+    body: JSON.stringify({ model: e.AI_MODEL || "claude-sonnet-5-5", ...p.data }),
+    signal: AbortSignal.timeout(180_000),
+  }).catch(() => null);
+  const out = r?.ok ? ((await r.json().catch(() => null)) as Answer | null) : null;
+  if (!out) {
+    await refund();
+    console.error("AI request failed", r?.status, r && !r.bodyUsed ? (await r.text().catch(() => "")).slice(0, 500) : "");
+    return fail("The AI service is busy. Try again in a moment.", r?.status === 429 ? 429 : 502);
   }
-  if (out.usage) await run("INSERT INTO ai_usage (id, user_id, input_tokens, output_tokens, created_at) VALUES (?, ?, ?, ?, ?)", newId(12), g.user!.id, out.usage.input_tokens, out.usage.output_tokens, now());
-  const left = await first<{ ai_credits: number }>("SELECT ai_credits FROM users WHERE id = ?", g.user!.id);
+  if (out.usage) await run("INSERT INTO ai_usage (id, user_id, input_tokens, output_tokens, created_at) VALUES (?, ?, ?, ?, ?)", newId(12), id, out.usage.input_tokens, out.usage.output_tokens, now());
+  const left = await first<{ ai_credits: number }>("SELECT ai_credits FROM users WHERE id = ?", id);
   return json({ content: out.content, stop_reason: out.stop_reason, usage: out.usage, credits: left?.ai_credits ?? 0 });
 }

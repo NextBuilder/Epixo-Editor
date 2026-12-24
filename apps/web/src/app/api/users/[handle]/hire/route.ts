@@ -15,7 +15,7 @@ const Body = z.object({
 
 export async function POST(req: Request, ctx: { params: Promise<{ handle: string }> }) {
   const { handle } = await ctx.params;
-  const g = await guard(req, { auth: true, rate: ["hire", 6, 3600] });
+  const g = await guard(req, { auth: true, rate: ["hire", 6, 3600], daily: 15 });
   if (g.error) return g.error;
   const target = await first<{ id: string; hire_open: number }>("SELECT id, hire_open FROM users WHERE handle = ?", handle.toLowerCase());
   if (!target) return fail("Maker not found", 404);

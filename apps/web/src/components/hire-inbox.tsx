@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { Archive, Building2, Check, Clock, Reply, Wallet } from "@/components/icons";
 import { Avatar } from "./avatar";
-import { timeAgo } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 
 export type HireReq = { id: string; name: string; email: string; company: string; kind: string; budget: string; timeline: string; message: string; status: string; created_at: number; handle: string; avatar: string | null };
 

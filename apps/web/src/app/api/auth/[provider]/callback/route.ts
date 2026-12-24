@@ -1,17 +1,34 @@
-import { redirect } from "next/navigation";
-import { finishOAuth, safeNext, type Provider } from "@/lib/auth";
+import { finishOAuth, isProvider } from "@/lib/auth";
+import { clientIp, fail, limit } from "@/lib/server";
 
-export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+type Ctx = { params: Promise<{ provider: string }> };
+
+// 303 turns Apple's form post into an ordinary page visit.
+const go = (path: string) => new Response(null, { status: 303, headers: { location: path, "cache-control": "no-store" } });
+
+async function finish(req: Request, ctx: Ctx, q: { get(name: string): unknown }) {
   const { provider } = await ctx.params;
-  const q = new URL(req.url).searchParams;
-  const code = q.get("code"), state = q.get("state");
-  if ((provider !== "github" && provider !== "google") || !code || !state) redirect("/login?error=failed");
-  let next: string | null = null;
-  try {
-    next = await finishOAuth(provider as Provider, code, state);
-  } catch {
-    next = null;
-  }
-  if (!next) redirect("/login?error=failed");
-  redirect(safeNext(next));
+  if (!(await limit(`callback:${clientIp(req)}`, 60, 600))) return fail("Too many sign-in attempts. Try again in a few minutes.", 429);
+  const text = (k: string) => { const v = q.get(k); return typeof v === "string" ? v : ""; };
+  const code = text("code"), state = text("state");
+  if (/^(user_cancelled_authorize|access_denied)$/.test(text("error"))) return go("/login?error=cancelled");
+  if (!isProvider(provider) || !code || !state) return go("/login?error=failed");
+  const next = await finishOAuth(provider, code, state, text("user") || null).catch(e => {
+    console.error("sign-in failed", provider, e instanceof Error ? e.message : e);
+    return null;
+  });
+  return go(next ?? "/login?error=failed");
+}
+
+export async function GET(req: Request, ctx: Ctx) {
+  if ((await ctx.params).provider === "apple") return go("/login?error=failed");
+  return finish(req, ctx, new URL(req.url).searchParams);
+}
+
+// Only Apple posts its answer. The state cookie proves this browser started the sign-in.
+export async function POST(req: Request, ctx: Ctx) {
+  if ((await ctx.params).provider !== "apple") return fail("Not found", 404);
+  if (Number(req.headers.get("content-length") ?? 0) > 20_000) return fail("That request is too large.", 413);
+  const form = await req.formData().catch(() => null);
+  return form ? finish(req, ctx, form) : go("/login?error=failed");
 }

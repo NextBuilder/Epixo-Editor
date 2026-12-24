@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { Bell, Briefcase, Heart, MessageCircle, Repeat2, UserPlus } from "@/components/icons";
 import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
 import { MarkSeen } from "@/components/mark-seen";
-import { timeAgo } from "@/lib/data";
+import { timeAgo } from "@/lib/format";
 import { listNotes, type Note } from "@/lib/notify";
 import { currentUser } from "@/lib/server";
 

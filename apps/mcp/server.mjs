@@ -182,7 +182,7 @@ function broadcast(why, except) {
   const data = `event: project\ndata: ${JSON.stringify({ rev: live.rev, why: why || "", who: live.who, project: live.project })}\n\n`;
   for (const c of live.clients) if (c !== except) c.write(data);
 }
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".wasm": "application/wasm", ".json": "application/json", ".h": "text/plain; charset=utf-8", ".c": "text/plain; charset=utf-8", ".cpp": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".wasm": "application/wasm", ".json": "application/json", ".h": "text/plain; charset=utf-8", ".c": "text/plain; charset=utf-8", ".cpp": "text/plain; charset=utf-8" };
 const HEADERS = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": "no-store" };
 const LOCAL_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
 

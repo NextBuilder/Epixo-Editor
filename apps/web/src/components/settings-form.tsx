@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE } from "@/lib/site";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ImagePlus, Plus, X } from "@/components/icons";
@@ -67,7 +68,7 @@ export function SettingsForm({ user, posts }: { user: U; posts: { id: string; ti
         <Avatar src={f.avatar} name={f.name || "?"} size={76} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-semibold">{f.name || "Your name"}</p>
-          <p className="truncate text-sm text-mist">epixo.app/u/{f.handle}</p>
+          <p className="truncate text-sm text-mist">{SITE.replace(/^https?:\/\//, "")}/u/{f.handle}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => photo(e.target.files?.[0])} />
             <button className="btn btn-quiet btn-sm" onClick={() => file.current?.click()} disabled={photoBusy}><ImagePlus size={15} />{photoBusy ? "Uploading…" : "Change photo"}</button>

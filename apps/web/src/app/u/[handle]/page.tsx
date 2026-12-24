@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Clock, LayoutGrid, MapPin, Pin, Wallet } from "@/components/icons";
 import { PostCard } from "@/components/post-card";
 import { Avatar, tone } from "@/components/avatar";
