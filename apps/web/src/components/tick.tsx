@@ -1,10 +1,14 @@
 import { SealCheck, CheckCircle } from "@/data/icons";
 
 const KIND = {
-  board: { shape: SealCheck[2], color: "#0095F6", label: "Verified", note: "Pins checked against the maker's code or an official driver" },
+  ready: { shape: SealCheck[2], color: "#0095F6", label: "Ready to build", note: "Ready to build, with pins checked against the maker's code or an official driver" },
+  board: { shape: SealCheck[2], color: "#2BA84A", label: "Verified", note: "Pins checked against the maker's code or an official driver" },
   admin: { shape: CheckCircle[2], color: "#0095F6", label: "Epixo admin", note: "Epixo admin" },
   verified: { shape: CheckCircle[2], color: "#2BA84A", label: "Verified maker", note: "Verified maker" },
 } as const;
+
+// One tick a board: blue when its export builds as it is, green when only its pins are checked.
+export const boardTick = (b: { pack: unknown; verified?: boolean }) => (!b.verified ? null : b.pack ? "ready" : "board") as "ready" | "board" | null;
 
 export type Badge = "admin" | "verified" | null;
 

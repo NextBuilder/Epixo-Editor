@@ -5,7 +5,7 @@ import { ChevronLeft, ExternalLink } from "@/components/icons";
 import { TemplateStill } from "@/components/template-still";
 import { PostGrid } from "@/components/post-card";
 import { Shape } from "@/components/board-shape";
-import { Named, Tick } from "@/components/tick";
+import { Named, Tick, boardTick } from "@/components/tick";
 import { BOARDS, TEMPLATES, findBoard, packName } from "@/lib/data";
 import { listPosts } from "@/lib/posts";
 
@@ -53,7 +53,7 @@ export default async function BoardPage({ params }: Props) {
         </div>
         <div className="order-1 lg:order-2">
           <p className="text-[15px] text-mist">{b.brand}</p>
-          <h1 className="t-display mt-1">{b.name}{b.verified && <Tick kind="board" size={28} />}</h1>
+          <h1 className="t-display mt-1">{b.name}<Tick kind={boardTick(b)} size={28} /></h1>
           <dl className="inset-group mt-8">
             {specs.map(([k, v]) => (
               <div key={k} className="row justify-between gap-6 text-[15px]">
@@ -124,7 +124,7 @@ export default async function BoardPage({ params }: Props) {
               <li key={s.id}>
                 <Link href={`/boards/${s.id}`} className="flex items-center gap-4 px-4 py-3 text-[15px] transition-colors hover:bg-fill">
                   <Shape w={s.w} h={s.h} round={s.round} />
-                  <span className="min-w-0"><Named kind={s.verified ? "board" : null}>{s.brand} {s.name}</Named></span>
+                  <span className="min-w-0"><Named kind={boardTick(s)}>{s.brand} {s.name}</Named></span>
                 </Link>
               </li>
             ))}

@@ -4,7 +4,7 @@ import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { Search } from "@/components/icons";
 import { Shape } from "./board-shape";
-import { Named } from "./tick";
+import { Named, Tick, boardTick } from "./tick";
 import type { Board } from "@/lib/data";
 
 type Row = Omit<Board, "pins" | "src">;
@@ -55,7 +55,9 @@ export function BoardDirectory({ boards, brands }: { boards: Row[]; brands: Bran
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter boards">
           {FILTERS.map(([k, label]) => (
-            <button key={k} onClick={() => setF(k)} aria-pressed={f === k} data-on={f === k} className="chip">{label}</button>
+            <button key={k} onClick={() => setF(k)} aria-pressed={f === k} data-on={f === k} className="chip">
+              <span>{label}<Tick kind={k === "pack" ? "ready" : k === "checked" ? "board" : null} /></span>
+            </button>
           ))}
           <span className="ml-auto text-[13px] tabular-nums text-mist">{shown.length} boards</span>
         </div>
@@ -72,7 +74,7 @@ export function BoardDirectory({ boards, brands }: { boards: Row[]; brands: Bran
                     <Link href={`/boards/${b.id}`} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors duration-200 hover:bg-fill sm:grid-cols-[28px_minmax(0,1.6fr)_100px_minmax(0,1fr)]">
                       <Shape w={b.w} h={b.h} round={b.round} />
                       <span className="min-w-0">
-                        <span className="block text-[15px] font-medium"><Named kind={b.verified ? "board" : null}>{b.name}</Named></span>
+                        <span className="block text-[15px] font-medium"><Named kind={f === "checked" ? "board" : boardTick(b)}>{b.name}</Named></span>
                         <span className="block truncate text-[13px] text-mist sm:hidden">
                           {b.w} × {b.h}, {b.size} {b.panel}
                         </span>

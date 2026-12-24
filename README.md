@@ -100,7 +100,7 @@ Epixo knows **113 displays from 13 makers**, including 22 round screens. Pick on
 | Espressif | 10 | | Wireless-Tag | 1 |
 | M5Stack | 7 | | | |
 
-A blue tick means the size, chip, display and pins were checked against code from the board's maker or a driver library that supports it. 111 of the 113 boards have one, and each board page lists the pins with a link to the file. Any other display works through a custom size.
+A tick means the size, chip, display and pins were checked against code from the board's maker or a driver library that supports it. It is blue on the 56 boards whose export is ready to build, and green on the other 55, where you add the display driver. 111 of the 113 boards have one, and each board page lists the pins with a link to the file. Any other display works through a custom size.
 
 <br>
 
