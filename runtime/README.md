@@ -32,6 +32,7 @@ Widget types are `label`, `button`, `panel`, `icon`, `image`, `switch`, `slider`
 |---|---|
 | `text`, `options`, `data`, `icon` | Text, with `\n` for a new line |
 | `fg`, `bg`, `accent`, `borderColor` | Colour as `RRGGBB` |
+| `face` | Name of a font you registered, such as `inter`. Leave it out for Montserrat. |
 | `font`, `align`, `pad`, `padb`, `radius`, `thick`, `border`, `value`, `min`, `max`, `opacity` | Whole numbers |
 | `checked`, `showValue`, `shadow`, `hidden`, `oneLine`, `password` | `0` or `1` |
 | `tapTo`, `tapAnim` | Screen to open when tapped, and the animation |
@@ -39,5 +40,15 @@ Widget types are `label`, `button`, `panel`, `icon`, `image`, `switch`, `slider`
 | `imgd` | The next piece of the picture in base64: LVGL's RGB565 plane, then the alpha plane. Repeat until it is all sent. |
 
 A keyboard types into the first text field on its screen, and into any other text field that gets focus.
+
+## Fonts
+
+Text uses the Montserrat sizes switched on in `lv_conf.h`. For other fonts, give the runtime a function that finds them. Return `NULL` for a font you do not have, and Montserrat is used. Epixo exports this function as `epixo_fonts.c`.
+
+```c
+const lv_font_t * epixo_fonts(const char * face, int size);
+
+epixo_rt_set_fonts(epixo_fonts);
+```
 
 Licence: [LICENSE](LICENSE). You may ship these files inside firmware that shows screens designed with Epixo.

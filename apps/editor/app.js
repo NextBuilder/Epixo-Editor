@@ -116,12 +116,13 @@ const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('
 function newPid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function migrate(p) {
   if (!p || !p.board || !Array.isArray(p.screens) || !p.screens.length) return null;
-  p.counts = p.counts || {}; p.pid = p.pid || newPid(); p.lvgl = p.lvgl || 9;
+  p.counts = p.counts || {}; p.pid = p.pid || newPid(); p.lvgl = p.lvgl || 9; if (!E.FACES[p.face]) delete p.face;
   const fresh = E.BOARDS.find(b => b.id == p.board.id);
   if (fresh) p.board = Object.assign(E.withRotation(fresh, p.board.rot || 0));
   p.screens.forEach(s => s.widgets.forEach(w => {
     if (w.type == 'label' && !w.valign) w.valign = 'center';
     if (w.font && !E.LH[w.font]) w.font = E.F(w.font);
+    if (!E.faceOf(w)) delete w.face;
   }));
   return p;
 }
@@ -173,12 +174,14 @@ function mutate(fn) { const b = S.p.board; push(); fn(); boardChanged(b); save()
 function boardChanged(prev) { const b = S.p.board; if (ENG && (prev.w != b.w || prev.h != b.h)) { ENG.init(b.w, b.h); sizeCanvas(); } }
 
 /* ---------------- engine ---------------- */
+const ENGINE = 'epixo-lvgl.wasm';
 let ENG = null, TH = null, engineState = 'loading', engineErr = '';
 const canvas = $('#lvcanvas'), ctx = canvas.getContext('2d');
 function sizeCanvas() { canvas.width = BW(); canvas.height = BH(); if (ENG && ENG.img) ENG.img = null; }
 async function startEngine() {
   try {
-    ENG = await EpixoEngine.create('epixo-lvgl.wasm', BW(), BH());
+    ENG = await EpixoEngine.create(ENGINE, BW(), BH());
+    ENG.onfonts = () => { ENG.synced.clear(); syncAll(); refreshDoc(); };
     sizeCanvas(); engineState = 'on';
     canvas.hidden = false; $('#screen').classList.add('engine');
     syncAll(); renderEngChip(); renderLeft(); renderInspector();
@@ -191,7 +194,7 @@ async function startEngine() {
 async function thumbEngine() {
   if (TH) return TH;
   if (engineState != 'on') return null;
-  TH = await EpixoEngine.create('epixo-lvgl.wasm', BW(), BH()).catch(() => null);
+  TH = await EpixoEngine.create(ENGINE, BW(), BH()).catch(() => null);
   return TH;
 }
 function renderEngChip() {
@@ -232,7 +235,7 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
-function measure(font, text) { return ENG ? ENG.measure(font, text) : E.measureText(font, text); }
+function measure(font, text, face) { return (ENG && ENG.measure(font, text, face)) ?? E.measureText(font, text, face); }
 
 /* ---------------- HTML fallback / hit layer ---------------- */
 function arcD(cx, cy, r, a0, a1) { const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
@@ -536,8 +539,10 @@ async function paintThumbs(list) {
   if (!th || job != thumbJob) return;
   if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
   for (const [cv, proj, scr, key] of todo) {
+    const script = 'X\n' + E.scriptScreen(proj, scr) + '\nL\t' + E.sid(scr.id) + '\n';
+    await th.ready(script);
     if (job != thumbJob) return;
-    th.exec('X\n' + E.scriptScreen(proj, scr) + '\nL\t' + E.sid(scr.id) + '\n');
+    th.exec(script);
     cv.width = b.w; cv.height = b.h; th.img = null; th.renderTo(cv.getContext('2d'), 400);
     const keep = document.createElement('canvas'); keep.width = b.w; keep.height = b.h; keep.getContext('2d').drawImage(cv, 0, 0);
     THUMBS.set(key, keep); if (THUMBS.size > 120) THUMBS.delete(THUMBS.keys().next().value);
@@ -626,19 +631,46 @@ function renderTemplates(body) {
 
 /* ---------------- right panel ---------------- */
 const FLD = {text:['Text','text'],options:['Options','area'],data:['Values','text'],fg:['Text','color'],bg:['Fill','color'],accent:['Accent','color'],borderColor:['Border','color'],
-  font:['Size','font'],align:['Align','align'],valign:['Position','valign'],radius:['Corners','range',0,240],thick:['Thickness','range',1,80],border:['Border size','range',0,12],
+  face:['Font','face'],font:['Size','font'],align:['Align','align'],valign:['Position','valign'],radius:['Corners','range',0,240],thick:['Thickness','range',1,80],border:['Border size','range',0,12],
   value:['Value','num'],min:['Minimum','num'],max:['Maximum','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
   oneLine:['One line','toggle'],password:['Password','toggle'],picture:['Picture','picture'],opacity:['Opacity','range',0,100]};
 // What a widget says comes first in the inspector, how it looks second.
 const CONTENT = ['text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
 // Field names that read better for a particular widget.
 const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
-const TF = {label:['text','fg','font','align','valign','bg','radius'],button:['text','bg','fg','font','radius'],switch:['checked','accent','bg'],slider:['value','min','max','accent','bg'],
-  arc:['value','min','max','thick','showValue','accent','bg','fg','font'],bar:['value','min','max','accent','bg','radius'],checkbox:['text','checked','accent','fg','font'],
-  panel:['bg','radius','shadow','border','borderColor'],icon:['icon','fg'],dropdown:['options','bg','fg','font','radius'],chart:['data','accent','bg','radius'],spinner:['accent','bg','thick'],led:['checked','accent'],
-  image:['picture'],roller:['options','value','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','font','fg','bg','accent','radius'],keyboard:['font','fg','accent','bg','radius']};
+const TF = {label:['text','fg','face','font','align','valign','bg','radius'],button:['text','bg','fg','face','font','radius'],switch:['checked','accent','bg'],slider:['value','min','max','accent','bg'],
+  arc:['value','min','max','thick','showValue','accent','bg','fg','face','font'],bar:['value','min','max','accent','bg','radius'],checkbox:['text','checked','accent','fg','face','font'],
+  panel:['bg','radius','shadow','border','borderColor'],icon:['icon','fg'],dropdown:['options','bg','fg','face','font','radius'],chart:['data','accent','bg','radius'],spinner:['accent','bg','thick'],led:['checked','accent'],
+  image:['picture'],roller:['options','value','face','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','face','font','fg','bg','accent','radius'],keyboard:['face','font','fg','accent','bg','radius']};
 function colorF(k, v, none) { const empty = !v || v == 'transparent'; return `<div class="color"><button class="swatch${empty ? ' none' : ''}" style="${empty ? '' : 'background:' + v}" data-sw="${k}"${none ? ' data-none' : ''} aria-label="Choose a colour"></button><input class="fld" data-k="${k}" data-hex value="${empty ? 'None' : esc(v).toUpperCase()}" aria-label="Colour code" spellcheck="false"></div>`; }
 const SEG = {align: [['left', 'tl', 'Left'], ['center', 'tc', 'Centre'], ['right', 'tr', 'Right']], valign: [['top', 'vt', 'Top'], ['center', 'vm', 'Middle'], ['bottom', 'vb', 'Bottom']]};
+const faceName = k => k ? E.FACES[k].n : 'Montserrat';
+const faceBtn = k => `<button class="fld pick" data-face="${k}" aria-label="Font" aria-haspopup="listbox">${faceName(k)}</button>`;
+// Draws a font's name with the font itself, exactly as the board will show it.
+async function drawFace(cv, key) {
+  const bytes = await EpixoEngine.font(ENGINE, key + '_36'); if (!bytes) return;
+  const f = E.readFont(bytes), text = faceName(key), gs = [...text].map(c => f.glyph(c.charCodeAt(0))), wide = Math.ceil(gs.reduce((n, g) => n + (g ? g.adv / 16 : 0), 0)) + 4, high = f.lineHeight;
+  const c = cv.getContext('2d'); cv.width = wide; cv.height = high; cv.style.width = wide / 2 + 'px'; cv.style.height = high / 2 + 'px';
+  const ink = getComputedStyle(cv).color.match(/[\d.]+/g).map(Number), img = c.createImageData(wide, high); let x = 2;
+  for (const g of gs) {
+    if (!g) continue;
+    for (let i = 0; i < g.w * g.h; i++) {
+      const px = R(x) + g.x + i % g.w, py = high - f.baseLine - g.y - g.h + Math.floor(i / g.w), a = (f.bitmap[g.at + (i >> 1)] >> (i & 1 ? 0 : 4)) & 15, o = (py * wide + px) * 4;
+      if (a && px >= 0 && px < wide && py >= 0 && py < high) { img.data[o] = ink[0]; img.data[o + 1] = ink[1]; img.data[o + 2] = ink[2]; img.data[o + 3] = a * 17; }
+    }
+    x += g.adv / 16;
+  }
+  c.putImageData(img, 0, 0); cv.hidden = false; cv.nextElementSibling.hidden = true;
+}
+function facePop(anchor, value, pick) {
+  const cap = t => t[0].toUpperCase() + t.slice(1), row = (k, d) => `<button role="option" data-f="${k}" aria-selected="${k == value}" aria-label="${faceName(k)}">${k ? '<canvas hidden></canvas>' : ''}<b${k ? '' : ' class="mont"'}>${faceName(k)}</b><small>${d}</small>${k == value ? ico(I.ok) : ''}</button>`;
+  const el = h(`<div class="menu faces" role="listbox" aria-label="Font" tabindex="-1">${row('', 'Built into LVGL')}${Object.entries(E.FACES).map(([k, f]) => row(k, cap(f.d))).join('')}</div>`);
+  const b = anchor.getBoundingClientRect(), close = popup(el, b.right - 280, b.bottom + 6), all = [...el.querySelectorAll('[data-f]')];
+  all.forEach(x => { x.onclick = () => { close(); pick(x.dataset.f); }; if (x.dataset.f) drawFace(x.querySelector('canvas'), x.dataset.f); });
+  el.onkeydown = e => { const n = {ArrowDown: 1, ArrowUp: -1}[e.key]; if (n) { e.preventDefault(); all[clamp(all.indexOf(document.activeElement) + n, 0, all.length - 1)].focus(); } };
+  const on = all.find(x => x.dataset.f == value); on.scrollIntoView({block: 'nearest'}); on.focus({preventScroll: true});
+}
+function setFont(k) { mutate(() => E.setFace(S.p, k)); }
 function fieldHTML(w, k) {
   const [lab0, kind, a, b] = FLD[k], lab = (LBL[w.type] && LBL[w.type][k]) || lab0, v = k == 'opacity' && w[k] == null ? 100 : w[k]; let ctl = '';
   if (kind == 'picture') {
@@ -652,6 +684,7 @@ function fieldHTML(w, k) {
   else if (kind == 'num') ctl = `<input class="fld" type="number" data-k="${k}" value="${v}" aria-label="${lab}">`;
   else if (kind == 'range') { const mx = k == 'radius' ? Math.max(4, R(Math.min(w.w, w.h) / 2), v || 0) : b; ctl = `<div class="rangef"><input type="range" min="${a}" max="${mx}" data-k="${k}" value="${v || 0}" style="--p:${((v || 0) - a) / (mx - a) * 100}%" aria-label="${lab}"><span>${v || 0}</span></div>`; }
   else if (kind == 'toggle') ctl = `<button class="toggle${v ? ' on' : ''}" data-tg="${k}" role="switch" aria-checked="${!!v}" aria-label="${lab}"></button>`;
+  else if (kind == 'face') ctl = faceBtn(E.faceOf(w));
   else if (kind == 'font') ctl = `<select class="fld" data-k="${k}" aria-label="Text size">${E.FONTS.map(f => `<option value="${f}"${f == v ? ' selected' : ''}>${f} px</option>`).join('')}</select>`;
   else ctl = `<div class="radio">${SEG[k].map(([x, i, n]) => `<button data-set="${k}" data-v="${x}" class="${(v || SEG[k][0][0]) == x ? 'on' : ''}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}</div>`;
   return `<div class="frow"><span class="lbl">${lab}</span>${ctl}</div>`;
@@ -692,6 +725,7 @@ function renderInspector() {
     });
     inp.addEventListener('change', () => { save(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
   });
+  const fb = rb.querySelector('[data-face]'); if (fb) fb.onclick = () => facePop(fb, fb.dataset.face, k => mutate(() => ws.forEach(x => { if (k) x.face = k; else delete x.face; })));
   bindColor(rb, (k, v) => { set(k, v); live(); }, () => { save(); renderInspector(); refreshDoc(); });
   rb.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.tg, !w[b.dataset.tg])));
   rb.querySelectorAll('[data-set]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.set, b.dataset.v)));
@@ -714,11 +748,13 @@ function renderScreenInfo() {
   rb.innerHTML = `<div class="insp-h">${ico(I.screen)}<input id="scrName" value="${esc(s.name)}" aria-label="Screen name" spellcheck="false"></div>
   <div class="sec"><div class="frow"><span class="lbl">Background</span>${colorF('bg', s.bg)}</div></div>
   <div class="sec"><h4>Theme</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}" title="${t.n}" aria-label="${t.n} theme"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i></button>`).join('')}</div></div>
+  <div class="sec"><h4>Font for all screens</h4>${faceBtn(S.p.face || '')}</div>
   <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b>${esc(b.name)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
     <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd>${b.src ? `<dt title="${esc(V.note)}">Source</dt><dd><a href="${esc(b.src)}" target="_blank" rel="noopener">${V.label}</a></dd>` : ''}</dl></div>`;
   $('#scrName').addEventListener('change', e => setScreenName(s, e.target.value.trim()));
   rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
   $('#chgBoard').onclick = openBoards;
+  const fb = rb.querySelector('[data-face]'); fb.onclick = () => facePop(fb, fb.dataset.face, setFont);
   bindColor(rb, (k, v) => { s.bg = v; if (engineState != 'on') scrEl.style.background = v; liveSync(); }, () => { save(); renderAll(); });
 }
 function bindColor(root, set, done) {
@@ -870,7 +906,7 @@ async function codeFor(k) {
   const P = S.p, lv = S.lv, pk = E.packOf(P.board);
   if (k == 'c') return {src: E.genC(P, {lvgl: lv, brief: true}), lang: 'c'};
   if (k == 'h') return {src: E.genH(P), lang: 'c'};
-  if (k == 'conf') { const t = await asset(confTemplatePath(lv)); return {src: E.genLvConf(t, P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)}), lang: 'c', note: 'Only the Montserrat sizes this project uses are switched on, which keeps firmware smaller.'}; }
+  if (k == 'conf') { const t = await asset(confTemplatePath(lv)); return {src: E.genLvConf(t, P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)}), lang: 'c', note: 'Only the Montserrat sizes this project uses are switched on, which keeps firmware smaller.' + (E.usedFaces(P).length ? ' Other fonts come as their own files in the export.' : '')}; }
   if (k == 'py') return {src: E.genPy(P, {brief: true}), lang: 'py', note: 'For the LVGL MicroPython binding (lv_micropython, LVGL 9.x).'};
   if (k == 'xml') { const xs = E.genXML(P); return {src: xs.map(x => '<!-- ' + x.name + '.xml -->\n' + x.xml).join('\n'), lang: 'xml', note: xs.skipped.length ? 'LVGL XML has no spinner or LED tag yet, so these are left out: ' + xs.skipped.join(', ') + '.' : 'Loads with the LVGL XML module (LVGL 9.4, LV_USE_XML). Fonts are registered by epixo_xml_init.c in the export.'}; }
   if (k == 'yaml') { const y = E.genYAML(P); return {src: y.yaml, lang: 'yaml', note: y.skipped.length ? 'ESPHome has no chart widget, so these are left out: ' + y.skipped.join(', ') + '.' : 'Merge into your device YAML and set lvgl: displays to your display id.'}; }
@@ -1019,7 +1055,7 @@ function aiSpec() {
   const b = S.p.board;
   return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. Coordinates are integers, origin top-left, every widget fully inside the screen.
 Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #F2F3F7, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
-Fonts: Montserrat sizes ${E.FONTS.join(',')} only. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
+Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}. Without face the text is ${S.p.face ? E.FACES[S.p.face].n : 'Montserrat'}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
 Widget types and fields (all optional except type,x,y,w,h):
 label{text,fg,font,align:"left"|"center"|"right",valign:"top"|"center"|"bottom"}
 button{text,bg,fg,font,radius}
@@ -1164,8 +1200,10 @@ async function runAgent(text) {
 /* ---------------- export ---------------- */
 async function renderPNG(scr) {
   const th = await thumbEngine(); if (!th) return null;
-  const b = S.p.board; if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
-  th.exec('X\n' + E.scriptScreen(S.p, scr) + '\nL\t' + E.sid(scr.id) + '\n');
+  const b = S.p.board, script = 'X\n' + E.scriptScreen(S.p, scr) + '\nL\t' + E.sid(scr.id) + '\n';
+  await th.ready(script);
+  if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
+  th.exec(script);
   const cv = document.createElement('canvas'); cv.width = b.w; cv.height = b.h; th.img = null; th.renderTo(cv.getContext('2d'), 500);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
@@ -1188,26 +1226,33 @@ ${parts.map(p => '- ' + p).join('\n')}
 
 ## Using the LVGL C files
 1. Copy \`ui/\` into your project (Arduino: next to your .ino; PlatformIO: into \`src/\`).
-2. Use the included \`lv_conf.h\` or switch on the same Montserrat sizes in yours.
+2. Use the included \`lv_conf.h\` or switch on the same Montserrat sizes in yours.${E.usedFaces(P).length ? ' The other fonts are the `ui_font_` files in `ui/`. Compile them with your project.' : ''}
 3. Call \`ui_init()\` once your display and touch drivers run. \`ui_get_screen(i)\` returns screen *i*.
 
-${E.actionGuide(P)}
+${E.actionGuide(P)}${E.usedFaces(P).length ? `## Fonts
+${[...new Set(E.usedFaces(P).map(f => E.FACES[f.face].n + ', ' + E.FACES[f.face].by))].map(x => '- ' + x).join('\n')}
+
+These fonts are free to use in your products under the SIL Open Font License 1.1 (https://openfontlicense.org). Keep the notes at the top of the font files.
+` : ''}
 ## Verified by Epixo
 The generator behind this export was checked on every template and a test project with every widget:
 - C output compiles with \`-Wall -Wextra -Werror\` and renders pixel-identical to the editor on LVGL 8.4, 9.2, 9.4 and 9.6.
 - LVGL XML loads in LVGL 9.4's XML engine and renders pixel-identical.
-- ESPHome YAML passes \`esphome config\` (ESPHome 2026.9.1).
-- MicroPython runs on lv_micropython (LVGL 9.3) and matches pixel for pixel, except the spinner, which the binding does not expose and Epixo draws as an arc.
+- ESPHome YAML passes \`esphome config\` (ESPHome 2026.12.2).
+- MicroPython runs on lv_micropython (LVGL 9.3) and matches pixel for pixel, except the spinner, which the binding does not expose and Epixo draws as an arc. Fonts other than Montserrat need firmware with LVGL's font loader (\`lv.binfont_create_from_buffer\`); without it that text shows in Montserrat.
 Board packs follow the official driver library examples but were not compiled for ESP32 by Epixo. Test once on your board.
 `;
 async function buildZip(sel, st) {
   if (!window.JSZip) throw new Error('zip tool did not load');
   const P = S.p, z = new JSZip(), lv = S.lv, pk = E.packOf(P.board), parts = [];
+  const files = new Map();
+  for (const f of E.usedFaces(P)) { const b = await EpixoEngine.font(ENGINE, f.key); if (!b) throw new Error('the font ' + faceName(f.face) + ' did not download'); files.set(f.key, b); }
+  const fontsTo = (dir, kind) => E.fontFiles(P, kind, k => files.get(k)).forEach(f => z.file(dir + f.name, f.data));
   const confT = async v => E.genLvConf(await asset(confTemplatePath(v)), P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)});
-  if (sel.c) { z.file('ui/ui.c', E.genC(P, {lvgl: lv})); z.file('ui/ui.h', E.genH(P)); try { z.file('ui/lv_conf.h', await confT(lv)); } catch (e) {} parts.push('`ui/` LVGL C for ' + LVT.find(x => x[0] == lv)[1]); }
+  if (sel.c) { z.file('ui/ui.c', E.genC(P, {lvgl: lv})); z.file('ui/ui.h', E.genH(P)); fontsTo('ui/', 'c'); try { z.file('ui/lv_conf.h', await confT(lv)); } catch (e) {} parts.push('`ui/` LVGL C for ' + LVT.find(x => x[0] == lv)[1]); }
   if (sel.pack && pk) {
     const dir = 'platformio/';
-    z.file(dir + 'platformio.ini', E.boardPlatformio(P, pk));
+    z.file(dir + 'platformio.ini', E.boardPlatformio(P, pk)); fontsTo(dir + 'src/', 'c');
     if (pk.kind == 'espanel') {
       z.file(dir + 'src/main.cpp', E.mainForPack(P, pk, 'ui')); z.file(dir + 'src/ui.c', E.genC(P, {lvgl: 8})); z.file(dir + 'src/ui.h', E.genH(P));
       for (const f of ['lvgl_v8_port.cpp', 'lvgl_v8_port.h', 'esp_panel_board_custom_conf.h', 'esp_panel_drivers_conf.h', 'esp_utils_conf.h']) z.file(dir + 'src/' + f, await asset('packs/espanel/' + f));
@@ -1215,7 +1260,7 @@ async function buildZip(sel, st) {
       if (P.board.chip != 'ESP32') z.file(dir + 'boards/' + pk.id + '.json', await asset('packs/espanel/boards/' + boardJsonFor(P.board) + '.json'));
       const ino = 'arduino/' + E.ident(P.name).toLowerCase() + '/';
       z.file(ino + E.ident(P.name).toLowerCase() + '.ino', E.mainForPack(P, pk, 'ui'));
-      z.file(ino + 'ui.c', E.genC(P, {lvgl: 8})); z.file(ino + 'ui.h', E.genH(P));
+      z.file(ino + 'ui.c', E.genC(P, {lvgl: 8})); z.file(ino + 'ui.h', E.genH(P)); fontsTo(ino, 'c');
       for (const f of ['lvgl_v8_port.cpp', 'lvgl_v8_port.h', 'esp_panel_board_custom_conf.h', 'esp_panel_drivers_conf.h', 'esp_utils_conf.h']) z.file(ino + f, await asset('packs/espanel/' + f));
       z.file(ino + 'esp_panel_board_supported_conf.h', (await asset('packs/espanel/esp_panel_board_supported_conf.h')).replace(/#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED\s+\(0\)/, '#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED   (1)').replace(new RegExp('^// #define ' + pk.id + '\\s*$', 'm'), '#define ' + pk.id));
       z.file(ino + 'lv_conf.h', E.genLvConf(await asset('packs/espanel/lv_conf.h'), P, {}).replace(/\/\/ #define LV_COLOR_16_SWAP \d/, '#define LV_COLOR_16_SWAP ' + (P.board.bus == 'spi' ? 1 : 0)));
@@ -1229,7 +1274,7 @@ async function buildZip(sel, st) {
   }
   if (sel.runtime) {
     const dir = 'live-mirror/';
-    z.file(dir + 'src/epixo_rt.c', await asset('runtime/epixo_rt.c')); z.file(dir + 'src/epixo_rt.h', await asset('runtime/epixo_rt.h'));
+    z.file(dir + 'src/epixo_rt.c', await asset('runtime/epixo_rt.c')); z.file(dir + 'src/epixo_rt.h', await asset('runtime/epixo_rt.h')); fontsTo(dir + 'src/', 'runtime');
     if (pk) {
       z.file(dir + 'platformio.ini', E.boardPlatformio(P, pk)); z.file(dir + 'src/main.cpp', E.mainForPack(P, pk, 'runtime'));
       const allFonts = Object.assign({}, P, {screens: [{widgets: E.FONTS.map(f => ({type: 'label', font: f}))}]});
@@ -1238,13 +1283,13 @@ async function buildZip(sel, st) {
       parts.push('`live-mirror/` Epixo runtime firmware for Live Mirror');
     } else parts.push('`live-mirror/src/` Epixo runtime source (add your display driver)');
   }
-  if (sel.py) { z.file('micropython/ui.py', E.genPy(P)); parts.push('`micropython/ui.py` for lv_micropython'); }
-  if (sel.xml) { const xs = E.genXML(P); xs.forEach(x => z.file('xml/' + x.name + '.xml', x.xml)); z.file('xml/epixo_xml_init.c', E.genXMLLoader(P)); parts.push('`xml/` LVGL XML screens' + (xs.skipped.length ? ' (without ' + xs.skipped.join(', ') + ')' : '')); }
+  if (sel.py) { z.file('micropython/ui.py', E.genPy(P)); fontsTo('micropython/', 'py'); parts.push('`micropython/ui.py` for lv_micropython' + (files.size ? ', with its `fonts/` folder' : '')); }
+  if (sel.xml) { const xs = E.genXML(P); xs.forEach(x => z.file('xml/' + x.name + '.xml', x.xml)); z.file('xml/epixo_xml_init.c', E.genXMLLoader(P)); fontsTo('xml/', 'c'); parts.push('`xml/` LVGL XML screens' + (xs.skipped.length ? ' (without ' + xs.skipped.join(', ') + ')' : '')); }
   if (sel.yaml) { const y = E.genYAML(P); z.file('esphome/epixo_ui.yaml', y.yaml); y.files.forEach(f => z.file('esphome/' + f.name, f.bytes)); parts.push('`esphome/epixo_ui.yaml`' + (y.skipped.length ? ' (charts left out)' : '')); }
   if (sel.png) { for (let i = 0; i < P.screens.length; i++) { if (st) st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Rendering ' + P.screens[i].name; const b = await renderPNG(P.screens[i]); if (b) z.file('screens/' + (i + 1) + '-' + E.ident(P.screens[i].name).toLowerCase() + '.png', b); } parts.push('`screens/` PNG renders straight from LVGL'); }
   if (sel.json) { z.file('project.epixo.json', JSON.stringify(P, null, 2)); parts.push('`project.epixo.json` to reopen in Epixo'); }
   z.file('README.md', README(P, parts));
-  return z.generateAsync({type: 'blob'});
+  return z.generateAsync({type: 'blob', compression: 'DEFLATE'});
 }
 function boardJsonFor(b) { return b.chip == 'ESP32-P4' ? 'BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD' : b.chip == 'ESP32-C3' ? 'BOARD_ESPRESSIF_ESP32_C3_LCDKIT' : b.chip == 'ESP32' ? 'BOARD_M5STACK_M5CORE2' : 'BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2_V1_5'; }
 const zipName = () => E.ident(S.p.name).toLowerCase() || 'epixo';
@@ -1343,6 +1388,7 @@ function openPalette() {
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
     ...Object.entries(E.TYPES).map(([k, v]) => ({i: v.i, n: 'Add ' + v.n, run: () => addWidget(k), more: 'widget ' + k})),
     ...Object.entries(E.TPL).map(([k, v]) => c('tpl', v.n + ' template', () => useTemplate(k))),
+    ...['', ...Object.keys(E.FACES)].map(k => ({i: E.TYPES.label.i, n: faceName(k) + ' font', run: () => setFont(k), more: 'text typeface letters'})),
     ...E.THEMES.map(t => c('palette', t.n + ' theme', () => applyTheme(t), '', 'colour')),
     c('light', 'Light appearance', () => setTheme('light')), c('dark', 'Dark appearance', () => setTheme('dark'), '', 'night'), c('auto', 'Automatic appearance', () => setTheme('auto')), c('keys', 'Shortcuts', openKeys, '?', 'help'), c('house', 'Welcome tour', () => openWelcome(false), '', 'help'), c('sealed', 'What is tested', openVerify, '', 'help verified')];
   let idx = 0, list = cmds;

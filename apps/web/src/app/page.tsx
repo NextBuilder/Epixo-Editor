@@ -8,9 +8,9 @@ import { listPosts } from "@/lib/posts";
 export const dynamic = "force-dynamic";
 
 const CHECKS = [
-  ["65/65", "C for LVGL 8.4, 9.2, 9.4 and 9.6", "Compiled with -Werror and compared pixel for pixel"],
-  ["65/65", "LVGL XML", "Loaded by LVGL 9.4 and compared. Pictures stay in the C export"],
-  ["65/65", "ESPHome", "Passes esphome config"],
+  ["66/66", "C for LVGL 8.4, 9.2, 9.4 and 9.6", "Compiled with -Werror and compared pixel for pixel"],
+  ["66/66", "LVGL XML", "Loaded by LVGL 9.4 and compared. Pictures stay in the C export"],
+  ["66/66", "ESPHome", "Passes esphome config"],
   ["56/57", "MicroPython", "Run on lv_micropython. The newest widgets are not yet included"],
 ];
 

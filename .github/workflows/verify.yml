@@ -3,9 +3,9 @@ name: Pixel verification
 on:
   push:
     branches: [main]
-    paths: ["apps/editor/core.js", "runtime/**", "tests/**", "engine/**"]
+    paths: ["apps/editor/core.js", "apps/editor/fonts/**", "runtime/**", "tests/**", "engine/**"]
   pull_request:
-    paths: ["apps/editor/core.js", "runtime/**", "tests/**", "engine/**"]
+    paths: ["apps/editor/core.js", "apps/editor/fonts/**", "runtime/**", "tests/**", "engine/**"]
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:

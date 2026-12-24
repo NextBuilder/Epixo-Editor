@@ -1,5 +1,8 @@
 #include "harness_v8.h"
 #include "epixo_rt.h"
+#ifdef EPIXO_FONTS
+const lv_font_t * epixo_fonts(const char * face, int size);
+#endif
 int main(int argc, char ** argv)
 {
     int w = atoi(argv[1]), h = atoi(argv[2]);
@@ -9,6 +12,9 @@ int main(int argc, char ** argv)
     lv_init();
     lv_disp_t * d = mkdisp(w, h);
     epixo_rt_init();
+#ifdef EPIXO_FONTS
+    epixo_rt_set_fonts(epixo_fonts);
+#endif
     epixo_rt_exec(s);
     for(int i = 4; i < argc; i += 2) {
         char cmd[32]; snprintf(cmd, sizeof cmd, "L\t%s", argv[i]);

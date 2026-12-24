@@ -10,7 +10,7 @@ require(`${editorDir}/engine.js`);
 
 let engine = null;
 async function getEngine(w, h) {
-  if (!engine) engine = await globalThis.EpixoEngine.create(fs.readFileSync(`${editorDir}/epixo-lvgl.wasm`), w, h);
+  if (!engine) engine = await globalThis.EpixoEngine.create(fs.readFileSync(`${editorDir}/epixo-lvgl.wasm`), w, h, key => new Uint8Array(fs.readFileSync(`${editorDir}/fonts/${key}.bin`)));
   else if (engine.w !== w || engine.h !== h) engine.init(w, h);
   return engine;
 }
@@ -52,4 +52,7 @@ export async function renderScreen(P, s) {
   return png(w, h, rgb);
 }
 
-export const measure = (font, text) => (engine ? engine.measure(font, text) : E.measureText(font, text));
+export function measure(font, text, face) {
+  if (engine && face) engine.useFonts([face + "_" + font]);
+  return (engine ? engine.measure(font, text, face) : null) ?? E.measureText(font, text, face);
+}

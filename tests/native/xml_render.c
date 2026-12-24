@@ -1,5 +1,8 @@
 #include "harness_common.h"
 #include <string.h>
+#ifdef EPIXO_FONTS
+#include "ui.h"
+#endif
 static char * slurp(const char * p)
 {
     FILE * f = fopen(p, "rb"); if(!f) return NULL;
@@ -14,6 +17,9 @@ int main(int argc, char ** argv)
     lv_init();
     lv_display_t * d = mkdisp(w, h);
     F(12);F(14);F(16);F(18);F(20);F(22);F(24);F(26);F(28);F(30);F(32);F(34);F(36);F(38);F(40);F(42);F(44);F(46);F(48);
+#ifdef EPIXO_FONTS
+#include "xml_fonts.inc"
+#endif
     char path[512]; snprintf(path, sizeof path, "%s/index.txt", dir);
     char * idx = slurp(path); char * names[64]; int n = 0;
     for(char * t = strtok(idx, "\n"); t && n < 64; t = strtok(NULL, "\n")) names[n++] = t;

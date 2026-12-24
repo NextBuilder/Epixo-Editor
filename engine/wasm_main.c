@@ -1,6 +1,7 @@
 #include "lvgl.h"
 #include "epixo_rt.h"
 #include <stdlib.h>
+#include <string.h>
 
 #define EXPORT(name) __attribute__((export_name(#name)))
 
@@ -28,6 +29,59 @@ static void read_cb(lv_indev_t * i, lv_indev_data_t * data)
     data->state = ptr_down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
+static const lv_font_t * builtin(int size)
+{
+    switch(size) {
+        case 12: return &lv_font_montserrat_12;
+        case 14: return &lv_font_montserrat_14;
+        case 18: return &lv_font_montserrat_18;
+        case 20: return &lv_font_montserrat_20;
+        case 22: return &lv_font_montserrat_22;
+        case 24: return &lv_font_montserrat_24;
+        case 26: return &lv_font_montserrat_26;
+        case 28: return &lv_font_montserrat_28;
+        case 30: return &lv_font_montserrat_30;
+        case 32: return &lv_font_montserrat_32;
+        case 34: return &lv_font_montserrat_34;
+        case 36: return &lv_font_montserrat_36;
+        case 38: return &lv_font_montserrat_38;
+        case 40: return &lv_font_montserrat_40;
+        case 42: return &lv_font_montserrat_42;
+        case 44: return &lv_font_montserrat_44;
+        case 46: return &lv_font_montserrat_46;
+        case 48: return &lv_font_montserrat_48;
+        default: return &lv_font_montserrat_16;
+    }
+}
+
+/* Fonts the page has loaded. They live in LVGL's own memory, so ep_init starts again with none. */
+#define MAX_FONTS 512
+static struct { char face[24]; int size; lv_font_t * font; } fonts[MAX_FONTS];
+static int font_count;
+
+static const lv_font_t * find_font(const char * face, int size)
+{
+    for(int i = 0; i < font_count; i++) {
+        if(fonts[i].size == size && !strcmp(fonts[i].face, face)) return fonts[i].font;
+    }
+    return NULL;
+}
+
+EXPORT(ep_font_load) int ep_font_load(const char * face, int size, void * data, int len)
+{
+    if(find_font(face, size)) return 1;
+    lv_mem_monitor_t mem;
+    lv_mem_monitor(&mem);
+    if(font_count == MAX_FONTS || mem.free_biggest_size < (size_t)len * 2) return 0;
+    lv_font_t * f = lv_binfont_create_from_buffer(data, (uint32_t)len);
+    if(!f) return 0;
+    f->fallback = builtin(size);
+    lv_strlcpy(fonts[font_count].face, face, sizeof(fonts[0].face));
+    fonts[font_count].size = size;
+    fonts[font_count++].font = f;
+    return 1;
+}
+
 EXPORT(ep_init) int ep_init(int w, int h)
 {
     if(started) {
@@ -37,6 +91,7 @@ EXPORT(ep_init) int ep_init(int w, int h)
         fb = NULL;
     }
     lv_init();
+    font_count = 0;
     fb_w = w;
     fb_h = h;
     size_t sz = (size_t)w * (size_t)h * 2;
@@ -50,6 +105,7 @@ EXPORT(ep_init) int ep_init(int w, int h)
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, read_cb);
     epixo_rt_init();
+    epixo_rt_set_fonts(find_font);
     started = 1;
     dirty = 1;
     return 1;
@@ -98,30 +154,10 @@ EXPORT(ep_active) int ep_active(void)
 
 EXPORT(ep_value) int ep_value(int id) { return epixo_rt_widget_value(id); }
 
-EXPORT(ep_text_width) int ep_text_width(int font, const char * s)
+EXPORT(ep_text_width) int ep_text_width(int size, const char * s, const char * face)
 {
-    const lv_font_t * f = &lv_font_montserrat_16;
-    switch(font) {
-        case 12: f = &lv_font_montserrat_12; break;
-        case 14: f = &lv_font_montserrat_14; break;
-        case 16: f = &lv_font_montserrat_16; break;
-        case 18: f = &lv_font_montserrat_18; break;
-        case 20: f = &lv_font_montserrat_20; break;
-        case 22: f = &lv_font_montserrat_22; break;
-        case 24: f = &lv_font_montserrat_24; break;
-        case 26: f = &lv_font_montserrat_26; break;
-        case 28: f = &lv_font_montserrat_28; break;
-        case 30: f = &lv_font_montserrat_30; break;
-        case 32: f = &lv_font_montserrat_32; break;
-        case 34: f = &lv_font_montserrat_34; break;
-        case 36: f = &lv_font_montserrat_36; break;
-        case 38: f = &lv_font_montserrat_38; break;
-        case 40: f = &lv_font_montserrat_40; break;
-        case 42: f = &lv_font_montserrat_42; break;
-        case 44: f = &lv_font_montserrat_44; break;
-        case 46: f = &lv_font_montserrat_46; break;
-        case 48: f = &lv_font_montserrat_48; break;
-    }
+    const lv_font_t * f = face ? find_font(face, size) : NULL;
+    if(!f) f = builtin(size);
     lv_point_t p;
     lv_text_get_size(&p, s, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     return p.x;

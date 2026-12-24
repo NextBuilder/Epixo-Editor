@@ -56,6 +56,10 @@ Tell Epixo what you build with (Arduino IDE, PlatformIO, ESP-IDF, ESPHome or Mic
 
 Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.nextbuilderdiy.workers.dev/docs/firmware).
 
+### Fonts with character
+
+Pick from 17 fonts for your screens, from clean Inter and Poppins to a squared dashboard Rajdhani and a futuristic Orbitron. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
+
 ### One design, every screen
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
@@ -102,16 +106,16 @@ Every board shows how its details were checked: **Driver-verified** (taken from 
 
 ## Exports
 
-Every change to the code generators is tested against real toolchains. The suite builds 65 projects, covering every template on seven different boards plus projects that use every widget, option, picture and action, and compares each result with the editor.
+Every change to the code generators is tested against real toolchains. The suite builds 66 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
 
 | Export | How it is checked | Result |
 |---|---|:-:|
-| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 65 / 65 identical |
-| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 65 / 65 identical† |
-| ESPHome YAML | Validated with `esphome config` | 65 / 65 valid |
-| MicroPython | Run on lv_micropython, rendered and compared | 56 / 57 identical* |
+| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 66 / 66 identical |
+| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 66 / 66 identical† |
+| ESPHome YAML | Validated with `esphome config` | 66 / 66 valid |
+| MicroPython | Run on lv_micropython, rendered and compared | 65 / 66 identical* |
 
-<sub>* Checked before pictures, rollers, text fields and keyboards were added. The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead.<br>† Pictures stay in the C export; the XML export leaves them out.</sub>
+<sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out.</sub>
 
 <br>
 
@@ -152,7 +156,8 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] "Which export do I need?" chooser
 - [x] Pictures, rollers, text fields and keyboards
 - [x] Actions that call your firmware code
-- [ ] Tabs, tables and custom fonts
+- [x] 16 device fonts in 19 sizes
+- [ ] Tabs, tables and your own font files
 - [ ] Live data bindings from sensors
 - [ ] Team projects and shared libraries
 

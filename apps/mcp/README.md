@@ -73,7 +73,7 @@ Add `--no-editor` to the arguments to run without the live editor.
 | `add_widgets`, `update_widgets`, `delete_widgets` | Precise edits, including links between screens |
 | `arrange_widgets` | Align, centre, distribute and reorder |
 | `manage_screen` | Add, rename, duplicate, delete, open and recolour screens |
-| `add_template`, `apply_theme` | Start from a template or restyle in one step |
+| `add_template`, `apply_theme`, `set_font` | Start from a template, restyle or change the font in one step |
 | `find_boards`, `set_board` | Search 113 displays and adapt the design to a new one |
 | `check_design`, `fix_design` | Run Design Doctor and apply its fixes |
 | `get_code` | Generated C, header, MicroPython, XML or ESPHome |

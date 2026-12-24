@@ -317,6 +317,7 @@ a{color:var(--accent);text-underline-offset:3px}
 .fld:focus{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .fld.mono{font-family:var(--f-mono);font-size:12px}
 select.fld,.lvsel{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 10px) 14px;background-size:4px 4px;background-repeat:no-repeat;padding-right:26px}
+.fld.pick{display:block;text-align:left;background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 10px) 50%;background-size:4px 4px;background-repeat:no-repeat;padding-right:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 option{background:var(--raised);color:var(--ink)}
 textarea.fld{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-height:1.45}
 .frow{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;min-height:32px}
@@ -546,6 +547,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .menu button.bad{color:var(--bad)}
 .menu svg.i{width:16px;height:16px;color:var(--ink2)}
 .menu .bad svg.i{color:inherit}
+.menu.faces{width:280px;max-height:min(440px,calc(100dvh - 24px));overflow:auto;overscroll-behavior:contain}
+.menu.faces button{display:grid;grid-template-columns:minmax(0,1fr) 16px;height:auto;min-height:50px;padding:7px 10px;gap:1px 8px;align-content:center;align-items:center}
+.menu.faces canvas{color:var(--ink)}
+.menu.faces b{font-weight:500;font-size:15px}
+.menu.faces .mont{font-family:Montserrat,sans-serif;font-size:17px}
+.menu.faces small{color:var(--ink3);font-size:12px;grid-column:1}
+.menu.faces svg.i{grid-area:1/2/3/3;color:var(--accent)}
 .menu hr{border:0;height:1px;background:var(--line);margin:5px 0}
 .cp{width:232px;padding:12px}
 .cp .cg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}

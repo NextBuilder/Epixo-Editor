@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const E = createRequire(import.meta.url)("../../apps/editor/core.js");
@@ -305,4 +306,46 @@ test("copying a look leaves text and place alone and skips what does not apply",
 test("project colours are listed once, most used first", () => {
   const P = { screens: [{ bg: "#ffffff", widgets: [{ fg: "#0a6cff", bg: "transparent" }, { fg: "#0A6CFF", bg: "#FFFFFF" }, { fg: "#0A6CFF", borderColor: "#123456", border: 0 }] }] };
   assert.deepEqual(E.usedColors(P), ["#0A6CFF", "#FFFFFF"]);
+});
+
+const fontBytes = key => new Uint8Array(fs.readFileSync(new URL(`../../apps/editor/fonts/${key}.bin`, import.meta.url)));
+
+test("every font has a file for every size, matching the table in core.js", () => {
+  for (const [face, f] of Object.entries(E.FACES)) for (const [i, size] of E.FONTS.entries()) {
+    const font = E.readFont(fontBytes(`${face}_${size}`));
+    assert.equal(font.lineHeight, f.lh[i], `${face} ${size}`);
+    assert.ok(font.glyph(65) && font.glyph(0xB0) && font.bitmap.length, `${face} ${size}`);
+  }
+});
+
+test("a font reaches every export, and only the sizes in use", () => {
+  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, w: 100, h: 40, ...props }); s.widgets.push(w); return w; };
+  p.cur = s.id;
+  add("label", { text: "Hi", font: 24, face: "inter" });
+  add("dropdown", { options: "A\nB", font: 16, face: "poppins" });
+  add("label", { text: "Plain", font: 20 });
+  assert.deepEqual(E.usedFaces(p).map(f => [f.key, f.symbols]), [["inter_24", false], ["poppins_16", true]]);
+  assert.match(E.genH(p), /LV_FONT_DECLARE\(ui_font_inter_24\)/);
+  assert.match(E.genC(p), /&ui_font_inter_24/);
+  assert.match(E.genPy(p), /load_font\('inter', 24\)/);
+  assert.match(E.genXMLLoader(p), /lv_xml_register_font\(NULL, "ui_font_inter_24"/);
+  assert.match(E.genYAML(p).yaml, /gfonts:\/\/Inter@/);
+  assert.deepEqual(E.fontFiles(p, "py", fontBytes).map(f => f.name), ["fonts/inter_24.bin", "fonts/poppins_16.bin"]);
+  const c = E.fontFiles(p, "runtime", fontBytes);
+  assert.deepEqual(c.map(f => f.name), ["ui_font_inter_24.c", "ui_font_poppins_16.c", "epixo_fonts.c"]);
+  assert.ok(!c[0].data.includes(".fallback") && c[1].data.includes("&lv_font_montserrat_16"));
+  assert.ok(E.memoryReport(p).fonts.includes("inter_24"));
+});
+
+test("changing the project font keeps fonts picked by hand", () => {
+  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
+  const a = add("label", {}), b = add("label", { face: "orbitron" }), icon = add("icon", {});
+  E.setFace(p, "inter");
+  assert.deepEqual([a.face, b.face, icon.face, add("button", {}).face], ["inter", "orbitron", undefined, "inter"]);
+  E.setFace(p, "nope");
+  assert.deepEqual([p.face, a.face, b.face], [undefined, undefined, "orbitron"]);
+  E.copyLook(b, a); assert.equal(a.face, "orbitron");
+  assert.equal(E.mkW(p, "label", { face: "comic" }).face, undefined);
+  E.runTool(p, "set_font", { font: "fraunces" });
+  assert.equal(p.face, "fraunces");
 });

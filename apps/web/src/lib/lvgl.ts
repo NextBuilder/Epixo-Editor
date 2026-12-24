@@ -67,6 +67,7 @@ export function renderStill(canvas: HTMLCanvasElement, project: any, screenIndex
     const hit = done.get(key);
     if (hit) return void canvas.getContext("2d")!.drawImage(hit, 0, 0);
     shared ??= await createEngine(b.w, b.h);
+    await shared.ready(script);
     if (shared.w !== b.w || shared.h !== b.h) shared.init(b.w, b.h);
     shared.exec(script);
     shared.img = null;

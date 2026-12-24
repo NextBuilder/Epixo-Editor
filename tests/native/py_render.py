@@ -10,7 +10,8 @@ def flush(d, area, px):
     d.flush_ready()
 disp.set_flush_cb(flush)
 g = {}
-exec(open(D + '/ui.py').read(), g)
+# The fonts folder sits next to ui.py.
+exec(open(D + '/ui.py').read().replace("font_dir = '", "font_dir = '" + D + '/'), g)
 names = [l.strip() for l in open(D + '/screens.txt') if l.strip()]
 for i, n in enumerate(names):
     lv.screen_load(g['scr_' + n])

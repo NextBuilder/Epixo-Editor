@@ -19,7 +19,7 @@ for V in "${@:-v9.2.2}"; do
   [ -f "native/lib-$V/liblvgl.a" ] || (cd native && ./buildlv.sh "$V" "$CONF")
   gcc -O1 -w -Werror=implicit-function-declaration -DLV_CONF_INCLUDE_SIMPLE -DLV_LVGL_H_INCLUDE_SIMPLE -Inative/$CONF -I$LV -I../runtime \
     native/$RTC ../runtime/epixo_rt.c native/lib-$V/liblvgl.a -lm -o native/rt_render$SUF
-  out=$(V=$V CONF=native/$CONF RT=native/rt_render$SUF UIH=$UIH UIC=$UIC ./compare.sh)
+  out=$(V=$V CONF=native/$CONF RT=native/rt_render$SUF RTC=$RTC UIH=$UIH UIC=$UIC ./compare.sh)
   echo "$out" | tail -20
   echo "$out" | tail -1 | grep -q ", 0 failed" || status=1
 done

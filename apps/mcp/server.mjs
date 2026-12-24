@@ -92,13 +92,14 @@ const LOCAL_TOOLS = [
       const P = live.project, out = path.join(DIR, slug(P.name) + "-export"), lv = [8, 9, 96].includes(a.lvgl) ? a.lvgl : P.lvgl || 9, made = [];
       const fmts = a.formats && a.formats.length ? a.formats : ["c", "micropython", "xml", "esphome", "png", "json"];
       const put = (rel, data) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); made.push(rel); };
-      if (fmts.includes("c")) { put("ui/ui.c", E.genC(P, { lvgl: lv })); put("ui/ui.h", E.genH(P)); const t = fs.readFileSync(path.join(editorDir, "assets", lv == 8 ? "lv_conf_v8.h" : lv == 96 ? "lv_conf_v96.h" : "lv_conf_v9.h"), "utf8"); put("ui/lv_conf.h", E.genLvConf(t, P, { memKB: Math.max(64, E.memoryReport(P).lvMemKB) })); }
-      if (fmts.includes("micropython")) put("micropython/ui.py", E.genPy(P));
-      if (fmts.includes("xml")) { E.genXML(P).forEach(x => put(`xml/${x.name}.xml`, x.xml)); put("xml/epixo_xml_init.c", E.genXMLLoader(P)); }
+      const fonts = (dir, kind) => E.fontFiles(P, kind, key => new Uint8Array(fs.readFileSync(path.join(editorDir, "fonts", `${key}.bin`)))).forEach(f => put(dir + f.name, f.data));
+      if (fmts.includes("c")) { fonts("ui/", "c"); put("ui/ui.c", E.genC(P, { lvgl: lv })); put("ui/ui.h", E.genH(P)); const t = fs.readFileSync(path.join(editorDir, "assets", lv == 8 ? "lv_conf_v8.h" : lv == 96 ? "lv_conf_v96.h" : "lv_conf_v9.h"), "utf8"); put("ui/lv_conf.h", E.genLvConf(t, P, { memKB: Math.max(64, E.memoryReport(P).lvMemKB) })); }
+      if (fmts.includes("micropython")) { put("micropython/ui.py", E.genPy(P)); fonts("micropython/", "py"); }
+      if (fmts.includes("xml")) { E.genXML(P).forEach(x => put(`xml/${x.name}.xml`, x.xml)); put("xml/epixo_xml_init.c", E.genXMLLoader(P)); fonts("xml/", "c"); }
       if (fmts.includes("esphome")) put("esphome/epixo_ui.yaml", E.genYAML(P).yaml);
       if (fmts.includes("png")) for (const [i, s] of P.screens.entries()) put(`screens/${i + 1}-${E.ident(s.name).toLowerCase()}.png`, await renderScreen(P, s));
       if (fmts.includes("json")) put("project.epixo.json", JSON.stringify(P, null, 2));
-      if (fmts.includes("c")) { put("live-mirror/epixo_rt.c", fs.readFileSync(path.join(runtimeDir, "epixo_rt.c"))); put("live-mirror/epixo_rt.h", fs.readFileSync(path.join(runtimeDir, "epixo_rt.h"))); }
+      if (fmts.includes("c")) { fonts("live-mirror/", "runtime"); put("live-mirror/epixo_rt.c", fs.readFileSync(path.join(runtimeDir, "epixo_rt.c"))); put("live-mirror/epixo_rt.h", fs.readFileSync(path.join(runtimeDir, "epixo_rt.h"))); }
       return { folder: out, files: made };
     } },
   { name: "show_in_editor", description: "Open the Epixo editor in the user's browser, linked live to this session so they can watch and edit along.", inputSchema: { type: "object", properties: {} },

@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- 16 more fonts for your screens, each in 19 sizes: Montserrat Bold, Inter, Inter Bold, Poppins, Manrope, Outfit, Nunito, Space Grotesk, Barlow Condensed, Rajdhani, Oswald, Bebas Neue, Orbitron, JetBrains Mono, Fraunces and Instrument Serif. Choose one for all screens or for a single widget, and see every name in its own font. The canvas draws the same font data that goes into C, LVGL XML, MicroPython and Live Mirror, and ESPHome loads the same families from Google Fonts. Only the fonts and sizes you use go into the export.
+- A `set_font` tool, so Claude, ChatGPT and the built-in AI can choose fonts too.
 - Select several widgets with a box or Shift-click, then move, align, space out, restyle, copy or delete them together.
 - Right-click menus on the canvas, layers and screens, with copy and paste of a widget's style.
 - A colour picker that shows the colours your project already uses, a palette and an eyedropper.
@@ -25,6 +27,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- Export zips are compressed, so they download faster.
 - A new editor design: an icon rail, flat panels, one contextual inspector, the Geist typeface, icons throughout and far less text. Design Doctor and Device moved to the left, and explanations moved into tooltips.
 - Undo takes back one edit at a time in the inspector, and opening a field no longer adds an empty step.
 - Pages load the next page only when you point at a link. Opening the community used to start 41 page renders in the background; now it starts none.

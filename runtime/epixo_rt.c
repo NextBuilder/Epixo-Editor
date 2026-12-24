@@ -44,6 +44,7 @@ typedef struct {
     char options[512];
     char data[512];
     char icon[24];
+    char face[24];
     uint32_t fg, bg, accent, border_color;
     int has_fg, has_bg, has_accent, has_border_color;
     int font, align, pad, pad_bottom, radius, thick, border, value, min, max;
@@ -71,9 +72,18 @@ static int in_widget;
 static ep_image_t images[EP_MAX_IMAGES];
 static int images_ready;
 
-static const lv_font_t * ep_font(int s)
+static epixo_rt_font_cb_t font_cb;
+
+void epixo_rt_set_fonts(epixo_rt_font_cb_t cb)
 {
-    switch(s) {
+    font_cb = cb;
+}
+
+static const lv_font_t * ep_font(void)
+{
+    const lv_font_t * own = P.face[0] && font_cb ? font_cb(P.face, P.font) : NULL;
+    if(own) return own;
+    switch(P.font) {
         case 12: return &lv_font_montserrat_12;
         case 14: return &lv_font_montserrat_14;
         case 16: return &lv_font_montserrat_16;
@@ -370,7 +380,7 @@ static void ep_build(void)
         v = lv_label_create(s);
         lv_label_set_text(v, P.text);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         if(P.align == 1) lv_obj_set_style_text_align(v, LV_TEXT_ALIGN_CENTER, 0);
         if(P.align == 2) lv_obj_set_style_text_align(v, LV_TEXT_ALIGN_RIGHT, 0);
         if(P.pad) lv_obj_set_style_pad_top(v, P.pad, 0);
@@ -389,7 +399,7 @@ static void ep_build(void)
         lv_obj_t * l = lv_label_create(v);
         lv_label_set_text(l, P.text);
         lv_obj_set_style_text_color(l, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(l, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(l, ep_font(), 0);
         lv_obj_center(l);
     }
     else if(strcmp(t, "panel") == 0) {
@@ -446,7 +456,7 @@ static void ep_build(void)
             lv_obj_t * l = lv_label_create(v);
             lv_label_set_text_fmt(l, "%d", P.value);
             lv_obj_set_style_text_color(l, lv_color_hex(P.fg), 0);
-            lv_obj_set_style_text_font(l, ep_font(P.font), 0);
+            lv_obj_set_style_text_font(l, ep_font(), 0);
             lv_obj_center(l);
             lv_obj_add_event_cb(v, ep_arc_value_cb, LV_EVENT_VALUE_CHANGED, l);
         }
@@ -455,7 +465,7 @@ static void ep_build(void)
         v = lv_checkbox_create(s);
         lv_checkbox_set_text(v, P.text);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.accent), LV_PART_INDICATOR | LV_STATE_CHECKED);
         lv_obj_set_style_border_color(v, lv_color_hex(P.accent), LV_PART_INDICATOR | LV_STATE_CHECKED);
         if(P.checked) lv_obj_add_state(v, LV_STATE_CHECKED);
@@ -464,7 +474,7 @@ static void ep_build(void)
         v = lv_label_create(s);
         lv_label_set_text(v, ep_symbol(P.icon));
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_text_align(v, LV_TEXT_ALIGN_CENTER, 0);
         if(P.pad) lv_obj_set_style_pad_top(v, P.pad, 0);
     }
@@ -473,7 +483,7 @@ static void ep_build(void)
         lv_dropdown_set_options(v, P.options);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
     }
     else if(strcmp(t, "chart") == 0) {
@@ -523,12 +533,12 @@ static void ep_build(void)
         lv_roller_set_options(v, P.options, LV_ROLLER_MODE_NORMAL);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_border_width(v, 0, 0);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.accent), LV_PART_SELECTED);
         lv_obj_set_style_text_color(v, lv_color_hex(0xFFFFFF), LV_PART_SELECTED);
-        lv_obj_set_style_text_font(v, ep_font(P.font), LV_PART_SELECTED);
+        lv_obj_set_style_text_font(v, ep_font(), LV_PART_SELECTED);
         lv_roller_set_selected(v, (uint32_t)(P.value < 0 ? 0 : P.value), LV_ANIM_OFF);
     }
     else if(strcmp(t, "textarea") == 0) {
@@ -538,7 +548,7 @@ static void ep_build(void)
         if(P.password) lv_textarea_set_password_mode(v, true);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
-        lv_obj_set_style_text_font(v, ep_font(P.font), 0);
+        lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_border_color(v, lv_color_hex(P.accent), LV_STATE_FOCUSED);
         lv_obj_set_scrollbar_mode(v, LV_SCROLLBAR_MODE_OFF);
@@ -558,7 +568,7 @@ static void ep_build(void)
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.accent), LV_PART_ITEMS);
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), LV_PART_ITEMS);
-        lv_obj_set_style_text_font(v, ep_font(P.font), LV_PART_ITEMS);
+        lv_obj_set_style_text_font(v, ep_font(), LV_PART_ITEMS);
         lv_obj_set_style_radius(v, P.radius, LV_PART_ITEMS);
         for(uint32_t i = 0; i < lv_obj_get_child_count(s); i++) {
             lv_obj_t * c = lv_obj_get_child(s, (int32_t)i);
@@ -616,6 +626,7 @@ static void ep_prop(const char * k, const char * val)
     else if(!strcmp(k, "accent")) { P.accent = ep_hex(val); P.has_accent = 1; }
     else if(!strcmp(k, "borderColor")) { P.border_color = ep_hex(val); P.has_border_color = 1; }
     else if(!strcmp(k, "font")) P.font = ep_atoi(val);
+    else if(!strcmp(k, "face")) ep_unescape(P.face, val, sizeof(P.face));
     else if(!strcmp(k, "align")) P.align = ep_atoi(val);
     else if(!strcmp(k, "pad")) P.pad = ep_atoi(val);
     else if(!strcmp(k, "padb")) P.pad_bottom = ep_atoi(val);

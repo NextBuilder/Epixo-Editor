@@ -5,11 +5,51 @@ const R = Math.round, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FONTS = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48];
 const LH = {12:15,14:16,16:18,18:21,20:22,22:24,24:27,26:29,28:30,30:33,32:35,34:38,36:40,38:41,40:44,42:46,44:49,46:50,48:52};
 const ADV = {"12":[52,51,75,135,119,162,132,40,65,65,77,112,44,74,44,68,128,71,110,110,128,110,118,115,124,118,44,44,112,112,112,110,199,141,145,139,159,129,122,148,156,60,98,138,114,183,156,161,139,161,140,119,113,152,137,216,129,124,126,64,68,64,112,96,115,115,131,110,131,118,68,132,131,54,55,118,54,203,131,122,131,131,79,96,79,130,107,173,106,107,100,67,57,67,112],"14":[60,60,88,157,139,189,154,47,75,76,90,130,51,86,51,79,149,83,129,128,150,129,138,134,144,138,51,51,130,130,130,128,232,164,170,162,185,150,142,173,182,69,115,161,133,214,182,188,162,188,163,139,131,177,159,252,151,145,147,75,79,75,131,112,134,134,153,128,153,137,79,155,153,62,64,138,62,237,153,142,153,153,92,112,93,152,125,201,124,125,117,79,67,79,130],"16":[69,69,100,180,159,216,176,54,86,87,102,149,58,98,58,90,171,95,147,146,171,147,158,153,165,158,58,58,149,149,149,147,265,187,194,185,211,172,163,198,208,79,131,184,152,244,208,215,185,215,186,159,150,202,182,288,172,166,168,85,90,85,149,128,154,153,175,146,175,157,90,177,174,71,73,158,71,271,174,163,175,175,105,128,106,173,143,230,141,143,133,90,77,90,149],"18":[77,77,113,202,179,243,198,60,97,97,115,168,65,110,65,101,192,107,165,165,193,165,178,172,185,178,65,65,168,168,168,165,298,211,218,208,238,193,183,222,234,89,148,207,171,275,234,242,208,242,209,179,169,228,205,324,194,186,189,96,101,96,168,144,173,172,196,164,196,176,102,199,196,80,82,177,80,304,196,183,196,196,118,144,119,195,161,259,159,161,150,101,86,101,168],"20":[86,86,125,225,199,270,220,67,108,108,128,186,73,123,73,113,213,118,184,183,214,184,197,191,206,197,73,73,186,186,186,183,331,234,242,231,264,214,203,247,260,99,164,230,190,306,260,269,231,269,233,199,188,253,228,360,215,207,210,107,113,107,187,160,192,191,218,183,218,196,113,221,218,89,91,197,89,338,218,203,218,218,131,160,132,217,179,288,177,179,167,112,96,112,186],"22":[95,94,138,247,219,297,241,74,119,119,141,205,80,135,80,124,235,130,202,201,235,202,217,210,227,217,80,80,205,205,205,202,364,258,266,254,291,236,224,272,286,109,181,253,209,336,286,296,254,296,256,219,207,278,251,396,237,228,231,117,124,117,205,176,211,210,240,201,240,215,124,243,240,98,100,217,98,372,240,224,240,240,144,176,146,238,197,316,194,197,183,124,105,124,205],"24":[103,103,150,270,238,324,263,81,129,130,154,223,87,147,87,135,256,142,220,220,257,220,237,230,247,237,87,87,223,223,223,220,397,281,291,278,317,257,244,296,312,119,197,276,228,367,312,323,277,323,279,238,225,304,273,432,258,248,252,128,135,128,224,192,230,230,262,219,262,235,136,265,262,107,109,237,107,406,262,244,262,262,157,192,159,260,215,345,212,215,200,135,115,135,223],"26":[112,111,163,292,258,351,285,87,140,141,166,242,94,159,94,146,277,154,239,238,278,239,257,249,268,257,94,94,242,242,242,238,430,305,315,301,344,279,264,321,338,129,213,299,247,397,338,349,300,349,302,258,244,329,296,468,280,269,273,139,146,139,243,208,250,249,284,238,284,255,147,287,283,116,118,256,116,440,283,264,284,284,171,208,172,282,233,374,230,233,217,146,124,146,242],"28":[121,120,175,315,278,378,307,94,151,151,179,261,102,172,102,158,299,166,257,256,300,257,276,268,289,276,102,102,261,261,261,257,463,328,339,324,370,300,284,346,364,139,230,322,266,428,364,376,323,376,326,278,263,354,319,504,302,290,294,149,158,149,261,224,269,268,306,256,306,274,158,309,305,125,127,276,125,474,305,284,306,306,184,224,185,303,250,403,247,250,233,157,134,157,261],"30":[129,129,188,337,298,405,329,101,162,162,192,279,109,184,109,169,320,178,276,275,321,276,296,287,309,296,109,109,279,279,279,275,496,351,363,347,396,322,305,371,390,149,246,345,285,458,390,403,347,403,349,298,282,380,342,540,323,311,315,160,169,160,280,240,288,287,327,274,327,294,169,331,327,134,136,296,134,507,327,305,327,327,197,240,199,325,268,432,265,268,250,168,144,168,279],"32":[138,137,200,360,318,432,351,108,173,173,205,298,116,196,116,180,342,189,294,293,343,294,316,306,330,316,116,116,298,298,298,293,529,375,388,370,423,343,325,395,416,159,263,368,304,489,416,430,370,430,372,318,301,405,365,577,345,331,336,170,180,170,298,256,307,306,349,292,349,313,181,353,349,143,145,315,143,541,349,325,349,349,210,257,212,347,286,460,283,286,267,180,153,180,298],"34":[146,146,213,382,338,459,373,114,183,184,218,317,123,208,123,191,363,201,312,311,364,312,336,325,350,336,123,123,317,317,317,312,562,398,412,393,449,364,345,420,442,169,279,391,323,520,442,457,393,457,395,338,319,430,387,613,366,352,357,181,191,181,317,272,326,325,371,311,371,333,192,375,370,152,154,335,152,575,370,345,371,371,223,273,225,368,304,489,300,304,283,191,163,191,317],"36":[155,154,225,405,358,486,395,121,194,195,230,335,131,221,131,203,384,213,331,329,385,331,355,344,371,355,131,131,335,335,335,330,596,422,436,416,476,386,366,445,468,179,295,414,342,550,468,484,416,484,419,358,338,456,410,649,388,373,378,192,203,192,336,288,346,344,393,329,393,353,203,397,392,161,164,355,161,609,392,366,393,393,236,289,238,390,322,518,318,322,300,202,172,202,335],"38":[164,163,238,427,378,513,417,128,205,206,243,354,138,233,138,214,406,225,349,348,407,349,375,364,392,375,138,138,354,354,354,348,629,445,460,440,502,407,386,469,494,188,312,437,361,581,494,511,439,511,442,378,357,481,433,685,409,393,399,202,214,202,354,304,365,364,415,347,415,372,215,420,414,170,173,375,170,643,414,386,415,415,249,305,252,412,340,547,336,340,317,213,182,213,354],"40":[172,172,250,450,397,540,439,134,216,216,256,372,145,245,145,225,427,237,367,366,428,367,395,383,412,395,145,145,372,372,372,367,662,468,484,463,529,429,406,494,520,198,328,460,380,611,520,538,462,538,465,397,376,506,456,721,431,414,420,213,225,213,373,320,384,383,436,365,436,392,226,442,436,179,182,394,179,676,436,406,436,436,262,321,265,433,358,575,353,358,333,225,191,225,372],"42":[181,180,263,472,417,566,461,141,226,227,269,391,153,257,153,237,448,249,386,384,450,386,415,402,433,415,153,153,391,391,391,385,695,492,509,486,555,450,427,519,546,208,345,483,399,642,546,564,485,564,489,417,394,532,478,757,452,435,442,224,237,224,392,336,403,402,458,384,458,411,237,464,458,187,191,414,187,710,458,427,458,458,276,337,278,455,376,604,371,376,350,236,201,236,391],"44":[189,189,275,495,437,593,483,148,237,238,282,410,160,270,160,248,470,260,404,403,471,404,434,421,453,434,160,160,410,410,410,403,728,515,533,509,582,472,447,543,572,218,361,506,418,672,572,591,508,591,512,437,413,557,501,793,474,455,463,234,248,234,410,352,422,421,480,402,480,431,249,486,479,196,200,434,196,744,479,447,480,480,289,353,291,477,394,633,389,394,367,247,210,247,410],"46":[198,197,288,517,457,620,505,155,248,249,294,428,167,282,167,259,491,272,422,421,492,422,454,440,474,454,167,167,428,428,428,422,761,539,557,532,608,493,467,568,598,228,378,529,437,703,598,618,531,618,535,457,432,582,524,829,495,476,484,245,259,245,429,368,442,440,502,420,502,450,260,508,501,205,209,453,205,778,501,467,502,502,302,369,305,498,411,662,406,411,383,258,220,258,428],"48":[207,206,300,540,477,647,527,161,259,260,307,447,174,294,174,270,512,284,441,439,514,441,474,459,495,474,174,174,447,447,447,440,794,562,581,555,634,515,488,593,624,238,394,552,456,733,624,645,554,645,558,477,451,607,547,865,517,497,505,256,270,256,448,384,461,459,524,439,524,470,271,530,523,214,218,473,214,812,523,488,524,524,315,385,318,520,429,690,424,429,400,270,230,270,447]};
-function measureText(font, str) {
-  const a = ADV[font] || ADV[16];
+// Device fonts besides the Montserrat that LVGL has built in. A widget names one in its face field.
+// lh is the line height for each size in FONTS, adv the width of characters 32 to 126 in thousandths of the size.
+// Made by engine/build-fonts.mjs.
+const FACES = {
+  montserrat_bold: {n: "Montserrat Bold", d: "strong titles and numbers", family: "Montserrat", weight: 700, by: "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+    lh: [13,16,17,20,21,23,26,27,28,33,34,37,38,39,42,44,47,47,49], kb: [8,9,10,11,12,13,15,16,18,21,23,25,28,30,32,35,38,41,44], adv: [283,289,438,720,638,878,728,230,357,358,434,599,262,385,262,392,678,392,590,592,689,595,637,620,660,637,262,262,599,599,599,589,1035,766,766,724,826,671,639,771,809,328,540,740,604,954,809,844,732,844,734,638,618,788,746,1163,714,676,671,368,392,368,600,500,600,617,690,591,691,632,387,701,691,301,307,655,301,1049,691,655,690,690,431,531,435,688,598,938,595,598,543,391,309,391,599]},
+  inter: {n: "Inter", d: "clear interface text", family: "Inter", weight: 500, by: "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+    lh: [15,18,20,22,24,26,28,33,35,37,39,41,44,46,48,50,52,57,59], kb: [7,8,9,10,11,12,13,16,17,19,21,22,24,26,28,31,33,37,40], adv: [267,305,495,639,646,993,654,313,368,368,521,668,303,462,303,370,646,415,616,628,656,603,630,572,629,630,303,315,668,668,668,527,983,710,656,733,721,603,590,747,745,272,576,688,565,913,757,767,642,768,648,646,652,741,710,1003,701,697,641,368,370,368,477,464,337,568,618,577,618,587,379,620,602,253,253,559,253,888,602,604,618,618,387,539,340,602,574,829,557,576,559,440,346,440,668]},
+  inter_bold: {n: "Inter Bold", d: "clear titles and buttons", family: "Inter", weight: 700, by: "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+    lh: [16,18,20,22,24,26,29,33,35,37,39,42,44,46,48,50,52,57,59], kb: [7,8,9,10,11,13,14,16,18,20,22,24,26,28,30,33,35,39,42], adv: [237,339,552,648,655,1016,672,339,378,378,559,678,335,467,335,388,674,431,630,646,676,622,650,582,651,650,335,342,678,678,678,560,1016,746,661,740,723,608,587,750,747,281,585,719,565,932,762,771,648,777,656,655,668,732,746,1038,738,730,664,378,388,378,487,477,366,581,630,589,630,596,398,632,622,271,271,581,271,913,622,613,630,630,408,560,366,622,600,850,581,602,573,469,371,469,678]},
+  poppins: {n: "Poppins", d: "friendly and geometric", family: "Poppins", weight: 500, by: "Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)",
+    lh: [16,19,19,22,24,27,31,32,34,37,39,41,43,45,50,52,54,56,59], kb: [4,5,6,7,8,9,11,13,14,16,18,20,22,24,27,29,32,34,37], adv: [260,322,323,872,650,794,760,172,492,492,504,714,225,585,241,514,641,350,577,594,647,639,642,560,638,635,245,303,612,773,590,538,1025,697,630,773,710,523,516,773,704,264,564,633,444,882,721,784,595,786,632,604,564,690,694,999,660,605,559,484,717,484,654,798,254,678,678,600,678,617,332,678,648,264,264,553,264,1039,648,638,678,678,384,534,372,648,576,826,499,582,471,516,324,516,553]},
+  manrope: {n: "Manrope", d: "modern and calm", family: "Manrope", weight: 600, by: "Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+    lh: [17,19,20,22,25,26,30,33,36,38,40,42,46,47,50,52,56,58,61], kb: [6,7,8,9,10,11,12,14,16,17,19,21,23,25,27,29,32,35,38], adv: [201,345,441,927,615,901,663,245,444,444,456,573,290,421,286,418,642,422,587,572,603,583,621,523,602,621,328,331,629,750,629,543,910,659,625,730,690,579,517,723,710,264,488,629,526,850,707,741,628,741,651,643,603,714,629,962,639,592,647,418,418,418,677,660,522,569,608,569,608,596,371,608,615,264,276,523,264,882,615,609,608,608,387,536,422,615,538,790,546,548,533,439,284,439,698]},
+  outfit: {n: "Outfit", d: "clean and stylish", family: "Outfit", weight: 500, by: "Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)",
+    lh: [12,15,16,19,21,23,25,27,29,31,34,35,37,39,41,44,46,47,50], kb: [7,8,8,10,10,12,13,15,16,17,19,21,23,25,27,29,31,34,37], adv: [201,262,426,641,585,658,669,242,299,299,491,547,276,461,290,401,655,355,540,540,599,546,563,522,548,563,271,270,547,547,547,507,737,702,622,684,740,590,566,772,712,267,493,672,549,842,717,794,604,820,628,556,618,690,697,982,698,672,589,341,401,341,451,480,293,579,579,487,579,534,404,576,551,234,242,510,232,861,551,563,579,579,424,430,378,517,510,754,509,518,451,326,283,326,547]},
+  nunito: {n: "Nunito", d: "soft and rounded", family: "Nunito", weight: 700, by: "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
+    lh: [14,15,17,20,21,23,25,28,30,31,34,36,38,39,42,44,46,47,50], kb: [6,7,7,9,10,11,12,14,15,17,19,21,23,25,27,30,32,35,37], adv: [271,247,448,600,600,945,727,243,358,358,453,600,247,434,247,313,600,600,600,600,600,600,600,600,600,600,247,247,600,600,600,460,951,743,688,680,762,596,563,736,773,283,354,665,563,868,747,785,652,785,686,632,621,738,714,1113,672,618,605,354,313,354,600,500,378,547,600,471,600,542,365,604,585,255,259,536,319,878,585,576,600,600,392,488,384,579,527,853,546,526,474,391,288,391,600]},
+  space_grotesk: {n: "Space Grotesk", d: "technical with character", family: "Space Grotesk", weight: 500, by: "Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)",
+    lh: [15,16,17,19,22,23,26,27,30,32,34,36,39,40,42,44,47,49,52], kb: [6,7,8,9,10,11,13,14,15,17,19,21,23,25,27,29,31,34,37], adv: [255,276,470,632,609,766,598,273,389,383,530,620,273,443,276,379,645,435,598,605,630,599,615,559,611,615,276,276,620,620,620,579,1020,632,663,643,665,559,536,661,656,254,602,618,544,874,667,673,603,673,632,609,589,669,618,887,641,617,577,346,379,346,620,620,288,577,641,592,641,585,439,641,615,257,258,551,257,857,615,615,641,641,387,525,458,615,544,792,592,615,520,449,249,449,620]},
+  barlow_condensed: {n: "Barlow Condensed", d: "narrow, fits more text", family: "Barlow Condensed", weight: 500, by: "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+    lh: [12,14,16,18,21,23,25,27,30,31,33,36,38,40,42,44,45,47,49], kb: [5,5,6,7,7,9,10,11,12,13,14,15,17,18,19,21,23,25,27], adv: [201,260,273,599,426,776,564,137,254,254,361,440,189,320,202,363,447,266,415,418,440,421,421,382,428,414,234,207,440,440,440,395,759,436,456,452,469,432,410,457,475,220,435,466,408,530,501,462,451,451,453,426,439,477,457,646,449,441,401,318,363,318,406,392,194,424,431,413,431,417,285,423,432,212,206,421,191,658,432,424,435,435,303,387,275,432,398,576,398,387,365,298,159,298,471]},
+  rajdhani: {n: "Rajdhani", d: "narrow and squared, for dashboards", family: "Rajdhani", weight: 600, by: "Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)",
+    lh: [12,12,15,16,18,19,21,23,25,26,29,30,32,36,38,39,41,43,45], kb: [3,4,4,5,6,7,8,9,10,11,12,14,15,17,19,21,22,24,26], adv: [238,238,344,672,518,732,609,188,297,297,401,549,199,313,199,404,529,327,487,504,533,497,516,411,533,516,199,199,544,553,553,469,749,548,552,540,555,480,454,543,574,253,513,548,451,715,583,552,529,564,542,548,434,557,513,802,526,508,507,309,404,309,493,372,286,512,518,405,518,493,335,514,517,233,233,456,233,786,517,504,518,512,335,435,352,517,448,691,443,467,432,309,221,309,549]},
+  oswald: {n: "Oswald", d: "tall, bold headlines", family: "Oswald", weight: 500, by: "Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)",
+    lh: [14,16,19,20,23,24,26,28,32,33,36,38,41,42,45,47,49,51,53], kb: [6,7,8,9,10,11,12,13,15,16,18,19,21,23,25,28,30,32,34], adv: [243,233,315,510,488,951,587,148,319,296,411,434,214,314,217,396,534,382,497,496,504,493,521,413,510,521,240,251,385,428,385,483,928,522,557,540,557,428,413,559,586,275,326,533,421,684,546,563,527,564,561,493,430,566,516,712,499,487,424,336,396,316,460,355,293,435,477,440,473,447,303,471,478,247,250,471,253,717,474,454,477,474,353,400,329,473,404,592,415,421,370,339,251,352,465]},
+  bebas_neue: {n: "Bebas Neue", d: "capitals only, big numbers", family: "Bebas Neue", weight: 400, by: "Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)",
+    lh: [15,16,17,21,22,24,26,29,31,32,34,36,39,41,44,45,48,50,52], kb: [4,5,5,6,7,8,9,10,11,12,13,14,16,17,19,20,22,24,26], adv: [160,210,336,411,400,589,417,188,276,276,422,400,188,270,188,389,400,400,400,400,400,400,400,400,400,400,188,188,400,400,400,363,697,401,404,383,406,363,344,391,421,191,266,414,344,538,427,400,385,400,404,372,365,402,382,557,406,395,362,276,389,276,400,299,500,401,404,383,406,363,344,391,421,191,266,414,344,538,427,400,385,400,404,372,365,402,382,557,406,395,362,276,500,276,400]},
+  orbitron: {n: "Orbitron", d: "futuristic and wide", family: "Orbitron", weight: 600, by: "Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron)",
+    lh: [14,15,17,20,23,24,26,28,29,33,35,37,38,41,42,44,47,50,51], kb: [6,6,7,9,10,12,13,15,17,19,22,24,26,28,31,33,37,41,44], adv: [298,220,385,797,788,966,938,238,286,288,504,445,219,517,224,521,835,391,829,826,730,829,820,660,835,828,230,230,473,638,475,678,823,836,832,822,835,766,723,829,852,214,780,797,779,928,832,828,790,884,826,826,759,828,1003,1178,813,806,822,275,520,276,0,828,292,694,667,695,667,691,424,684,668,219,240,646,320,978,697,691,664,664,520,686,432,695,790,1063,691,685,698,289,214,289,404]},
+  jetbrains_mono: {n: "JetBrains Mono", d: "every letter the same width, for data", family: "JetBrains Mono", weight: 500, by: "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+    lh: [14,16,18,19,21,23,27,28,30,32,35,36,37,40,43,46,47,49,51], kb: [4,5,6,7,8,9,10,12,13,15,16,18,20,22,25,27,30,32,34], adv: [600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600]},
+  fraunces: {n: "Fraunces", d: "warm serif for titles", family: "Fraunces", weight: 600, by: "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)",
+    lh: [13,15,17,19,22,24,26,28,30,32,35,36,39,40,43,44,44,47,49], kb: [6,7,8,9,10,12,13,15,17,19,21,23,25,28,30,33,34,37,41], adv: [217,320,372,660,603,781,977,178,363,363,624,560,281,410,271,497,674,469,618,565,629,587,618,527,617,621,273,285,517,560,517,533,918,737,710,704,799,660,613,766,852,408,513,793,632,927,775,797,698,797,753,608,698,750,719,1060,733,690,645,346,496,353,478,491,250,560,609,523,622,533,395,578,639,316,316,616,319,957,638,595,625,611,478,488,389,629,560,835,552,570,492,401,284,401,638]},
+  instrument_serif: {n: "Instrument Serif", d: "elegant thin serif for large text", family: "Instrument Serif", weight: 400, by: "Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)",
+    lh: [13,15,17,19,21,22,26,29,31,32,35,37,39,41,42,45,47,49,51], kb: [6,7,8,9,9,10,12,13,14,16,17,18,20,22,23,25,27,29,32], adv: [171,237,371,635,417,590,579,233,340,340,444,531,217,430,214,258,460,249,404,371,393,382,404,365,434,402,214,217,531,531,531,316,660,457,478,480,530,453,408,521,546,249,249,496,413,665,540,540,466,540,513,408,461,536,457,651,546,477,427,326,258,326,434,376,354,398,443,339,457,355,288,402,470,223,215,451,220,704,470,408,444,441,318,309,259,454,393,596,385,401,353,318,253,318,531]},
+};
+const faceOf = w => w.type != 'icon' && FACES[w.face] ? w.face : '';
+const lineHeight = (font, face) => FACES[face] ? FACES[face].lh[FONTS.indexOf(font)] : LH[font];
+const lhOf = w => lineHeight(w.font, faceOf(w));
+function measureText(font, str, face) {
+  const own = FACES[face], a = own ? own.adv : ADV[font] || ADV[16];
   let w = 0;
   for (const ch of String(str)) { const c = ch.codePointAt(0); w += (c >= 32 && c <= 126) ? a[c - 32] : a[33]; }
-  return w / 16;
+  return own ? w * font / 1000 : w / 16;
 }
 const F = v => FONTS.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, FONTS[0]);
 const C = {bg:'#F2F3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#E4E6EB',green:'#30C15A',orange:'#FF9F0A',red:'#FF3B30',pink:'#FF2D55'};
@@ -423,11 +463,18 @@ function mkW(p, type, props) {
   const t = TYPES[type];
   if (!t) return null;
   p.counts[type] = (p.counts[type] || 0) + 1;
-  const w = Object.assign({id: 'w' + (++p.seq), type, name: (t.cn || t.n.replace(/\W/g, '')) + p.counts[type], x: 0, y: 0, opacity: 100, hidden: false, locked: false}, JSON.parse(JSON.stringify(t.d)), props || {});
+  const w = Object.assign({id: 'w' + (++p.seq), type, name: (t.cn || t.n.replace(/\W/g, '')) + p.counts[type], x: 0, y: 0, opacity: 100, hidden: false, locked: false}, JSON.parse(JSON.stringify(t.d)), p.face && t.d.font && type != 'icon' ? {face: p.face} : null, props || {});
   for (const k of ['x', 'y', 'w', 'h']) w[k] = R(w[k]);
   if (w.font) w.font = F(w.font);
+  if (!faceOf(w)) delete w.face;
   if (props && props.name) w.name = String(props.name).replace(/[^A-Za-z0-9_]/g, '') || w.name;
   return w;
+}
+// Changes the project's font: new widgets use it, and so does every widget that had the old one. Fonts picked by hand stay.
+function setFace(P, face) {
+  const was = P.face || '', now = FACES[face] ? face : '';
+  if (now) P.face = now; else delete P.face;
+  P.screens.forEach(s => s.widgets.forEach(w => { if (w.font && w.type != 'icon' && faceOf(w) == was) { if (now) w.face = now; else delete w.face; } }));
 }
 function mkScreen(p, name, bg) {
   const s = {id: 's' + (++p.seq), name: uniqueName(p, name || 'Screen'), bg: bg || C.bg, widgets: []};
@@ -437,8 +484,8 @@ function mkScreen(p, name, bg) {
 function fitWidget(w) {
   const room = w.type == 'button' ? w.w - 12 : w.type == 'checkbox' ? w.w - w.font * 1.7 : w.type == 'arc' ? (w.w - 2 * (w.thick || 0)) * .78 : w.w - (hasBg(w) ? 16 : 0);
   const text = w.type == 'arc' ? String(R(w.value)) : String(w.text || '');
-  const lines = text.split('\n');
-  const fits = f => Math.max(...lines.map(l => measureText(f, l) * 1.04)) <= room && (w.type != 'label' || LH[f] * lines.length <= w.h + 2) && (w.type != 'button' || LH[f] <= w.h);
+  const lines = text.split('\n'), face = faceOf(w);
+  const fits = f => Math.max(...lines.map(l => measureText(f, l, face) * 1.04)) <= room && (w.type != 'label' || lineHeight(f, face) * lines.length <= w.h + 2) && (w.type != 'button' || lineHeight(f, face) <= w.h);
   let i = FONTS.indexOf(w.font);
   while (i > 0 && !fits(FONTS[i])) i--;
   w.font = FONTS[i];
@@ -657,12 +704,12 @@ const cstr = s => JSON.stringify(String(s == null ? '' : s));
 function iconFont(w) { const m = Math.min(w.w, w.h); let f = 12; for (const s of FONTS) if (LH[s] <= m) f = s; return f; }
 // A one-line text field centres its text. The bottom padding takes the odd pixel so the padding, the line and the
 // 2 px border add up to the field's height, which is also the height LVGL's XML loader gives a one-line field.
-const padBottom = w => Math.max(0, w.h - LH[w.font] - 4 - padOf(w));
+const padBottom = w => Math.max(0, w.h - lhOf(w) - 4 - padOf(w));
 function padOf(w) {
   if (w.type === 'icon') return Math.max(0, Math.floor((w.h - LH[iconFont(w)]) / 2));
-  if (w.type === 'textarea' && w.oneLine) return Math.max(0, Math.floor((w.h - LH[w.font]) / 2) - 2);
-  if (w.type === 'label' && w.valign === 'center') return Math.max(0, Math.floor((w.h - LH[w.font]) / 2));
-  if (w.type === 'label' && w.valign === 'bottom') return Math.max(0, w.h - LH[w.font]);
+  if (w.type === 'textarea' && w.oneLine) return Math.max(0, Math.floor((w.h - lhOf(w)) / 2) - 2);
+  if (w.type === 'label' && w.valign === 'center') return Math.max(0, Math.floor((w.h - lhOf(w)) / 2));
+  if (w.type === 'label' && w.valign === 'bottom') return Math.max(0, w.h - lhOf(w));
   return 0;
 }
 const opaOf = w => Math.floor((255 * w.opacity + 50) / 100);
@@ -686,7 +733,7 @@ function scriptWidget(P, w) {
   if (t == 'image') { const pic = pictureOf(w); if (pic && !pic.error) { p('img', pic.w + ',' + pic.h + ',' + (pic.alpha ? 1 : 0)); const b = bytesb64(picBytes(pic)); for (let i = 0; i < b.length; i += 1536) p('imgd', b.slice(i, i + 1536)); } }
   if (t == 'chart') p('data', nums(w.data).join(','));
   if (t == 'icon') { p('icon', w.icon); p('font', iconFont(w)); }
-  else if (w.font) p('font', w.font);
+  else if (w.font) { p('font', w.font); if (faceOf(w)) p('face', w.face); }
   if (w.fg) p('fg', hexv(w.fg));
   if (t == 'label') { if (hasBg(w)) p('bg', hexv(w.bg)); }
   else if (w.bg && w.bg !== 'transparent') p('bg', hexv(w.bg));
@@ -715,6 +762,72 @@ function toScript(P, opts) {
   return L.join('\n') + '\n';
 }
 
+// Reads an LVGL binary font (the files in fonts/): sizes, characters, bitmaps and kerning.
+function readFont(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), at = {};
+  for (let o = 0; o + 8 <= bytes.length;) { const n = v.getUint32(o, true); at[String.fromCharCode(...bytes.subarray(o + 4, o + 8))] = o; if (n < 8) break; o += n; }
+  const h = at.head + 8, u8 = o => v.getUint8(o), u16 = o => v.getUint16(o, true), i16 = o => v.getInt16(o, true), u32 = o => v.getUint32(o, true);
+  const f = {lineHeight: u16(h + 8) - i16(h + 10), baseLine: -i16(h + 10), kernScale: u16(h + 24), bpp: u8(h + 29), underPos: i16(h + 36), underThick: u16(h + 38), maps: [], glyphs: [], kern: null};
+  const longLoca = u8(h + 26), wideIds = u8(h + 27), advFrac = u8(h + 28), xyBits = u8(h + 30), whBits = u8(h + 31), advBits = u8(h + 32), sameAdv = u16(h + 22);
+  for (let i = 0, n = u32(at.cmap + 8); i < n; i++) {
+    const o = at.cmap + 12 + i * 16, d = at.cmap + u32(o), cnt = u16(o + 12), type = u8(o + 14), m = {start: u32(o + 4), len: u16(o + 8), id: u16(o + 10), type, codes: null, ids: null};
+    if (type == 0) m.ids = Array.from(bytes.subarray(d, d + cnt));
+    if (type == 1 || type == 3) m.codes = Array.from({length: cnt}, (_, k) => u16(d + k * 2));
+    if (type == 1) m.ids = Array.from({length: cnt}, (_, k) => u16(d + cnt * 2 + k * 2));
+    f.maps.push(m);
+  }
+  const count = u32(at.loca + 8), loca = i => longLoca ? u32(at.loca + 12 + i * 4) : u16(at.loca + 12 + i * 2), data = [];
+  for (let i = 0; i < count; i++) {
+    let bit = (at.glyf + loca(i)) * 8;
+    const take = n => { let x = 0; while (n--) { x = x << 1 | (bytes[bit >> 3] >> (7 - (bit & 7)) & 1); bit++; } return x; }, signed = n => { const x = take(n); return x >> (n - 1) & 1 ? x - (1 << n) : x; };
+    const g = {adv: (advBits ? take(advBits) : sameAdv) * (advFrac ? 1 : 16), x: signed(xyBits), y: signed(xyBits), w: take(whBits), h: take(whBits), at: data.length};
+    if (!i) Object.assign(g, {adv: 0, x: 0, y: 0, w: 0, h: 0});
+    for (let n = g.w * g.h * f.bpp; n > 0; n -= 8) data.push(n >= 8 ? take(8) : take(n) << (8 - n));
+    f.glyphs.push(g);
+  }
+  f.bitmap = Uint8Array.from(data);
+  if (at.kern != null) {
+    const o = at.kern + 12, i8 = (from, n) => Array.from({length: n}, (_, k) => v.getInt8(from + k));
+    if (u8(at.kern + 8) == 3) { const n = u16(o), L = u8(o + 2), R = u8(o + 3), b = o + 4; f.kern = {left: Array.from(bytes.subarray(b, b + n)), right: Array.from(bytes.subarray(b + n, b + 2 * n)), rows: L, cols: R, values: i8(b + 2 * n, L * R)}; }
+    else { const n = u32(o), k = wideIds ? 2 : 1, b = o + 4; f.kern = {wide: wideIds, pairs: Array.from({length: n * 2}, (_, x) => wideIds ? u16(b + x * 2) : bytes[b + x]), values: i8(b + n * 2 * k, n)}; }
+  }
+  f.glyph = c => { for (const m of f.maps) { const i = m.codes ? m.codes.indexOf(c - m.start) : c - m.start; if (i < 0 || i >= m.len) continue; const id = m.id + (m.ids ? m.ids[i] : i); return id ? f.glyphs[id] : null; } return null; };
+  return f;
+}
+const fontOf = w => { const f = faceOf(w); return f ? fontName(f, w.font) : 'lv_font_montserrat_' + (w.type == 'icon' ? iconFont(w) : w.font); };
+const INCLUDE_LVGL = ['#if defined __has_include', '#if __has_include("lvgl.h")', '#include "lvgl.h"', '#elif __has_include("lvgl/lvgl.h")', '#include "lvgl/lvgl.h"', '#else', '#include "lvgl.h"', '#endif', '#else', '#include "lvgl.h"', '#endif'];
+const fontName = (face, size) => 'ui_font_' + face + '_' + size;
+// The fonts a project needs besides built-in Montserrat, once per size. LVGL draws its arrows, ticks and keyboard symbols
+// with the text font, so widgets that show those need the built-in font behind the chosen one.
+const SYMBOLS_IN = {dropdown: 1, checkbox: 1, keyboard: 1};
+function usedFaces(P) {
+  const m = new Map();
+  P.screens.forEach(s => s.widgets.forEach(w => {
+    const face = faceOf(w); if (!face || !w.font || (w.type == 'arc' && !w.showValue)) return;
+    const key = face + '_' + w.font, f = m.get(key) || {face, size: w.font, key, name: fontName(face, w.font), symbols: false};
+    const adv = FACES[face].adv;
+    if (SYMBOLS_IN[w.type] || [...String(w.type == 'roller' ? w.options : w.text || '')].some(c => { const n = c.codePointAt(0); return n > 32 && !adv[n - 32]; })) f.symbols = true;
+    m.set(key, f);
+  }));
+  return [...m.values()].sort((a, b) => a.key < b.key ? -1 : 1);
+}
+// One font as a C file for LVGL 8 and 9, from an entry of usedFaces and the bytes of its file in fonts/.
+function genFontC(f, bytes) {
+  const d = readFont(bytes), hex = a => { const L = []; for (let i = 0; i < a.length; i += 24) L.push('    ' + Array.from(a.slice(i, i + 24), b => '0x' + (b < 16 ? '0' : '') + b.toString(16)).join(',') + ','); return L; };
+  const list = (type, name, a) => ['static const ' + type + ' ' + name + '[] = {', ...Array.from({length: Math.ceil(a.length / 24)}, (_, i) => '    ' + a.slice(i * 24, i * 24 + 24).join(', ') + ','), '};', ''];
+  const L = ['/* ' + FACES[f.face].n + ', ' + f.size + ' px, for LVGL. Made by Epixo.', ' * ' + FACES[f.face].by, ' * SIL Open Font License 1.1, https://openfontlicense.org */', '', ...INCLUDE_LVGL, '', 'static LV_ATTRIBUTE_LARGE_CONST const uint8_t bitmaps[] = {', ...hex(d.bitmap), '};', '',
+    'static const lv_font_fmt_txt_glyph_dsc_t glyphs[] = {', ...d.glyphs.map(g => '    {.bitmap_index = ' + g.at + ', .adv_w = ' + g.adv + ', .box_w = ' + g.w + ', .box_h = ' + g.h + ', .ofs_x = ' + g.x + ', .ofs_y = ' + g.y + '},'), '};', ''];
+  d.maps.forEach((m, i) => { if (m.codes) L.push(...list('uint16_t', 'codes_' + i, m.codes)); if (m.ids) L.push(...list(m.type ? 'uint16_t' : 'uint8_t', 'ids_' + i, m.ids)); });
+  L.push('static const lv_font_fmt_txt_cmap_t maps[] = {', ...d.maps.map((m, i) => '    {.range_start = ' + m.start + ', .range_length = ' + m.len + ', .glyph_id_start = ' + m.id + ', .unicode_list = ' + (m.codes ? 'codes_' + i : 'NULL') + ', .glyph_id_ofs_list = ' + (m.ids ? 'ids_' + i : 'NULL') + ', .list_length = ' + (m.codes ? m.codes.length : m.ids ? m.len : 0) + ', .type = LV_FONT_FMT_TXT_CMAP_' + ['FORMAT0_FULL', 'SPARSE_FULL', 'FORMAT0_TINY', 'SPARSE_TINY'][m.type] + '},'), '};', '');
+  const k = d.kern;
+  if (k && k.pairs) L.push(...list(k.wide ? 'uint16_t' : 'uint8_t', 'kern_ids', k.pairs), ...list('int8_t', 'kern_values', k.values), 'static const lv_font_fmt_txt_kern_pair_t kern = {', '    .glyph_ids = kern_ids,', '    .values = kern_values,', '    .pair_cnt = ' + k.values.length + ',', '    .glyph_ids_size = ' + k.wide + ',', '};', '');
+  else if (k) L.push(...list('uint8_t', 'kern_left', k.left), ...list('uint8_t', 'kern_right', k.right), ...list('int8_t', 'kern_values', k.values), 'static const lv_font_fmt_txt_kern_classes_t kern = {', '    .class_pair_values = kern_values,', '    .left_class_mapping = kern_left,', '    .right_class_mapping = kern_right,', '    .left_class_cnt = ' + k.rows + ',', '    .right_class_cnt = ' + k.cols + ',', '};', '');
+  L.push('#if LVGL_VERSION_MAJOR == 8', 'static lv_font_fmt_txt_glyph_cache_t cache;', '#endif', '',
+    'static const lv_font_fmt_txt_dsc_t font_dsc = {', '    .glyph_bitmap = bitmaps,', '    .glyph_dsc = glyphs,', '    .cmaps = maps,', '    .kern_dsc = ' + (k ? '&kern' : 'NULL') + ',', '    .kern_scale = ' + (k ? d.kernScale : 0) + ',', '    .cmap_num = ' + d.maps.length + ',', '    .bpp = ' + d.bpp + ',', '    .kern_classes = ' + (k && !k.pairs ? 1 : 0) + ',', '    .bitmap_format = 0,', '#if LVGL_VERSION_MAJOR == 8', '    .cache = &cache,', '#endif', '};', '',
+    'const lv_font_t ' + f.name + ' = {', '    .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,', '    .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,', '    .line_height = ' + d.lineHeight + ',', '    .base_line = ' + d.baseLine + ',', '    .subpx = LV_FONT_SUBPX_NONE,', '    .underline_position = ' + d.underPos + ',', '    .underline_thickness = ' + d.underThick + ',', '    .dsc = &font_dsc,', ...(f.symbols ? ['    .fallback = &lv_font_montserrat_' + f.size + ','] : []), '};', '');
+  return L.join('\n');
+}
+
 // C arrays for every picture. LVGL 9 takes RGB565A8 as is; LVGL 8 needs the colour depth and byte order of lv_conf.h.
 function genImages(P, lv, brief) {
   const out = [], hexes = u => { const L = []; for (let i = 0; i < u.length; i += 24) { if (brief && L.length == 2) { L.push('    /* ' + (u.length - i).toLocaleString('en') + ' more bytes, written out in full when you export */'); break; } L.push('    ' + Array.from(u.subarray(i, i + 24), b => '0x' + (b < 16 ? '0' : '') + b.toString(16)).join(',') + ','); } return L; };
@@ -735,6 +848,18 @@ function genImages(P, lv, brief) {
   }));
   return out;
 }
+// Every font file an export needs, from a function that gives the bytes of a file in fonts/.
+// kind: 'c' for LVGL C and XML, 'py' for MicroPython, 'runtime' for Live Mirror.
+function fontFiles(P, kind, bytesOf) {
+  const fs = usedFaces(P);
+  if (kind == 'py') return fs.map(f => ({name: 'fonts/' + f.key + '.bin', data: bytesOf(f.key)}));
+  return [...fs.map(f => ({name: f.name + '.c', data: genFontC(f, bytesOf(f.key))})), ...(kind == 'runtime' && fs.length ? [{name: 'epixo_fonts.c', data: genFontTable(P)}] : [])];
+}
+// Hands the fonts in the firmware to the Live Mirror runtime.
+function genFontTable(P) {
+  const fs = usedFaces(P);
+  return ['/* The fonts Live Mirror can show. Export again after picking a new font or size. */', '#include <string.h>', ...INCLUDE_LVGL, '', ...fs.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), '', 'const lv_font_t * epixo_fonts(const char * face, int size)', '{', ...fs.map(f => '    if(size == ' + f.size + ' && !strcmp(face, "' + f.face + '")) return &' + f.name + ';'), '    return NULL;', '}', ''].join('\n');
+}
 function vname(s, w) { return 'ui_' + ident(s.name) + '_' + ident(w.name); }
 function genC(P, opt) {
   opt = opt || {};
@@ -744,7 +869,7 @@ function genC(P, opt) {
   const anyArcLabel = P.screens.some(s => s.widgets.some(w => w.type == 'arc' && w.showValue));
   P.screens.forEach(s => { decl.push('lv_obj_t * ui_' + ident(s.name) + ';'); s.widgets.forEach(w => decl.push('lv_obj_t * ' + vname(s, w) + ';')); });
   if (anyArcLabel) evs.push('static void ui_arc_value_cb(lv_event_t * e)', '{', '    lv_obj_t * arc = (lv_obj_t *)lv_event_get_target(e);', '    lv_obj_t * label = (lv_obj_t *)lv_event_get_user_data(e);', '    lv_label_set_text_fmt(label, "%d", (int)lv_arc_get_value(arc));', '}', '');
-  const font = f => '&lv_font_montserrat_' + f;
+  const font = w => '&' + fontOf(w);
   const fns = P.screens.map(s => {
     const L = [], sv = 'ui_' + ident(s.name);
     L.push('void ' + sv + '_create(void)', '{', '    ' + sv + ' = lv_obj_create(NULL);', '    ' + API.rmflag + '(' + sv + ', LV_OBJ_FLAG_SCROLLABLE);', '    lv_obj_set_style_bg_color(' + sv + ', lv_color_hex(' + hx(s.bg) + '), 0);', '    lv_obj_set_style_bg_opa(' + sv + ', LV_OPA_COVER, 0);');
@@ -753,14 +878,14 @@ function genC(P, opt) {
       L.push('');
       switch (w.type) {
         case 'label':
-          A(v + ' = lv_label_create(' + sv + ');'); A('lv_label_set_text(' + v + ', ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', 0);');
+          A(v + ' = lv_label_create(' + sv + ');'); A('lv_label_set_text(' + v + ', ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);');
           if (w.align == 'center' || w.align == 'right') A('lv_obj_set_style_text_align(' + v + ', LV_TEXT_ALIGN_' + w.align.toUpperCase() + ', 0);');
           if (padOf(w)) A('lv_obj_set_style_pad_top(' + v + ', ' + padOf(w) + ', 0);');
           if (hasBg(w)) { A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_bg_opa(' + v + ', LV_OPA_COVER, 0);'); A('lv_obj_set_style_radius(' + v + ', ' + (w.radius || 0) + ', 0);'); A('lv_obj_set_style_pad_hor(' + v + ', 8, 0);'); }
           break;
         case 'button':
           A(v + ' = ' + API.btn + '(' + sv + ');'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_shadow_width(' + v + ', 0, 0);');
-          A('lv_obj_t * ' + v + '_label = lv_label_create(' + v + ');'); A('lv_label_set_text(' + v + '_label, ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + '_label, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_label, ' + font(w.font) + ', 0);'); A('lv_obj_center(' + v + '_label);');
+          A('lv_obj_t * ' + v + '_label = lv_label_create(' + v + ');'); A('lv_label_set_text(' + v + '_label, ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + '_label, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_label, ' + font(w) + ', 0);'); A('lv_obj_center(' + v + '_label);');
           break;
         case 'panel':
           A(v + ' = lv_obj_create(' + sv + ');'); A(API.rmflag + '(' + v + ', LV_OBJ_FLAG_SCROLLABLE);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_pad_all(' + v + ', 0, 0);');
@@ -780,16 +905,16 @@ function genC(P, opt) {
         case 'arc':
           A(v + ' = lv_arc_create(' + sv + ');'); A('lv_arc_set_rotation(' + v + ', 135);'); A('lv_arc_set_bg_angles(' + v + ', 0, 270);'); A('lv_arc_set_range(' + v + ', ' + w.min + ', ' + w.max + ');'); A('lv_arc_set_value(' + v + ', ' + R(w.value) + ');'); A('lv_obj_remove_style(' + v + ', NULL, LV_PART_KNOB);');
           A('lv_obj_set_style_arc_width(' + v + ', ' + w.thick + ', LV_PART_MAIN);'); A('lv_obj_set_style_arc_width(' + v + ', ' + w.thick + ', LV_PART_INDICATOR);'); A('lv_obj_set_style_arc_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), LV_PART_MAIN);'); A('lv_obj_set_style_arc_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR);');
-          if (w.showValue) { A('lv_obj_t * ' + v + '_value = lv_label_create(' + v + ');'); A('lv_label_set_text_fmt(' + v + '_value, "%d", ' + R(w.value) + ');'); A('lv_obj_set_style_text_color(' + v + '_value, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_value, ' + font(w.font) + ', 0);'); A('lv_obj_center(' + v + '_value);'); A('lv_obj_add_event_cb(' + v + ', ui_arc_value_cb, LV_EVENT_VALUE_CHANGED, ' + v + '_value);'); }
+          if (w.showValue) { A('lv_obj_t * ' + v + '_value = lv_label_create(' + v + ');'); A('lv_label_set_text_fmt(' + v + '_value, "%d", ' + R(w.value) + ');'); A('lv_obj_set_style_text_color(' + v + '_value, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_value, ' + font(w) + ', 0);'); A('lv_obj_center(' + v + '_value);'); A('lv_obj_add_event_cb(' + v + ', ui_arc_value_cb, LV_EVENT_VALUE_CHANGED, ' + v + '_value);'); }
           break;
         case 'checkbox':
-          A(v + ' = lv_checkbox_create(' + sv + ');'); A('lv_checkbox_set_text(' + v + ', ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', 0);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR | LV_STATE_CHECKED);'); A('lv_obj_set_style_border_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR | LV_STATE_CHECKED);'); if (w.checked) A('lv_obj_add_state(' + v + ', LV_STATE_CHECKED);');
+          A(v + ' = lv_checkbox_create(' + sv + ');'); A('lv_checkbox_set_text(' + v + ', ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR | LV_STATE_CHECKED);'); A('lv_obj_set_style_border_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR | LV_STATE_CHECKED);'); if (w.checked) A('lv_obj_add_state(' + v + ', LV_STATE_CHECKED);');
           break;
         case 'icon':
-          A(v + ' = lv_label_create(' + sv + ');'); A('lv_label_set_text(' + v + ', ' + SYMBOL_NAME(w.icon) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(iconFont(w)) + ', 0);'); A('lv_obj_set_style_text_align(' + v + ', LV_TEXT_ALIGN_CENTER, 0);'); if (padOf(w)) A('lv_obj_set_style_pad_top(' + v + ', ' + padOf(w) + ', 0);');
+          A(v + ' = lv_label_create(' + sv + ');'); A('lv_label_set_text(' + v + ', ' + SYMBOL_NAME(w.icon) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);'); A('lv_obj_set_style_text_align(' + v + ', LV_TEXT_ALIGN_CENTER, 0);'); if (padOf(w)) A('lv_obj_set_style_pad_top(' + v + ', ' + padOf(w) + ', 0);');
           break;
         case 'dropdown':
-          A(v + ' = lv_dropdown_create(' + sv + ');'); A('lv_dropdown_set_options(' + v + ', ' + cstr(w.options) + ');'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);');
+          A(v + ' = lv_dropdown_create(' + sv + ');'); A('lv_dropdown_set_options(' + v + ', ' + cstr(w.options) + ');'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);');
           break;
         case 'chart': {
           const vs = nums(w.data), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs);
@@ -806,15 +931,15 @@ function genC(P, opt) {
           A(v + ' = lv_led_create(' + sv + ');'); A('lv_led_set_color(' + v + ', lv_color_hex(' + hx(w.accent) + '));'); A(w.checked ? 'lv_led_on(' + v + ');' : 'lv_led_off(' + v + ');');
           break;
         case 'roller':
-          A(v + ' = lv_roller_create(' + sv + ');'); A('lv_roller_set_options(' + v + ', ' + cstr(w.options) + ', LV_ROLLER_MODE_NORMAL);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_width(' + v + ', 0, 0);');
-          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_SELECTED);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(0xFFFFFF), LV_PART_SELECTED);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', LV_PART_SELECTED);'); A('lv_roller_set_selected(' + v + ', ' + rollerSel(w) + ', LV_ANIM_OFF);');
+          A(v + ' = lv_roller_create(' + sv + ');'); A('lv_roller_set_options(' + v + ', ' + cstr(w.options) + ', LV_ROLLER_MODE_NORMAL);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_width(' + v + ', 0, 0);');
+          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_SELECTED);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(0xFFFFFF), LV_PART_SELECTED);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', LV_PART_SELECTED);'); A('lv_roller_set_selected(' + v + ', ' + rollerSel(w) + ', LV_ANIM_OFF);');
           break;
         case 'textarea':
           A(v + ' = lv_textarea_create(' + sv + ');'); A('lv_textarea_set_placeholder_text(' + v + ', ' + cstr(w.text) + ');'); if (w.oneLine) A('lv_textarea_set_one_line(' + v + ', true);'); if (w.password) A('lv_textarea_set_password_mode(' + v + ', true);');
-          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_STATE_FOCUSED);'); A('lv_obj_set_scrollbar_mode(' + v + ', LV_SCROLLBAR_MODE_OFF);'); if (padOf(w)) { A('lv_obj_set_style_pad_top(' + v + ', ' + padOf(w) + ', 0);'); A('lv_obj_set_style_pad_bottom(' + v + ', ' + padBottom(w) + ', 0);'); }
+          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_STATE_FOCUSED);'); A('lv_obj_set_scrollbar_mode(' + v + ', LV_SCROLLBAR_MODE_OFF);'); if (padOf(w)) { A('lv_obj_set_style_pad_top(' + v + ', ' + padOf(w) + ', 0);'); A('lv_obj_set_style_pad_bottom(' + v + ', ' + padBottom(w) + ', 0);'); }
           break;
         case 'keyboard':
-          A(v + ' = lv_keyboard_create(' + sv + ');'); A('lv_obj_set_align(' + v + ', LV_ALIGN_TOP_LEFT);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w.font) + ', LV_PART_ITEMS);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', LV_PART_ITEMS);');
+          A(v + ' = lv_keyboard_create(' + sv + ');'); A('lv_obj_set_align(' + v + ', LV_ALIGN_TOP_LEFT);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', LV_PART_ITEMS);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', LV_PART_ITEMS);');
           break;
         case 'image': {
           const pic = pictureOf(w);
@@ -854,6 +979,7 @@ function genC(P, opt) {
   if (lv == 96) code = code.replace(/lv_obj_remove_flag\(([^,]+), LV_OBJ_FLAG_SCROLLABLE\)/g, 'lv_obj_set_scrollable($1, false)').replace(/lv_obj_add_flag\(([^,]+), LV_OBJ_FLAG_HIDDEN\)/g, 'lv_obj_set_hidden($1, true)').replace(/lv_obj_add_flag\(([^,]+), LV_OBJ_FLAG_CLICKABLE\)/g, 'lv_obj_set_clickable($1, true)').replace(/lv_chart_set_range\(/g, 'lv_chart_set_axis_range(');
   return code;
 }
+function fontDecls(P) { const fs = usedFaces(P); return fs.length ? ['/* Fonts. Each one is a ui_font_ file next to this one. */', ...fs.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), ''] : []; }
 function imageDecls(P) {
   const L = [];
   P.screens.forEach(s => s.widgets.forEach(w => { const pic = w.type == 'image' && pictureOf(w); if (pic && !pic.error) L.push('UI_IMAGE_DECLARE(' + picName(s, w) + ');'); }));
@@ -884,18 +1010,20 @@ function actionGuide(P) {
   return L.join('\n');
 }
 function genH(P) {
-  return ['#ifndef EPIXO_UI_H', '#define EPIXO_UI_H', '', '#if defined __has_include', '#if __has_include("lvgl.h")', '#include "lvgl.h"', '#elif __has_include("lvgl/lvgl.h")', '#include "lvgl/lvgl.h"', '#else', '#include "lvgl.h"', '#endif', '#else', '#include "lvgl.h"', '#endif', '', '#ifdef __cplusplus', 'extern "C" {', '#endif', '',
+  return ['#ifndef EPIXO_UI_H', '#define EPIXO_UI_H', '', ...INCLUDE_LVGL, '', '#ifdef __cplusplus', 'extern "C" {', '#endif', '',
     '#define UI_SCREEN_COUNT ' + P.screens.length, '',
     ...P.screens.flatMap(s => ['extern lv_obj_t * ui_' + ident(s.name) + ';', ...s.widgets.map(w => 'extern lv_obj_t * ' + vname(s, w) + ';')]), '',
-    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...imageDecls(P), ...actionDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
+    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...fontDecls(P), ...imageDecls(P), ...actionDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
 }
 
 function genPy(P, opt) {
   opt = opt || {};
-  const L = ['import lvgl as lv', ''], c = x => 'lv.color_hex(' + hx(x) + ')', f = n => 'lv.font_montserrat_' + n;
+  const L = ['import lvgl as lv', ''], c = x => 'lv.color_hex(' + hx(x) + ')', f = w => { const n = fontOf(w); return n.startsWith('lv_') ? 'lv.' + n.slice(3) : n.slice(3); };
   const anyArc = P.screens.some(s => s.widgets.some(w => w.type == 'arc' && w.showValue));
   if (P.screens.some(s => s.widgets.some(w => w.type == 'image' && pictureOf(w) && !pictureOf(w).error))) L.splice(1, 0, 'import binascii');
   if (actionsOf(P).length) L.push('# Actions. In your own code, set ui.actions["name"] = a function that takes the LVGL event.', 'actions = {}', '', 'def run_action(name):', '    def cb(e):', '        f = actions.get(name)', '        if f:', '            f(e)', '    return cb', '');
+  const own = usedFaces(P);
+  if (own.length) L.push('# Fonts. Copy the fonts folder to the board next to this file. The MicroPython firmware needs LVGL\'s font loader', '# (lv.binfont_create_from_buffer). Without it, text shows in the built-in Montserrat.', "font_dir = 'fonts/'", '', 'def load_font(name, size):', "    builtin = getattr(lv, 'font_montserrat_' + str(size), lv.font_montserrat_14)", "    if not hasattr(lv, 'binfont_create_from_buffer'):", "        print('This firmware has no LVGL font loader, so', name, 'shows as Montserrat')", '        return builtin', "    with open(font_dir + name + '_' + str(size) + '.bin', 'rb') as f:", '        data = f.read()', '    font = lv.binfont_create_from_buffer(data, len(data))', '    font.fallback = builtin', '    return font', '', ...own.map(f => 'font_' + f.key + " = load_font('" + f.face + "', " + f.size + ')'), '');
   if (anyArc) L.push('def arc_value_cb(arc, label):', '    def cb(e):', '        label.set_text(str(arc.get_value()))', '    return cb', '');
   const sn = s => 'scr_' + ident(s.name).toLowerCase();
   P.screens.forEach(s => L.push(sn(s) + ' = lv.obj()', sn(s) + '.remove_flag(lv.obj.FLAG.SCROLLABLE)', sn(s) + '.set_style_bg_color(' + c(s.bg) + ', 0)', sn(s) + '.set_style_bg_opa(lv.OPA.COVER, 0)', ''));
@@ -904,23 +1032,23 @@ function genPy(P, opt) {
     s.widgets.forEach(w => {
       const v = (ident(s.name) + '_' + ident(w.name)).toLowerCase(), A = x => L.push(x);
       switch (w.type) {
-        case 'label': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w.font) + ', 0)'); if (w.align == 'center' || w.align == 'right') A(v + '.set_style_text_align(lv.TEXT_ALIGN.' + w.align.toUpperCase() + ', 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); if (hasBg(w)) { A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_opa(lv.OPA.COVER, 0)'); A(v + '.set_style_radius(' + (w.radius || 0) + ', 0)'); A(v + '.set_style_pad_hor(8, 0)'); } break;
-        case 'button': A(v + ' = lv.button(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_label = lv.label(' + v + ')'); A(v + '_label.set_text(' + cstr(w.text) + ')'); A(v + '_label.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_label.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '_label.center()'); break;
+        case 'label': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); if (w.align == 'center' || w.align == 'right') A(v + '.set_style_text_align(lv.TEXT_ALIGN.' + w.align.toUpperCase() + ', 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); if (hasBg(w)) { A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_opa(lv.OPA.COVER, 0)'); A(v + '.set_style_radius(' + (w.radius || 0) + ', 0)'); A(v + '.set_style_pad_hor(8, 0)'); } break;
+        case 'button': A(v + ' = lv.button(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_label = lv.label(' + v + ')'); A(v + '_label.set_text(' + cstr(w.text) + ')'); A(v + '_label.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_label.set_style_text_font(' + f(w) + ', 0)'); A(v + '_label.center()'); break;
         case 'panel': A(v + ' = lv.obj(' + sv + ')'); A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_pad_all(0, 0)'); A(v + '.set_style_border_width(' + (w.border || 0) + ', 0)'); if (w.border) A(v + '.set_style_border_color(' + c(w.borderColor) + ', 0)'); if (w.shadow) { A(v + '.set_style_shadow_width(24, 0)'); A(v + '.set_style_shadow_offset_y(6, 0)'); A(v + '.set_style_shadow_color(lv.color_hex(0x101828), 0)'); A(v + '.set_style_shadow_opa(20, 0)'); } else A(v + '.set_style_shadow_width(0, 0)'); break;
         case 'switch': A(v + ' = lv.switch(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); if (w.checked) A(v + '.add_state(lv.STATE.CHECKED)'); break;
         case 'slider': A(v + ' = lv.slider(' + sv + ')'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ', False)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); A(v + '.set_style_bg_color(lv.color_hex(0xFFFFFF), lv.PART.KNOB)'); break;
         case 'bar': A(v + ' = lv.bar(' + sv + ')'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ', False)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.MAIN)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.INDICATOR)'); break;
         case 'arc': A(v + ' = lv.arc(' + sv + ')'); A(v + '.set_rotation(135)'); A(v + '.set_bg_angles(0, 270)'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ')'); A(v + '.remove_style(None, lv.PART.KNOB)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.MAIN)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.INDICATOR)'); A(v + '.set_style_arc_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_arc_color(' + c(w.accent) + ', lv.PART.INDICATOR)');
-          if (w.showValue) { A(v + '_value = lv.label(' + v + ')'); A(v + '_value.set_text("' + R(w.value) + '")'); A(v + '_value.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_value.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '_value.center()'); A(v + '.add_event_cb(arc_value_cb(' + v + ', ' + v + '_value), lv.EVENT.VALUE_CHANGED, None)'); } break;
-        case 'checkbox': A(v + ' = lv.checkbox(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); if (w.checked) A(v + '.add_state(lv.STATE.CHECKED)'); break;
-        case 'icon': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(lv.SYMBOL.' + (ICONS[w.icon] || ICONS.home)[1] + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(iconFont(w)) + ', 0)'); A(v + '.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); break;
-        case 'dropdown': A(v + ' = lv.dropdown(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); break;
+          if (w.showValue) { A(v + '_value = lv.label(' + v + ')'); A(v + '_value.set_text("' + R(w.value) + '")'); A(v + '_value.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_value.set_style_text_font(' + f(w) + ', 0)'); A(v + '_value.center()'); A(v + '.add_event_cb(arc_value_cb(' + v + ', ' + v + '_value), lv.EVENT.VALUE_CHANGED, None)'); } break;
+        case 'checkbox': A(v + ' = lv.checkbox(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); if (w.checked) A(v + '.add_state(lv.STATE.CHECKED)'); break;
+        case 'icon': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(lv.SYMBOL.' + (ICONS[w.icon] || ICONS.home)[1] + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); break;
+        case 'dropdown': A(v + ' = lv.dropdown(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); break;
         case 'chart': { const vs = nums(w.data), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs); A(v + ' = lv.chart(' + sv + ')'); A(v + '.set_type(lv.chart.TYPE.LINE)'); A(v + '.set_point_count(' + vs.length + ')'); A(v + '.set_axis_range(lv.chart.AXIS.PRIMARY_Y, ' + lo + ', ' + hi + ')'); A(v + '.set_div_line_count(3, 0)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '_series = ' + v + '.add_series(' + c(w.accent) + ', lv.chart.AXIS.PRIMARY_Y)'); A('for value in [' + vs.join(', ') + ']:'); A('    ' + v + '.set_next_value(' + v + '_series, value)'); break; }
         case 'spinner': A('# lv.spinner is not exposed by the MicroPython binding, so this is a matching arc'); A(v + ' = lv.arc(' + sv + ')'); A(v + '.set_bg_angles(0, 360)'); A(v + '.set_angles(270, 10)'); A(v + '.remove_style(None, lv.PART.KNOB)'); A(v + '.remove_flag(lv.obj.FLAG.CLICKABLE)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.MAIN)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.INDICATOR)'); A(v + '.set_style_arc_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_arc_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); break;
         case 'led': A(v + ' = lv.led(' + sv + ')'); A(v + '.set_color(' + c(w.accent) + ')'); A(w.checked ? v + '.on()' : v + '.off()'); break;
-        case 'roller': A(v + ' = lv.roller(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ', lv.roller.MODE.NORMAL)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.SELECTED)'); A(v + '.set_style_text_color(lv.color_hex(0xFFFFFF), lv.PART.SELECTED)'); A(v + '.set_style_text_font(' + f(w.font) + ', lv.PART.SELECTED)'); A(v + '.set_selected(' + rollerSel(w) + ', False)'); break;
-        case 'textarea': A(v + ' = lv.textarea(' + sv + ')'); A(v + '.set_placeholder_text(' + cstr(w.text) + ')'); if (w.oneLine) A(v + '.set_one_line(True)'); if (w.password) A(v + '.set_password_mode(True)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w.font) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.STATE.FOCUSED)'); A(v + '.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)'); if (padOf(w)) { A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); A(v + '.set_style_pad_bottom(' + padBottom(w) + ', 0)'); } break;
-        case 'keyboard': A(v + ' = lv.keyboard(' + sv + ')'); A(v + '.set_align(lv.ALIGN.TOP_LEFT)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_color(' + c(w.fg) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_font(' + f(w.font) + ', lv.PART.ITEMS)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.ITEMS)'); break;
+        case 'roller': A(v + ' = lv.roller(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ', lv.roller.MODE.NORMAL)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.SELECTED)'); A(v + '.set_style_text_color(lv.color_hex(0xFFFFFF), lv.PART.SELECTED)'); A(v + '.set_style_text_font(' + f(w) + ', lv.PART.SELECTED)'); A(v + '.set_selected(' + rollerSel(w) + ', False)'); break;
+        case 'textarea': A(v + ' = lv.textarea(' + sv + ')'); A(v + '.set_placeholder_text(' + cstr(w.text) + ')'); if (w.oneLine) A(v + '.set_one_line(True)'); if (w.password) A(v + '.set_password_mode(True)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.STATE.FOCUSED)'); A(v + '.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)'); if (padOf(w)) { A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); A(v + '.set_style_pad_bottom(' + padBottom(w) + ', 0)'); } break;
+        case 'keyboard': A(v + ' = lv.keyboard(' + sv + ')'); A(v + '.set_align(lv.ALIGN.TOP_LEFT)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_color(' + c(w.fg) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_font(' + f(w) + ', lv.PART.ITEMS)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.ITEMS)'); break;
         case 'image': {
           const pic = pictureOf(w);
           if (pic && !pic.error) { const n = v + '_picture'; A(n + ' = lv.image_dsc_t({\'header\': {\'magic\': lv.IMAGE_HEADER_MAGIC, \'cf\': lv.COLOR_FORMAT.' + (pic.alpha ? 'RGB565A8' : 'RGB565') + ', \'w\': ' + pic.w + ', \'h\': ' + pic.h + ', \'stride\': ' + pic.w * 2 + '}, \'data_size\': ' + picBytes(pic).length + ', \'data\': binascii.a2b_base64(' + JSON.stringify(opt.brief ? bytesb64(picBytes(pic)).slice(0, 48) + '...' : bytesb64(picBytes(pic))) + ')})'); A(v + ' = lv.image(' + sv + ')'); A(v + '.set_src(' + n + ')'); }
@@ -947,7 +1075,6 @@ function genPy(P, opt) {
 function genXML(P) {
   const xa = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\n/g, '&#10;');
   const col = c => '0x' + hexv(c);
-  const fnt = f => 'lv_font_montserrat_' + f;
   const skipped = [];
   const files = P.screens.map(s => {
     const L = ['<screen>', '\t<view scrollable="false" style_bg_color="' + col(s.bg) + '" style_bg_opa="255">'];
@@ -962,19 +1089,19 @@ function genXML(P) {
       if (act) kids.push('\t\t\t<event_cb trigger="' + ACTION_EVENT[w.type].toLowerCase() + '" callback="ui_action_' + act + '"/>');
       let open = '';
       switch (w.type) {
-        case 'label': open = '<lv_label ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '"' + (w.align == 'center' || w.align == 'right' ? ' style_text_align="' + w.align + '"' : '') + pad + (hasBg(w) ? ' style_bg_color="' + col(w.bg) + '" style_bg_opa="255" style_radius="' + (w.radius || 0) + '" style_pad_left="8" style_pad_right="8"' : '') + extra; break;
-        case 'button': open = '<lv_button ' + pos + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_shadow_width="0"' + extra; kids.unshift('\t\t\t<lv_label text="' + xa(w.text) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '"/>'); break;
+        case 'label': open = '<lv_label ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"' + (w.align == 'center' || w.align == 'right' ? ' style_text_align="' + w.align + '"' : '') + pad + (hasBg(w) ? ' style_bg_color="' + col(w.bg) + '" style_bg_opa="255" style_radius="' + (w.radius || 0) + '" style_pad_left="8" style_pad_right="8"' : '') + extra; break;
+        case 'button': open = '<lv_button ' + pos + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_shadow_width="0"' + extra; kids.unshift('\t\t\t<lv_label text="' + xa(w.text) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
         case 'panel': open = '<lv_obj ' + pos + ' scrollable="false" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_pad_all="0" style_border_width="' + (w.border || 0) + '"' + (w.border ? ' style_border_color="' + col(w.borderColor) + '"' : '') + (w.shadow ? ' style_shadow_width="24" style_shadow_offset_y="6" style_shadow_color="0x101828" style_shadow_opa="20"' : ' style_shadow_width="0"') + extra; break;
         case 'switch': open = '<lv_switch ' + pos + ' style_bg_color="' + col(w.bg) + '" style_bg_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
         case 'slider': open = '<lv_slider ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_bg_color:knob="0xFFFFFF"' + extra; break;
         case 'bar': open = '<lv_bar ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_radius="' + w.radius + '" style_radius:indicator="' + w.radius + '"' + extra; break;
-        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label text="' + R(w.value) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '"/>'); break;
-        case 'checkbox': open = '<lv_checkbox ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '" style_bg_color:indicator:checked="' + col(w.accent) + '" style_border_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
-        case 'icon': open = '<lv_label ' + pos + ' text="&#x' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + ';" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(iconFont(w)) + '" style_text_align="center"' + pad + extra; break;
-        case 'dropdown': open = '<lv_dropdown ' + pos + ' options="' + xa(w.options) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '" style_radius="' + w.radius + '"' + extra; break;
-        case 'roller': open = '<lv_roller ' + pos + ' options="' + xa(w.options) + '" selected="' + rollerSel(w) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '" style_radius="' + w.radius + '" style_border_width="0" style_bg_color:selected="' + col(w.accent) + '" style_text_color:selected="0xFFFFFF" style_text_font:selected="' + fnt(w.font) + '"' + extra; break;
-        case 'textarea': open = '<lv_textarea ' + (w.oneLine ? 'one_line="true" ' : '') + pos + ' placeholder_text="' + xa(w.text) + '"' + (w.password ? ' password_mode="true"' : '') + ' style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fnt(w.font) + '" style_radius="' + w.radius + '" style_border_color:focused="' + col(w.accent) + '" scrollbar_mode="off"' + (padOf(w) ? ' style_pad_top="' + padOf(w) + '" style_pad_bottom="' + padBottom(w) + '"' : '') + extra; break;
-        case 'keyboard': open = '<lv_keyboard ' + pos + ' align="top_left" style_bg_color="' + col(w.bg) + '" style_bg_color:items="' + col(w.accent) + '" style_text_color:items="' + col(w.fg) + '" style_text_font:items="' + fnt(w.font) + '" style_radius:items="' + w.radius + '"' + extra; break;
+        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label text="' + R(w.value) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
+        case 'checkbox': open = '<lv_checkbox ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_bg_color:indicator:checked="' + col(w.accent) + '" style_border_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
+        case 'icon': open = '<lv_label ' + pos + ' text="&#x' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + ';" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_text_align="center"' + pad + extra; break;
+        case 'dropdown': open = '<lv_dropdown ' + pos + ' options="' + xa(w.options) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '"' + extra; break;
+        case 'roller': open = '<lv_roller ' + pos + ' options="' + xa(w.options) + '" selected="' + rollerSel(w) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '" style_border_width="0" style_bg_color:selected="' + col(w.accent) + '" style_text_color:selected="0xFFFFFF" style_text_font:selected="' + fontOf(w) + '"' + extra; break;
+        case 'textarea': open = '<lv_textarea ' + (w.oneLine ? 'one_line="true" ' : '') + pos + ' placeholder_text="' + xa(w.text) + '"' + (w.password ? ' password_mode="true"' : '') + ' style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '" style_border_color:focused="' + col(w.accent) + '" scrollbar_mode="off"' + (padOf(w) ? ' style_pad_top="' + padOf(w) + '" style_pad_bottom="' + padBottom(w) + '"' : '') + extra; break;
+        case 'keyboard': open = '<lv_keyboard ' + pos + ' align="top_left" style_bg_color="' + col(w.bg) + '" style_bg_color:items="' + col(w.accent) + '" style_text_color:items="' + col(w.fg) + '" style_text_font:items="' + fontOf(w) + '" style_radius:items="' + w.radius + '"' + extra; break;
         case 'chart': { const vs = nums(w.data); open = '<lv_chart ' + pos + ' type="line" point_count="' + vs.length + '" hor_div_line_count="3" ver_div_line_count="0" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_border_width="0"' + extra; kids.unshift('\t\t\t<lv_chart-axis axis="primary_y" min_value="' + Math.min(0, ...vs) + '" max_value="' + Math.max(1, ...vs) + '"/>', '\t\t\t<lv_chart-series color="0x' + hexv(w.accent) + '" axis="primary_y" values="' + vs.join(' ') + '"/>'); break; }
       }
       const tag = open.slice(1, open.indexOf(' '));
@@ -987,14 +1114,21 @@ function genXML(P) {
   return files;
 }
 function genXMLLoader(P) {
-  const fonts = usedFonts(P), xs = genXML(P), acts = actionsOf(P);
+  const own = usedFaces(P), fonts = [...usedFonts(P).map(f => 'lv_font_montserrat_' + f), ...own.map(f => f.name)], xs = genXML(P), acts = actionsOf(P);
   return ['#include "lvgl.h"', '', '/* Loads the Epixo XML screens with the LVGL XML module (LV_USE_XML 1). */', '',
-    ...xs.map(x => 'extern const char epixo_xml_' + x.name + '[];'), '',
+    ...xs.map(x => 'extern const char epixo_xml_' + x.name + '[];'), ...own.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), '',
     ...(acts.length ? ['#if defined(__GNUC__) || defined(__clang__)', '#define UI_WEAK __attribute__((weak))', '#else', '#define UI_WEAK', '#endif', '', '/* Actions. Write any of these in your own code and it replaces the empty one here. */', ...acts.flatMap(a => ['UI_WEAK void ui_action_' + a + '(lv_event_t * e)', '{', '    LV_UNUSED(e);', '}', ''])] : []),
-    'lv_obj_t * epixo_xml_init(void)', '{', ...fonts.map(f => '    lv_xml_register_font(NULL, "lv_font_montserrat_' + f + '", &lv_font_montserrat_' + f + ');'),
+    'lv_obj_t * epixo_xml_init(void)', '{', ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
     ...acts.map(a => '    lv_xml_register_event_cb(NULL, "ui_action_' + a + '", ui_action_' + a + ');'),
     ...xs.map(x => '    lv_xml_register_component_from_data("' + x.name + '", epixo_xml_' + x.name + ');'),
     '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', '    lv_screen_load(first);', '    return first;', '}', ''].join('\n');
+}
+// ESPHome draws fonts from Google Fonts itself and has no symbols behind them, so arrows and ticks name the built-in font,
+// and keyboards, which mix letters and symbols, keep it.
+const yf = w => faceOf(w) && w.type != 'keyboard' ? fontOf(w) : 'montserrat_' + w.font;
+function yamlFonts(P) {
+  const fs = usedFaces(P).filter(f => P.screens.some(s => s.widgets.some(w => w.font == f.size && faceOf(w) == f.face && w.type != 'keyboard')));
+  return fs.length ? ['', '# Fonts, downloaded from Google Fonts when ESPHome builds.', 'font:', ...fs.flatMap(f => ['  - file: "gfonts://' + FACES[f.face].family + '@' + FACES[f.face].weight + '"', '    id: ' + f.name, '    size: ' + f.size, '    bpp: 4', '    glyphs: ' + JSON.stringify(Array.from({length: 95}, (_, i) => FACES[f.face].adv[i] ? String.fromCharCode(32 + i) : '').join('') + '\u00B0\u2022')])] : [];
 }
 function genYAML(P) {
   const L = ['lvgl:', '  pages:'], q = s => JSON.stringify(String(s == null ? '' : s));
@@ -1008,22 +1142,22 @@ function genYAML(P) {
       L.push('        - ' + T + ':');
       A('id: ' + pid(s) + '_' + ident(w.name).toLowerCase()); A('x: ' + w.x); A('y: ' + w.y); A('width: ' + w.w); A('height: ' + w.h);
       switch (w.type) {
-        case 'label': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + w.font); if (w.align == 'center' || w.align == 'right') A('text_align: ' + w.align.toUpperCase()); if (padOf(w)) A('pad_top: ' + padOf(w)); if (hasBg(w)) { A('bg_color: ' + hx(w.bg)); A('bg_opa: COVER'); A('radius: ' + (w.radius || 0)); A('pad_left: 8'); A('pad_right: 8'); } break;
+        case 'label': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); if (w.align == 'center' || w.align == 'right') A('text_align: ' + w.align.toUpperCase()); if (padOf(w)) A('pad_top: ' + padOf(w)); if (hasBg(w)) { A('bg_color: ' + hx(w.bg)); A('bg_opa: COVER'); A('radius: ' + (w.radius || 0)); A('pad_left: 8'); A('pad_right: 8'); } break;
         case 'icon': A('text: "\\U0000' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + '"'); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + iconFont(w)); A('text_align: CENTER'); if (padOf(w)) A('pad_top: ' + padOf(w)); break;
-        case 'button': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('shadow_width: 0'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: ' + q(w.text)); A('      text_color: ' + hx(w.fg)); A('      text_font: montserrat_' + w.font); break;
+        case 'button': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('shadow_width: 0'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: ' + q(w.text)); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); break;
         case 'panel': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('pad_all: 0'); A('border_width: ' + (w.border || 0)); if (w.border) A('border_color: ' + hx(w.borderColor)); A('scrollable: false'); if (w.shadow) { A('shadow_width: 24'); A('shadow_ofs_y: 6'); A('shadow_color: 0x101828'); A('shadow_opa: 8%'); } else A('shadow_width: 0'); break;
         case 'switch': A('bg_color: ' + hx(w.bg)); A('state:'); A('  checked: ' + (w.checked ? 'true' : 'false')); A('indicator:'); A('  checked:'); A('    bg_color: ' + hx(w.accent)); break;
         case 'slider': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('bg_color: ' + hx(w.bg)); A('indicator:'); A('  bg_color: ' + hx(w.accent)); A('knob:'); A('  bg_color: 0xFFFFFF'); break;
         case 'bar': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('indicator:'); A('  bg_color: ' + hx(w.accent)); A('  radius: ' + w.radius); break;
         case 'arc': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('rotation: 135'); A('start_angle: 0'); A('end_angle: 270'); A('arc_width: ' + w.thick); A('arc_color: ' + hx(w.bg)); A('indicator:'); A('  arc_width: ' + w.thick); A('  arc_color: ' + hx(w.accent)); A('knob:'); A('  bg_opa: TRANSP'); A('  pad_all: 0');
-          if (w.showValue) { A('widgets:'); A('  - label:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      align: CENTER'); A('      text: "' + R(w.value) + '"'); A('      text_color: ' + hx(w.fg)); A('      text_font: montserrat_' + w.font); A('on_value:'); A('  - lvgl.label.update:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      text:'); A('        format: "%d"'); A('        args: [ "(int) x" ]'); } break;
-        case 'checkbox': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + w.font); A('state:'); A('  checked: ' + (w.checked ? 'true' : 'false')); A('indicator:'); A('  checked:'); A('    bg_color: ' + hx(w.accent)); A('    border_color: ' + hx(w.accent)); break;
-        case 'dropdown': A('options:'); String(w.options).split('\n').forEach(o => A('  - ' + q(o))); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + w.font); A('radius: ' + w.radius); break;
+          if (w.showValue) { A('widgets:'); A('  - label:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      align: CENTER'); A('      text: "' + R(w.value) + '"'); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); A('on_value:'); A('  - lvgl.label.update:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      text:'); A('        format: "%d"'); A('        args: [ "(int) x" ]'); } break;
+        case 'checkbox': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('state:'); A('  checked: ' + (w.checked ? 'true' : 'false')); A('indicator:'); if (faceOf(w)) A('  text_font: montserrat_' + w.font); A('  checked:'); A('    bg_color: ' + hx(w.accent)); A('    border_color: ' + hx(w.accent)); break;
+        case 'dropdown': A('options:'); String(w.options).split('\n').forEach(o => A('  - ' + q(o))); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); if (faceOf(w)) { A('indicator:'); A('  text_font: montserrat_' + w.font); } break;
         case 'spinner': A('spin_time: 1000ms'); A('arc_length: 100deg'); A('arc_width: ' + w.thick); A('arc_color: ' + hx(w.bg)); A('indicator:'); A('  arc_width: ' + w.thick); A('  arc_color: ' + hx(w.accent)); break;
         case 'led': A('color: ' + hx(w.accent)); A('brightness: ' + (w.checked ? '100%' : '0%')); break;
-        case 'roller': A('options:'); optionList(w).forEach(o => A('  - ' + q(o))); A('selected_index: ' + rollerSel(w)); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + w.font); A('radius: ' + w.radius); A('border_width: 0'); A('selected:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: 0xFFFFFF'); A('  text_font: montserrat_' + w.font); break;
-        case 'textarea': A('placeholder_text: ' + q(w.text)); A('one_line: ' + (w.oneLine ? 'true' : 'false')); if (w.password) A('password_mode: true'); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + w.font); A('radius: ' + w.radius); A('scrollbar_mode: "OFF"'); if (padOf(w)) { A('pad_top: ' + padOf(w)); A('pad_bottom: ' + padBottom(w)); } break;
-        case 'keyboard': { const kp = keyboardPairs(s); A('align: TOP_LEFT'); if (kp) A('textarea: ' + pid(s) + '_' + ident(kp.tas[0].name).toLowerCase()); A('bg_color: ' + hx(w.bg)); A('items:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: ' + hx(w.fg)); A('  text_font: montserrat_' + w.font); A('  radius: ' + w.radius); break; }
+        case 'roller': A('options:'); optionList(w).forEach(o => A('  - ' + q(o))); A('selected_index: ' + rollerSel(w)); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); A('border_width: 0'); A('selected:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: 0xFFFFFF'); A('  text_font: ' + yf(w)); break;
+        case 'textarea': A('placeholder_text: ' + q(w.text)); A('one_line: ' + (w.oneLine ? 'true' : 'false')); if (w.password) A('password_mode: true'); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); A('scrollbar_mode: "OFF"'); if (padOf(w)) { A('pad_top: ' + padOf(w)); A('pad_bottom: ' + padBottom(w)); } break;
+        case 'keyboard': { const kp = keyboardPairs(s); A('align: TOP_LEFT'); if (kp) A('textarea: ' + pid(s) + '_' + ident(kp.tas[0].name).toLowerCase()); A('bg_color: ' + hx(w.bg)); A('items:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: ' + hx(w.fg)); A('  text_font: ' + yf(w)); A('  radius: ' + w.radius); break; }
         case 'image': { const pic = pictureOf(w); if (blank) { A('bg_color: 0xE4E6EB'); A('border_width: 0'); A('radius: 12'); A('scrollable: false'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: "\\U0000' + SYMBOL_HEX.IMAGE + '"'); A('      text_color: 0x8D93A1'); A('      text_font: montserrat_14'); } else { const id = 'img_' + pid(s) + '_' + ident(w.name).toLowerCase(); A('src: ' + id); pics.push({id, file: 'epixo_images/' + id + '.png', w: pic.w, h: pic.h, alpha: !!pic.alpha}); files.push({name: 'epixo_images/' + id + '.png', bytes: b64bytes(PNG_URL.exec(w.image.src)[1])}); } break; }
       }
       if ((w.opacity == null ? 100 : w.opacity) < 100) A('opa: ' + R(w.opacity) + '%');
@@ -1039,12 +1173,14 @@ function genYAML(P) {
   const acts = actionsOf(P);
   if (acts.length) L.push('', '# Actions. Put what each widget should do inside its lambda, or replace the lambda with other ESPHome actions.', 'script:', ...acts.flatMap(a => ['  - id: action_' + a, '    then:', '      - lambda: |-', '          // ' + a + ': your code here, like id(relay).toggle();']));
   if (pics.length) L.push('', '# Pictures used by the image widgets. Keep the epixo_images folder next to this file.', 'image:', ...pics.flatMap(p => ['  - file: ' + p.file, '    id: ' + p.id, '    type: RGB565', '    resize: ' + p.w + 'x' + p.h, ...(p.alpha ? ['    transparency: alpha_channel'] : [])]));
+  L.push(...yamlFonts(P));
   return {yaml: L.join('\n') + '\n', skipped, files};
 }
 
 function usedFonts(P) {
   const s = new Set();
-  P.screens.forEach(sc => sc.widgets.forEach(w => { if (w.type == 'icon') s.add(iconFont(w)); else if (w.font && (w.type != 'arc' || w.showValue)) s.add(w.font); }));
+  P.screens.forEach(sc => sc.widgets.forEach(w => { if (w.type == 'icon') s.add(iconFont(w)); else if (w.font && !faceOf(w) && (w.type != 'arc' || w.showValue)) s.add(w.font); }));
+  usedFaces(P).forEach(f => { if (f.symbols) s.add(f.size); });
   s.add(14);
   return [...s].sort((a, b) => a - b);
 }
@@ -1087,12 +1223,13 @@ function boardPlatformio(P, pack) {
 }
 
 function mainForPack(P, pack, mode) {
+  const fonts = mode == 'runtime' && usedFaces(P).length, own = fonts ? ['    epixo_rt_set_fonts(epixo_fonts);'] : [];
   const rot = P.board.rot === 90;
   if (pack.kind == 'espanel') {
     const body = mode == 'runtime'
-      ? ['    epixo_rt_init();', '    lv_obj_t * hello = lv_label_create(lv_scr_act());', '    lv_label_set_text(hello, "Epixo Live Mirror\\nWaiting for the editor...");', '    lv_obj_center(hello);']
+      ? ['    epixo_rt_init();', ...own, '    lv_obj_t * hello = lv_label_create(lv_scr_act());', '    lv_label_set_text(hello, "Epixo Live Mirror\\nWaiting for the editor...");', '    lv_obj_center(hello);']
       : ['    ui_init();'];
-    return ['#include <Arduino.h>', '#include <esp_display_panel.hpp>', '#include <lvgl.h>', '#include "lvgl_v8_port.h"', mode == 'runtime' ? '#include "epixo_rt.h"' : '#include "ui.h"', '',
+    return ['#include <Arduino.h>', '#include <esp_display_panel.hpp>', '#include <lvgl.h>', '#include "lvgl_v8_port.h"', mode == 'runtime' ? '#include "epixo_rt.h"' : '#include "ui.h"', '', ...(fonts ? ['extern "C" const lv_font_t * epixo_fonts(const char * face, int size);', ''] : []),
       'using namespace esp_panel::drivers;', 'using namespace esp_panel::board;', '',
       mode == 'runtime' ? 'static char line_buf[2048];\nstatic size_t line_len;\n' : '',
       'void setup()', '{', '    Serial.begin(' + (mode == 'runtime' ? '921600' : '115200') + ');', '    Board *board = new Board();', '    board->init();',
@@ -1103,11 +1240,11 @@ function mainForPack(P, pack, mode) {
       '}', ''].join('\n');
   }
   if (pack.kind == 'smart') {
-    return ['#include <Arduino.h>', '#include <esp32_smartdisplay.h>', mode == 'runtime' ? '#include "epixo_rt.h"' : '#include "ui.h"', '',
+    return ['#include <Arduino.h>', '#include <esp32_smartdisplay.h>', mode == 'runtime' ? '#include "epixo_rt.h"' : '#include "ui.h"', '', ...(fonts ? ['extern "C" const lv_font_t * epixo_fonts(const char * face, int size);', ''] : []),
       mode == 'runtime' ? 'static char line_buf[2048];\nstatic size_t line_len;\n' : '',
       'void setup()', '{', '    Serial.begin(' + (mode == 'runtime' ? '921600' : '115200') + ');', '    smartdisplay_init();', '    lv_display_t * display = lv_display_get_default();',
       rot ? '    lv_display_set_rotation(display, LV_DISPLAY_ROTATION_90);' : '    LV_UNUSED(display);',
-      ...(mode == 'runtime' ? ['    epixo_rt_init();', '    lv_obj_t * hello = lv_label_create(lv_screen_active());', '    lv_label_set_text(hello, "Epixo Live Mirror\\nWaiting for the editor...");', '    lv_obj_center(hello);'] : ['    ui_init();']),
+      ...(mode == 'runtime' ? ['    epixo_rt_init();', ...own, '    lv_obj_t * hello = lv_label_create(lv_screen_active());', '    lv_label_set_text(hello, "Epixo Live Mirror\\nWaiting for the editor...");', '    lv_obj_center(hello);'] : ['    ui_init();']),
       '}', '', 'static unsigned long lv_last_tick;', '', 'void loop()', '{',
       ...(mode == 'runtime' ? ['    while (Serial.available()) {', '        char c = (char)Serial.read();', '        if (c == \'\\n\') {', '            line_buf[line_len] = 0;', '            epixo_rt_line(line_buf);', '            line_len = 0;', '        } else if (line_len < sizeof(line_buf) - 1) {', '            line_buf[line_len++] = c;', '        }', '    }'] : []),
       '    unsigned long now = millis();', '    lv_tick_inc(now - lv_last_tick);', '    lv_last_tick = now;', '    lv_timer_handler();', '}', ''].join('\n');
@@ -1130,8 +1267,8 @@ function genGenericMain(P) {
 function memoryReport(P) {
   const b = P.board, px = b.w * b.h;
   const fontKB = {12:13,14:16,16:19,18:23,20:27,22:31,24:36,26:41,28:46,30:52,32:58,34:65,36:72,38:78,40:86,42:93,44:101,46:108,48:117};
-  const fonts = usedFonts(P);
-  const flashFonts = fonts.reduce((a, f) => a + (fontKB[f] || 40), 0);
+  const own = usedFaces(P), fonts = [...usedFonts(P), ...own.map(f => f.key)];
+  const flashFonts = usedFonts(P).reduce((a, f) => a + (fontKB[f] || 40), 0) + own.reduce((a, f) => a + FACES[f.face].kb[FONTS.indexOf(f.size)], 0);
   const nW = P.screens.reduce((a, s) => a + s.widgets.length, 0);
   const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, roller: 320, textarea: 420, keyboard: 950};
   let ram = 0;
@@ -1162,7 +1299,7 @@ function touchTarget(b) {
 const TEXTY = {label: 1, button: 1, checkbox: 1, dropdown: 1};
 function textBox(w) {
   if (w.type != 'label') return {x: w.x, y: w.y, w: w.w, h: w.h, w0: w};
-  const th = Math.min(w.h, (LH[w.font] || w.h) * String(w.text).split('\n').length);
+  const th = Math.min(w.h, (lhOf(w) || w.h) * String(w.text).split('\n').length);
   const y = w.valign == 'top' ? w.y : w.valign == 'bottom' ? w.y + w.h - th : w.y + (w.h - th) / 2;
   return {x: w.x, y, w: w.w, h: th, w0: w};
 }
@@ -1203,10 +1340,10 @@ function doctor(P, measure) {
       }
       if (measure && (w.type == 'label' || w.type == 'button' || w.type == 'checkbox') && w.text) {
         const lines = String(w.text).split('\n');
-        const tw = Math.max(...lines.map(l => measure(w.font || 16, l)));
+        const tw = Math.max(...lines.map(l => measure(w.font || 16, l, faceOf(w))));
         const room = w.type == 'button' ? w.w - 16 : w.type == 'checkbox' ? w.w - (w.font || 16) * 1.6 : w.w - (hasBg(w) ? 16 : 0);
         if (tw > room + 1) add(w.type == 'label' ? 'warn' : 'error', s, w, 'overflow', nm + ' text is ' + Math.round(tw) + ' px wide but only ' + Math.round(room) + ' px fit' + (w.type == 'label' ? ', so it will wrap.' : '.'), 'fittext');
-        if (w.type == 'label' && LH[w.font] * lines.length > w.h + 2 && w.valign == 'center') add('info', s, w, 'tall', nm + ' is shorter than its text line.', 'fitheight');
+        if (w.type == 'label' && lhOf(w) * lines.length > w.h + 2 && w.valign == 'center') add('info', s, w, 'tall', nm + ' is shorter than its text line.', 'fitheight');
       }
       if (w.type == 'chart' && nums(w.data).length < 2) add('warn', s, w, 'chartdata', nm + ' needs at least two values.', null);
       if (w.type == 'image') { const pic = pictureOf(w); if (!pic) add('warn', s, w, 'nopicture', nm + ' has no picture yet. Choose one in the inspector.', null); else if (pic.error) add('error', s, w, 'badpicture', nm + ': ' + pic.error, null); }
@@ -1221,7 +1358,7 @@ function doctor(P, measure) {
     if (P.screens.length > 1 && s.id != P.screens[0].id && !tapTargets.has(s.id)) add('info', s, null, 'unreachable', 'Nothing opens ' + s.name + '. Add an On tap link so people can reach it.', null);
   });
   const mem = memoryReport(P);
-  if (mem.fonts.length > 7) out.push({sev: 'info', screen: null, widget: null, code: 'fonts', msg: mem.fonts.length + ' font sizes use about ' + mem.flashFontsKB + ' KB of flash. Fewer sizes keep firmware small.', fix: null});
+  if (mem.fonts.length > 7) out.push({sev: 'info', screen: null, widget: null, code: 'fonts', msg: mem.fonts.length + ' fonts and sizes use about ' + mem.flashFontsKB + ' KB of flash. Fewer of them keep firmware small.', fix: null});
   return out;
 }
 
@@ -1240,8 +1377,8 @@ function applyFix(P, issue, measure) {
     case 'shrinkround': roundFit(w, b.w, b.h); if (w.type == 'label' && measure) fitWidget(w); return true;
     case 'grow': { const t = touchTarget(b); if (w.type == 'slider') { const nh = Math.max(w.h, R(t * .25)); w.y -= R((nh - w.h) / 2); w.h = nh; } else { const cx = w.x + w.w / 2, cy = w.y + w.h / 2; if (w.type == 'switch') { w.h = Math.max(w.h, R(t * .8)); w.w = Math.max(w.w, R(w.h * 1.75)); } else { w.w = Math.max(w.w, t); w.h = Math.max(w.h, t); } w.x = R(cx - w.w / 2); w.y = R(cy - w.h / 2); } return true; }
     case 'contrast': { const bg = w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' ? w.bg : (hasBg(w) ? w.bg : backdrop(s, w)); w.fg = luminance(bg) > .4 ? '#0E1525' : '#FFFFFF'; return true; }
-    case 'fittext': if (!measure) return false; { const lines = String(w.text).split('\n'); const room = w.type == 'button' ? w.w - 16 : w.type == 'checkbox' ? w.w - (w.font || 16) * 1.6 : w.w; let f = w.font; while (f > 12 && Math.max(...lines.map(l => measure(f, l))) > room) f = FONTS[FONTS.indexOf(f) - 1]; w.font = f; if (Math.max(...lines.map(l => measure(f, l))) > room) w.w = R(Math.max(...lines.map(l => measure(f, l))) + (w.type == 'button' ? 20 : 4)); return true; }
-    case 'fitheight': w.h = LH[w.font] * String(w.text).split('\n').length + 2; return true;
+    case 'fittext': if (!measure) return false; { const lines = String(w.text).split('\n'); const room = w.type == 'button' ? w.w - 16 : w.type == 'checkbox' ? w.w - (w.font || 16) * 1.6 : w.w; let f = w.font; while (f > 12 && Math.max(...lines.map(l => measure(f, l, faceOf(w)))) > room) f = FONTS[FONTS.indexOf(f) - 1]; w.font = f; if (Math.max(...lines.map(l => measure(f, l, faceOf(w)))) > room) w.w = R(Math.max(...lines.map(l => measure(f, l, faceOf(w)))) + (w.type == 'button' ? 20 : 4)); return true; }
+    case 'fitheight': w.h = lhOf(w) * String(w.text).split('\n').length + 2; return true;
     case 'range': w.max = +w.min + 100; return true;
     case 'unlink': w.onTap = null; return true;
     case 'rename': w.name = uniqueWidgetName(s, w.name, w); return true;
@@ -1271,6 +1408,7 @@ function cleanWidget(b, w, partial) {
   if (w.bg === 'transparent' || w.bg === 'none') p.bg = 'transparent';
   for (const k of ['text', 'options', 'data']) if (w[k] != null) p[k] = (Array.isArray(w[k]) ? w[k].join(k == 'options' ? '\n' : ',') : String(w[k])).replace(/[^\x20-\x7E\n]/g, '').slice(0, 160);
   if (w.font) p.font = F(+w.font);
+  if (w.face != null) p.face = FACES[w.face] ? w.face : 'montserrat';
   if (w.radius != null) p.radius = clamp(R(+w.radius || 0), 0, 600);
   if (w.thick) p.thick = clamp(R(+w.thick), 1, 200);
   if (w.border != null) p.border = clamp(R(+w.border || 0), 0, 12);
@@ -1344,7 +1482,7 @@ function findWidget(s, ref) {
   if (!w) throw new Error('No widget called "' + ref + '" on ' + s.name + '. Widgets: ' + (s.widgets.map(x => x.name).join(', ') || 'none'));
   return w;
 }
-const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password'];
+const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password'];
 function widgetBrief(P, w) {
   const o = {name: w.name, type: w.type};
   for (const k of FIELDS) if (w[k] != null && w[k] !== '' && !(k == 'opacity' && w[k] == 100) && !((k == 'hidden' || k == 'locked') && !w[k])) o[k] = w[k];
@@ -1377,7 +1515,8 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
   type: {type: 'string', enum: Object.keys(TYPES)}, name: {type: 'string', description: 'Letters, digits and _ only. Becomes the C variable name.'},
   x: {type: 'integer'}, y: {type: 'integer'}, w: {type: 'integer'}, h: {type: 'integer'},
   text: {type: 'string', description: 'label, button, checkbox, and the hint a textarea shows while empty. Plain ASCII, \\n for a new line.'},
-  font: {type: 'integer', enum: FONTS, description: 'Montserrat size in px.'},
+  font: {type: 'integer', enum: FONTS, description: 'Text size in px.'},
+  face: {type: 'string', enum: ['montserrat', ...Object.keys(FACES)], description: 'Font for this widget. Leave out to use the project font.'},
   fg: {type: 'string', description: 'Text or icon colour, #RRGGBB.'}, bg: {type: 'string', description: 'Fill or track colour, #RRGGBB or "transparent".'}, accent: {type: 'string', description: 'Indicator colour for switch, slider, arc, bar, checkbox, chart, spinner, led.'},
   radius: {type: 'integer'}, value: {type: 'number'}, min: {type: 'number'}, max: {type: 'number'}, checked: {type: 'boolean'}, showValue: {type: 'boolean', description: 'arc: draw the number in the middle.'},
   thick: {type: 'integer', description: 'arc and spinner line width.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
@@ -1387,13 +1526,14 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
 const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the open screen.'};
 
 const DESIGN_RULES = 'Design rules for Epixo screens: they run on LVGL on small ESP32 touch displays. Keep every widget inside the screen (and inside the circle on round displays, about 16% margin). ' +
-  'Use calm, premium, iOS-like layouts: generous spacing, rounded cards drawn first with widgets on top, one accent colour, large readable text (Montserrat ' + FONTS[0] + ' to ' + FONTS[FONTS.length - 1] + ' px), touch targets at least the size check_design asks for. ' +
+  'Use calm, premium, iOS-like layouts: generous spacing, rounded cards drawn first with widgets on top, one accent colour, large readable text (' + FONTS[0] + ' to ' + FONTS[FONTS.length - 1] + ' px), touch targets at least the size check_design asks for. ' +
+  'Fonts: montserrat is built in and costs nothing extra. ' + Object.keys(FACES).map(k => k + ' (' + FACES[k].d + ')').join(', ') + '. Pick one that suits the design with set_font, and at most one more for titles or big numbers through the face field. ' +
   'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. ' +
   'Give a button, switch, slider or text field an action name (like "fan" or "save_wifi") when it should run firmware code. After building, always call check_design and fix what it reports. Use get_screen to see positions as a text map.';
 
 const AI_TOOLS = [
   {name: 'get_project', description: 'Overview of the project: board, screens, open screen, LVGL version and design rules. Call this first.', inputSchema: {type: 'object', properties: {}},
-    run(P) { const s = findScreen(P); return {name: P.name, board: boardBrief(P.board), lvgl: P.lvgl || 9, openScreen: s.name, screens: P.screens.map(x => ({name: x.name, widgets: x.widgets.length, background: x.bg})), templates: Object.keys(TPL), themes: THEMES.map(t => t.n), rules: DESIGN_RULES}; }},
+    run(P) { const s = findScreen(P); return {name: P.name, board: boardBrief(P.board), lvgl: P.lvgl || 9, font: P.face || 'montserrat', openScreen: s.name, screens: P.screens.map(x => ({name: x.name, widgets: x.widgets.length, background: x.bg})), templates: Object.keys(TPL), themes: THEMES.map(t => t.n), rules: DESIGN_RULES}; }},
   {name: 'get_screen', description: 'Every widget on a screen with all its fields, plus a text map of the layout and any Design Doctor problems.', inputSchema: {type: 'object', properties: {screen: SCREEN_REF}},
     run(P, a, m) { const s = findScreen(P, a.screen); return {screen: s.name, background: s.bg, width: P.board.w, height: P.board.h, round: !!P.board.round, widgets: s.widgets.map(w => widgetBrief(P, w)), layout: layoutMap(P, s), problems: issuesOf(P, m, s)}; }},
   {name: 'design_screen', description: 'Build a whole screen in one go: give it a name, a background and all its widgets in drawing order (cards first). Adds a new screen, or replaces the widgets of an existing screen with replace set.', inputSchema: {type: 'object', properties: {name: {type: 'string'}, background: {type: 'string', description: '#RRGGBB'}, replace: {type: 'boolean', description: 'Replace the widgets of the screen with this name instead of adding a new one.'}, widgets: {type: 'array', items: WIDGET_SCHEMA}}, required: ['name', 'widgets']},
@@ -1453,6 +1593,8 @@ const AI_TOOLS = [
     run(P, a) { if (!TPL[a.template]) throw new Error('Templates: ' + Object.keys(TPL).join(', ')); const b = P.board, ss = addTemplate(P, a.template, b.w, b.h, b.round); P.cur = ss[0].id; return {ok: true, screens: ss.map(s => s.name)}; }},
   {name: 'apply_theme', description: 'Restyle a screen, or every screen, with a theme. Custom colours are kept.', inputSchema: {type: 'object', properties: {theme: {type: 'string', enum: THEMES.map(t => t.n)}, screen: SCREEN_REF, all: {type: 'boolean'}}, required: ['theme']},
     run(P, a) { const t = THEMES.find(x => x.n.toLowerCase() == String(a.theme).toLowerCase()); if (!t) throw new Error('Themes: ' + THEMES.map(x => x.n).join(', ')); const ss = a.all ? P.screens : [findScreen(P, a.screen)]; ss.forEach(s => applyTheme(s, t)); return {ok: true, theme: t.n, screens: ss.map(s => s.name)}; }},
+  {name: 'set_font', description: 'Choose the font for the whole project. Widgets that already have a different font of their own keep it.', inputSchema: {type: 'object', properties: {font: {type: 'string', enum: ['montserrat', ...Object.keys(FACES)]}}, required: ['font']},
+    run(P, a, m) { if (a.font != 'montserrat' && !FACES[a.font]) throw new Error('Fonts: montserrat, ' + Object.keys(FACES).join(', ')); setFace(P, a.font); return {ok: true, font: a.font, problems: issuesOf(P, m)}; }},
   {name: 'find_boards', description: 'Search the ' + BOARDS.length + ' supported displays by maker, model, chip or size like "800x480".', inputSchema: {type: 'object', properties: {query: {type: 'string'}, round: {type: 'boolean'}, limit: {type: 'integer'}}},
     run(P, a) { const q = String(a.query || '').toLowerCase().split(/\s+/).filter(Boolean); return {boards: BOARDS.filter(b => (a.round == null || !!b.round == a.round) && q.every(t => (b.brand + ' ' + b.name + ' ' + b.chip + ' ' + b.size + ' ' + b.w + 'x' + b.h + ' ' + b.panel).toLowerCase().includes(t))).slice(0, clamp(+a.limit || 15, 1, 50)).map(boardBrief)}; }},
   {name: 'set_board', description: 'Switch the project to another display by board id (from find_boards). Every screen is adapted to the new size and shape.', inputSchema: {type: 'object', properties: {board: {type: 'string'}, rotated: {type: 'boolean', description: 'Turn the display 90 degrees.'}}, required: ['board']},
@@ -1478,7 +1620,7 @@ function toolNote(name, a) {
   const n = k => Array.isArray(a[k]) ? a[k].length : 0, s = (k, one) => n(k) + ' ' + one + (n(k) == 1 ? '' : 's');
   return ({design_screen: 'Designed ' + (typeof a.name == 'string' ? a.name.slice(0, 40) : 'a screen'), add_widgets: 'Added ' + s('widgets', 'widget'), update_widgets: 'Changed ' + s('changes', 'widget'),
     delete_widgets: 'Removed ' + s('names', 'widget'), arrange_widgets: 'Arranged widgets', manage_screen: 'Updated screens', add_template: 'Added a template',
-    apply_theme: 'Applied ' + (typeof a.theme == 'string' ? a.theme.slice(0, 20) : 'a') + ' theme', set_board: 'Changed the board', fix_design: 'Fixed design problems'})[name] || 'Updated the design';
+    apply_theme: 'Applied ' + (typeof a.theme == 'string' ? a.theme.slice(0, 20) : 'a') + ' theme', set_board: 'Changed the board', set_font: 'Changed the font to ' + (FACES[a.font] ? FACES[a.font].n : 'Montserrat'), fix_design: 'Fixed design problems'})[name] || 'Updated the design';
 }
 const toolSpecs = () => AI_TOOLS.map(t => ({name: t.name, description: t.description, inputSchema: t.inputSchema}));
 
@@ -1502,7 +1644,10 @@ function spreadWidgets(ws, axis) {
 }
 // Copies looks, never content or position, and only what the other widget can show.
 const LOOKS = ['fg', 'bg', 'accent', 'borderColor', 'font', 'align', 'valign', 'radius', 'thick', 'border', 'shadow', 'opacity'];
-function copyLook(from, to) { for (const k of LOOKS) if (from[k] != null && (k == 'opacity' || k in to || k in TYPES[to.type].d)) to[k] = from[k]; }
+function copyLook(from, to) {
+  if (from.font && to.font && to.type != 'icon' && from.type != 'icon') { if (faceOf(from)) to.face = from.face; else delete to.face; }
+  for (const k of LOOKS) if (from[k] != null && (k == 'opacity' || k in to || k in TYPES[to.type].d)) to[k] = from[k];
+}
 // Every colour a project uses, most used first.
 function usedColors(P) {
   const n = new Map(), add = v => { if (/^#[0-9a-f]{6}$/i.test(v || '')) { v = v.toUpperCase(); n.set(v, (n.get(v) || 0) + 1); } };
@@ -1511,7 +1656,7 @@ function usedColors(P) {
 }
 
 const API = {
-  R, clamp, FONTS, LH, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, VERIFY, TPL, SRC,
+  R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, VERIFY, TPL, SRC,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,

@@ -83,7 +83,33 @@ for (const [bk, b0, rot] of boards) {
   inputs(p, s, b); p.cur = s.id;
   cases.push(['inputs_cyd', p]);
 }
+// Every device font, its symbols and every size, on the widgets that draw text.
+{
+  const b = E.BOARDS.find(x => x.name == 'Tab5'), p = E.blank(b); p.name = 'fonts';
+  const faces = Object.keys(E.FACES), add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  for (let k = 0; k < faces.length; k += 4) {
+    const s = E.mkScreen(p, 'Fonts ' + (k / 4 + 1), '#F2F3F7');
+    faces.slice(k, k + 4).forEach((face, i) => {
+      const y = i * 178 + 6, size = E.FONTS[(k + i) % E.FONTS.length], big = E.FONTS[E.FONTS.length - 1 - (k + i)];
+      add(s, 'label', {x: 10, y, w: 620, h: 60, text: 'AVATAR To Yes. ' + face, font: big, face, align: 'left', valign: 'center'});
+      add(s, 'label', {x: 10, y: y + 62, w: 620, h: 54, text: ' !"#$%&\'()*+,-./0123456789:;<=>?@[\\]^_`{|}~', font: size, face, align: 'center', valign: 'top', bg: '#FFFFFF', radius: 8});
+      add(s, 'label', {x: 10, y: y + 120, w: 620, h: 50, text: 'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ', font: size, face, valign: 'bottom'});
+      add(s, 'button', {x: 640, y, w: 150, h: 60, text: 'Save', font: size, face});
+      add(s, 'checkbox', {x: 640, y: y + 70, w: 200, h: 40, text: 'Checked', checked: true, font: size, face});
+      add(s, 'dropdown', {x: 640, y: y + 118, w: 200, h: 54, options: 'One\nTwo', font: size, face});
+      add(s, 'arc', {x: 850, y, w: 110, h: 110, value: 42, font: size, face});
+      add(s, 'roller', {x: 970, y, w: 140, h: 120, options: 'Low\nMid\nHigh', value: 1, font: size, face});
+      add(s, 'textarea', {x: 850, y: y + 120, w: 260, h: 56, text: 'Password', password: true, oneLine: true, font: size, face});
+      if (i == 3) add(s, 'keyboard', {x: 1115, y: 0, w: 165, h: 700, font: size, face});
+    });
+  }
+  const all = E.mkScreen(p, 'Sizes', '#FFFFFF');
+  E.FONTS.forEach((f, i) => add(all, 'label', {x: 10 + (i % 3) * 420, y: 8 + Math.floor(i / 3) * 100, w: 400, h: 90, text: 'Wave 21.5 ' + f, font: f, face: faces[i % faces.length], valign: 'center'}));
+  p.cur = p.screens[0].id;
+  cases.push(['fonts', p]);
+}
 fs.rmSync(out, {recursive: true, force: true});
+const bytesOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../apps/editor/fonts', key + '.bin')));
 for (const [name, p] of cases) {
   const d = path.join(out, name); fs.mkdirSync(d, {recursive: true});
   fs.writeFileSync(d + '/project.json', JSON.stringify(p));
@@ -92,6 +118,9 @@ for (const [name, p] of cases) {
   fs.writeFileSync(d + '/ui_v8.c', E.genC(p, {lvgl: 8}));
   fs.writeFileSync(d + '/ui_v96.c', E.genC(p, {lvgl: 96}));
   fs.writeFileSync(d + '/ui.h', E.genH(p));
+  const own = E.usedFaces(p); fs.mkdirSync(d + '/fonts', {recursive: true});
+  own.forEach(f => { fs.writeFileSync(d + '/fonts/' + f.name + '.c', E.genFontC(f, bytesOf(f.key))); fs.writeFileSync(d + '/fonts/' + f.key + '.bin', bytesOf(f.key)); });
+  if (own.length) { fs.writeFileSync(d + '/epixo_fonts.c', E.genFontTable(p)); fs.writeFileSync(d + '/xml_fonts.inc', own.map(f => 'lv_xml_register_font(NULL, "' + f.name + '", &' + f.name + ');').join('\n') + '\n'); }
   fs.writeFileSync(d + '/ui.py', E.genPy(p));
   const xs = E.genXML(p); fs.mkdirSync(d + '/xml', {recursive: true}); xs.forEach(x => fs.writeFileSync(d + '/xml/' + x.name + '.xml', x.xml)); fs.writeFileSync(d + '/xml/index.txt', xs.map(x => x.name).join('\n') + '\n'); fs.writeFileSync(d + '/xml/skipped.txt', xs.skipped.join('\n'));
   const y = E.genYAML(p); fs.writeFileSync(d + '/epixo.yaml', y.yaml);

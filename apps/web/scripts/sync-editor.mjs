@@ -36,15 +36,17 @@ const boot = {
   "jszip.min.js": fs.readFileSync(path.join(out, "vendor", "jszip.min.js")),
   "epixo-lvgl.wasm": fs.readFileSync(path.join(src, "epixo-lvgl.wasm")),
 };
+// The fonts for device screens, which the engine looks for next to itself.
+for (const f of fs.readdirSync(path.join(src, "fonts"))) boot[`fonts/${f}`] = fs.readFileSync(path.join(src, "fonts", f));
 for (const [, , file] of FONTS) boot[path.basename(file)] = fs.readFileSync(path.join(root, "node_modules", file));
 const hash = createHash("sha256");
 for (const [name, data] of Object.entries(boot)) hash.update(name).update(data);
 const v = `v/${hash.digest("hex").slice(0, 12)}`;
 boot["app.js"] = boot["app.js"].replaceAll("'epixo-lvgl.wasm'", `'${v}/epixo-lvgl.wasm'`);
-fs.mkdirSync(path.join(out, v), { recursive: true });
+fs.mkdirSync(path.join(out, v, "fonts"), { recursive: true });
 for (const [name, data] of Object.entries(boot)) fs.writeFileSync(path.join(out, v, name), data);
 for (const name of [...Object.keys(boot), "live.js"]) fs.rmSync(path.join(out, name), { force: true });
-fs.rmSync(path.join(out, "vendor"), { recursive: true });
+for (const dir of ["vendor", "fonts"]) fs.rmSync(path.join(out, dir), { recursive: true });
 
 const face = ([family, weight, file]) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${v}/${path.basename(file)}) format("woff2")}`;
 html = html.replace(/<link rel="(preconnect|stylesheet)" href="https:\/\/fonts[^>]*>\n/g, "").replace("<style>", `<link rel="preload" href="${v}/epixo-lvgl.wasm" as="fetch" crossorigin>\n<style>${FONTS.map(face).join("")}`);
