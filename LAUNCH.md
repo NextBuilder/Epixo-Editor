@@ -94,3 +94,4 @@ These are in `vars` in `wrangler.jsonc`.
 | `FREE_AI_CREDITS` | AI requests each new account gets |
 | `AI_DAILY_LIMIT` | AI requests the whole site may make in a day, which caps your bill |
 | `ADMIN_GITHUB_IDS` | GitHub account numbers that can hide posts and delete comments |
+| `SIGN_IN` | `admins` lets only the accounts above sign in. Change it to `open` when anyone may join |

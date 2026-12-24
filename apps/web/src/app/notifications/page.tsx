@@ -40,7 +40,7 @@ export default async function Notifications() {
   return (
     <div className="wrap-narrow pt-12 sm:pt-16">
       <MarkSeen any={notes.some(n => !n.seen)} />
-      <h1 className="t-display">Notifications</h1>
+      <h1 className="t-title">Notifications</h1>
       {notes.length === 0 ? (
         <div className="mt-10"><Empty icon={<Bell size={26} />} title="You are all caught up" body="Likes, comments, new followers and hire requests show up here." /></div>
       ) : (

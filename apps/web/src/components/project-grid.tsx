@@ -2,7 +2,7 @@
 
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
-import { Copy, ExternalLink, MoreHorizontal, Plus, Trash2, Users, X } from "@/components/icons";
+import { Copy, Eye, ExternalLink, MoreHorizontal, Plus, Trash2, Users, X } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { openedProject, renderStill } from "@/lib/lvgl";
 import { canEdit, type Role } from "@/lib/roles";
@@ -83,9 +83,8 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
           <div className="mt-3 flex items-start gap-2 px-1">
             <a href={`/editor?open=${p.id}`} className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold tracking-[-0.01em] hover:text-signal">{p.name}</p>
-              <p className="truncate text-[13px] text-mist">{timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
+              <p className="truncate text-[13px] text-mist">{p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
             </a>
-            {p.post_id && <Link href={`/community/${p.post_id}`} className="tag tag-live mt-0.5">Published</Link>}
             <div className="relative" onPointerDown={e => e.stopPropagation()}>
               <button className="btn-icon grid place-items-center" onClick={() => { setMenu(m => (m === p.id ? null : p.id)); setAsk(null); }} aria-label={`More for ${p.name}`} aria-expanded={menu === p.id}>
                 <MoreHorizontal size={18} />
@@ -93,6 +92,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
               {menu === p.id && (
                 <div className="scale-in absolute bottom-10 right-0 z-20 w-56 origin-bottom-right rounded-2xl bg-raised p-1.5 shadow-[var(--shadow-float)]" role="menu">
                   <a href={`/editor?open=${p.id}`} className={item} role="menuitem"><ExternalLink size={16} className="text-graphite" />Open</a>
+                  {p.post_id && <Link href={`/community/${p.post_id}`} className={item} role="menuitem"><Eye size={16} className="text-graphite" />View in Community</Link>}
                   <button className={item} role="menuitem" onClick={async () => {
                     const proj = (await (await fetch(`/api/projects/${p.id}`)).json()) as Proj;
                     const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");

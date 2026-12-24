@@ -29,12 +29,12 @@
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist Variable", "Segoe UI Variable Display", system-ui, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Variable", "Segoe UI Variable Text", system-ui, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
-  --text-hero: clamp(2.75rem, 1.6rem + 4.4vw, 5.25rem);
-  --text-hero--line-height: 1.04;
+  --text-hero: clamp(2.6rem, 1.6rem + 3.9vw, 4.75rem);
+  --text-hero--line-height: 1.05;
   --text-hero--letter-spacing: -0.035em;
-  --text-display: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  --text-display: clamp(2rem, 1.5rem + 1.75vw, 2.875rem);
   --text-display--line-height: 1.08;
-  --text-display--letter-spacing: -0.03em;
+  --text-display--letter-spacing: -0.028em;
   --shadow-card: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
   --shadow-lift: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.04), 0 24px 48px -20px rgb(0 0 0 / 0.22);
   --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 30px 80px -20px rgb(0 0 0 / 0.35);
@@ -121,10 +121,10 @@ h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.025em;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
-p { text-wrap: pretty }
+p { text-wrap-style: pretty }
 
 ::selection { background: color-mix(in srgb, var(--color-signal) 24%, transparent) }
 :root { caret-color: var(--color-signal); accent-color: var(--color-signal); scrollbar-color: var(--color-line-strong) transparent }
@@ -153,7 +153,9 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 
 .t-hero { font-family: var(--font-display); font-size: var(--text-hero); line-height: var(--text-hero--line-height); letter-spacing: var(--text-hero--letter-spacing); font-weight: 600 }
 .t-display { font-family: var(--font-display); font-size: var(--text-display); line-height: var(--text-display--line-height); letter-spacing: var(--text-display--letter-spacing); font-weight: 600 }
-.t-lead { font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); line-height: 1.4; letter-spacing: -0.02em; color: var(--color-graphite) }
+.t-title { font-family: var(--font-display); font-size: clamp(1.625rem, 1.45rem + 0.75vw, 2.125rem); line-height: 1.14; letter-spacing: -0.024em; font-weight: 600 }
+.t-name { font-family: var(--font-display); font-size: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem); line-height: 1.2; letter-spacing: -0.021em; font-weight: 600 }
+.t-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.45; letter-spacing: -0.017em; color: var(--color-graphite) }
 .t-label { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; color: var(--color-mist) }
 
 .btn {
@@ -209,7 +211,6 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 }
 .chip:hover { background: var(--color-fill-strong) }
 .chip[data-on="true"] { background: var(--color-ink); color: var(--color-paper) }
-.chip small { color: inherit; opacity: 0.55; font-size: 12px }
 .tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: 0; background: var(--color-fill); color: var(--color-graphite) }
 .tag-live { background: var(--color-live-soft); color: var(--color-live) }
 .tag-signal { background: var(--color-signal-soft); color: var(--color-signal) }

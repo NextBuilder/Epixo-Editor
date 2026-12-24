@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Terms" };
 export default function Terms() {
   return (
     <div className="wrap-narrow pt-12 sm:pt-16">
-      <h1 className="t-display">Terms</h1>
+      <h1 className="t-title">Terms</h1>
       <p className="t-lead mt-3">The short version of the rules for using Epixo.</p>
       <div className="prose-epx mt-10">
         <h2>Your work</h2>

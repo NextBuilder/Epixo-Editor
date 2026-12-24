@@ -15,7 +15,7 @@ export default async function Saved() {
   const posts = await listPosts({ saved: user.id, sort: "new", limit: 60 });
   return (
     <div className="wrap pt-12 sm:pt-16">
-      <h1 className="t-display">Saved</h1>
+      <h1 className="t-title">Saved</h1>
       <div className="mt-10">
         {posts.length ? <PostGrid posts={posts} /> : <Empty icon={<Bookmark size={26} />} title="Nothing saved yet" body="Tap Save on any project to keep it here for later." action={["/community", "Explore projects"]} />}
       </div>

@@ -1,10 +1,16 @@
 import Link from "@/components/link";
 import { ArrowUpRight, Check, Sparkles, Usb } from "@/components/icons";
+import { Device } from "@/components/device";
 import { TemplateStill } from "@/components/template-still";
-import { BOARDS, BRANDS } from "@/lib/data";
 
 const PANEL = { id: "waveshare-esp32-s3-touch-lcd-4-3", w: 800, h: 480 };
 const WATCH = { id: "waveshare-esp32-s3-touch-amoled-1-75", w: 466, h: 466, round: true };
+
+const FAMILY = [
+  { src: "/designs/fitness-1.png", w: 466, h: 466, round: true, width: "31%" },
+  { src: "/designs/energy-1.png", w: 800, h: 480, width: "44%" },
+  { src: "/designs/settings-1.png", w: 320, h: 480, width: "20%" },
+];
 
 // One Apple-style sentence: the claim in ink, the detail in grey.
 function Say({ title, children }: { title: string; children: React.ReactNode }) {
@@ -30,7 +36,6 @@ function Tile({ className = "", href, children }: { className?: string; href?: s
 }
 
 export function HomeBento() {
-  const makers = BRANDS.map(b => b.name);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
       <Tile className="lg:col-span-2">
@@ -62,9 +67,10 @@ export function HomeBento() {
       </Tile>
 
       <Tile href="/boards">
-        <Say title={`${BOARDS.length} boards.`}>{`From ${BRANDS.length} makers, round and square, set up for you.`}</Say>
-        <p className="mt-6 font-display text-[88px] font-semibold leading-none tracking-[-0.04em]">{BOARDS.length}</p>
-        <p className="mt-auto pt-6 text-[13px] leading-relaxed text-mist">{makers.slice(0, 8).join(" · ")}</p>
+        <Say title="Your board is ready.">Round, square or wide. The size, shape and touch are set up for you.</Say>
+        <div className="mt-8 flex flex-1 items-center justify-center gap-4" aria-hidden>
+          {FAMILY.map(d => <Device key={d.src} {...d}><img src={d.src} alt="" className="block size-full object-cover" loading="lazy" /></Device>)}
+        </div>
       </Tile>
 
       <Tile href="/docs/live-mirror">

@@ -12,7 +12,7 @@ import { RevealObserver } from "@/components/motion/motion";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Epixo · Design screens for ESP32 displays", template: "%s · Epixo" },
-  description: "Design LVGL screens on a canvas that runs LVGL itself. 113 boards, verified exports, AI that builds with you, and a community of makers.",
+  description: "Design LVGL screens on a canvas that runs LVGL itself. Boards set up for you, exports checked against real LVGL, and AI that builds with you.",
   openGraph: { siteName: "Epixo", type: "website", images: [{ url: "/og-image.png", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", images: ["/og-image.png"] },
   icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/brand/epixo-icon-192.png", type: "image/png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },

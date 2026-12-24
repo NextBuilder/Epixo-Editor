@@ -20,6 +20,7 @@ export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: 
   return (
     <button
       className={`btn btn-quiet flex-1 ${s.liked ? "text-heart" : ""}`}
+      aria-label={s.likes > 0 ? `Like, ${s.likes} so far` : "Like"}
       aria-pressed={s.liked}
       disabled={busy}
       onClick={async () => {
@@ -40,7 +41,7 @@ export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: 
         <Heart key={pop} size={17} fill={s.liked ? "currentColor" : "none"} className={pop ? "heart-pop" : ""} />
         {pop > 0 && <span key={"b" + pop} className="burst" aria-hidden />}
       </span>
-      <span className="overflow-hidden"><Roll value={s.likes} /></span>
+      {s.likes > 0 ? <span className="overflow-hidden"><Roll value={s.likes} /></span> : "Like"}
     </button>
   );
 }

@@ -9,7 +9,7 @@ import type { Board } from "@/lib/data";
 
 type Row = Omit<Board, "pins" | "src">;
 
-type Brand = { name: string; slug: string; count: number };
+type Brand = { name: string; slug: string };
 const FILTERS = [
   ["all", "All"],
   ["round", "Round"],
@@ -38,11 +38,10 @@ export function BoardDirectory({ boards, brands }: { boards: Row[]; brands: Bran
       <aside className="hidden lg:block">
         <nav className="sticky top-24 space-y-0.5" aria-label="Makers">
           {brands.map(b => {
-            const n = shown.filter(x => x.brand === b.name).length;
+            const n = shown.some(x => x.brand === b.name);
             return (
-              <a key={b.slug} href={`#${b.slug}`} className={`flex justify-between rounded-lg px-3 py-1.5 text-[14px] hover:bg-fill ${n ? "text-graphite hover:text-ink" : "pointer-events-none text-mist/50"}`}>
-                <span>{b.name}</span>
-                <span className="tabular-nums text-mist">{n}</span>
+              <a key={b.slug} href={`#${b.slug}`} className={`block rounded-lg px-3 py-1.5 text-[14px] hover:bg-fill ${n ? "text-graphite hover:text-ink" : "pointer-events-none text-mist/50"}`}>
+                {b.name}
               </a>
             );
           })}
@@ -59,7 +58,7 @@ export function BoardDirectory({ boards, brands }: { boards: Row[]; brands: Bran
               <span>{label}<Tick kind={k === "pack" ? "ready" : k === "checked" ? "board" : null} /></span>
             </button>
           ))}
-          <span className="ml-auto text-[13px] tabular-nums text-mist">{shown.length} boards</span>
+          <span className="sr-only" role="status">{shown.length ? `Showing ${shown.length}` : "No matches"}</span>
         </div>
 
         {brands.map(br => {

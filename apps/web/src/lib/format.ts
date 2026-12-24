@@ -17,3 +17,6 @@ export const SOCIAL = {
   instructables: "https://www.instructables.com/member/Next%20Builder%20DIY/",
   hackster: "https://hackster.io/NEXTBUILDER",
 };
+
+// 940, 1.2K, 3.4M.
+export const shortCount = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);

@@ -1,6 +1,7 @@
+import { isProduction } from "@/lib/access";
 import { redirect } from "next/navigation";
 import { beginOAuth, devLogin, isProvider, safeNext } from "@/lib/auth";
-import { clientIp, env, fail, isProduction, limit } from "@/lib/server";
+import { clientIp, env, fail, limit } from "@/lib/server";
 
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
   const { provider } = await ctx.params;

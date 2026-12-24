@@ -17,7 +17,7 @@ export function HireButton({ handle, name, types, signedIn, full, label }: Props
   return (
     <>
       <button
-        className={`btn btn-primary ${full ? "w-full" : ""}`}
+        className={`btn btn-primary ${full ? "w-full" : "btn-sm"}`}
         onClick={() => (signedIn ? setOpen(true) : router.push(`/login?next=${encodeURIComponent(`/u/${handle}#hire`)}`))}
       >
         <Briefcase size={17} />

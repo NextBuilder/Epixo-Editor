@@ -53,7 +53,7 @@ export default async function BoardPage({ params }: Props) {
         </div>
         <div className="order-1 lg:order-2">
           <p className="text-[15px] text-mist">{b.brand}</p>
-          <h1 className="t-display mt-1">{b.name}<Tick kind={boardTick(b)} size={28} /></h1>
+          <h1 className="t-title mt-1">{b.name}<Tick kind={boardTick(b)} size={22} /></h1>
           <dl className="inset-group mt-8">
             {specs.map(([k, v]) => (
               <div key={k} className="row justify-between gap-6 text-[15px]">
@@ -76,7 +76,7 @@ export default async function BoardPage({ params }: Props) {
       {b.pins.length > 0 && (
         <section className="mt-20">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 className="t-display text-[32px]">Pins</h2>
+            <h2 className="t-title">Pins</h2>
             <a href={b.src} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[15px] text-signal hover:underline">Source <ExternalLink size={14} /></a>
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-x-10 sm:grid-cols-3 lg:grid-cols-5">
@@ -91,7 +91,7 @@ export default async function BoardPage({ params }: Props) {
       )}
 
       <section className="mt-20">
-        <h2 className="t-display text-[32px]">Templates for this screen</h2>
+        <h2 className="t-title">Templates for this screen</h2>
         <div className={`mt-10 grid gap-8 ${wide ? "sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}>
           {picks.map(t => {
             const name = TEMPLATES.find(x => x.key === t)?.name ?? t;
@@ -109,7 +109,7 @@ export default async function BoardPage({ params }: Props) {
 
       {posts.length > 0 && (
         <section className="mt-20">
-          <h2 className="t-display text-[32px]">Made for this board</h2>
+          <h2 className="t-title">Made for this board</h2>
           <div className="mt-10">
             <PostGrid posts={posts} />
           </div>

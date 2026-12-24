@@ -21,4 +21,5 @@ interface CloudflareEnv {
   ANTHROPIC_API_KEY?: string;
   AI_DAILY_LIMIT?: string;
   ADMIN_GITHUB_IDS?: string;
+  SIGN_IN?: string;
 }

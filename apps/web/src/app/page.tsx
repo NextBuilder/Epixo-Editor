@@ -8,10 +8,10 @@ import { listPosts } from "@/lib/posts";
 export const dynamic = "force-dynamic";
 
 const CHECKS = [
-  ["66/66", "C for LVGL 8.4, 9.2, 9.4 and 9.6", "Compiled with -Werror and compared pixel for pixel"],
-  ["66/66", "LVGL XML", "Loaded by LVGL 9.4 and compared. Pictures stay in the C export"],
-  ["66/66", "ESPHome", "Passes esphome config"],
-  ["56/57", "MicroPython", "Run on lv_micropython. The newest widgets are not yet included"],
+  ["LVGL C", "Compiled for LVGL 8.4 to 9.6 and matched pixel for pixel."],
+  ["LVGL XML", "Loaded by LVGL itself and compared with your design."],
+  ["ESPHome", "Every setup passes the official config check."],
+  ["MicroPython", "Run on lv_micropython. The newest widgets are not included yet."],
 ];
 
 export default async function Home() {
@@ -21,7 +21,7 @@ export default async function Home() {
     <>
       <section className="wrap pb-16 pt-16 text-center sm:pt-24">
         <div className="stagger">
-          <h1 className="t-hero mx-auto max-w-[14ch]">Design it here. See it there.</h1>
+          <h1 className="t-hero mx-auto max-w-[15ch]">Design it here. See it there.</h1>
           <p className="t-lead mx-auto mt-5 max-w-[30rem]" style={{ "--i": 1 } as React.CSSProperties}>
             Touch screens for ESP32 displays, designed on real LVGL and ready to flash.
           </p>
@@ -45,7 +45,7 @@ export default async function Home() {
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
             <div data-reveal>
               <h2 className="t-display max-w-[14ch]">Your screen. Your firmware.</h2>
-              <p className="mt-5 max-w-md text-[19px] leading-relaxed text-[#A1A1A6]">Name an action on any button, switch or slider. Epixo writes the hook, and you write one function. New exports never touch your code.</p>
+              <p className="t-lead mt-5 max-w-md !text-[#A1A1A6]">Name an action on any button, switch or slider. Epixo writes the hook, and you write one function. New exports never touch your code.</p>
               <ul className="mt-8 flex flex-wrap gap-2">
                 {["LVGL C", "MicroPython", "LVGL XML", "ESPHome", "PlatformIO", "Arduino"].map(f => <li key={f} className="rounded-full bg-white/10 px-3.5 py-1.5 text-[14px] text-[#F5F5F7]">{f}</li>)}
               </ul>
@@ -55,19 +55,15 @@ export default async function Home() {
           </div>
           <div className="mt-20" data-reveal>
             <h3 className="text-[21px] font-semibold tracking-[-0.02em]">Checked against real LVGL before every release.</h3>
-            <table className="mt-6 w-full text-left text-[15px]">
-              <thead className="sr-only"><tr><th>Export</th><th>How it is checked</th><th>Result</th></tr></thead>
-              <tbody>
-                {CHECKS.map(([n, what, how]) => (
-                  <tr key={what} className="border-t border-white/12">
-                    <td className="py-4 pr-4 font-medium text-[#F5F5F7]">{what}</td>
-                    <td className="hidden py-4 pr-4 text-[#A1A1A6] sm:table-cell">{how}</td>
-                    <td className="py-4 text-right tabular-nums text-[#F5F5F7]">{n}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <Link href="/docs/verification" className="mt-6 inline-flex items-center gap-1 text-[17px] text-[#2997FF] hover:underline">How we test <ArrowRight size={16} /></Link>
+            <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {CHECKS.map(([what, how]) => (
+                <div key={what} className="border-t border-white/15 pt-5">
+                  <dt className="text-[17px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">{what}</dt>
+                  <dd className="mt-1.5 text-[15px] leading-snug text-[#A1A1A6]">{how}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/docs/verification" className="mt-10 inline-flex items-center gap-1 text-[17px] text-[#2997FF] hover:underline">How we test <ArrowRight size={16} /></Link>
           </div>
         </div>
       </section>

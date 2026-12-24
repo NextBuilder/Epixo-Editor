@@ -7,7 +7,6 @@
   <a href="https://github.com/NextBuilder/Epixo-Editor/actions/workflows/verify.yml"><img src="https://github.com/NextBuilder/Epixo-Editor/actions/workflows/verify.yml/badge.svg" alt="Pixel verification"></a>
   <a href="https://github.com/NextBuilder/Epixo-Editor/actions/workflows/codeql.yml"><img src="https://github.com/NextBuilder/Epixo-Editor/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <img src="https://img.shields.io/badge/LVGL-8.4%20%7C%209.x-0A6CFF" alt="LVGL 8.4 and 9.x">
-  <img src="https://img.shields.io/badge/boards-113-0E1525" alt="113 boards">
 </p>
 
 <p align="center">
@@ -98,7 +97,7 @@ Start a team, invite people by their handle and share projects with them. Change
 
 ## Supported hardware
 
-Epixo knows **113 displays from 13 makers**, including 22 round screens. Pick one and the editor sets the resolution, shape, touch and drivers for you.
+Epixo knows displays from 13 makers, round and square. Pick one and the editor sets the resolution, shape, touch and drivers for you.
 
 | Maker | Boards | | Maker | Boards |
 |---|:-:|---|---|:-:|
@@ -158,7 +157,7 @@ Found a problem? Please report it privately, as described in the [security polic
 
 ## Roadmap
 
-- [x] LVGL engine in the browser with 113 boards
+- [x] LVGL engine in the browser, with every board set up for you
 - [x] Pixel-verified exports for C, XML, ESPHome and MicroPython
 - [x] Community, remixing and maker profiles
 - [x] Guided first run and a friendlier editor for beginners

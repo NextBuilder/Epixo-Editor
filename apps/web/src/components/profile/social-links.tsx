@@ -1,7 +1,7 @@
 import { BrandMark } from "@/components/brand";
 import { PLATFORMS, type SocialKey } from "@/lib/profile";
 
-export function SocialLinks({ socials, rel = "me noopener nofollow ugc", size = 36 }: { socials: Partial<Record<SocialKey, string>>; rel?: string; size?: number }) {
+export function SocialLinks({ socials, rel = "me noopener nofollow ugc", size = 32 }: { socials: Partial<Record<SocialKey, string>>; rel?: string; size?: number }) {
   const list = PLATFORMS.filter(p => socials[p.key]);
   if (!list.length) return null;
   return (

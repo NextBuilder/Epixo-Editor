@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- `SIGN_IN` in `wrangler.jsonc` decides who may have an account. It is set to `admins`, so only the owner can sign in for now. Everyone can still browse, design, export and open published projects. Set it to `open` to let anyone join.
+- Community opens with one project shown large, and a pinned project gets the same treatment on a profile.
 - Teams: share projects with people you invite by handle, as owners, editors or viewers. Changes show up for everyone within seconds. Leaving a team, or deleting it, never takes anyone's work away.
 - A library for widgets you want to use again, on your own or with a team. Save any selection from its right-click menu and add it to any project, scaled to fit the board.
 - Live data: name the reading a widget shows and every export gets a function for it, such as `ui_set_temperature(21.5)`, in C, LVGL XML, MicroPython and ESPHome. Widgets with the same name change together, labels keep their units and decimals, and Try it lets you move each reading by hand.
@@ -37,6 +39,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- A quieter website: a refined type scale with a smaller profile name, one line for followers and likes that appears once there is something to show, and no more counts of boards, brands and projects. Community cards name the maker, profile cards name the board, and projects use the full width of a profile.
+- Makers lists everyone first, and Available for work narrows it down.
 - Social links are a clean row of official logos on round badges in each brand's colour, on profiles, in the footer and in Settings.
 - Pages run only Epixo's own scripts. Every page carries a one-time code, so script slipped into a page by an attacker is refused by the browser.
 - Public pages are shared from memory as well, so signed-out visitors get them at once on a `workers.dev` address too, not only on a custom domain.
@@ -100,6 +104,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - In Settings: download all your data, sign out of every device, and delete your account.
 
 ### Changed
+- A quieter website: a refined type scale with a smaller profile name, one line for followers and likes that appears once there is something to show, and no more counts of boards, brands and projects. Community cards name the maker, profile cards name the board, and projects use the full width of a profile.
+- Makers lists everyone first, and Available for work narrows it down.
 - The whole website is redesigned: Apple system type, a calm grey palette with one blue, pill buttons, a glass navigation bar, grouped lists, segmented controls and much less text on every page.
 - Profiles are centred like a contact card, with a soft colour wash in place of the dark banner.
 - Comments read like a chat, with a composer that sends on Enter.
@@ -124,6 +130,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - A Designing with AI guide in the docs.
 
 ### Changed
+- A quieter website: a refined type scale with a smaller profile name, one line for followers and likes that appears once there is something to show, and no more counts of boards, brands and projects. Community cards name the maker, profile cards name the board, and projects use the full width of a profile.
+- Makers lists everyone first, and Available for work narrows it down.
 - Panels and thumbnails redraw much faster: rendered screens and template previews are cached.
 - Pressing on the canvas ends typing in a field, so shortcuts like Delete and ⌘Z act on the design.
 - Preview is now called Try it.

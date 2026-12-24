@@ -10,7 +10,7 @@ export function VerifyMaker({ handle, verified }: { handle: string; verified: bo
   return (
     <>
       <button
-        className="btn btn-quiet"
+        className="btn btn-quiet btn-sm"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

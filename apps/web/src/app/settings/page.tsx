@@ -13,7 +13,7 @@ export default async function Settings() {
   const posts = await all<{ id: string; title: string }>("SELECT id, title FROM posts WHERE owner_id = ? AND hidden = 0 ORDER BY created_at DESC LIMIT 100", u.id).catch(() => []);
   return (
     <div className="wrap-narrow pt-12 sm:pt-16">
-      <h1 className="t-display">Settings</h1>
+      <h1 className="t-title">Settings</h1>
       <SettingsForm
         posts={posts}
         user={{

@@ -9,7 +9,7 @@ import { ScreenGallery } from "@/components/screen-gallery";
 import { Named } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { findBoard } from "@/lib/data";
-import { timeAgo } from "@/lib/format";
+import { timeAgo, shortCount } from "@/lib/format";
 import { getPost, imagesOf } from "@/lib/posts";
 import { currentUser, first, isAdmin, run } from "@/lib/server";
 
@@ -47,9 +47,7 @@ export default async function PostPage({ params }: Props) {
   const facts: [string, React.ReactNode][] = [
     ["Board", board ? <Link href={`/boards/${board.id}`} className="text-signal hover:underline">{p.board_label}</Link> : p.board_label || "Custom size"],
     ["Resolution", `${p.w} × ${p.h}${p.round ? ", round" : ""}`],
-    ["Screens", images.length],
-    ["Views", p.views.toLocaleString("en-GB")],
-    ["Remixes", p.remixes],
+    ...([["Screens", images.length > 1 ? images.length : 0], ["Views", p.views], ["Remixes", p.remixes]] as [string, number][]).filter(([, n]) => n > 0).map(([k, n]): [string, string] => [k, shortCount(n)]),
   ];
 
   return (
@@ -67,7 +65,7 @@ export default async function PostPage({ params }: Props) {
         </div>
 
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <h1 className="text-[32px] leading-tight sm:text-[40px]">{p.title}</h1>
+          <h1 className="t-title">{p.title}</h1>
           <div className="mt-5 flex items-center gap-3">
             <Link href={`/u/${p.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
               <Avatar src={p.avatar} name={p.name} size={40} />

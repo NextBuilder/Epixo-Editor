@@ -74,10 +74,3 @@ export async function makerCovers(ids: string[]): Promise<Record<string, Cover[]
   }
   return out;
 }
-
-export async function makerBoards(id: string) {
-  return all<{ board_label: string; board_id: string | null; n: number }>(
-    "SELECT board_label, board_id, COUNT(*) AS n FROM posts WHERE owner_id = ? AND hidden = 0 AND board_label IS NOT NULL AND board_label != '' GROUP BY board_label ORDER BY n DESC LIMIT 8",
-    id,
-  ).catch(() => []);
-}

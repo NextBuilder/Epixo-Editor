@@ -1295,7 +1295,7 @@ function openBoards() {
   const brands = [...new Set(E.BOARDS.map(b => b.brand))];
   brandSel = brandSel || S.p.board.brand; if (!brands.includes(brandSel)) brandSel = 'All';
   bRot = S.p.board.rot || 0;
-  const m = modal(`<div class="sheet" style="height:min(720px,100%)"><div class="sheet-h"><div class="grow"><h2>Choose your board</h2></div><label class="search" style="width:min(260px,44vw)">${ico(I.search)}<input id="bq" placeholder="Search ${E.BOARDS.length} boards" aria-label="Search boards" autocomplete="off"></label>${xBtn}</div>
+  const m = modal(`<div class="sheet" style="height:min(720px,100%)"><div class="sheet-h"><div class="grow"><h2>Choose your board</h2></div><label class="search" style="width:min(260px,44vw)">${ico(I.search)}<input id="bq" placeholder="Search" aria-label="Search boards" autocomplete="off"></label>${xBtn}</div>
     <div class="sheet-b flush"><div class="boards"><div class="brands" id="brandList"></div><div class="bgrid">
       <div class="rotrow"><div class="bfilter" id="bFilter">${Object.entries(BOARD_FILTERS).map(([k, f]) => `<button data-f="${k}">${f[0]}</button>`).join('')}</div><span class="grow"></span><button class="tbtn" id="rotSel" title="Turn the display 90°" aria-label="Turn the display 90°">${ico(I.rotate)}</button></div>
       <div class="bcards" id="bcards"></div>
@@ -1304,7 +1304,7 @@ function openBoards() {
   const draw = () => {
     const q = find('#bq').value.toLowerCase(), ok = BOARD_FILTERS[bFilter][1];
     const list = E.BOARDS.filter(b => ok(b) && (q ? (b.brand + ' ' + b.name + ' ' + b.chip + ' ' + b.lcd + ' ' + b.w + 'x' + b.h).toLowerCase().includes(q) : brandSel == 'All' || b.brand == brandSel));
-    find('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}<span>${E.BOARDS.filter(b => (n == 'All' || b.brand == n) && ok(b)).length}</span></button>`).join('');
+    find('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}</button>`).join('');
     m.el.querySelectorAll('#bFilter button').forEach(b => b.classList.toggle('on', b.dataset.f == bFilter));
     find('#rotSel').classList.toggle('on', bRot == 90);
     find('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot); return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.size)} ${esc(b.panel)} · ${d.w} × ${d.h}</small><small>${esc(b.chip)}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}No boards found. Set a custom size below.</div>`;
@@ -1607,11 +1607,10 @@ function openProjectFile(f, st, m) {
 
 function openVerify() {
   const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '77 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '77 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '77 projects', 'Same pixels on 76, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
-  const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them for ESP32 yet.</small></div></div>
-    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>Size, display and pins of ${n} of the ${E.BOARDS.length} boards match the maker's code or an official driver. They have a tick: blue when the export is ready to build, green when it needs your display driver.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>A tick means the size, display and pins match the maker's code or an official driver. Blue is ready to build. Green needs your display driver.</small></div></div>
   </div></div></div>`);
 }
 

@@ -28,6 +28,8 @@
     "AI_MODEL": "claude-sonnet-5-5",
     "FREE_AI_CREDITS": "30",
     "AI_DAILY_LIMIT": "500",
-    "ADMIN_GITHUB_IDS": "158418132"
+    "ADMIN_GITHUB_IDS": "158418132",
+    // "admins" lets only the accounts above sign in. "open" lets anyone join.
+    "SIGN_IN": "admins"
   }
 }

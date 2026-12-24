@@ -17,8 +17,8 @@ export function SiteFooter({ social }: { social: React.ReactNode }) {
     <footer className="mt-28 bg-paper text-[13px]">
       <div className="wrap">
         <div className="divider" />
-        <div className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
             <Logo size={20} />
             <p className="mt-4 max-w-[260px] text-graphite">Screens for ESP32 displays, designed on real LVGL.</p>
             <div className="mt-5 flex">{social}</div>

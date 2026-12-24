@@ -21,21 +21,20 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
   if (!role || !team) notFound();
   const tab = asked === "people" || asked === "library" ? asked : "projects";
   const [projects, parts, people, mine] = await Promise.all([listProjects(user.id, { team: id }), listParts(user.id, id), teamMembers(id, user.id), listProjects(user.id, "mine")]);
-  const tabs: [string, string, number][] = [["projects", "Projects", projects.length], ["library", "Library", parts.length], ["people", "People", people.length]];
+  const tabs = [["projects", "Projects"], ["library", "Library"], ["people", "People"]];
   const free = canEdit(role) ? mine.filter(p => !p.team_id).map(p => ({ id: p.id, name: p.name })) : [];
 
   return (
     <div className="wrap pt-12 sm:pt-16">
       <Link href="/dashboard?tab=teams" className="-ml-1 inline-flex items-center gap-1 text-[15px] text-signal"><ChevronLeft size={15} strokeWidth={2.4} />Teams</Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
-        <h1 className="t-display min-w-0 break-words">{team.name}</h1>
+        <h1 className="t-title min-w-0 break-words">{team.name}</h1>
         {tab === "projects" && free.length > 0 && <AddProject team={id} mine={free} />}
       </div>
       <nav className="seg mt-8" aria-label="Sections">
-        {tabs.map(([k, label, n]) => (
+        {tabs.map(([k, label]) => (
           <Link key={k} href={k === "projects" ? `/teams/${id}` : `/teams/${id}?tab=${k}`} data-on={tab === k} aria-current={tab === k ? "page" : undefined}>
             {label}
-            {n > 0 && <span className="rounded-full bg-fill px-1.5 text-[12px] font-semibold leading-5 text-graphite">{n}</span>}
           </Link>
         ))}
       </nav>

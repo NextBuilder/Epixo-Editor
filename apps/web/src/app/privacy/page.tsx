@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function Privacy() {
   return (
     <div className="wrap-narrow pt-12 sm:pt-16">
-      <h1 className="t-display">Privacy</h1>
+      <h1 className="t-title">Privacy</h1>
       <p className="t-lead mt-3">Plain-language summary of what Epixo stores and why.</p>
       <div className="prose-epx mt-10">
         <h2>What we store</h2>

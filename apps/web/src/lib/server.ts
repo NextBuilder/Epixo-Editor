@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
 import type { Badge } from "@/components/tick";
+import { adminIds, isProduction, maySignIn } from "./access";
 
 export async function env(): Promise<CloudflareEnv> {
   return (await getCloudflareContext({ async: true })).env as CloudflareEnv;
@@ -63,7 +64,6 @@ export type User = {
   verified: number;
 };
 
-export const isProduction = (e: CloudflareEnv) => e.SITE_URL.startsWith("https://");
 const sessionCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_session" : "epx_session");
 
 export async function currentUser(): Promise<User | null> {
@@ -71,11 +71,12 @@ export async function currentUser(): Promise<User | null> {
   const token = c.get(sessionCookie(await env()))?.value;
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
-  return first<User>(
+  const user = await first<User>(
     "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
     sid,
     now(),
   );
+  return user && maySignIn(await env(), user.github_id) ? user : null;
 }
 
 export async function startSession(userId: string) {
@@ -144,8 +145,6 @@ export async function guard(req: Request, opts: { auth?: boolean; rate?: [name: 
   }
   return { user };
 }
-
-export const adminIds = (e: CloudflareEnv) => (e.ADMIN_GITHUB_IDS ?? "").split(",").map(s => s.trim()).filter(s => /^\d+$/.test(s));
 
 // Moderators are named by GitHub account number, which nobody else can take, unlike a handle.
 export async function isAdmin(u: User | null) {

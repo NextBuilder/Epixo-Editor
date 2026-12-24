@@ -41,16 +41,16 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const todo = checks.filter(c => !c[1]);
   const pct = Math.round(((checks.length - todo.length) / checks.length) * 100);
   const C = 2 * Math.PI * 20;
-  const tabs: [string, string, number][] = [["projects", "Projects", projects.length], ["teams", "Teams", invites.length], ["published", "Published", posts.length], ["requests", "Requests", unread]];
+  const tabs: [string, string, number][] = [["projects", "Projects", 0], ["teams", "Teams", invites.length], ["published", "Published", 0], ["requests", "Requests", unread]];
 
   return (
     <div className="wrap pt-12 sm:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="t-display">Your projects</h1>
+          <h1 className="t-title">Your projects</h1>
           <p className="mt-2 text-[15px] text-mist">
             {e.ANTHROPIC_API_KEY ? `${user.ai_credits} AI credits · ` : ""}
-            <Link href={`/u/${user.handle}`} className="text-signal hover:underline">View your profile</Link>
+            <Link href={`/u/${user.handle}`} className="text-signal hover:underline">View profile</Link>
           </p>
         </div>
         <a href="/editor?new=1" className="btn btn-primary">New project</a>
@@ -63,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
             <circle cx="24" cy="24" r="20" fill="none" stroke="var(--color-signal)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(C * pct) / 100} ${C}`} />
           </svg>
           <div className="min-w-0 flex-1">
-            <p className="font-medium">Your profile is {pct}% complete</p>
+            <p className="font-medium">Finish your profile</p>
             <p className="text-[14px] text-mist">Complete profiles get found and hired more often.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
         {tabs.map(([k, label, n]) => (
           <Link key={k} href={k === "projects" ? "/dashboard" : `/dashboard?tab=${k}`} data-on={tab === k} aria-current={tab === k ? "page" : undefined}>
             {label}
-            {n > 0 && <span className={`rounded-full px-1.5 text-[12px] font-semibold leading-5 ${k === "requests" || k === "teams" ? "bg-signal text-white" : "bg-fill text-graphite"}`}>{n}</span>}
+            {n > 0 && <span className="rounded-full bg-signal px-1.5 text-[12px] font-semibold leading-5 text-white">{n}</span>}
           </Link>
         ))}
       </nav>
@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
       <div className="mt-8">
         {tab === "projects" && <ProjectGrid initial={projects} teams={teams} />}
         {tab === "teams" && <TeamList teams={teams} invites={invites} handle={user.handle} />}
-        {tab === "published" && (posts.length ? <PostGrid posts={posts} /> : <Empty icon={<LayoutGrid size={26} />} title="Nothing published yet" body="Press Publish in the editor to share a project with the community." action={["/editor", "Open the editor"]} />)}
+        {tab === "published" && (posts.length ? <PostGrid posts={posts} own /> : <Empty icon={<LayoutGrid size={26} />} title="Nothing published yet" body="Press Publish in the editor to share a project with the community." action={["/editor", "Open the editor"]} />)}
         {tab === "requests" && <HireInbox initial={inbox} hireOpen={!!user.hire_open} />}
       </div>
     </div>

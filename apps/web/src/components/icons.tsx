@@ -52,7 +52,6 @@ export const Settings = /* @__PURE__ */ make(shapes.Gear);
 export const Reply = /* @__PURE__ */ make(shapes.ArrowBendUpLeft);
 export const Plus = /* @__PURE__ */ make(shapes.Plus);
 export const Play = /* @__PURE__ */ make(shapes.Play);
-export const Pin = /* @__PURE__ */ make(shapes.PushPin);
 export const PencilLine = /* @__PURE__ */ make(shapes.PencilSimple);
 export const MoreHorizontal = /* @__PURE__ */ make(shapes.DotsThree);
 export const MonitorSmartphone = /* @__PURE__ */ make(shapes.Devices);

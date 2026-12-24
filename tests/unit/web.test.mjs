@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
+import { maySignIn } from "../../apps/web/src/lib/access.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
 import { b64url, fromB64url } from "../../apps/web/src/lib/encoding.ts";
 import { cleanName } from "../../apps/web/src/lib/profile.ts";
@@ -88,4 +89,16 @@ test("only the site's own inline scripts are allowed to run", () => {
 test("a name cannot carry its own tick", () => {
   assert.equal(cleanName("Asha \u2705 Rao\uFE0F\u2714"), "Asha Rao");
   assert.equal(cleanName("  \u0915\u094D\u200D\u0937  "), "\u0915\u094D\u200D\u0937");
+});
+
+test("only admins can sign in until sign-in is open", () => {
+  const live = { SITE_URL: "https://epixo.example", ADMIN_GITHUB_IDS: "158418132" };
+  for (const SIGN_IN of [undefined, "admins", "", "yes"]) {
+    const e = { ...live, SIGN_IN };
+    assert.equal(maySignIn(e, "158418132"), true);
+    for (const id of ["1584181320", "1", "", null, undefined]) assert.equal(maySignIn(e, id), false);
+  }
+  assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, null), true);
+  assert.equal(maySignIn({ ...live, DEV_LOGIN: "1" }, "1"), false, "the test sign-in never opens a live site");
+  assert.equal(maySignIn({ ...live, SITE_URL: "http://localhost:8787", DEV_LOGIN: "1" }, "1"), true);
 });

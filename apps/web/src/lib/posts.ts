@@ -75,17 +75,9 @@ export async function getPost(id: string) {
 
 export async function postBrands() {
   try {
-    return await all<{ brand: string; n: number }>("SELECT brand, COUNT(*) AS n FROM posts WHERE hidden = 0 AND brand IS NOT NULL GROUP BY brand ORDER BY n DESC");
+    return await all<{ brand: string }>("SELECT brand FROM posts WHERE hidden = 0 AND brand IS NOT NULL GROUP BY brand ORDER BY COUNT(*) DESC, brand");
   } catch {
     return [];
-  }
-}
-
-export async function communityStats() {
-  try {
-    return await first<{ posts: number; makers: number }>("SELECT COUNT(*) AS posts, COUNT(DISTINCT owner_id) AS makers FROM posts WHERE hidden = 0");
-  } catch {
-    return null;
   }
 }
 

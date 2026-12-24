@@ -1,7 +1,8 @@
 import { z } from "zod";
 import core, { type Project } from "@/data/epixo-core.cjs";
+import { maySignIn } from "./access";
 import { readProject } from "./project";
-import { all, first, newId, now, run, sha256 } from "./server";
+import { all, env, first, newId, now, run, sha256 } from "./server";
 
 // Remote MCP for AI apps that connect over the internet (claude.ai, ChatGPT, Claude Code).
 // Each connection has a secret link; the AI edits the maker's saved projects and the open editor picks the changes up.
@@ -13,7 +14,8 @@ export type Connection = { id: string; user_id: string; label: string; project_i
 
 export async function connectionFor(token: string) {
   if (!token.startsWith(TOKEN_PREFIX) || token.length < 30 || token.length > 80) return null;
-  return first<Connection>("SELECT id, user_id, label, project_id, client FROM ai_connections WHERE token_hash = ?", await sha256(token));
+  const c = await first<Connection & { github_id: string | null }>("SELECT c.id, c.user_id, c.label, c.project_id, c.client, u.github_id FROM ai_connections c JOIN users u ON u.id = c.user_id WHERE c.token_hash = ?", await sha256(token));
+  return c && maySignIn(await env(), c.github_id) ? c : null;
 }
 
 export async function createConnection(userId: string, label: string) {

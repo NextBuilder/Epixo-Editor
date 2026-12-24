@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
 import { configured, safeNext, type Provider } from "@/lib/auth";
-import { env, isProduction } from "@/lib/server";
+import { isProduction, signInOpen } from "@/lib/access";
+import { env } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
@@ -10,6 +11,7 @@ const ERR: Record<string, string> = {
   "not-configured": "That way to sign in is not set up on this site yet.",
   cancelled: "Sign-in was cancelled. Try again when you are ready.",
   failed: "Sign-in did not finish. Try again.",
+  closed: "New accounts are not open yet. You can still design, export and open any project.",
 };
 
 const icon = "size-[18px]";
@@ -36,18 +38,19 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const next = encodeURIComponent(safeNext(sp.next ?? null));
   const e = await env();
-  const on = configured(e), ready = ORDER.filter(p => on.includes(p));
+  const on = configured(e), ready = ORDER.filter(p => on.includes(p)), open = signInOpen(e);
   return (
     <div className="mx-auto flex max-w-[400px] flex-col items-center px-5 pt-16 text-center sm:pt-24">
       <span className="scale-in rounded-[22px] shadow-[0_14px_34px_-12px_rgb(0_113_227/0.55)]"><Logo size={64} markOnly /></span>
-      <h1 className="mt-7 text-[32px]">Sign in to Epixo</h1>
-      <p className="mt-2 text-[17px] text-graphite">Save, publish and design with AI.</p>
+      <h1 className="t-title mt-7">Sign in to Epixo</h1>
+      <p className="mt-2 text-[17px] text-graphite">{open ? "Save, publish and design with AI." : "Accounts are private for now. The editor is open to everyone."}</p>
       {sp.error && <p className="mt-6 w-full rounded-2xl bg-amber-soft px-4 py-3 text-[15px] text-amber">{ERR[sp.error] ?? ERR.failed}</p>}
       <div className="mt-8 flex w-full flex-col gap-3">
         {ready.map(p => (
           <a key={p} href={`/api/auth/${p}?next=${next}`} className={`btn btn-lg w-full ${BUTTONS[p].look}`}>{BUTTONS[p].mark}{BUTTONS[p].label}</a>
         ))}
         {!ready.length && <p className="rounded-2xl bg-fill px-4 py-3 text-[15px] text-graphite">Sign-in opens soon. You can design and export without an account.</p>}
+        {!open && <a href="/editor" className="btn btn-link mt-2">Open the editor</a>}
         {e.DEV_LOGIN === "1" && !isProduction(e) && (
           <a href={`/api/auth/dev?next=${next}`} className="btn btn-link mt-1">
             Local test sign-in

@@ -31,34 +31,6 @@ export function RevealObserver() {
   return null;
 }
 
-export function CountUp({ value, className, duration = 1400 }: { value: number; className?: string; duration?: number }) {
-  const [n, setN] = useState(value);
-  const el = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (reduced() || value === 0) return setN(value);
-    setN(0);
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const tick = (t: number) => {
-        const k = Math.min(1, (t - t0) / duration);
-        setN(Math.round(value * (1 - Math.pow(2, -10 * k))));
-        if (k < 1) raf = requestAnimationFrame(tick);
-        else setN(value);
-      };
-      raf = requestAnimationFrame(tick);
-    });
-    if (el.current) io.observe(el.current);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [value, duration]);
-  return <span ref={el} className={className}>{n.toLocaleString("en-IN")}</span>;
-}
-
 export function FadeImg({ className = "", ...p }: React.ImgHTMLAttributes<HTMLImageElement>) {
   const [ok, setOk] = useState(false);
   const ref = useRef<HTMLImageElement>(null);

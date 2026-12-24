@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { adminIds, isProduction, maySignIn, signInOpen } from "./access";
 import { appleClientSecret, appleClaims } from "./apple";
 import { b64url } from "./encoding";
 import { RESERVED_HANDLES, cleanName } from "./profile";
-import { adminIds, env, first, isProduction, newId, now, run, startSession } from "./server";
+import { env, first, newId, now, run, startSession } from "./server";
 
 export const PROVIDERS = ["github", "google", "apple"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -13,14 +14,14 @@ type Profile = { provider: Provider; providerId: string; name: string; login: st
 
 const COLUMN: Record<Provider, string> = { github: "github_id", google: "google_id", apple: "apple_id" };
 
-// A provider is offered only when every secret it needs is set.
+// A provider is offered only when every secret it needs is set, and while accounts are the admins' alone, only GitHub.
 export function configured(e: CloudflareEnv): Provider[] {
   const ready: Record<Provider, boolean> = {
     github: !!(e.GITHUB_CLIENT_ID && e.GITHUB_CLIENT_SECRET),
     google: !!(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
     apple: !!(e.APPLE_CLIENT_ID && e.APPLE_TEAM_ID && e.APPLE_KEY_ID && e.APPLE_PRIVATE_KEY),
   };
-  return PROVIDERS.filter(p => ready[p]);
+  return PROVIDERS.filter(p => ready[p] && (p === "github" || signInOpen(e)));
 }
 
 const oauthCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_oauth" : "epx_oauth");
@@ -112,6 +113,7 @@ export async function finishOAuth(provider: Provider, code: string, state: strin
     : provider === "google" ? await googleProfile(e, code, saved.verifier)
     : await appleProfile(e, code, saved.nonce, userField);
   if (!profile) return null;
+  if (!maySignIn(e, provider === "github" ? profile.providerId : null)) return "/login?error=closed";
   await startSession(await upsertUser(profile));
   return safeNext(saved.next);
 }

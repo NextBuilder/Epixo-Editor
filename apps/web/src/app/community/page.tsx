@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Search } from "@/components/icons";
 import { Empty } from "@/components/empty";
-import { PostGrid } from "@/components/post-card";
+import { FeaturedPost, PostGrid } from "@/components/post-card";
 import { currentUser } from "@/lib/server";
 import { listPosts, postBrands, type Sort } from "@/lib/posts";
 
@@ -40,12 +40,17 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
     return s ? `/community?${s}` : "/community";
   };
   const filtered = !!(q || brand || tag);
+  const shown = posts.slice(0, PER * page);
+  const lead = view === "trending" && !filtered && shown.length > 3 ? shown[0] : null;
 
   return (
     <div className="wrap pt-12 sm:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-5">
-        <h1 className="t-display">Community</h1>
-        <a href="/editor" className="btn btn-primary btn-sm">Share yours</a>
+        <div>
+          <h1 className="t-display">Community</h1>
+          <p className="t-lead mt-3 max-w-xl">Screens made by makers. Open one and make it yours.</p>
+        </div>
+        <a href="/editor" className="btn btn-primary btn-sm">Share your work</a>
       </div>
 
       <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
@@ -66,7 +71,7 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
         <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by maker">
           <Link href={href({ brand: undefined, page: undefined })} className="chip" data-on={!brand}>All</Link>
           {brands.map(b => (
-            <Link key={b.brand} href={href({ brand: b.brand, page: undefined })} className="chip" data-on={brand === b.brand}>{b.brand} <small>{b.n}</small></Link>
+            <Link key={b.brand} href={href({ brand: b.brand, page: undefined })} className="chip" data-on={brand === b.brand}>{b.brand}</Link>
           ))}
         </div>
       )}
@@ -80,7 +85,8 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
       <div className="mt-10">
         {posts.length ? (
           <>
-            <PostGrid posts={posts.slice(0, PER * page)} />
+            {lead && <div className="mb-14"><FeaturedPost p={lead} label="Trending now" /></div>}
+            <PostGrid posts={lead ? shown.slice(1) : shown} />
             {more && (
               <div className="mt-14 text-center">
                 <Link href={href({ page: String(page + 1) })} scroll={false} className="btn btn-quiet">Show more</Link>

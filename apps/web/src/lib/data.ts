@@ -10,7 +10,6 @@ export const findBoard = (id: string) => BOARDS.find(b => b.id === id) ?? null;
 export const BRANDS = Array.from(new Set(BOARDS.map(b => b.brand))).map(name => ({
   name,
   slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  count: BOARDS.filter(b => b.brand === name).length,
 }));
 
 export function packName(b: Board) {
