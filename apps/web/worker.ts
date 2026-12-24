@@ -1,30 +1,81 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
-import { METHODS, isProbe, maxBody, sharedPageKey } from "./src/lib/edge";
+import { METHODS, isProbe, maxBody, sharedPageKey, withNonce } from "./src/lib/edge";
 
-const FRESH = 60, STALE = 600;
+const FRESH = 60, STALE = 600, KEEP = 60;
 
 const refuse = (status: number, text: string, headers: Record<string, string> = {}) =>
   new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
 
+// Only scripts carrying this answer's own one-time code may run, so code slipped into a page does nothing.
+async function render(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
+  const nonce = crypto.randomUUID().replaceAll("-", "");
+  const asked = new Request(request);
+  // Next.js reads the code from here and puts it on the scripts it writes.
+  asked.headers.set("content-security-policy", `script-src 'nonce-${nonce}'`);
+  const res: Response = await app.fetch(asked, env, ctx);
+  const policy = res.headers.get("content-security-policy");
+  if (!policy || !res.headers.get("content-type")?.startsWith("text/html")) return res;
+  const page = new Response(res.body, res);
+  page.headers.set("content-security-policy", withNonce(policy, nonce));
+  // A "not modified" answer would pair a new code with the old page.
+  page.headers.delete("etag");
+  page.headers.delete("last-modified");
+  // Pages made at build time hold nothing from visitors, so their scripts get the code here.
+  if (!res.headers.has("x-nextjs-prerender")) return page;
+  return new HTMLRewriter().on("script", { element: el => void el.setAttribute("nonce", nonce) }).transform(page);
+}
+
+type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; refreshing?: boolean };
+
+// The Cache API does nothing on workers.dev addresses, so each running copy of the site also remembers recent pages itself.
+const memory = new Map<string, Copy>();
+
+function remember(id: string, copy: Copy) {
+  memory.delete(id);
+  memory.set(id, copy);
+  if (memory.size > KEEP) memory.delete(memory.keys().next().value!);
+}
+
+async function recall(id: string, cache: Cache): Promise<Copy | null> {
+  const copy = memory.get(id);
+  if (copy && Date.now() - copy.at < STALE * 1000) return copy;
+  const stored = await cache.match(id);
+  if (!stored) return null;
+  const found = { body: await stored.arrayBuffer(), headers: [...stored.headers], at: Number(stored.headers.get("x-rendered")) };
+  remember(id, found);
+  return found;
+}
+
 // Signed-out visitors share one copy of each public page: served at once, and refreshed in the background after a minute.
 async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
   const cache = (caches as unknown as { default: Cache }).default;
-  const id = new Request(`${key}${key.includes("?") ? "&" : "?"}__v=${env.VERSION?.id ?? "dev"}`);
-  const render = async () => {
+  const id = `${key}${key.includes("?") ? "&" : "?"}__v=${env.VERSION?.id ?? "dev"}`;
+  const make = async () => {
     // Only the address decides what is stored, so no header a visitor sends can change what others see.
-    const res: Response = await app.fetch(new Request(key, { headers: { accept: "text/html" } }), env, ctx);
-    if (res.status !== 200 || res.headers.has("set-cookie")) return res;
-    const copy = new Response(res.body, res);
-    copy.headers.set("cache-control", `public, max-age=${STALE}`);
-    copy.headers.set("x-rendered", String(Date.now()));
-    copy.headers.delete("vary");
-    ctx.waitUntil(cache.put(id, copy.clone()));
-    return copy;
+    const res = await render(new Request(key, { headers: { accept: "text/html" } }), env, ctx);
+    if (res.status !== 200 || res.headers.has("set-cookie")) {
+      memory.delete(id);
+      return res;
+    }
+    const page = new Response(res.body, res), at = Date.now();
+    page.headers.set("cache-control", `public, max-age=${STALE}`);
+    page.headers.set("x-rendered", String(at));
+    page.headers.delete("vary");
+    const spare = page.clone();
+    ctx.waitUntil((async () => {
+      const body = await spare.arrayBuffer(), headers = [...spare.headers];
+      remember(id, { body, headers, at });
+      await cache.put(id, new Response(body, { headers }));
+    })());
+    return page;
   };
-  const hit = await cache.match(id);
-  if (hit && Date.now() - Number(hit.headers.get("x-rendered")) > FRESH * 1000) ctx.waitUntil(render().then(r => r.body?.cancel()));
-  const res = hit ?? (await render());
+  const hit = await recall(id, cache);
+  if (hit && !hit.refreshing && Date.now() - hit.at > FRESH * 1000) {
+    hit.refreshing = true;
+    ctx.waitUntil(make().then(r => r.body?.cancel()).finally(() => { hit.refreshing = false; }));
+  }
+  const res = hit ? new Response(hit.body, { headers: hit.headers }) : await make();
   const out = new Response(res.body, res);
   out.headers.set("cache-control", "private, no-cache");
   out.headers.set("vary", "Cookie, Accept, RSC");
@@ -48,7 +99,7 @@ export default {
     if (within.some(r => r && !r.success)) return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
 
     const key = sharedPageKey(request);
-    return key ? sharedPage(key, env, ctx) : app.fetch(request, env, ctx);
+    return key ? sharedPage(key, env, ctx) : render(request, env, ctx);
   },
 
   async scheduled(_event, env) {

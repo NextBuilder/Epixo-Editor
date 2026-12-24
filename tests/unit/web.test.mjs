@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isProbe, maxBody, sharedPageKey } from "../../apps/web/src/lib/edge.ts";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import { isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
 import { b64url, fromB64url } from "../../apps/web/src/lib/encoding.ts";
 
@@ -54,4 +56,17 @@ test("an Apple identity is accepted only for this site, this sign-in and this mo
   assert.deepEqual(read(good), { sub: "001.abc" });
   for (const bad of [{ iss: "https://evil.example" }, { aud: "someone.else" }, { nonce: "n2" }, { nonce: undefined }, { exp: 999 }, { sub: "" }]) assert.equal(read({ ...good, ...bad }), null, JSON.stringify(bad));
   assert.equal(appleClaims("junk", want), null);
+});
+
+test("only the site's own inline scripts are allowed to run", () => {
+  const read = file => fs.readFileSync(new URL(`../../apps/${file}`, import.meta.url), "utf8");
+  const policy = read("web/public/_headers").match(/Content-Security-Policy: (.+)/)[1];
+  const rule = policy.match(/script-src ([^;]+)/)[1];
+  assert.ok(!/unsafe-inline|unsafe-eval'|\*|https?:/.test(rule.replace("'wasm-unsafe-eval'", "")));
+  const site = read("web/src/app/layout.tsx").match(/const boot = "(.*)";/)[1];
+  const editor = [...read("editor/index.html").matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(editor.length, 1);
+  for (const code of [site, ...editor]) assert.ok(rule.includes(`'sha256-${createHash("sha256").update(code).digest("base64")}'`), "update the hash in _headers");
+  assert.ok(!/<[^>]+\son\w+=/.test(read("editor/index.html")));
+  assert.match(withNonce(policy, "abc"), /script-src 'self' 'nonce-abc' /);
 });

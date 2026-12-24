@@ -27,6 +27,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- Pages run only Epixo's own scripts. Every page carries a one-time code, so script slipped into a page by an attacker is refused by the browser.
+- Public pages are shared from memory as well, so signed-out visitors get them at once on a `workers.dev` address too, not only on a custom domain.
 - Export zips are compressed, so they download faster.
 - A new editor design: an icon rail, flat panels, one contextual inspector, the Geist typeface, icons throughout and far less text. Design Doctor and Device moved to the left, and explanations moved into tooltips.
 - Undo takes back one edit at a time in the inspector, and opening a field no longer adds an empty step.

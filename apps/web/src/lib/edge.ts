@@ -9,6 +9,9 @@ export const METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]
 
 export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.test(path) ? 40_000_000 : 5_000_000);
 
+// Adds a one-time code to the script rule of a Content Security Policy.
+export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
+
 const PRIVATE = /^\/(api|login|dashboard|settings|notifications|saved|connect|community\/.+)(\/|$)/;
 const FILTERED = /^\/(community|makers)\/?$/;
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;

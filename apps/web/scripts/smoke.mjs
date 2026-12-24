@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 const base = process.argv[2] ?? "http://localhost:8787";
 const pages = ["/", "/community", "/makers", "/boards", "/templates", "/docs", "/docs/getting-started", "/docs/ai", "/pricing", "/connect", "/privacy", "/terms", "/login", "/editor/", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"];
 
@@ -43,6 +45,23 @@ async function check(name, ok) {
 const html = { headers: { accept: "text/html" } };
 const home = await fetch(base + "/", html);
 await check("pages send a Content Security Policy", /frame-ancestors 'none'/.test(home.headers.get("content-security-policy") ?? ""));
+for (const p of ["/", "/docs", "/community", "/nothing-here", "/editor/"]) {
+  const r = await fetch(base + p, html);
+  const rule = (r.headers.get("content-security-policy") ?? "").match(/script-src ([^;]+)/)?.[1] ?? "";
+  const scripts = [...(await r.text()).matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => m[2] && !/ld\+json/.test(m[1]));
+  const allowed = ([, attributes, code]) => {
+    const nonce = attributes.match(/nonce="([^"]+)"/)?.[1];
+    return (nonce && rule.includes(`'nonce-${nonce}'`)) || rule.includes(`'sha256-${createHash("sha256").update(code).digest("base64")}'`);
+  };
+  await check(`only its own scripts can run on ${p}`, !rule.includes("unsafe-inline") && scripts.length > 0 && scripts.every(allowed));
+}
+let shared = false;
+for (let i = 0; i < 10 && !shared; i++) {
+  const r = await fetch(base + "/pricing", html);
+  await r.text();
+  shared = r.headers.get("x-epixo-cache") === "hit";
+}
+await check("signed-out visitors share a ready page", shared);
 const editor = await (await fetch(base + "/editor/")).text();
 const boot = [...editor.matchAll(/(?:src|href)="(v\/[^"]+)"/g)].map(m => m[1]);
 const parts = await Promise.all(boot.map(f => fetch(`${base}/editor/${f}`)));
