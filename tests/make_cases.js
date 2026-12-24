@@ -139,6 +139,7 @@ for (const [bk, b0, rot] of boards) {
   p.cur = p.screens[0].id;
   cases.push(['fonts', p]);
 }
+const cstr = s => JSON.stringify(s);
 const fileOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../apps/editor/fonts', key + '.bin')));
 // A font of the maker's own, next to a device font: every size, with letters that sit closer together, and one letter it lacks.
 {
@@ -161,21 +162,41 @@ const fileOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../ap
   p.cur = s.id;
   cases.push(['own_font', p]);
 }
+// Readings from sensors on every widget that can show one, on two screens and inside tabs.
+const LIVE = {live: [['temperature', 23.46], ['temperature', -4.04], ['humidity', 130], ['humidity', 61.5], ['co2', 1234], ['co2', 640], ['door', 1], ['mode', 2], ['status', 'Back "online" 100%'], ['level', 0.6], ['lost', NaN]]};
+{
+  const b = E.BOARDS.find(x => x.id == 'waveshare-esp32-s3-touch-lcd-4.3') || E.BOARDS.find(x => x.w == 800 && x.h == 480), p = E.blank(b); p.name = 'live';
+  const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  const s = E.mkScreen(p, 'Now', '#F2F3F7'), s2 = E.mkScreen(p, 'More', '#0B0B0F');
+  add(s, 'label', {x: 10, y: 10, w: 260, h: 60, text: '21.5 °C', font: 40, live: 'temperature'}); add(s, 'label', {x: 280, y: 10, w: 300, h: 30, text: 'Outside is -3 degrees, 100% sure', font: 16, live: 'temperature'});
+  add(s, 'arc', {x: 10, y: 90, w: 150, h: 150, value: 45, min: 0, max: 100, showValue: true, live: 'humidity'}); add(s, 'bar', {x: 180, y: 100, w: 200, h: 20, value: 45, live: 'humidity'}); add(s, 'slider', {x: 190, y: 150, w: 180, h: 16, value: 20, live: 'humidity'});
+  add(s, 'chart', {x: 400, y: 60, w: 380, h: 200, data: '400,420,410,500,640,600', live: 'co2'}); add(s, 'label', {x: 600, y: 10, w: 180, h: 30, text: 'CO2 420 ppm', font: 20, live: 'CO2'});
+  add(s, 'switch', {x: 10, y: 270, w: 70, h: 40, live: 'door'}); add(s, 'checkbox', {x: 100, y: 270, w: 160, h: 40, text: 'Door open', live: 'door'}); add(s, 'led', {x: 280, y: 270, w: 36, h: 36, checked: false, live: 'door'});
+  add(s, 'dropdown', {x: 10, y: 340, w: 180, h: 50, options: 'Off\nEco\nBoost', live: 'mode'}); add(s, 'roller', {x: 210, y: 330, w: 160, h: 130, options: 'Off\nEco\nBoost', value: 1, live: 'mode'});
+  add(s, 'label', {x: 400, y: 280, w: 380, h: 40, text: 'Waiting', font: 24, live: 'status'}); add(s, 'label', {x: 400, y: 330, w: 380, h: 40, text: '--', font: 24, live: 'level'}); add(s, 'arc', {x: 400, y: 380, w: 90, h: 90, value: 3, max: 10, showValue: false, live: 'level'});
+  add(s, 'label', {x: 520, y: 390, w: 250, h: 40, text: 'Wind 3.25 m/s', font: 24, live: 'lost'});
+  const tabs = add(s2, 'tabs', {x: 20, y: 20, w: 760, h: 300, value: 0});
+  add(s2, 'label', {x: 40, y: 100, w: 300, h: 50, text: '19.75', font: 32, live: 'temperature', page: 0}); add(s2, 'bar', {x: 40, y: 180, w: 300, h: 20, value: 5, min: -20, max: 40, live: 'temperature', page: 0}); add(s2, 'label', {x: 40, y: 340, w: 400, h: 40, text: 'Plain', live: 'status', fg: '#FFFFFF'});
+  p.cur = s.id;
+  cases.push(['live', p]);
+}
 fs.rmSync(out, {recursive: true, force: true});
 const bytesOf = f => E.ownFile(f.face, f.size) || fileOf(f.key);
 for (const [name, p] of cases) {
   const d = path.join(out, name); fs.mkdirSync(d, {recursive: true});
   fs.writeFileSync(d + '/project.json', JSON.stringify(p));
-  fs.writeFileSync(d + '/script.txt', E.toScript(p));
-  fs.writeFileSync(d + '/ui.c', E.genC(p, {lvgl: 9}));
-  fs.writeFileSync(d + '/ui_v8.c', E.genC(p, {lvgl: 8}));
-  fs.writeFileSync(d + '/ui_v96.c', E.genC(p, {lvgl: 96}));
+  const live = LIVE[name] || [], charts = new Map(), text = v => typeof v == 'string' ? cstr(v) : Number.isNaN(v) ? '0.0f / 0.0f' : v.toFixed(3) + 'f';
+  const c = live.map(([k, v]) => '    ui_set_' + k + '(' + text(v) + ');').join('\n') + '\n';
+  fs.writeFileSync(d + '/script.txt', [E.toScript(p), ...live.map(([k, v]) => E.liveScript(p, k, v, charts)), ''].join('\n'));
+  // Readings arrive right after the screens are made.
+  for (const [f, lvgl] of [['ui.c', 9], ['ui_v8.c', 8], ['ui_v96.c', 96]]) { const code = E.genC(p, {lvgl}); fs.writeFileSync(d + '/' + f, live.length ? code.replace(/(void ui_init\(void\)\n\{\n[^}]*)\}/, '$1' + c.replace(/\$/g, '$$$$') + '}') : code); }
   fs.writeFileSync(d + '/ui.h', E.genH(p));
   const own = E.usedFaces(p); fs.mkdirSync(d + '/fonts', {recursive: true});
   own.forEach(f => { fs.writeFileSync(d + '/fonts/' + f.name + '.c', E.genFontC(f, bytesOf(f))); fs.writeFileSync(d + '/fonts/' + f.key + '.bin', bytesOf(f)); if (E.faceInfo(f.face).own) fs.copyFileSync(__dirname + '/fonts/bebas-neue.woff', d + '/fonts/' + f.face + '.woff'); });
   if (own.length) { fs.writeFileSync(d + '/epixo_fonts.c', E.genFontTable(p)); fs.writeFileSync(d + '/xml_fonts.inc', own.map(f => 'lv_xml_register_font(NULL, "' + f.name + '", &' + f.name + ');').join('\n') + '\n'); }
-  fs.writeFileSync(d + '/ui.py', E.genPy(p));
+  fs.writeFileSync(d + '/ui.py', E.genPy(p) + live.map(([k, v]) => 'set_' + k + '(' + (typeof v == 'string' ? cstr(v) : Number.isNaN(v) ? 'None' : v) + ')\n').join(''));
   const xs = E.genXML(p); fs.mkdirSync(d + '/xml', {recursive: true}); xs.forEach(x => fs.writeFileSync(d + '/xml/' + x.name + '.xml', x.xml)); fs.writeFileSync(d + '/xml/index.txt', xs.map(x => x.name).join('\n') + '\n'); fs.writeFileSync(d + '/xml/skipped.txt', [...xs.skipped, ...xs.firstTab].join('\n'));
+  fs.writeFileSync(d + '/xml_loader.c', [...xs.map(x => 'const char epixo_xml_' + x.name + '[] = ' + cstr(x.xml) + ';'), E.genXMLLoader(p), 'const char * xml_names[] = {' + xs.map(x => cstr(x.name)).join(', ') + ', NULL};', 'void xml_live(void)', '{', c + '}', ''].join('\n'));
   const y = E.genYAML(p); fs.writeFileSync(d + '/epixo.yaml', y.yaml);
   y.files.forEach(f => { fs.mkdirSync(path.dirname(d + '/' + f.name), {recursive: true}); fs.writeFileSync(d + '/' + f.name, f.bytes); });
   fs.writeFileSync(d + '/screens.txt', p.screens.map(s => E.ident(s.name).toLowerCase()).join('\n') + '\n');

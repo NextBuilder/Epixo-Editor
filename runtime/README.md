@@ -25,6 +25,7 @@ One command per line, with fields separated by tabs.
 | `E` | Build the widget |
 | `L <screen> [animation]` | Load a screen |
 | `K <screen>` | Delete a screen |
+| `V <widget> <value>` | Show a new value: the text of a label, the points of a chart, or a number |
 
 Widget types are `label`, `button`, `panel`, `tabs`, `icon`, `image`, `switch`, `slider`, `checkbox`, `dropdown`, `roller`, `textarea`, `keyboard`, `arc`, `bar`, `chart`, `table`, `spinner` and `led`. Properties a widget does not use are ignored.
 

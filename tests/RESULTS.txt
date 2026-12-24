@@ -1,9 +1,9 @@
 Last full run: 24 December 2026
 
-v9.2.2: 76 passed, 0 failed
-v9.4.0: 76 passed, 0 failed
-v9.6.0: 76 passed, 0 failed
-v8.4.0: 76 passed, 0 failed
-xml v9.4: 76 passed, 0 failed
-esphome: 76 passed, 0 failed
-micropython: 75 passed, 1 failed (kitchen_sink: spinner drawn as an arc)
+v9.2.2: 77 passed, 0 failed
+v9.4.0: 77 passed, 0 failed
+v9.6.0: 77 passed, 0 failed
+v8.4.0: 77 passed, 0 failed
+xml v9.4: 77 passed, 0 failed
+esphome: 77 passed, 0 failed
+micropython: 76 passed, 1 failed (kitchen_sink: spinner drawn as an arc)

@@ -5,6 +5,7 @@ declare module "@/data/epixo-core.cjs" {
   export type ToolSpec = { name: string; description: string; inputSchema: Record<string, unknown> };
   const core: {
     BOARDS: Board[];
+    PROJECT_LIMIT: number;
     TPL: Record<string, { n: string; d: string }>;
     READ_ONLY: Record<string, 1>;
     DESIGN_RULES: string;

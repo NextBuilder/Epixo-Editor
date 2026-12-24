@@ -108,7 +108,19 @@ void setup() {
     body: (
       <>
         <p>An exported screen is a normal LVGL program. Your firmware changes what it shows, and your code runs when someone taps a button or moves a slider.</p>
-        <h2>Change what the screen shows</h2>
+        <h2>Show live readings</h2>
+        <ol>
+          <li>Select a widget that shows a reading: a label, arc, progress bar, slider, switch, checkbox, LED, chart, dropdown or roller.</li>
+          <li>Under <strong>Live data</strong>, name the reading, such as <code>temperature</code>. Give several widgets the same name and they change together.</li>
+          <li>Press <strong>Try it</strong> and move the reading by hand to see your screens follow.</li>
+        </ol>
+        <p>The export then has one function for each reading. Call it whenever your sensor has a new value:</p>
+        <pre>{`void loop() {
+  ui_set_temperature(sensor.readTemperature());
+  ui_set_status("Online");
+}`}</pre>
+        <p>In a label, the reading takes the place of the first number and keeps its decimals, so <code>21.5 °C</code> becomes <code>23.0 °C</code>. A label without a number takes text instead. If the sensor gives no reading (<code>NAN</code>), the label shows <code>--</code>. A chart adds the reading as its newest point.</p>
+        <h2>Change anything else</h2>
         <p>Every widget is a global in <code>ui.h</code>, named <code>ui_&lt;Screen&gt;_&lt;Widget&gt;</code>. Rename a widget in the editor to give it a clear name, like <code>Temperature</code>.</p>
         <pre>{`lv_label_set_text_fmt(ui_Home_Temperature, "%d C", reading);
 lv_arc_set_value(ui_Home_Dial, reading);
@@ -130,9 +142,9 @@ void ui_action_fan(lv_event_t * e)
         <p>Keep your actions out of <code>ui.c</code>. Epixo writes an empty version of each one there, marked weak, so the project builds before you write yours, and a new export never overwrites your code. Press Try it to see which action a tap runs. The export README lists a starter for every action in your project.</p>
         <h2>Other formats</h2>
         <ul>
-          <li><strong>MicroPython:</strong> <code>ui.actions[&quot;fan&quot;] = my_function</code> after <code>import ui</code>.</li>
-          <li><strong>ESPHome:</strong> each action is a script called <code>action_fan</code>. Put your steps in its lambda.</li>
-          <li><strong>LVGL XML:</strong> <code>epixo_xml_init()</code> registers each action, so the same C function runs.</li>
+          <li><strong>MicroPython:</strong> <code>ui.set_temperature(21.5)</code> shows a reading. For actions, <code>ui.actions[&quot;fan&quot;] = my_function</code> after <code>import ui</code>.</li>
+          <li><strong>ESPHome:</strong> each reading is a script called <code>set_temperature</code>. Run it from your sensor&apos;s <code>on_value</code>, as shown at the top of the script list. Each action is a script called <code>action_fan</code>. Put your steps in its lambda.</li>
+          <li><strong>LVGL XML:</strong> <code>epixo_xml_init()</code> registers each action, so the same C functions work, and <code>epixo_xml_init.c</code> has the same <code>ui_set_</code> functions.</li>
         </ul>
       </>
     ),
@@ -263,12 +275,12 @@ K  <screen id>                 delete a screen`}</pre>
     summary: "What we test before every release, and what we have not tested yet.",
     body: (
       <>
-        <p>The test suite builds 76 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, one with an added font, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
+        <p>The test suite builds 77 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, one with an added font, one with live readings, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
         <ul>
-          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 76 of 76 identical on each version.</li>
-          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module, rendered and compared. 76 of 76 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
-          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 76 of 76 valid, including actions, fonts and pictures.</li>
-          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 76 of 76 ran and 75 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
+          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 77 of 77 identical on each version.</li>
+          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module with the exported loader, rendered and compared. 77 of 77 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
+          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 77 of 77 valid, including actions, fonts and pictures.</li>
+          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 77 of 77 ran and 76 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
         </ul>
         <h2>Not yet tested</h2>
         <p>Board packs and Live Mirror firmware have not been compiled and flashed on every physical board. Try one board before you rely on them in a product.</p>

@@ -144,7 +144,7 @@ async function cloudSave() {
   cloudBusy = true; cloudDirty = false; renderSaveState();
   const P = S.p, json = JSON.stringify(P);
   try {
-    if (json.length > 240000) throw {code: 'too_big'};
+    if (json.length > E.PROJECT_LIMIT) throw {code: 'too_big'};
     await projectRef(P.pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: P.updated || Date.now(), json});
     cloudOk = true;
   } catch (e) { cloudOk = e && e.code == 'too_big' ? 'big' : false; }
@@ -447,6 +447,34 @@ function inlineEdit(w) {
 }
 let pdown = false, pdownAt = 0, prelT = 0;
 function actNote(v) { const a = E.actionName(v); return a ? `Runs <code>ui_action_${a}()</code>` : ''; }
+// What the export's function for this reading does to the widget.
+function liveNote(w, v) {
+  const n = E.actionName(v); if (!n) return '';
+  const l = E.liveValues({screens: S.p.screens.map(s => ({...s, widgets: s.widgets.map(x => x == w ? {...x, live: n} : x)}))}).find(x => x.name == n), f = w.type == 'label' && E.numberIn(w.text);
+  return `<code>ui_set_${n}(${l.text ? 'text' : 'value'})</code> ${w.type != 'label' ? 'sets it' : f ? `replaces ${esc(f.number)}` : l.text ? 'replaces the text. To show a number, write one, like 21.5 °C' : 'replaces the text'}`;
+}
+// Try it: move each reading by hand and watch the screens follow, on the same engine and with the same sums as the board.
+const liveNow = {values: {}, charts: new Map()};
+function liveRange(l) {
+  const w = l.uses.map(u => u.w), r = w.find(x => x.type == 'arc' || x.type == 'bar' || x.type == 'slider'), o = w.find(x => x.type == 'dropdown' || x.type == 'roller'), lab = w.find(x => x.type == 'label' && E.numberIn(x.text)), ch = w.find(x => x.type == 'chart');
+  const f = lab && E.numberIn(lab.text), step = f ? 10 ** -f.decimals : 1, n = f ? +f.number : r ? r.value : ch ? +String(ch.data).split(',').pop() || 0 : 0;
+  if (r) return {min: r.min, max: r.max, step, value: clamp(n, r.min, r.max)};
+  if (o) return {min: 0, max: Math.max(1, String(o.options).split('\n').length - 1), step: 1, value: o.type == 'roller' ? +o.value || 0 : 0};
+  if (!f && !ch && !lab && !w.some(x => x.type == 'label')) return null;
+  return {min: Math.min(0, n * 2), max: Math.max(10, n * 2), step, value: n};
+}
+function setLive(name, v) { liveNow.values[name] = v; if (ENG) ENG.exec(E.liveScript(S.p, name, v, liveNow.charts)); }
+function renderLive(all) {
+  rb.innerHTML = `<div class="insp-h">${ico(E.TYPES.arc.i)}<b>Live data</b></div><div class="sec live">${all.map((l, i) => {
+    const r = !l.text && liveRange(l), was = liveNow.values[l.name], name = l.name.replace(/_/g, ' '), v = was == null ? (l.text ? l.uses[0].w.text : r ? r.value : l.uses[0].w.checked ? 1 : 0) : was;
+    return `<div class="frow"><span class="lbl" title="${l.name}">${name}</span>${l.text ? `<input class="fld" data-live="${i}" value="${esc(v)}" maxlength="80" aria-label="${name}">` : r ? `<div class="rangef"><input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${v}" data-live="${i}" style="--p:${(v - r.min) / (r.max - r.min) * 100}%" aria-label="${name}"><span>${v}</span></div>` : `<button class="toggle${v ? ' on' : ''}" data-live="${i}" role="switch" aria-checked="${!!v}" aria-label="${name}"></button>`}</div>`;
+  }).join('')}</div>`;
+  rb.querySelectorAll('[data-live]').forEach(x => {
+    const l = all[x.dataset.live];
+    if (x.tagName == 'BUTTON') x.onclick = () => { const on = x.classList.toggle('on'); x.setAttribute('aria-checked', on); setLive(l.name, on ? 1 : 0); };
+    else x.oninput = () => { if (x.type == 'range') { x.nextElementSibling.textContent = x.value; x.style.setProperty('--p', (x.value - x.min) / (x.max - x.min) * 100 + '%'); } setLive(l.name, x.type == 'range' ? +x.value : x.value); };
+  });
+}
 function previewPointer(e, down) {
   if (!ENG) return;
   const p = pt(e), x = clamp(p.x, 0, BW() - 1), y = clamp(p.y, 0, BH() - 1);
@@ -518,7 +546,7 @@ function addWidget(type, at) {
 function goScreen(id) { if (!S.p.screens.some(s => s.id == id)) return; S.p.cur = id; S.sel = null; save(); renderAll(); }
 function setMode(m) {
   const on = m == 'preview', btn = $('#playBtn');
-  S.mode = m; if (on) { S.sel = null; S.hover = null; }
+  S.mode = m; liveNow.values = {}; liveNow.charts.clear(); if (on) { S.sel = null; S.hover = null; }
   $('#modepill').hidden = !on;
   btn.classList.toggle('on', on); btn.title = on ? 'Stop (P)' : 'Try it (P)'; btn.querySelector('svg').innerHTML = on ? I.stop : I.play;
   scrEl.style.cursor = on ? 'pointer' : '';
@@ -809,6 +837,8 @@ const alignsHTML = many => `<div class="aligns">${ALIGN.map(([k, i, n]) => `<but
 function renderInspector() {
   const ws = selWs(), w = ws[0];
   before = null;
+  const all = S.mode == 'preview' && engineState == 'on' ? E.liveValues(S.p) : [];
+  if (all.length) { renderLive(all); return; }
   if (!w) { renderScreenInfo(); return; }
   const many = ws.length > 1, t = E.TYPES[w.type], targets = S.p.screens.filter(s => s.id != S.p.cur);
   const fields = many ? TF[w.type].filter(k => !CONTENT.includes(k) && ws.every(x => TF[x.type].includes(k))) : [...(E.tabOf(cur(), w) ? ['page'] : []), ...TF[w.type]], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
@@ -820,7 +850,8 @@ function renderInspector() {
   <div class="sec"><h4>Style</h4>${style.map(k => fieldHTML(w, k)).join('')}</div>
   ${!many && E.ACTION_EVENT[w.type] ? `<div class="sec"><h4>${E.TAPPABLE[w.type] ? 'On tap' : 'On change'}</h4>${E.TAPPABLE[w.type] ? `<div class="frow"><span class="lbl">Go to</span><select class="fld" id="tapTo" aria-label="Go to"><option value="">Nothing</option>${targets.map(s => `<option value="${s.id}"${w.onTap && w.onTap.to == s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
     ${w.onTap ? `<div class="frow"><span class="lbl">Transition</span><select class="fld" id="tapAnim" aria-label="Transition">${E.ANIMS.map(a => `<option value="${a[0]}"${w.onTap.anim == a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>` : ''}` : ''}
-    <div class="frow"><span class="lbl">Run code</span><input class="fld mono" id="wAct" value="${esc(w.action || '')}" placeholder="lights_on" title="Name a function to write in your own firmware" aria-label="Run code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"></div><p class="note" id="actNote">${actNote(w.action)}</p></div>` : ''}`;
+    <div class="frow"><span class="lbl">Run code</span><input class="fld mono" id="wAct" value="${esc(w.action || '')}" placeholder="lights_on" title="Name a function to write in your own firmware" aria-label="Run code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"></div><p class="note" id="actNote">${actNote(w.action)}</p></div>` : ''}
+  ${!many && E.LIVE[w.type] ? `<div class="sec"><h4>Live data</h4><div class="frow"><span class="lbl">Reading</span><input class="fld mono" id="wLive" list="liveNames" value="${esc(w.live || '')}" placeholder="temperature" title="Name the sensor reading this shows" aria-label="Reading" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"><datalist id="liveNames">${E.liveValues(S.p).map(l => `<option value="${l.name}">`).join('')}</datalist></div><p class="note" id="liveNote">${liveNote(w, w.live)}</p></div>` : ''}`;
   const hold = E.holdPages(cur()), live = () => { hold(); redraw(ws); renderOverlay(); liveSync(); queueCode(); };
   const set = (k, v) => ws.forEach(x => { x[k] = v; });
   const size = (k, v) => { if (E.SQUARE[w.type] && (k == 'w' || k == 'h')) w.w = w.h = v; else w[k] = v; };
@@ -845,6 +876,7 @@ function renderInspector() {
   const wn = $('#wName'); if (wn) wn.addEventListener('change', () => { if (wn.value.replace(/[^A-Za-z0-9_]/g, '')) w.name = E.uniqueWidgetName(cur(), wn.value, w); save(); renderAll(); });
   const pk = rb.querySelector('[data-pic]'); if (pk) pk.onchange = () => { const f = pk.files[0]; if (f) setPicture(w, f); };
   const wa = $('#wAct'); if (wa) { wa.oninput = () => { $('#actNote').innerHTML = actNote(wa.value); }; wa.onchange = () => mutate(() => { const a = E.actionName(wa.value); if (a) w.action = a; else delete w.action; }); }
+  const wl = $('#wLive'); if (wl) { wl.oninput = () => { $('#liveNote').innerHTML = liveNote(w, wl.value); }; wl.onchange = () => mutate(() => { const n = E.actionName(wl.value); if (n) w.live = n; else delete w.live; }); }
   const tt = $('#tapTo'), ta = $('#tapAnim');
   if (tt) tt.onchange = () => mutate(() => { w.onTap = tt.value ? {to: tt.value, anim: (w.onTap && w.onTap.anim) || 'move_left'} : null; });
   if (ta) ta.onchange = () => mutate(() => { w.onTap.anim = ta.value; });
@@ -1189,7 +1221,7 @@ dropdown{options:"A\\nB\\nC",bg,fg,font,radius}
 chart{data:"comma separated numbers",accent,bg,radius}
 spinner{accent}
 led{checked,accent}
-Each widget may have "name" (letters and digits). Colours are "#RRGGBB".`;
+Each widget may have "name" (letters and digits). A label, arc, bar, slider, switch, checkbox, led, chart, dropdown or roller that shows a sensor reading should have "live", the name of the reading, like "temperature". In a label the reading replaces the first number and keeps its decimals. Colours are "#RRGGBB".`;
 }
 function sanitize(d) {
   const hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v.toUpperCase() : null;
@@ -1456,7 +1488,7 @@ function openProjectFile(f, st, m) {
 }
 
 function openVerify() {
-  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '76 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>

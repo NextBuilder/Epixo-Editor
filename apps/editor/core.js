@@ -134,6 +134,44 @@ const ACTION_EVENT = {button:'CLICKED', panel:'CLICKED', icon:'CLICKED', label:'
 const CLICKS = {label:1, icon:1, image:1};
 const actionName = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32).replace(/_+$/, '').replace(/^(\d)/, '_$1');
 const actionOf = w => (ACTION_EVENT[w.type] && actionName(w.action)) || null;
+// Live data. A widget with a value name gets a function in every export, ui_set_<name>(), that shows a new reading.
+// Widgets that share a name change together. In a label the reading takes the place of the first number, with as many
+// decimals. A name used only by labels without a number takes text instead.
+const LIVE = {label: 1, arc: 1, bar: 1, slider: 1, switch: 1, checkbox: 1, led: 1, chart: 1, dropdown: 1, roller: 1};
+const liveOf = w => (LIVE[w.type] && actionName(w.live)) || null;
+function numberIn(text) {
+  const m = /(^|[^A-Za-z0-9.])(-?\d+(?:\.(\d+))?)/.exec(String(text)); if (!m) return null;
+  const at = m.index + m[1].length;
+  return {number: m[2], before: String(text).slice(0, at), after: String(text).slice(at + m[2].length), decimals: Math.min(3, (m[3] || '').length)};
+}
+function liveValues(P) {
+  const all = new Map();
+  P.screens.forEach(s => s.widgets.forEach(w => { const n = liveOf(w); if (!n) return; if (!all.has(n)) all.set(n, {name: n, text: true, uses: []}); const l = all.get(n); l.uses.push({s, w}); if (w.type != 'label' || numberIn(w.text)) l.text = false; }));
+  return [...all.values()];
+}
+// The same sums as the exported code, in 32-bit floats like on the board.
+const near = Math.fround, whole = v => Math.trunc(near(near(v) + (v < 0 ? -0.5 : 0.5)));
+function liveText(text, v) {
+  const f = numberIn(text) || {before: '', after: '', decimals: 0}, scale = 10 ** f.decimals;
+  if (Number.isNaN(v)) return f.before + '--' + f.after;
+  const n = whole(near(v) * scale), a = Math.abs(n);
+  return f.before + (n < 0 ? '-' : '') + Math.trunc(a / scale) + (f.decimals ? '.' + String(a % scale).padStart(f.decimals, '0') : '') + f.after;
+}
+// Runtime lines that show a new reading. charts remembers the points of each chart between readings.
+function liveScript(P, name, value, charts) {
+  const l = liveValues(P).find(x => x.name == name); if (!l) return '';
+  const v = l.text ? String(value) : +value, out = [];
+  l.uses.forEach(({w}) => {
+    const set = x => out.push('V\t' + sid(w.id) + '\t' + x);
+    if (w.type == 'label') set(esc(l.text ? v : liveText(w.text, v)));
+    else if (Number.isNaN(v)) return;
+    else if (w.type == 'arc' || w.type == 'bar' || w.type == 'slider') set(clamp(whole(v), w.min, w.max));
+    else if (w.type == 'chart') { const pts = ((charts && charts.get(w.id)) || nums(w.data)).slice(1).concat(whole(v)); if (charts) charts.set(w.id, pts); set(pts.join(',')); }
+    else if (w.type == 'dropdown' || w.type == 'roller') set(clamp(whole(v), 0, optionList(w).length - 1));
+    else set(v ? 1 : 0);
+  });
+  return out.join('\n');
+}
 function actionsOf(P) { const s = new Set(); P.screens.forEach(sc => sc.widgets.forEach(w => { const a = actionOf(w); if (a) s.add(a); })); return [...s]; }
 
 const ANIMS = [['move_left','Slide left','MOVE_LEFT'],['move_right','Slide right','MOVE_RIGHT'],['fade','Fade','FADE_IN'],['over_left','Cover left','OVER_LEFT'],['over_right','Cover right','OVER_RIGHT'],['move_top','Slide up','MOVE_TOP'],['move_bottom','Slide down','MOVE_BOTTOM'],['none','Instant','NONE']];
@@ -442,8 +480,8 @@ const TPL = {
     const bar=R(Math.max(u*(rd?15:12),34)),x0=rd?bx-1:0,w0=rd?bw+2:W,th=Math.floor(rd?b.y+b.h:H)-top,area=th-bar,g=R(u*3),low=R(top+area-g),on=(page,t,o)=>A.push([t,{...o,page}]);
     A.push(['tabs',{x:x0,y:top,w:w0,h:th,options:'Now\nRooms\nControl',valign:'bottom',thick:bar,font:F(Math.min(u*4.4,w0*.05)),bg:rd?'transparent':C.card}]);
     const cs=cells(bx,top,bw,low-top,2,land||rd?1:2,g);
-    [['Air','24',C.orange,0,40],['Humidity','58','#32ADE6',0,100],['Soil','41',C.green,0,100],['Light','72','#B45309',0,100]].slice(0,cs.length).forEach(([n,v,k,lo,hi],i)=>{const c=cs[i],lh=R(Math.min(u*7,c.h*.2)),z=R(Math.min(c.w-g*2,c.h-lh-g*2));
-      on(0,'panel',{...c,radius:R(u*4)});on(0,'arc',{x:R(c.x+(c.w-z)/2),y:R(c.y+(c.h-lh-z)/2),w:z,h:z,value:+v,min:lo,max:hi,accent:k,thick:R(Math.max(4,z*.09)),font:F(z*.24)});
+    [['Air','24',C.orange,0,40,'temperature'],['Humidity','58','#32ADE6',0,100,'humidity'],['Soil','41',C.green,0,100,'soil'],['Light','72','#B45309',0,100,'light']].slice(0,cs.length).forEach(([n,v,k,lo,hi,live],i)=>{const c=cs[i],lh=R(Math.min(u*7,c.h*.2)),z=R(Math.min(c.w-g*2,c.h-lh-g*2));
+      on(0,'panel',{...c,radius:R(u*4)});on(0,'arc',{x:R(c.x+(c.w-z)/2),y:R(c.y+(c.h-lh-z)/2),w:z,h:z,value:+v,min:lo,max:hi,accent:k,thick:R(Math.max(4,z*.09)),font:F(z*.24),live});
       on(0,'label',{x:c.x,y:R(c.y+c.h-lh-g*.6),w:c.w,h:lh,text:n,font:F(Math.min(lh*.7,u*4.4)),fg:C.ink2,align:'center'})});
     let rows=['Room | Temp | Soil','North | 24 C | 41%','South | 26 C | 38%','Nursery | 28 C | 63%','Store | 19 C | -'].slice(0,area/5<u*7?4:5);
     if(bw<220)rows=rows.map(r=>r.split(' | ').slice(0,2).join(' | '));
@@ -1206,6 +1244,7 @@ function genC(P, opt) {
   out.push('#include "ui.h"', '', ...decl, '', ...genImages(P, lv, opt.brief), ...weak, ...evs, ...fns);
   out.push('lv_obj_t * ui_get_screen(uint32_t index)', '{', '    switch(index) {', ...P.screens.map((s, i) => '        case ' + i + ': return ui_' + ident(s.name) + ';'), '        default: return NULL;', '    }', '}', '');
   out.push('void ui_init(void)', '{', ...P.screens.map(s => '    ui_' + ident(s.name) + '_create();'), '    ' + API.load + '(ui_' + ident(P.screens[0].name) + ');', '}', '');
+  out.push(...liveC(P, {clearState: v8 ? 'lv_obj_clear_state' : 'lv_obj_remove_state', points: v8 || lv == 9 ? 'lv_chart_get_y_array' : 'lv_chart_get_series_y_array', range: v8 || lv == 9 ? 'lv_chart_set_range' : 'lv_chart_set_axis_range'}));
   let code = out.join('\n');
   if (lv == 96) code = code.replace(/lv_obj_remove_flag\(([^,]+), LV_OBJ_FLAG_SCROLLABLE\)/g, 'lv_obj_set_scrollable($1, false)').replace(/lv_obj_add_flag\(([^,]+), LV_OBJ_FLAG_HIDDEN\)/g, 'lv_obj_set_hidden($1, true)').replace(/lv_obj_add_flag\(([^,]+), LV_OBJ_FLAG_CLICKABLE\)/g, 'lv_obj_set_clickable($1, true)').replace(/lv_chart_set_range\(/g, 'lv_chart_set_axis_range(');
   return code;
@@ -1216,6 +1255,48 @@ function imageDecls(P) {
   P.screens.forEach(s => s.widgets.forEach(w => { const pic = w.type == 'image' && pictureOf(w); if (pic && !pic.error) L.push('UI_IMAGE_DECLARE(' + picName(s, w) + ');'); }));
   return L.length ? ['/* Pictures, ready to pass to lv_image_set_src (lv_img_set_src on LVGL 8). */', '#if LVGL_VERSION_MAJOR >= 9', '#define UI_IMAGE_DECLARE(n) extern const lv_image_dsc_t n', '#else', '#define UI_IMAGE_DECLARE(n) extern const lv_img_dsc_t n', '#endif', ...L, ''] : [];
 }
+const uses = l => l.uses.map(({s, w}) => w.name + ' on ' + ident(s.name)).join(', ');
+function liveDecls(P) {
+  const all = liveValues(P);
+  return all.length ? ['/* Live data. Call these when you have a new reading, from the task that runs LVGL. */', ...all.map(l => 'void ui_set_' + l.name + '(' + (l.text ? 'const char * text' : 'float value') + ');  /* ' + uses(l) + ' */'), ''] : [];
+}
+const liveSize = l => Math.max(64, ...l.uses.map(({w}) => unescape(encodeURIComponent(w.text || '')).length + 32));
+// Small helpers for the C exports: a reading as text, and as a whole number.
+function liveHelpers(all) {
+  const nums = all.filter(l => !l.text), labels = nums.filter(l => l.uses.some(u => u.w.type == 'label')), L = [];
+  if (labels.length) L.push('static const char * ui_number(const char * before, float value, int decimals, const char * after)', '{', '    static char text[' + Math.max(...labels.map(liveSize)) + '];', '    int scale = 1;',
+    '    if(value != value) {', '        lv_snprintf(text, sizeof(text), "%s--%s", before, after);', '        return text;', '    }',
+    '    for(int i = 0; i < decimals; i++) scale *= 10;', '    int n = (int)(value * scale + (value < 0 ? -0.5f : 0.5f)), a = LV_ABS(n);',
+    '    if(decimals) lv_snprintf(text, sizeof(text), "%s%s%d.%0*d%s", before, n < 0 ? "-" : "", a / scale, decimals, a % scale, after);', '    else lv_snprintf(text, sizeof(text), "%s%d%s", before, n, after);', '    return text;', '}', '');
+  return L;
+}
+const NUMERIC = w => ['arc', 'bar', 'slider', 'chart', 'dropdown', 'roller'].includes(w.type);
+const liveNumber = w => { const f = numberIn(w.text) || {before: '', after: '', decimals: 0}; return 'ui_number(' + cstr(f.before) + ', value, ' + f.decimals + ', ' + cstr(f.after) + ')'; };
+// The setters. line gives the C that shows a reading on one widget.
+function liveSetters(all, line) {
+  return all.flatMap(l => {
+    if (l.text) return ['void ui_set_' + l.name + '(const char * text)', '{', ...l.uses.flatMap(line).map(x => '    ' + x), '}', ''];
+    const labels = l.uses.filter(u => u.w.type == 'label'), rest = l.uses.filter(u => u.w.type != 'label');
+    return ['void ui_set_' + l.name + '(float value)', '{', ...labels.flatMap(line).map(x => '    ' + x),
+      ...(rest.length ? ['    if(value != value) return;  /* no reading */', ...(rest.some(u => NUMERIC(u.w)) ? ['    int whole = (int)(value + (value < 0 ? -0.5f : 0.5f));'] : []), ...rest.flatMap(line).map(x => '    ' + x)] : []), '}', ''];
+  });
+}
+function liveC(P, API) {
+  const all = liveValues(P), chart = all.some(l => l.uses.some(u => u.w.type == 'chart'));
+  return [...liveHelpers(all), ...(chart ? liveChart(API) : []), ...liveSetters(all, ({s, w}) => {
+    const v = vname(s, w), t = w.type;
+    if (t == 'label') return ['lv_label_set_text(' + v + ', ' + (liveValues(P).find(l => l.name == liveOf(w)).text ? 'text' : liveNumber(w)) + ');'];
+    if (t == 'arc') return ['lv_arc_set_value(' + v + ', LV_CLAMP(' + w.min + ', whole, ' + w.max + '));', ...(w.showValue ? ['lv_label_set_text_fmt(lv_obj_get_child(' + v + ', 0), "%d", (int)lv_arc_get_value(' + v + '));'] : [])];
+    if (t == 'bar' || t == 'slider') return ['lv_' + t + '_set_value(' + v + ', LV_CLAMP(' + w.min + ', whole, ' + w.max + '), LV_ANIM_OFF);'];
+    if (t == 'chart') return ['ui_add_point(' + v + ', whole);'];
+    if (t == 'dropdown' || t == 'roller') return ['lv_' + t + '_set_selected(' + v + ', (uint32_t)LV_CLAMP(0, whole, ' + (optionList(w).length - 1) + ')' + (t == 'roller' ? ', LV_ANIM_OFF' : '') + ');'];
+    if (t == 'led') return ['if(value != 0) lv_led_on(' + v + ');', 'else lv_led_off(' + v + ');'];
+    return ['if(value != 0) lv_obj_add_state(' + v + ', LV_STATE_CHECKED);', 'else ' + API.clearState + '(' + v + ', LV_STATE_CHECKED);'];
+  })];
+}
+// Adds a point to a chart, moves the others along and makes room for the highest and lowest one.
+const liveChart = API => ['static void ui_add_point(lv_obj_t * chart, int value)', '{', '    lv_chart_series_t * series = lv_chart_get_series_next(chart, NULL);', '    lv_chart_set_next_value(chart, series, value);',
+  '    int lo = 0, hi = 1;', '    for(uint32_t i = 0; i < lv_chart_get_point_count(chart); i++) {', '        int y = (int)' + API.points + '(chart, series)[i];', '        lo = LV_MIN(lo, y);', '        hi = LV_MAX(hi, y);', '    }', '    ' + API.range + '(chart, LV_CHART_AXIS_PRIMARY_Y, lo, hi);', '    lv_chart_refresh(chart);', '}', ''];
 function actionDecls(P) {
   const acts = actionsOf(P);
   return acts.length ? ['/* Actions. Write any of these in your own code and it runs when the widget is tapped or changed.', ' * lv_event_get_target(e) gives the widget, for example to read a slider with lv_slider_get_value. */', ...acts.map(a => 'void ui_action_' + a + '(lv_event_t * e);'), ''] : [];
@@ -1228,13 +1309,15 @@ function actionGuide(P) {
   if (lab) set.push('lv_label_set_text(' + vname(lab.s, lab.w) + ', "Hello");');
   if (val) set.push('lv_' + (val.w.type == 'slider' ? 'slider' : val.w.type) + '_set_value(' + vname(val.s, val.w) + ', 42' + (val.w.type == 'arc' ? '' : ', LV_ANIM_ON') + ');');
   set.push('lv_screen_load(ui_get_screen(' + Math.min(1, P.screens.length - 1) + '));  /* lv_scr_load on LVGL 8 */');
-  const seen = new Map();
+  const live = liveValues(P), seen = new Map();
   all.forEach(({s, w}) => { const a = actionOf(w); if (a && !seen.has(a)) seen.set(a, {s, w}); });
   const read = {switch: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Switched on */', '    } else {', '        /* Switched off */', '    }'], checkbox: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Ticked */', '    }'], slider: ['int32_t value = lv_slider_get_value(obj);', '    /* Use value here */'], dropdown: ['uint32_t choice = lv_dropdown_get_selected(obj);', '    /* 0 is the first option */'], table: ['uint32_t row, col;', 'lv_table_get_selected_cell(obj, &row, &col);', '    /* Use row and col here */']};
   const starters = [...seen].map(([a, {s, w}]) => ['/* ' + w.name + ' on ' + s.name + ' */', 'void ui_action_' + a + '(lv_event_t * e)', '{',
     ...(read[w.type] ? ['    lv_obj_t * obj = (lv_obj_t *)lv_event_get_target(e);', '    ' + read[w.type].join('\n')] : ['    LV_UNUSED(e);', '    /* Your code here, like turning on a relay */']), '}'].join('\n'));
   const L = ['## Make it work with your code', '', 'Every widget is a global in `ui.h`, named `ui_<Screen>_<Widget>`. Change them from your firmware:', '', '```c', ...set, '```', '',
     'Call LVGL only from the task that runs `lv_timer_handler()`, or take the LVGL lock first.', ''];
+  if (live.length) L.push('### Live data', '', 'These functions show a new reading on every widget that uses it. Call them whenever a sensor gives you one. `NAN` shows `--`.', '', '```c', ...live.map(l => 'ui_set_' + l.name + '(' + (l.text ? '"' + 'Online' + '"' : '21.5f') + ');'), '```', '',
+    'In MicroPython, call `ui.set_' + live[0].name + '(' + (live[0].text ? '"Online"' : '21.5') + ')`. In ESPHome, run the script `set_' + live[0].name + '` from your sensor\'s `on_value`. The LVGL XML loader has the same functions as C.', '');
   if (starters.length) L.push('### Actions', '', 'These widgets run your code when tapped or changed. Write the functions in a file of your own, like `src/actions.c`, so a new export never overwrites them. Until you do, empty versions in `ui.c` keep the project building.', '', '```c', '#include "ui.h"', '', starters.join('\n\n'), '```', '',
     'In MicroPython, set `ui.actions["' + [...seen.keys()][0] + '"] = your_function`. In ESPHome, each action is a script called `action_<name>`; put your steps in its lambda.', '');
   else L.push('To run code when a widget is tapped or changed, select it in Epixo and give it a name under **Run code**. The export then includes a hook for it.', '');
@@ -1244,9 +1327,32 @@ function genH(P) {
   return ['#ifndef EPIXO_UI_H', '#define EPIXO_UI_H', '', ...INCLUDE_LVGL, '', '#ifdef __cplusplus', 'extern "C" {', '#endif', '',
     '#define UI_SCREEN_COUNT ' + P.screens.length, '',
     ...P.screens.flatMap(s => ['extern lv_obj_t * ui_' + ident(s.name) + ';', ...s.widgets.map(w => 'extern lv_obj_t * ' + vname(s, w) + ';')]), '',
-    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...fontDecls(P), ...imageDecls(P), ...actionDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
+    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...fontDecls(P), ...imageDecls(P), ...actionDecls(P), ...liveDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
 }
 
+function livePy(P) {
+  const all = liveValues(P); if (!all.length) return [];
+  const any = f => all.some(l => !l.text && l.uses.some(u => f(u.w))), L = ['# Live data. Call these when you have a new reading. Use None when there is none.'];
+  if (any(w => NUMERIC(w) || w.type == 'label')) L.push('def whole(value):', '    return int(value + (0.5 if value >= 0 else -0.5))', '');
+  if (any(w => w.type == 'label')) L.push('def number(before, value, decimals, after):', '    if value is None:', "        return before + '--' + after", '    scale = 10 ** decimals', '    n = whole(value * scale)', '    a = abs(n)', "    text = ('-' if n < 0 else '') + str(a // scale)", '    if decimals:', "        text += '.' + ('%0' + str(decimals) + 'd') % (a % scale)", '    return before + text + after', '');
+  if (any(w => w.type == 'chart')) L.push('def add_point(chart, series, points, value):', '    points.append(value)', '    points.pop(0)', '    chart.set_axis_range(lv.chart.AXIS.PRIMARY_Y, min(0, min(points)), max(1, max(points)))', '    chart.set_next_value(series, value)', '    chart.refresh()', '');
+  all.forEach(l => {
+    const body = [], py = (s, w) => (ident(s.name) + '_' + ident(w.name)).toLowerCase(), rest = l.uses.filter(u => u.w.type != 'label');
+    l.uses.filter(u => u.w.type == 'label').forEach(({s, w}) => { const f = numberIn(w.text) || {before: '', after: '', decimals: 0}; body.push(py(s, w) + '.set_text(' + (l.text ? 'text' : 'number(' + cstr(f.before) + ', value, ' + f.decimals + ', ' + cstr(f.after) + ')') + ')'); });
+    if (rest.length) body.push('if value is None:', '    return');
+    rest.forEach(({s, w}) => {
+      const v = py(s, w), t = w.type, n = 'max(' + w.min + ', min(' + w.max + ', whole(value)))';
+      if (t == 'arc') { body.push(v + '.set_value(' + n + ')'); if (w.showValue) body.push(v + '_value.set_text(str(' + v + '.get_value()))'); }
+      else if (t == 'bar' || t == 'slider') body.push(v + '.set_value(' + n + ', False)');
+      else if (t == 'chart') { L.push(v + '_points = [' + nums(w.data).join(', ') + ']', ''); body.push('add_point(' + v + ', ' + v + '_series, ' + v + '_points, whole(value))'); }
+      else if (t == 'dropdown' || t == 'roller') body.push(v + '.set_selected(max(0, min(' + (optionList(w).length - 1) + ', whole(value)))' + (t == 'roller' ? ', False' : '') + ')');
+      else if (t == 'led') body.push('if value:', '    ' + v + '.on()', 'else:', '    ' + v + '.off()');
+      else body.push('if value:', '    ' + v + '.add_state(lv.STATE.CHECKED)', 'else:', '    ' + v + '.remove_state(lv.STATE.CHECKED)');
+    });
+    L.push('def set_' + l.name + '(' + (l.text ? 'text' : 'value') + '):  # ' + uses(l), ...body.map(x => '    ' + x), '');
+  });
+  return L;
+}
 function genPy(P, opt) {
   opt = opt || {};
   const L = ['import lvgl as lv', ''], c = x => 'lv.color_hex(' + hx(x) + ')', f = w => { const n = fontOf(w); return n.startsWith('lv_') ? 'lv.' + n.slice(3) : n.slice(3); };
@@ -1317,7 +1423,7 @@ function genPy(P, opt) {
     const kp = keyboardPairs(s), py = w => (ident(s.name) + '_' + ident(w.name)).toLowerCase();
     if (kp) kp.kbs.forEach(k => { L.push(py(k) + '.set_textarea(' + py(kp.tas[0]) + ')'); kp.tas.forEach(t => L.push(py(t) + '.add_event_cb(lambda e, k=' + py(k) + ': k.set_textarea(e.get_target_obj()), lv.EVENT.FOCUSED, None)')); L.push(''); });
   });
-  L.push('lv.screen_load(' + sn(P.screens[0]) + ')', '');
+  L.push('lv.screen_load(' + sn(P.screens[0]) + ')', '', ...livePy(P));
   return L.join('\n');
 }
 
@@ -1328,11 +1434,12 @@ function genXML(P) {
   const skipped = [], firstTab = [];
   const files = P.screens.map(s => {
     const L = ['<screen>', '\t<view scrollable="false" style_bg_color="' + col(s.bg) + '" style_bg_opa="255">'];
+    const bind = w => liveOf(w) && 'live_' + (ident(s.name) + '_' + ident(w.name)).toLowerCase();
     const write = (w, at, tab) => {
       if (w.type == 'spinner' || w.type == 'led' || w.type == 'image') { skipped.push(s.name + '/' + w.name); return; }
       const pos = 'name="' + ident(w.name).toLowerCase() + '" x="' + (w.x - at.x) + '" y="' + (w.y - at.y) + '" width="' + w.w + '" height="' + w.h + '"';
       const tg = tapOf(P, w), act = actionOf(w);
-      const extra = (w.hidden ? ' hidden="true"' : '') + ((w.opacity == null ? 100 : w.opacity) < 100 ? ' style_opa="' + opaOf(w) + '"' : '') + ((tg || act) && CLICKS[w.type] ? ' clickable="true"' : '');
+      const extra = (bind(w) && w.type != 'chart' ? ' ' + (w.type == 'label' ? 'bind_text' : w.type == 'switch' || w.type == 'checkbox' ? 'bind_checked' : 'bind_value') + '="' + bind(w) + '"' : '') + (w.hidden ? ' hidden="true"' : '') + ((w.opacity == null ? 100 : w.opacity) < 100 ? ' style_opa="' + opaOf(w) + '"' : '') + ((tg || act) && CLICKS[w.type] ? ' clickable="true"' : '');
       const pad = padOf(w) ? ' style_pad_top="' + padOf(w) + '"' : '';
       const kids = [];
       if (tg) kids.push('\t\t\t<screen_load_event trigger="clicked" screen="' + ident(tg.name).toLowerCase() + '" anim_type="' + ANIMS[animIndex(w.onTap.anim)][2].toLowerCase() + '" duration="300"/>');
@@ -1360,7 +1467,7 @@ function genXML(P) {
         case 'switch': open = '<lv_switch ' + pos + ' style_bg_color="' + col(w.bg) + '" style_bg_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
         case 'slider': open = '<lv_slider ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_bg_color:knob="0xFFFFFF"' + extra; break;
         case 'bar': open = '<lv_bar ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_radius="' + w.radius + '" style_radius:indicator="' + w.radius + '"' + extra; break;
-        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label text="' + R(w.value) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
+        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label ' + (bind(w) ? 'bind_text="' + bind(w) + '" bind_text-fmt="%d"' : 'text="' + R(w.value) + '"') + ' align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
         case 'checkbox': open = '<lv_checkbox ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_bg_color:indicator:checked="' + col(w.accent) + '" style_border_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
         case 'icon': open = '<lv_label ' + pos + ' text="&#x' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + ';" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_text_align="center"' + pad + extra; break;
         case 'dropdown': open = '<lv_dropdown ' + pos + ' options="' + xa(w.options) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '"' + extra; break;
@@ -1383,15 +1490,38 @@ function genXML(P) {
   files.skipped = skipped; files.firstTab = firstTab;
   return files;
 }
+// In XML, screens are made again each time they open, so readings are kept in LVGL subjects that the widgets follow.
+// LVGL has no subject for charts: a new point shows when its screen is open.
+function liveXML(P) {
+  const all = liveValues(P).map(l => ({...l, uses: l.uses.filter(u => u.w.type != 'led')})), defs = [], init = [], id = (s, w) => 'live_' + (ident(s.name) + '_' + ident(w.name)).toLowerCase(), chart = all.some(l => l.uses.some(u => u.w.type == 'chart'));
+  if (!all.length) return {defs, init, setters: []};
+  all.forEach(l => l.uses.forEach(({s, w}) => {
+    if (w.type == 'chart') return;
+    const n = id(s, w); defs.push('static lv_subject_t ' + n + ';');
+    if (w.type == 'label') { defs.push('static char ' + n + '_text[' + liveSize(l) + '];'); init.push('    lv_subject_init_string(&' + n + ', ' + n + '_text, NULL, sizeof(' + n + '_text), ' + cstr(w.text) + ');'); }
+    else init.push('    lv_subject_init_int(&' + n + ', ' + (w.type == 'switch' || w.type == 'checkbox' ? +!!w.checked : w.type == 'roller' ? rollerSel(w) : w.type == 'dropdown' ? 0 : R(w.value)) + ');');
+    init.push('    lv_xml_register_subject(NULL, "' + n + '", &' + n + ');');
+  }));
+  const text = new Set(all.filter(l => l.text).map(l => l.name));
+  return {defs: ['/* Live data. Call these when you have a new reading, from the task that runs LVGL, after epixo_xml_init(). */', ...all.map(l => 'void ui_set_' + l.name + '(' + (l.text ? 'const char * text' : 'float value') + ');'), '', ...defs, '', ...liveHelpers(all),
+    ...(chart ? liveChart({points: 'lv_chart_get_series_y_array', range: 'lv_chart_set_axis_range'}) : [])], init,
+    setters: liveSetters(all, ({s, w}) => {
+      const n = id(s, w), t = w.type;
+      if (t == 'label') return ['lv_subject_copy_string(&' + n + ', ' + (text.has(liveOf(w)) ? 'text' : liveNumber(w)) + ');'];
+      if (t == 'chart') return ['lv_obj_t * ' + n + ' = lv_obj_find_by_name(lv_screen_active(), "' + ident(w.name).toLowerCase() + '");', 'if(' + n + ') ui_add_point(' + n + ', whole);'];
+      return ['lv_subject_set_int(&' + n + ', ' + (t == 'switch' || t == 'checkbox' ? 'value != 0' : t == 'dropdown' || t == 'roller' ? 'LV_CLAMP(0, whole, ' + (optionList(w).length - 1) + ')' : 'LV_CLAMP(' + w.min + ', whole, ' + w.max + ')') + ');'];
+    })};
+}
 function genXMLLoader(P) {
+  const xmlLive = liveXML(P);
   const own = usedFaces(P), fonts = [...usedFonts(P).map(f => 'lv_font_montserrat_' + f), ...own.map(f => f.name)], xs = genXML(P), acts = actionsOf(P);
   return ['#include "lvgl.h"', '', '/* Loads the Epixo XML screens with the LVGL XML module (LV_USE_XML 1). */', '',
     ...xs.map(x => 'extern const char epixo_xml_' + x.name + '[];'), ...own.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), '',
     ...(acts.length ? ['#if defined(__GNUC__) || defined(__clang__)', '#define UI_WEAK __attribute__((weak))', '#else', '#define UI_WEAK', '#endif', '', '/* Actions. Write any of these in your own code and it replaces the empty one here. */', ...acts.flatMap(a => ['UI_WEAK void ui_action_' + a + '(lv_event_t * e)', '{', '    LV_UNUSED(e);', '}', ''])] : []),
-    'lv_obj_t * epixo_xml_init(void)', '{', ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
+    ...xmlLive.defs, 'lv_obj_t * epixo_xml_init(void)', '{', ...xmlLive.init, ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
     ...acts.map(a => '    lv_xml_register_event_cb(NULL, "ui_action_' + a + '", ui_action_' + a + ');'),
     ...xs.map(x => '    lv_xml_register_component_from_data("' + x.name + '", epixo_xml_' + x.name + ');'),
-    '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', ...P.screens[0].widgets.filter(w => w.type == 'tabs' && tabSel(w)).map(w => '    lv_tabview_set_active(lv_obj_find_by_name(first, "' + ident(w.name).toLowerCase() + '"), ' + tabSel(w) + ', LV_ANIM_OFF);'), '    lv_screen_load(first);', '    return first;', '}', ''].join('\n');
+    '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', ...P.screens[0].widgets.filter(w => w.type == 'tabs' && tabSel(w)).map(w => '    lv_tabview_set_active(lv_obj_find_by_name(first, "' + ident(w.name).toLowerCase() + '"), ' + tabSel(w) + ', LV_ANIM_OFF);'), '    lv_screen_load(first);', '    return first;', '}', '', ...xmlLive.setters].join('\n');
 }
 // ESPHome draws fonts from Google Fonts itself and has no symbols behind them, so arrows and ticks name the built-in font,
 // and keyboards, which mix letters and symbols, keep it.
@@ -1402,6 +1532,26 @@ function yamlFonts(P) {
 }
 // Words ESPHome will not accept as an id.
 const YAML_TAKEN = new Set('alarm and asm auto bool break case catch char class clock compl concept const continue default delete do double else enum explicit export extern false float for friend goto if inline int long mutable namespace new not operator or private protected public register requires return short signed sizeof static struct switch template text this throw true try typedef union unsigned using virtual void volatile while xor delay close pause sleep open setup loop'.split(' '));
+function liveYAML(P, pid) {
+  const all = liveValues(P).map(l => ({...l, uses: l.uses.filter(u => u.w.type != 'chart')})).filter(l => l.uses.length), q = s => JSON.stringify(s); if (!all.length) return [];
+  const first = all[0], L = ['  # Live data. Run one of these when a sensor has a new reading:', '  #   on_value:', '  #     - script.execute:', '  #         id: set_' + first.name, '  #         ' + (first.text ? 'text' : 'value') + ': !lambda return x;'];
+  all.forEach(l => {
+    L.push('  - id: set_' + l.name, '    parameters:', '      ' + (l.text ? 'text: string' : 'value: float'), '    then:');
+    const labels = l.uses.filter(u => u.w.type == 'label'), rest = l.uses.filter(u => u.w.type != 'label');
+    const write = pad => ({s, w}) => {
+      const id = pid(s) + '_' + ident(w.name).toLowerCase(), t = w.type, A = (kind, ...x) => L.push(pad + '- lvgl.' + kind + '.update:', pad + '    id: ' + id, ...x.map(y => pad + '    ' + y)), whole = (a, b) => '!lambda return clamp((int) lroundf(value), ' + a + ', ' + b + ');';
+      if (t == 'label') { const f = numberIn(w.text) || {before: '', after: '', decimals: 0}; A('label', 'text: !lambda ' + (l.text ? 'return text;' : q('return std::string(' + q(f.before) + ') + (std::isnan(value) ? std::string("--") : str_sprintf("%.' + f.decimals + 'f", value)) + ' + q(f.after) + ';'))); }
+      else if (t == 'arc') { A('arc', 'value: ' + whole(w.min, w.max)); if (w.showValue) L.push(pad + '- lvgl.label.update:', pad + '    id: ' + id + '_value', pad + '    text:', pad + '      format: "%.0f"', pad + '      args: ["clamp(value, ' + w.min + '.0f, ' + w.max + '.0f)"]'); }
+      else if (t == 'bar' || t == 'slider') A(t, 'value: ' + whole(w.min, w.max));
+      else if (t == 'dropdown' || t == 'roller') A(t, 'selected_index: ' + whole(0, optionList(w).length - 1));
+      else if (t == 'led') A('led', 'brightness: !lambda "return value != 0 ? 1.0f : 0.0f;"');
+      else A('widget', 'state:', '  checked: !lambda return value != 0;');
+    };
+    labels.forEach(write('      '));
+    if (rest.length) { L.push('      - if:', '          condition:', '            lambda: return !std::isnan(value);', '          then:'); rest.forEach(write('            ')); }
+  });
+  return L;
+}
 function genYAML(P) {
   const L = ['lvgl:', '  pages:'], q = s => JSON.stringify(String(s == null ? '' : s));
   const pid = s => ident(s.name).toLowerCase(), page = s => pid(s) + (YAML_TAKEN.has(pid(s)) ? '_screen' : '');
@@ -1454,7 +1604,9 @@ function genYAML(P) {
     s.widgets.filter(w => !tabOf(s, w)).forEach(w => write(w, {x: 0, y: 0}, ''));
   });
   const acts = actionsOf(P);
-  if (acts.length) L.push('', '# Actions. Put what each widget should do inside its lambda, or replace the lambda with other ESPHome actions.', 'script:', ...acts.flatMap(a => ['  - id: action_' + a, '    then:', '      - lambda: |-', '          // ' + a + ': your code here, like id(relay).toggle();']));
+  const live = liveYAML(P, pid);
+  const note = '# Actions. Put what each widget should do inside its lambda, or replace the lambda with other ESPHome actions.';
+  if (acts.length || live.length) L.push('', ...(live.length ? ['script:', ...live, ...(acts.length ? ['  ' + note] : [])] : [note, 'script:']), ...acts.flatMap(a => ['  - id: action_' + a, '    then:', '      - lambda: |-', '          // ' + a + ': your code here, like id(relay).toggle();']));
   if (pics.length) L.push('', '# Pictures used by the image widgets. Keep the epixo_images folder next to this file.', 'image:', ...pics.flatMap(p => ['  - file: ' + p.file, '    id: ' + p.id, '    type: RGB565', '    resize: ' + p.w + 'x' + p.h, ...(p.alpha ? ['    transparency: alpha_channel'] : [])]));
   L.push(...yamlFonts(P));
   return {yaml: L.join('\n') + '\n', skipped, files};
@@ -1718,6 +1870,7 @@ function cleanWidget(b, w, partial) {
   if (w.opacity != null) p.opacity = clamp(R(+w.opacity), 0, 100);
   if (w.name) { p.name = String(w.name).replace(/[^A-Za-z0-9_]/g, '').slice(0, 24); if (!p.name) delete p.name; }
   if (w.action != null) p.action = actionName(w.action);
+  if (w.live != null && LIVE[type]) p.live = actionName(w.live);
   return partial ? p : [type, p];
 }
 
@@ -1747,6 +1900,7 @@ function safeWidget(w) {
   if (w.type == 'icon') o.icon = own(ICONS, w.icon) ? w.icon : 'home';
   if (w.image && typeof w.image.src == 'string' && w.image.src.length < 900000 && PNG_URL.test(w.image.src)) o.image = {src: w.image.src};
   if (w.action) { const a = actionName(plain(w.action, 100)); if (a) o.action = a; }
+  if (w.live && own(LIVE, w.type)) { const l = actionName(plain(w.live, 100)); if (l) o.live = l; }
   if (w.onTap && typeof w.onTap == 'object' && fits(/^s\d{1,9}$/, w.onTap.to)) o.onTap = {to: w.onTap.to, anim: ANIMS[animIndex(w.onTap.anim)][0]};
   return o;
 }
@@ -1886,6 +2040,7 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
   thick: {type: 'integer', description: 'arc and spinner line width, or the height of the bar of a tabs widget.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
   icon: {type: 'string', enum: Object.keys(ICONS)}, options: {type: 'string', description: 'dropdown and roller choices, or tab names, one per line. A roller or tabs widget shows value as the selected index. For a table, one row per line with | between cells.'}, data: {type: 'string', description: 'chart values, comma separated.'},
   shadow: {type: 'boolean'}, border: {type: 'integer'}, borderColor: {type: 'string'}, opacity: {type: 'integer', description: '0 to 100.'}, hidden: {type: 'boolean'}, locked: {type: 'boolean'}, oneLine: {type: 'boolean', description: 'textarea: a single line, like a password or name field.'}, password: {type: 'boolean', description: 'textarea: show dots instead of letters.'},
+  live: {type: 'string', description: 'Name of the reading this widget shows, like "temperature". The export gets ui_set_<name>(value), which updates every widget with that name. In a label the reading replaces the first number and keeps its decimals, so write a sample like "21.5 °C". Works on label, arc, bar, slider, switch, checkbox, led, chart, dropdown and roller. "" removes it.'},
   action: {type: 'string', description: 'Firmware hook, like "lights_toggle". Runs ui_action_<name>() in C when a button, card, icon or label is tapped, or when a switch, checkbox, slider or dropdown changes. "" removes it.'}}};
 const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the open screen.'};
 
@@ -2023,11 +2178,13 @@ function usedColors(P) {
   return [...n].sort((a, b) => b[1] - a[1]).map(c => c[0]);
 }
 
-const API = {
+// The longest a saved project may be, in characters. The website checks the same number.
+const PROJECT_LIMIT = 600000;
+const API = {PROJECT_LIMIT, 
   R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, sid,
-  genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
+  genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, LIVE, liveOf, numberIn, liveValues, liveText, liveScript, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
   tabNames, tabSel, tabArea, tabOf, showing, settle, withPages, holdPages, keepPages, dropIn, stack, tableCells, tableLayout,
   memoryReport, doctor, applyFix, contrast, touchTarget,
   alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES

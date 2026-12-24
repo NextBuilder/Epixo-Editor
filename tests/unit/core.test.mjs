@@ -421,6 +421,41 @@ test("a project keeps its own fonts, and a damaged one falls back", () => {
   assert.ok(odd.fonts[OWN_ID].ext == "ttf" && !/[<>\n]|\*\//.test(odd.fonts[OWN_ID].n));
 });
 
+test("a reading takes the place of the number in a label, with the same decimals", () => {
+  for (const [text, v, want] of [["21.5 °C", 23.46, "23.5 °C"], ["21.5 °C", -0.04, "0.0 °C"], ["-3 °C", -7.6, "-8 °C"], ["CO2 420 ppm", 1234.4, "CO2 1234 ppm"], ["4 of 6 on", 2, "2 of 6 on"], ["9.75", 9.999, "10.00"], ["--", 5, "5"], ["Wind 3 m/s", NaN, "Wind -- m/s"]]) assert.equal(E.liveText(text, v), want);
+});
+
+test("live data: one function a reading in every export", () => {
+  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home");
+  const add = (t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  add("label", { text: "21.5 °C", live: "Room temp" }); add("arc", { live: "room_temp", min: 0, max: 40, showValue: true });
+  add("label", { text: "Waiting", live: "status" }); add("chart", { data: "1,2,3", live: "history" }); add("switch", { live: "fan" }); add("button", { live: "nope" });
+  const names = ["room_temp", "status", "history", "fan"];
+  assert.deepEqual(E.liveValues(p).map(l => [l.name, l.text, l.uses.length]), [["room_temp", false, 2], ["status", true, 1], ["history", false, 1], ["fan", false, 1]]);
+  for (const lvgl of [8, 9, 96]) for (const n of names) assert.equal(E.genC(p, { lvgl }).match(new RegExp(`^void ui_set_${n}\\(`, "gm")).length, 1);
+  assert.match(E.genH(p), /void ui_set_room_temp\(float value\);/);
+  assert.match(E.genH(p), /void ui_set_status\(const char \* text\);/);
+  assert.match(E.genPy(p), /def set_room_temp\(value\):/);
+  assert.match(E.genYAML(p).yaml, /- id: set_room_temp\n    parameters:\n      value: float/);
+  assert.ok(!E.genYAML(p).yaml.includes("set_history"), "ESPHome has no chart");
+  assert.match(E.genXML(p)[0].xml, /bind_text="live_home_label1"/);
+  assert.match(E.genXMLLoader(p), /void ui_set_fan\(float value\)/);
+  assert.match(E.actionGuide(p), /ui_set_room_temp\(21\.5f\);/);
+  const charts = new Map();
+  E.liveScript(p, "history", 9, charts);
+  assert.match(E.liveScript(p, "history", 4, charts), /^V\t\d+\t3,9,4$/);
+  assert.match(E.liveScript(p, "room_temp", 99, charts), /\t99\.0 °C\nV\t\d+\t40$/, "a gauge stops at its end");
+  const back = E.cleanProject(JSON.parse(JSON.stringify(p))).screens[0].widgets;
+  assert.deepEqual(back.map(w => w.live), ["room_temp", "room_temp", "status", "history", "fan", undefined]);
+  E.runTool(p, "update_widgets", { screen: "Home", changes: [{ target: s.widgets[0].name, live: "" }, { target: s.widgets[1].name, live: "Boiler" }] });
+  assert.deepEqual(E.liveValues(p).map(l => l.name), ["boiler", "status", "history", "fan"]);
+});
+
+test("a project without live data exports nothing extra", () => {
+  const p = E.defaultProject();
+  assert.ok(![E.genC(p), E.genH(p), E.genPy(p), E.genYAML(p).yaml, E.genXMLLoader(p)].some(x => /ui_set_|def set_|id: set_|subject/.test(x)));
+});
+
 test("changing the project font keeps fonts picked by hand", () => {
   const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
   const a = add("label", {}), b = add("label", { face: "orbitron" }), icon = add("icon", {});

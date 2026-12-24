@@ -1,9 +1,9 @@
+import core from "@/data/epixo-core.cjs";
+
 export type ProjectMeta = { name: string; boardId: string | null; boardLabel: string; brand: string; w: number; h: number; round: boolean; screens: number; remixOf: string | null };
 
-export const MAX_PROJECT_BYTES = 600_000;
-
 export function readProject(text: string): ProjectMeta | null {
-  if (!text || text.length > MAX_PROJECT_BYTES) return null;
+  if (!text || text.length > core.PROJECT_LIMIT) return null;
   let p: unknown;
   try {
     p = JSON.parse(text);

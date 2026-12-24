@@ -5,6 +5,7 @@
 #if LVGL_VERSION_MAJOR < 9
 #define lv_button_create lv_btn_create
 #define lv_obj_remove_flag lv_obj_clear_flag
+#define lv_obj_remove_state lv_obj_clear_state
 #define lv_screen_load_anim lv_scr_load_anim
 #define lv_screen_load lv_scr_load
 #define lv_screen_active lv_scr_act
@@ -477,6 +478,60 @@ static void ep_props_default(void)
     P.tap_to = -1;
 }
 
+static int ep_points(const char * p, int * vals, int * lo, int * hi)
+{
+    int n = 0;
+    *lo = 0;
+    *hi = 1;
+    while(*p && n < 64) {
+        while(*p == ',' || *p == ' ') p++;
+        if(!*p) break;
+        vals[n] = ep_atoi(p);
+        if(vals[n] < *lo) *lo = vals[n];
+        if(vals[n] > *hi) *hi = vals[n];
+        n++;
+        while(*p && *p != ',') p++;
+    }
+    return n;
+}
+
+/* Shows a new reading on a widget without building its screen again. */
+static void ep_live(int id, const char * val)
+{
+    lv_obj_t * o = NULL;
+    for(int i = 0; i < widget_count; i++) if(widgets[i].id == id) o = widgets[i].obj;
+    if(!o) return;
+    int n = ep_atoi(val);
+    if(lv_obj_check_type(o, &lv_label_class)) {
+        static char text[sizeof(P.text)];
+        ep_unescape(text, val, sizeof(text));
+        lv_label_set_text(o, text);
+    }
+    else if(lv_obj_check_type(o, &lv_arc_class)) {
+        lv_arc_set_value(o, n);
+        lv_obj_t * label = lv_obj_get_child(o, 0);
+        if(label) lv_label_set_text_fmt(label, "%d", (int)lv_arc_get_value(o));
+    }
+    else if(lv_obj_check_type(o, &lv_slider_class)) lv_slider_set_value(o, n, LV_ANIM_OFF);
+    else if(lv_obj_check_type(o, &lv_bar_class)) lv_bar_set_value(o, n, LV_ANIM_OFF);
+    else if(lv_obj_check_type(o, &lv_dropdown_class)) lv_dropdown_set_selected(o, (uint32_t)n);
+    else if(lv_obj_check_type(o, &lv_roller_class)) lv_roller_set_selected(o, (uint32_t)n, LV_ANIM_OFF);
+    else if(lv_obj_check_type(o, &lv_led_class)) {
+        if(n) lv_led_on(o);
+        else lv_led_off(o);
+    }
+    else if(lv_obj_check_type(o, &lv_chart_class)) {
+        int vals[64], lo, hi;
+        int count = ep_points(val, vals, &lo, &hi);
+        lv_chart_series_t * ser = lv_chart_get_series_next(o, NULL);
+        lv_chart_set_range(o, LV_CHART_AXIS_PRIMARY_Y, lo, hi);
+        for(int i = 0; i < count; i++) lv_chart_set_next_value(o, ser, vals[i]);
+        lv_chart_refresh(o);
+    }
+    else if(n) lv_obj_add_state(o, LV_STATE_CHECKED);
+    else lv_obj_remove_state(o, LV_STATE_CHECKED);
+}
+
 static void ep_build(void)
 {
     lv_obj_t * s = cur_screen ? ep_parent() : NULL;
@@ -595,18 +650,8 @@ static void ep_build(void)
         lv_obj_set_style_radius(v, P.radius, 0);
     }
     else if(strcmp(t, "chart") == 0) {
-        int vals[64];
-        int n = 0, lo = 0, hi = 1;
-        const char * p = P.data;
-        while(*p && n < 64) {
-            while(*p == ',' || *p == ' ') p++;
-            if(!*p) break;
-            vals[n] = ep_atoi(p);
-            if(vals[n] < lo) lo = vals[n];
-            if(vals[n] > hi) hi = vals[n];
-            n++;
-            while(*p && *p != ',') p++;
-        }
+        int vals[64], lo, hi;
+        int n = ep_points(P.data, vals, &lo, &hi);
         v = lv_chart_create(s);
         lv_chart_set_type(v, LV_CHART_TYPE_LINE);
         lv_chart_set_point_count(v, (uint32_t)n);
@@ -895,6 +940,7 @@ void epixo_rt_line(char * line)
         }
     }
     else if(c == 'K' && n >= 2) ep_drop_screen(ep_atoi(f[1]));
+    else if(c == 'V' && n >= 3) ep_live(ep_atoi(f[1]), f[2]);
     else if(c == 'X') epixo_rt_reset();
 }
 

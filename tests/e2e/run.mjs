@@ -220,6 +220,33 @@ await step("editor: add a font file, and it is drawn at every size the project u
   expect(!ed.errors.length, ed.errors.join("; "));
 });
 
+await step("editor: a project with a big picture or font still saves to the account", async () => {
+  const saved = await ed.evaluate(async () => {
+    const p = JSON.parse(JSON.stringify(EpixoApp.project()));
+    p.pid = EpixoApp.newPid(); p.name = "Heavy"; p.screens[0].widgets[0].text = "x".repeat(200);
+    const w = EpixoCore.mkW(p, "label", { x: 0, y: 0, w: 20, h: 20 }); p.screens[0].widgets.push(...Array.from({ length: 300 }, (_, i) => ({ ...w, id: "h" + i, name: "Heavy" + i, text: "y".repeat(900) })));
+    const back = EpixoApp.project();
+    await EpixoApp.open(p); await EpixoApp.cloudSave();
+    const size = JSON.stringify(EpixoApp.project()).length, r = await fetch("/api/projects/" + p.pid), text = await r.text(), got = r.ok ? JSON.parse(text).screens[0].widgets.length : 0;
+    await EpixoApp.open(back);
+    return { size, got, want: p.screens[0].widgets.length };
+  });
+  expect(saved.size > 240000 && saved.got === saved.want, JSON.stringify(saved));
+});
+
+await step("editor: name a reading, and Try it moves it on the screen", async () => {
+  await ed.click('#leftBody .row:has-text("Roller") .nm');
+  await ed.fill("#wLive", "Fan mode");
+  await ed.press("#wLive", "Tab");
+  await ed.click("#playBtn");
+  await ed.locator(".live input[type=range]").evaluate(e => { e.value = 2; e.dispatchEvent(new Event("input", { bubbles: true })); });
+  expect(await ed.locator('.live .lbl[title="fan_mode"]').count() === 1, "the reading is not listed");
+  await ed.click("#exitPrev");
+  const c = await ed.evaluate(() => EpixoCore.genC(EpixoApp.project()));
+  expect(/void ui_set_fan_mode\(float value\)/.test(c), "the export has no function for the reading");
+  expect(!ed.errors.length, ed.errors.join("; "));
+});
+
 await step("editor: Try it says which firmware function a tap runs", async () => {
   await ed.click('#leftBody .row:has-text("TextField") .nm');
   const place = () => ed.evaluate(() => { const el = document.querySelector("#overlay .selbox"); const r = el.getBoundingClientRect(); return { x: r.x + 12, y: r.y + r.height / 2 }; });

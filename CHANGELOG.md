@@ -5,6 +5,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Live data: name the reading a widget shows and every export gets a function for it, such as `ui_set_temperature(21.5)`, in C, LVGL XML, MicroPython and ESPHome. Widgets with the same name change together, labels keep their units and decimals, and Try it lets you move each reading by hand.
 - Your own fonts: add a TTF, OTF or WOFF file from the font menu and use it on the canvas and in every export. The file stays in your browser, and the project holds only the letters at the sizes you use.
 - Tabs: put several pages of widgets on one screen, with the bar at the top or bottom. Drop a widget on the open tab and it stays there, moves with it, and is exported inside it to C, LVGL XML, ESPHome and MicroPython.
 - Tables: rows and columns that size themselves to your text and scroll when there are too many rows.
@@ -58,6 +59,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Projects between 240 and 600 KB, such as ones with several fonts or pictures, now save to your account instead of staying in the browser.
 - Closing the font menu while its previews load no longer causes an error.
 - An ESPHome export now builds when a screen has a name ESPHome reserves, such as Open or Setup.
 - The CrowPanel 1.28 Rotary is listed with its ESP32-S3 chip, and displays on Quad SPI get the byte order they need.
