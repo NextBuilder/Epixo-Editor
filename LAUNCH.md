@@ -57,7 +57,17 @@ npx wrangler secret put ANTHROPIC_API_KEY      # optional: turns on AI design
 npm run deploy
 ```
 
-This builds the site, updates the database and publishes. Run it again whenever `main` changes. Then check the live site:
+This builds the site, updates the database and publishes. Run it again whenever `main` changes.
+
+Or let Cloudflare publish every push to `main`. In the dashboard, open **Workers & Pages > epixo > Settings > Builds > Connect**, choose this repository, and set:
+
+- Root directory: `apps/web`
+- Build command: `npm run cf:build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+
+This does not update the database. When a push adds a file to `apps/web/migrations/`, run `npx wrangler d1 migrations apply DB --remote` in `apps/web` before you push.
+
+Then check the live site:
 
 ```sh
 curl -sI https://your-domain.com | head -5
