@@ -40,7 +40,7 @@ const PROJECT_TOOLS = [
 ];
 const TOOLS = [...PROJECT_TOOLS, ...core.toolSpecs()];
 
-const INSTRUCTIONS = `Epixo designs touch screens for ESP32 displays. Everything you build is real LVGL and exports to C, MicroPython, LVGL XML and ESPHome.
+const INSTRUCTIONS = `Epixo designs screens for any display: LCD, OLED, AMOLED, e-paper, Raspberry Pi and HDMI. Everything you build is real LVGL and exports to C, MicroPython, LVGL XML and ESPHome.
 Start with get_project. Build whole screens with design_screen, use get_screen to see the layout as a text map, then check_design and fix_design.
 Your changes are saved to the maker's Epixo account and appear in their open editor within a few seconds, where every change can be undone.
 ${core.DESIGN_RULES}`;
@@ -92,7 +92,7 @@ async function callTool(c: Connection, name: string, args: Record<string, unknow
   }
   if (name === "new_project") {
     const cur = await loadProject(c);
-    const b0 = typeof args.board === "string" ? core.BOARDS.find(b => b.id === args.board) : cur?.p.board ?? core.BOARDS[0];
+    const b0 = typeof args.board === "string" ? core.BOARDS.find(b => b.id === args.board) : cur?.p.board ?? core.BOARDS.find(b => b.id === "waveshare-esp32-s3-touch-lcd-4-3");
     if (!b0) throw new Error(`No board with id "${String(args.board)}". Use find_boards.`);
     const b = typeof args.board === "string" ? core.withRotation(b0, args.rotated ? 90 : 0) : b0;
     const p = core.blank(b);

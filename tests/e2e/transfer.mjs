@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 
 const require = createRequire(import.meta.url), E = require("../../apps/editor/core.js");
+const ROUND = E.BOARDS.find(b => b.id === "waveshare-esp32-s3-touch-amoled-1-75");
 let chromium;
 try { ({ chromium } = require("playwright")); } catch { ({ chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright")); }
 const BASE = process.env.BASE || "http://localhost:8787", run = Date.now().toString(36);
@@ -24,7 +25,7 @@ async function person(as) {
   };
   return { ctx, page, call, handle: (await call("GET", "/api/me")).data.user.handle };
 }
-const project = name => { const p = E.blank(E.BOARDS[0]); p.name = name; const s = E.mkScreen(p, "Home"); s.widgets.push(E.mkW(p, "label", { text: name })); p.cur = s.id; return p; };
+const project = name => { const p = E.blank(ROUND); p.name = name; const s = E.mkScreen(p, "Home"); s.widgets.push(E.mkW(p, "label", { text: name })); p.cur = s.id; return p; };
 const st = r => r.status, list = async who => (await who.call("GET", "/api/projects")).data.projects;
 
 const [ann, ben, cat] = [await person("owner"), await person("editor"), await person("guest")];

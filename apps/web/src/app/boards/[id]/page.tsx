@@ -6,8 +6,9 @@ import { TemplateStill } from "@/components/template-still";
 import { PostGrid } from "@/components/post-card";
 import { Shape } from "@/components/board-shape";
 import { Named, Tick, boardTick } from "@/components/tick";
-import { BOARDS, TEMPLATES, findBoard, packName } from "@/lib/data";
+import { BOARDS, TEMPLATES, boardName, findBoard, packName } from "@/lib/data";
 import { listPosts } from "@/lib/posts";
+import { pixels } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,19 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = findBoard((await params).id);
-  if (!b) return { title: "Board not found" };
+  if (!b) return { title: "Display not found" };
   return {
-    title: `${b.brand} ${b.name} LVGL UI designer`,
-    description: `Design LVGL screens for the ${b.brand} ${b.name} (${b.size} ${b.panel}, ${b.w}×${b.h}${b.round ? ", round" : ""}) in your browser and export C, MicroPython, XML or ESPHome.`,
+    title: `${boardName(b)} LVGL UI designer`,
+    description: `Design LVGL screens for the ${boardName(b)} (${b.size} ${b.panel}, ${b.w}×${b.h}${b.round ? ", round" : ""}) in your browser and export C, MicroPython, XML or ESPHome.`,
   };
+}
+
+// What someone has to add themselves for a display that comes without a board.
+function howToUse(b: NonNullable<ReturnType<typeof findBoard>>) {
+  if (b.group === "HDMI displays") return "Plugs into a Raspberry Pi or any other computer. Use the C export with the window or screen driver that comes with LVGL.";
+  if (b.group === "Raspberry Pi displays") return "Works once the display is set up on your Raspberry Pi. Use the C export with the Linux screen driver that comes with LVGL.";
+  const add = `Connect it to a microcontroller that runs LVGL, then add a driver${b.lcd ? ` for the ${b.lcd}` : ""} and your pins to the export.`;
+  return b.brand === "Generic" ? `${add} Unbranded displays vary, so check the driver name printed on yours.` : add;
 }
 
 export default async function BoardPage({ params }: Props) {
@@ -28,22 +37,25 @@ export default async function BoardPage({ params }: Props) {
   const posts = await listPosts({ board: b.id, sort: "top", limit: 6 });
   const pack = packName(b);
   const similar = BOARDS.filter(x => x.id !== b.id && x.w === b.w && x.h === b.h).slice(0, 6);
-  const picks = b.round ? ["thermostat", "fitness", "home", "music"] : b.w >= b.h ? ["home", "energy", "weather", "music"] : ["lock", "settings", "music", "weather"];
-  const lv = { id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round };
+  const picks = b.round ? ["charger", "clock", "thermostat", "fitness"] : b.w >= b.h ? ["home", "charger", "energy", "weather"] : ["charger", "clock", "weather", "settings"];
+  const lv = { id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round, look: b.look, colours: b.colours, tint: b.tint };
+  const thing = b.bare ? "display" : "board";
   const wide = b.w / b.h > 1.15;
 
   const specs: [string, React.ReactNode][] = [
     ["Screen", `${b.size} ${b.panel}${b.round ? ", round" : ""}`],
-    ["Resolution", `${b.w} × ${b.h}`],
-    ["Chip", b.chip],
+    ["Resolution", pixels(b)],
+    ...(b.full ? [["Design size", `${b.w} × ${b.h}, shown at double size`] as [string, string]] : []),
+    ...(b.colours ? [["Colours", b.colours] as [string, string]] : []),
+    b.bare ? ["Works with", b.worksWith] : ["Chip", b.chip],
     ...(b.lcd ? [["Display driver", b.lcd] as [string, string]] : []),
     ["Touch", b.touch ? b.tp || "Yes" : "No touch"],
-    ...(b.bus ? [["Display bus", b.bus] as [string, string]] : []),
+    ...(b.bus ? [["Connection", b.bus] as [string, string]] : []),
   ];
 
   return (
     <div className="wrap pt-6">
-      <Link href={`/boards#${b.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-0.5 text-[15px] text-signal hover:underline"><ChevronLeft size={18} />Boards</Link>
+      <Link href={`/boards#${b.ready ? "ready" : "more"}-${b.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="inline-flex items-center gap-0.5 text-[15px] text-signal hover:underline"><ChevronLeft size={18} />Displays</Link>
 
       <div className="mt-6 grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start">
         <div className="order-2 lg:order-1">
@@ -63,13 +75,16 @@ export default async function BoardPage({ params }: Props) {
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`/editor?board=${b.id}`} className="btn btn-primary btn-lg">Design for this board</a>
+            <a href={`/editor?board=${b.id}`} className="btn btn-primary btn-lg">Design for this {thing}</a>
           </div>
           <p className="mt-6 text-[14px] text-mist">
-            {pack
+            {b.bare
+              ? howToUse(b)
+              : pack
               ? `Export includes a ready-to-build PlatformIO project using ${pack}, with this board's display and touch already set up.`
               : "Export gives you portable LVGL code and a generic main file. Add your board's display driver, or use the ESPHome export."}
           </p>
+          {b.bare && <a href={b.src} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-[15px] text-signal hover:underline">{b.brand === "Generic" ? "Driver source" : "Maker's page"} <ExternalLink size={14} /></a>}
         </div>
       </div>
 
@@ -109,7 +124,7 @@ export default async function BoardPage({ params }: Props) {
 
       {posts.length > 0 && (
         <section className="mt-20">
-          <h2 className="t-title">Made for this board</h2>
+          <h2 className="t-title">Made for this {thing}</h2>
           <div className="mt-10">
             <PostGrid posts={posts} />
           </div>
@@ -124,7 +139,7 @@ export default async function BoardPage({ params }: Props) {
               <li key={s.id}>
                 <Link href={`/boards/${s.id}`} className="flex items-center gap-4 px-4 py-3 text-[15px] transition-colors hover:bg-fill">
                   <Shape w={s.w} h={s.h} round={s.round} />
-                  <span className="min-w-0"><Named kind={boardTick(s)}>{s.brand} {s.name}</Named></span>
+                  <span className="min-w-0"><Named kind={boardTick(s)}>{boardName(s)}</Named></span>
                 </Link>
               </li>
             ))}

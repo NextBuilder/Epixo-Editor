@@ -137,6 +137,9 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
   border-radius: 10px;
 }
 
+/* The box around a search field shows its focus. */
+.search input:focus-visible { outline: none }
+
 /* Dark-mode logos and art that ship as two images */
 .only-dark { display: none }
 @media (prefers-color-scheme: dark) {
@@ -211,6 +214,9 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 }
 .chip:hover { background: var(--color-fill-strong) }
 .chip[data-on="true"] { background: var(--color-ink); color: var(--color-paper) }
+.toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--color-mist); transition: color 0.2s }
+.toggle:hover { color: var(--color-ink) }
+.toggle[aria-pressed="true"] { color: var(--color-signal); font-weight: 500 }
 .tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: 0; background: var(--color-fill); color: var(--color-graphite) }
 .tag-live { background: var(--color-live-soft); color: var(--color-live) }
 .tag-signal { background: var(--color-signal-soft); color: var(--color-signal) }

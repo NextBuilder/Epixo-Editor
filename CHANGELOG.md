@@ -5,10 +5,21 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
-- Templates opens on All boards: every board as a picture, with search. Pick one and see each template built for it.
+- Displays, not only boards: every Waveshare LCD, OLED, e-paper, Raspberry Pi and HDMI display, and the common displays without a brand under Generic. Each one was checked against its maker's page or an open source driver and links to it.
+- Ready to use: the blue tick and a section of its own on the displays page, for boards that export a project and for checked displays.
+- Every Waveshare board with a screen, from the 0.85 inch ESP32-C6 to the 13.3 inch E6 e-paper: ESP32, ESP32-S3, C3, C5, C6, P4 and S31, and RP2350.
+- Types of display to choose from on the Templates and Displays pages and in the editor: ESP32, Pico and more, LCD, OLED, E-paper, E6 colour e-paper, Raspberry Pi, HDMI and USB-C, and Generic. E-paper splits further into black and white, 3-colour, 4-colour, E6 colour and 7-colour.
+- All templates have a new look: pure black, thin outlines, slanted readings and vivid colour. Colour displays show them in full colour, colour e-paper uses only the inks it has, and one-colour displays get black and white. A design you move to another display follows.
+- Two new templates: Power Bank and Clock.
+- Readings rise to their value when a screen opens in Try it, on the homepage, and when you point at a template. People who ask their device for less motion see them at once.
+- Exo 2 Italic, a slanted font for readings with sizes up to 96 px, and a Black theme.
+- Previews of one-colour displays glow in their own colour, such as blue or yellow OLED.
+- Very small displays get a layout with one large reading.
+- Search finds displays by driver, by kind and by size either way round.
+- Templates opens on every display as a picture, with search. Pick one and see each template built for it.
 - Import: add one or more Epixo project files to your account from Your projects, including the file from Settings. Everything is checked and cleaned first.
 - Transfer: give a project to someone by their handle. It becomes theirs when they accept, and nothing about the transfer is kept.
-- All ten templates are redrawn. They fit every board in both directions with no cut text, no touching widgets and no empty bands, and a test checks each one on every board.
+- Every template is redrawn. They fit every board in both directions with no cut text, no touching widgets and no empty bands, and a test checks each one on every board.
 - A new homepage: one screen you can try, clearer sections and about half the download. The live engine loads only when someone reaches for the screen.
 - `SIGN_IN` in `wrangler.jsonc` decides who may have an account. It is set to `admins`, so only the owner can sign in for now. Everyone can still browse, design, export and open published projects. Set it to `open` to let anyone join.
 - Community opens with one project shown large, and a pinned project gets the same treatment on a profile.

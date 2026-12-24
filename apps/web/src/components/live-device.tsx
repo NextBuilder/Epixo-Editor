@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from "react";
 import { Device } from "./device";
-import { createEngine, lvgl, templateProject, type LvBoard } from "@/lib/lvgl";
+import { calm, createEngine, lvgl, rise, templateProject, type LvBoard } from "@/lib/lvgl";
 
 // A template as a picture that becomes the real thing, running on LVGL, as soon as someone reaches for it.
 export function LiveDevice({ board, template, picture, width }: { board: LvBoard; template: string; picture: string; width: number | string }) {
@@ -40,7 +40,12 @@ export function LiveDevice({ board, template, picture, width }: { board: LvBoard
         if (dead) return;
         eng = e;
         eng.exec(script);
-        eng.renderTo(ctx, 300);
+        if (calm()) eng.renderTo(ctx, 300);
+        else {
+          eng.exec(E.riseScript(p.screens[0], 0));
+          eng.renderTo(ctx, 1);
+          rise(eng, p.screens[0], () => !dead);
+        }
         setLive(true);
         raf = requestAnimationFrame(frame);
         // The first tap, made while the engine was still on its way.
@@ -67,6 +72,11 @@ export function LiveDevice({ board, template, picture, width }: { board: LvBoard
       start();
     };
     const cancel = (e: PointerEvent) => eng && release(xy(e));
+    // On a computer the screen comes alive by itself, once the page has finished loading.
+    let idle: any = 0;
+    const later = () => (idle = setTimeout(() => visible && start(), 1200));
+    const slow = (navigator as any).connection?.saveData;
+    if (matchMedia("(hover: hover) and (min-width: 768px)").matches && !calm() && !slow) document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
     const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting));
     io.observe(el);
     const on: [string, any][] = [["pointerenter", (e: PointerEvent) => e.pointerType === "mouse" && start()], ["pointerdown", down], ["pointermove", move], ["pointerup", lift], ["pointercancel", cancel]];
@@ -75,6 +85,8 @@ export function LiveDevice({ board, template, picture, width }: { board: LvBoard
       dead = true;
       cancelAnimationFrame(raf);
       clearTimeout(up);
+      clearTimeout(idle);
+      removeEventListener("load", later);
       io.disconnect();
       on.forEach(([k, f]) => el.removeEventListener(k, f));
     };

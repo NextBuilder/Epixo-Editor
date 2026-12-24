@@ -5,7 +5,7 @@ import { all, currentUser, env } from "@/lib/server";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Design with Claude or ChatGPT",
-  description: "Connect Claude, ChatGPT or Claude Code to Epixo. Describe a screen and watch your AI build it in the editor, ready to export for your ESP32 display.",
+  description: "Connect Claude, ChatGPT or Claude Code to Epixo. Describe a screen and watch your AI build it in the editor, ready to export for your display.",
 };
 
 export default async function Connect() {

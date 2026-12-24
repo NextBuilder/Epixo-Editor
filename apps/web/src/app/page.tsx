@@ -16,7 +16,7 @@ export default async function Home() {
     <>
       <section className="wrap pb-24 pt-16 text-center sm:pb-32 sm:pt-24">
         <h1 className="t-hero mx-auto max-w-[15ch]">Design it here. See it there.</h1>
-        <p className="t-lead mx-auto mt-5 max-w-[30rem]">Touch screens for ESP32 displays, designed on real LVGL and ready to flash.</p>
+        <p className="t-lead mx-auto mt-5 max-w-[30rem]">Screens for any display, designed on real LVGL and ready for your firmware.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <a href="/editor" className="btn btn-primary btn-lg">Open the editor</a>
           <Link href="/community" className="btn btn-link btn-lg inline-flex items-center gap-1">Explore projects <ArrowRight size={17} /></Link>

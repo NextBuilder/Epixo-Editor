@@ -14,7 +14,7 @@ Epixo is built on the work of these projects. Each keeps its own licence.
 | [Zod](https://github.com/colinhacks/zod) | Input validation on the server | MIT |
 | [Phosphor Icons](https://github.com/phosphor-icons/core) | Interface icons in the editor and website | MIT |
 | [Simple Icons](https://github.com/simple-icons/simple-icons) | Social network marks on profiles | CC0 1.0 |
-| Montserrat Bold, Inter, Inter Bold, Poppins, Manrope, Outfit, Nunito, Space Grotesk, Barlow Condensed, Rajdhani, Oswald, Bebas Neue, Orbitron, JetBrains Mono, Fraunces and Instrument Serif (via [Fontsource](https://fontsource.org)) | Fonts for device screens in `apps/editor/fonts/`, converted with [lv_font_conv](https://github.com/lvgl/lv_font_conv). Copyright lines are in `OFL.txt` there. `tests/fonts/bebas-neue.woff` is one of the same files, for tests | SIL Open Font License 1.1 |
+| Montserrat Bold, Inter, Inter Bold, Poppins, Manrope, Outfit, Nunito, Space Grotesk, Barlow Condensed, Rajdhani, Exo 2, Oswald, Bebas Neue, Orbitron, JetBrains Mono, Fraunces and Instrument Serif (via [Fontsource](https://fontsource.org)) | Fonts for device screens in `apps/editor/fonts/`, converted with [lv_font_conv](https://github.com/lvgl/lv_font_conv). Copyright lines are in `OFL.txt` there. `tests/fonts/bebas-neue.woff` is one of the same files, for tests | SIL Open Font License 1.1 |
 | Geist, JetBrains Mono, Montserrat (via [Fontsource](https://fontsource.org)) | Fonts in the website and editor | SIL Open Font License 1.1 |
 
 Board specifications were cross-checked against ESP32_Display_Panel, [rzeldent/platformio-espressif32-sunton](https://github.com/rzeldent/platformio-espressif32-sunton) and makers' public wiki pages.

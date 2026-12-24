@@ -11,7 +11,7 @@ import { firstImage } from "@/lib/posts";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Makers",
-  description: "Find and hire makers who design LVGL screens for ESP32 and other display boards. Every profile is backed by real, published projects.",
+  description: "Find and hire makers who design LVGL screens for every kind of display. Every profile is backed by real, published projects.",
 };
 
 type SP = Promise<{ q?: string; skill?: string; type?: string; hire?: string }>;

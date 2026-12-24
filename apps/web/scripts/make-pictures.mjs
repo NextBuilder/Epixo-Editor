@@ -14,19 +14,18 @@ fs.mkdirSync(out, { recursive: true });
 
 const PICTURES = [
   ["home", 1024, 600],
-  ["energy", 800, 480, "Midnight"],
-  ["fitness", 466, 466, "", true],
-  ["thermostat", 466, 466, "", true],
+  ["charger", 800, 480],
+  ["clock", 466, 466, true],
+  ["thermostat", 466, 466, true],
   ["music", 480, 480],
   ["settings", 320, 480],
   ["weather", 480, 480],
   ["lock", 320, 480],
 ];
 
-for (const [key, w, h, theme, round = false] of PICTURES) {
+for (const [key, w, h, round = false] of PICTURES) {
   const p = E.blank({ w, h, round });
   const [screen] = E.addTemplate(p, key, w, h, round);
-  if (theme) E.applyTheme(screen, E.THEMES.find(t => t.n === theme));
   const file = path.join(out, `${key}.webp`);
   await sharp(await renderScreen(p, screen)).webp({ lossless: true, effort: 6 }).toFile(file);
   console.log(path.basename(file), Math.round(fs.statSync(file).size / 1024) + " KB");

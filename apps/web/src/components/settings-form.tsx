@@ -82,7 +82,7 @@ export function SettingsForm({ user, posts }: { user: U; posts: { id: string; ti
       <Group title="Profile" note="Your headline is the first line people read, on your profile and in the makers directory.">
         <Row label="Name"><input className="row-input" value={f.name} maxLength={60} onChange={e => set("name", e.target.value)} /></Row>
         <Row label="Handle"><span className="flex items-center"><span className="text-mist">@</span><input className="row-input" value={f.handle} maxLength={20} onChange={e => set("handle", e.target.value.toLowerCase())} /></span></Row>
-        <Row label="Headline"><input className="row-input" value={f.headline} maxLength={90} placeholder="e.g. ESP32 maker building smart displays" onChange={e => set("headline", e.target.value)} /></Row>
+        <Row label="Headline"><input className="row-input" value={f.headline} maxLength={90} placeholder="e.g. Maker building smart displays" onChange={e => set("headline", e.target.value)} /></Row>
         <Row label="Location"><input className="row-input" value={f.location} maxLength={60} placeholder="City, country" onChange={e => set("location", e.target.value)} /></Row>
       </Group>
 

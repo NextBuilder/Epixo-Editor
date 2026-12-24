@@ -1,12 +1,12 @@
-name: Add a board
-description: Ask for a display board that Epixo does not list yet.
+name: Add a display
+description: Ask for a display or board that Epixo does not list yet.
 labels: ["board"]
 body:
   - type: input
     id: name
     attributes:
-      label: Board name and maker
-      placeholder: e.g. Waveshare ESP32-S3-Touch-LCD-2.8
+      label: Name and maker
+      placeholder: e.g. Waveshare 2inch LCD Module
     validations:
       required: true
   - type: input

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const E = createRequire(import.meta.url)("../../apps/editor/core.js");
+const ROUND = E.BOARDS.find(b => b.id === "waveshare-esp32-s3-touch-amoled-1-75");
 const templates = Object.keys(E.TPL);
 const bad = /\bundefined\b|\bNaN\b|\[object Object\]/;
 
@@ -30,7 +31,7 @@ function exportsOf(p) {
 }
 
 test("every board has complete, unique data", () => {
-  assert.ok(E.BOARDS.length >= 100);
+  assert.ok(E.BOARDS.length >= 400);
   assert.equal(new Set(E.BOARDS.map(b => b.id)).size, E.BOARDS.length);
   for (const b of E.BOARDS) {
     assert.ok(b.brand && b.name && b.chip, `board ${b.id} is missing a name, brand or chip`);
@@ -40,11 +41,13 @@ test("every board has complete, unique data", () => {
 
 test("a verified board has a source and real, unshared pins", () => {
   const top = { "ESP32": 39, "ESP32-S3": 48, "ESP32-C3": 21, "ESP32-C6": 30, "ESP32-P4": 54 };
-  const needs = { spi: ["sclk", "mosi", "cs", "dc"], qspi: ["sclk", "d0", "d1", "d2", "d3", "cs"], rgb: ["hsync", "vsync", "de", "pclk", "data"], i80: ["data", "dc", "wr"], dsi: [], epd: [] };
+  const needs = { spi: ["sclk", "mosi", "cs", "dc"], qspi: ["sclk", "d0", "d1", "d2", "d3", "cs"], rgb: ["hsync", "vsync", "de", "pclk", "data"], i80: ["data", "dc", "wr"], dsi: [], epd: [], i2c: ["sda", "scl"] };
   const noChipSelect = ["waveshare-esp32-s3-touch-lcd-3-5", "espressif-esp32-s3-korvo-2"]; // Not on an ESP32 pin in the source.
   for (const b of E.BOARDS) {
     assert.equal(b.verified, E.isVerified({ id: b.id, verified: !b.verified }), "the tick comes from the list, not from a project");
     if (!b.verified) { assert.equal(E.boardPins(b).length, 0); continue; }
+    if (b.bare) continue;
+    if (/^https:\/\/www\.waveshare\.com\/[\w.-]+\.htm$/.test(b.src)) { assert.ok(b.brand === "Waveshare" && !b.bus && !E.boardPins(b).length, `${b.id} takes pins from a shop page`); continue; }
     assert.match(b.src, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/HEAD\/\S+$/, b.id);
     for (const k of needs[b.bus]) if (!(k === "cs" && noChipSelect.includes(b.id))) assert.ok(b.pins[k], `${b.id} has no ${k} pin`);
     const used = Object.values(b.pins).flatMap(v => v.split(/[,/]/));
@@ -54,8 +57,92 @@ test("a verified board has a source and real, unshared pins", () => {
   }
 });
 
+test("a display on its own names its source, its connection and what it works with", () => {
+  const own = E.BOARDS.filter(b => b.bare);
+  assert.deepEqual([...new Set(own.map(b => b.brand))], ["Waveshare", "Generic"]);
+  for (const b of own) {
+    assert.ok(b.ready && b.verified && E.isReady(b), `${b.id} is not ready to use`);
+    assert.match(b.src, b.brand === "Waveshare" ? /^https:\/\/www\.waveshare\.com\/[\w.-]+\.htm$/ : /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/HEAD\/\S+$/, b.id);
+    assert.equal(E.boardPins(b).length, 0, `${b.id} lists pins, but the wiring is up to the maker`);
+    assert.ok(!b.bus || E.BUSES[b.bus], `${b.id} has an unknown connection`);
+    assert.ok(/^\d+(\.\d+)?"$/.test(b.size), `${b.id} has no size`);
+    assert.ok(!b.round || b.w === b.h, `${b.id} is round but not square`);
+    assert.ok(E.worksWith(b) && E.madeOf(b) !== undefined && E.groupOf(b) !== "Boards");
+    assert.equal(b.look, b.panel === "E-paper" || b.panel === "LCD" ? "light" : b.panel === "OLED" && b.colours ? "dark" : b.look, b.id);
+  }
+});
+
+test("a search finds displays by driver, by size either way round and by kind", () => {
+  const find = q => E.BOARDS.filter(b => E.boardMatch(b, q)).map(b => b.id);
+  assert.ok(find("ssd1306 128 x 64").includes("generic-0-96-inch-oled"));
+  assert.ok(find("320x172").includes("waveshare-1-47inch-lcd-module"));
+  assert.ok(find("hdmi round").includes("waveshare-7inch-1080x1080-lcd"));
+  assert.equal(find("no such thing").length, 0);
+});
+
+test("a one-colour display gets black and white screens, and so does a design moved to one", () => {
+  const oled = E.BOARDS.find(b => b.look === "dark" && b.w === 128 && b.h === 64), paper = E.BOARDS.find(b => b.look === "light" && b.colours === "Black and white"), colour = E.BOARDS.find(b => b.w === 800 && !b.look);
+  const plain = p => {
+    for (const s of p.screens) for (const w of [s, ...s.widgets]) for (const k of ["bg", "fg", "accent", "borderColor"]) {
+      const c = w[k];
+      if (typeof c === "string" && /^#/.test(c)) assert.match(c, /^#(..)\1\1$/i, `${w.name} has the colour ${c}`);
+    }
+  };
+  for (const t of templates) for (const b of [oled, paper]) plain(project(b, t));
+  // E-paper with coloured ink uses that ink and nothing else.
+  const red = E.BOARDS.find(b => /red/i.test(b.colours || "") && !/yellow/i.test(b.colours)), used = new Set(templates.flatMap(t => project(red, t).screens.flatMap(s => s.widgets.flatMap(w => [w.fg, w.accent, w.bg]))).filter(c => /^#/.test(c || "") && !/^#(..)\1\1$/i.test(c)));
+  assert.deepEqual([...used], ["#E60012"]);
+  for (const t of templates) { const p = project(colour, t); E.adaptToBoard(p, paper); plain(p); }
+  assert.equal(E.blank(oled) && E.byteSwap(oled), 0);
+});
+
+test("every display has a type, and Waveshare's are all ready to use", () => {
+  for (const b of E.BOARDS) assert.ok(E.kindsOf(b).length, `${b.id} has no type`);
+  for (const k of E.KINDS) assert.ok(E.BOARDS.some(k.is), `nothing is ${k.name}`);
+  assert.deepEqual(E.BOARDS.filter(b => b.brand === "Waveshare" && !E.isReady(b)).map(b => b.id), []);
+  const e6 = E.BOARDS.filter(b => E.kindsOf(b).includes("e6"));
+  assert.ok(e6.some(b => b.bare) && e6.some(b => !b.bare) && e6.every(b => b.panel === "E-paper" && E.inksOf(b).length === 4));
+});
+
+test("templates are in full colour on every display that has colour", () => {
+  for (const b of E.BOARDS.filter(b => !b.look && Math.min(b.w, b.h) >= 128).filter((b, i, all) => all.findIndex(x => x.w === b.w && x.h === b.h && x.round === b.round) === i)) for (const t of ["home", "charger", "energy"]) {
+    const used = new Set(project(b, t).screens.flatMap(s => s.widgets.flatMap(w => [w.accent, w.bg, w.fg])).filter(c => /^#/.test(c || "") && !/^#(..)\1\1$/.test(c)));
+    assert.ok([...used].some(c => /^#(2BDD66|0AA5FF|FF9F0A)$/i.test(c)), `${t} on ${b.id} has no colour`);
+  }
+});
+
+test("readings rise from the bottom of their range to their value", () => {
+  const p = project(ROUND, "charger"), s = p.screens[0], arc = s.widgets.find(w => w.type === "arc");
+  const at = t => +E.riseScript(s, t).split("\n").find(l => l.startsWith(`V\t${E.sid(arc.id)}\t`)).split("\t")[2];
+  assert.equal(at(0), arc.min);
+  assert.equal(at(1), arc.value);
+  assert.ok(at(.2) > arc.min && at(.2) <= arc.max);
+});
+
+test("the readings font goes up to 96 px, and other fonts stop at 48", () => {
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home"), w = E.mkW(p, "label", { x: 0, y: 0, w: 300, h: 120, text: "89", font: 96, face: "exo_italic" });
+  s.widgets.push(w);
+  assert.equal(w.font, 96);
+  assert.equal(E.cleanProject(JSON.parse(JSON.stringify(p))).screens[0].widgets[0].font, 96);
+  assert.ok(E.lineHeight(96, "exo_italic") > 90);
+  E.setWidgetFace(w, "inter");
+  assert.equal(w.font, 48);
+  assert.equal(E.mkW(p, "label", { font: 96 }).font, 48);
+});
+
+test("an italic font is asked for as italic in ESPHome", () => {
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home");
+  s.widgets.push(E.mkW(p, "label", { x: 0, y: 0, w: 200, h: 60, text: "45.0W", font: 24, face: "exo_italic" }));
+  assert.match(Object.values(E.genYAML(p)).join("\n"), /family: Exo 2\n\s+weight: 600\n\s+italic: true/);
+});
+
 test("every template exports cleanly on every board", () => {
+  const seen = new Set();
   for (const b of E.BOARDS) {
+    // Displays on their own differ only in shape and look.
+    const shape = [b.w, b.h, b.round, b.look, b.bus].join();
+    if (b.bare && seen.has(shape)) continue;
+    seen.add(shape);
     for (const t of templates) {
       const out = exportsOf(project(b, t));
       for (const [kind, text] of Object.entries(out)) {
@@ -74,7 +161,7 @@ test("rotated boards swap width and height", () => {
 });
 
 test("generated C has one create function per screen", () => {
-  const b = E.BOARDS[0];
+  const b = ROUND;
   for (const t of templates) {
     const p = project(b, t);
     const c = E.genC(p, { lvgl: 9 });
@@ -97,7 +184,7 @@ test("Design Doctor returns well-formed findings and fixes apply", () => {
 });
 
 test("text with quotes and backslashes is escaped in C", () => {
-  const b = E.BOARDS[0];
+  const b = ROUND;
   const p = E.blank(b);
   const s = E.mkScreen(p, "Main", "#FFFFFF");
   s.widgets.push(E.mkW(p, "label", { x: 0, y: 0, w: 200, h: 40, text: 'Say "hi" \\ bye' }));
@@ -113,7 +200,7 @@ test("identifiers are valid C names", () => {
 });
 
 test("screen names never collide in generated code", () => {
-  const p = E.blank(E.BOARDS[0]);
+  const p = E.blank(ROUND);
   for (const n of ["Home 1", "Home-1", "home_1", "", "日本", "中文"]) E.mkScreen(p, n);
   const keys = p.screens.map(s => E.nameKey(s.name));
   assert.equal(new Set(keys).size, keys.length, keys.join(", "));
@@ -121,7 +208,7 @@ test("screen names never collide in generated code", () => {
 });
 
 test("duplicate widget names are caught and fixed by Design Doctor", () => {
-  const p = E.blank(E.BOARDS[0]);
+  const p = E.blank(ROUND);
   const s = E.mkScreen(p, "Main");
   s.widgets.push(E.mkW(p, "label", { name: "Title", x: 0, y: 0, w: 100, h: 30 }));
   s.widgets.push(E.mkW(p, "label", { name: "title", x: 0, y: 40, w: 100, h: 30 }));
@@ -147,7 +234,7 @@ test("no template has colliding text on any board or rotation", () => {
 // Where a widget really draws: a label only its text, a slider also its knob.
 function inkOf(w) {
   if (w.type === "label") {
-    const tw = Math.min(w.w, E.measureText(w.font, w.text)), th = E.LH[w.font];
+    const tw = Math.min(w.w, E.measureText(w.font, w.text, E.faceOf(w))), th = E.lineHeight(w.font, E.faceOf(w));
     return { x: w.align === "center" ? w.x + (w.w - tw) / 2 : w.align === "right" ? w.x + w.w - tw : w.x, y: w.y + (w.h - th * 0.76) / 2, w: tw, h: th * 0.76 };
   }
   if (w.type === "slider") return { x: w.x - 5, y: w.y - 5, w: w.w + 10, h: w.h + 10 };
@@ -169,7 +256,7 @@ test("every template fits every board, both ways round", () => {
       for (const w of s.widgets) {
         for (const k of ["x", "y", "w", "h", "font", "radius", "thick"]) assert.ok(!(k in w) || Number.isFinite(w[k]), `${at}: ${w.name} has no real ${k}`);
         assert.ok(w.w > 0 && w.h > 0, `${at}: ${w.name} has no size`);
-        if (w.type === "label") assert.ok(E.LH[w.font] <= w.h + 1, `${at}: "${w.text}" is cut off`);
+        if (w.type === "label") assert.ok(E.lineHeight(w.font, w.face) <= w.h + 1, `${at}: "${w.text}" is cut off`);
         if (w.type === "chart") assert.ok(w.h >= 18, `${at}: the chart is ${w.h} px tall`);
       }
       solid.forEach((a, i) => solid.slice(i + 1).forEach(c => {
@@ -185,7 +272,7 @@ test("every template fits every board, both ways round", () => {
 });
 
 test("Design Doctor warns when text overlaps", () => {
-  const p = E.blank(E.BOARDS[0]);
+  const p = E.blank(ROUND);
   const s = E.mkScreen(p, "Main");
   s.widgets.push(E.mkW(p, "label", { x: 10, y: 10, w: 200, h: 40, text: "One" }));
   s.widgets.push(E.mkW(p, "label", { x: 20, y: 20, w: 200, h: 40, text: "Two" }));
@@ -223,7 +310,7 @@ test("action names are safe C identifiers", () => {
   assert.equal(E.actionName("3d print"), "_3d_print");
   assert.equal(E.actionName("!!!"), "");
   assert.equal(E.actionName("a".repeat(50)).length, 32);
-  const [, w] = E.cleanWidget(E.BOARDS[0], { type: "button", x: 0, y: 0, w: 50, h: 30, action: "x(); system()" });
+  const [, w] = E.cleanWidget(ROUND, { type: "button", x: 0, y: 0, w: 50, h: 30, action: "x(); system()" });
   assert.equal(w.action, "x_system");
 });
 
@@ -327,10 +414,10 @@ test("Design Doctor adds a keyboard for a text field that has none", () => {
 });
 
 test("only PNG data URLs are accepted as pictures", () => {
-  const [, ok] = E.cleanWidget(E.BOARDS[0], { type: "image", x: 0, y: 0, w: 50, h: 50, image: { src: "data:image/png;base64,iVBORw0KGgo=" } });
+  const [, ok] = E.cleanWidget(ROUND, { type: "image", x: 0, y: 0, w: 50, h: 50, image: { src: "data:image/png;base64,iVBORw0KGgo=" } });
   assert.ok(ok.image);
   for (const src of ["javascript:alert(1)", "https://example.com/a.png", "data:image/svg+xml;base64,PHN2Zz4="]) {
-    const [, w] = E.cleanWidget(E.BOARDS[0], { type: "image", x: 0, y: 0, w: 50, h: 50, image: { src } });
+    const [, w] = E.cleanWidget(ROUND, { type: "image", x: 0, y: 0, w: 50, h: 50, image: { src } });
     assert.equal(w.image, undefined, src);
   }
 });
@@ -352,7 +439,7 @@ test("spreading gives equal gaps and keeps the outer widgets still", () => {
 });
 
 test("copying a look leaves text and place alone and skips what does not apply", () => {
-  const P = E.blank(E.BOARDS[0]); E.mkScreen(P, "Home");
+  const P = E.blank(ROUND); E.mkScreen(P, "Home");
   const from = E.mkW(P, "button", { bg: "#112233", fg: "#FFFFFF", radius: 9, x: 5 }), to = E.mkW(P, "label", { text: "Hi", x: 70 }), sw = E.mkW(P, "switch", {});
   E.copyLook(from, to); E.copyLook(from, sw);
   assert.deepEqual([to.bg, to.fg, to.radius, to.text, to.x], ["#112233", "#FFFFFF", 9, "Hi", 70]);
@@ -367,7 +454,7 @@ test("project colours are listed once, most used first", () => {
 const fontBytes = key => new Uint8Array(fs.readFileSync(new URL(`../../apps/editor/fonts/${key}.bin`, import.meta.url)));
 
 test("every font has a file for every size, matching the table in core.js", () => {
-  for (const [face, f] of Object.entries(E.FACES)) for (const [i, size] of E.FONTS.entries()) {
+  for (const [face, f] of Object.entries(E.FACES)) for (const [i, size] of E.sizesOf(face).entries()) {
     const font = E.readFont(fontBytes(`${face}_${size}`));
     assert.equal(font.lineHeight, f.lh[i], `${face} ${size}`);
     assert.ok(font.glyph(65) && font.glyph(0xB0) && font.bitmap.length, `${face} ${size}`);
@@ -375,7 +462,7 @@ test("every font has a file for every size, matching the table in core.js", () =
 });
 
 test("a font reaches every export, and only the sizes in use", () => {
-  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, w: 100, h: 40, ...props }); s.widgets.push(w); return w; };
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, w: 100, h: 40, ...props }); s.widgets.push(w); return w; };
   p.cur = s.id;
   add("label", { text: "Hi", font: 24, face: "inter" });
   add("dropdown", { options: "A\nB", font: 16, face: "poppins" });
@@ -401,7 +488,7 @@ const ownFont = (...sizes) => ({ n: "Mine", ext: "ttf", sizes: Object.fromEntrie
 const OWN_ID = "own_0123456789";
 
 test("a font someone adds keeps every pixel, and reaches every export", () => {
-  const p = E.blank(E.BOARDS[0]);
+  const p = E.blank(ROUND);
   E.mkScreen(p, "Home");
   p.fonts = { [OWN_ID]: ownFont(24, 40) };
   E.useOwnFonts(p);
@@ -435,7 +522,7 @@ test("letters that sit closer together keep their distance", () => {
 });
 
 test("a project keeps its own fonts, and a damaged one falls back", () => {
-  const p = E.blank(E.BOARDS[0]);
+  const p = E.blank(ROUND);
   E.mkScreen(p, "Home");
   p.fonts = { [OWN_ID]: ownFont(24, 40) };
   E.useOwnFonts(p);
@@ -448,7 +535,7 @@ test("a project keeps its own fonts, and a damaged one falls back", () => {
   E.runTool(p, "set_font", { font: OWN_ID });
   assert.equal(p.face, OWN_ID);
   assert.deepEqual(E.runTool(p, "get_project", {}).ownFonts, [{ font: OWN_ID, name: "Mine", sizes: [24, 40] }]);
-  assert.throws(() => E.runTool(E.blank(E.BOARDS[0]), "set_font", { font: OWN_ID }), /Fonts:/, "another project's font stays there");
+  assert.throws(() => E.runTool(E.blank(ROUND), "set_font", { font: OWN_ID }), /Fonts:/, "another project's font stays there");
   E.setFace(p, "montserrat");
   const { sizes } = p.fonts[OWN_ID], text = sizes[24];
   for (const bad of ["", "AAAA", text.slice(4), text + "AAAA", text.slice(0, 40), "<script>", 7, null, "A".repeat(200000)]) {
@@ -466,7 +553,7 @@ test("a reading takes the place of the number in a label, with the same decimals
 });
 
 test("live data: one function a reading in every export", () => {
-  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home");
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home");
   const add = (t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
   add("label", { text: "21.5 °C", live: "Room temp" }); add("arc", { live: "room_temp", min: 0, max: 40, showValue: true });
   add("label", { text: "Waiting", live: "status" }); add("chart", { data: "1,2,3", live: "history" }); add("switch", { live: "fan" }); add("button", { live: "nope" });
@@ -512,7 +599,7 @@ test("a saved part keeps its look, loses its links, and fits a smaller screen", 
 });
 
 test("changing the project font keeps fonts picked by hand", () => {
-  const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
   const a = add("label", {}), b = add("label", { face: "orbitron" }), icon = add("icon", {});
   E.setFace(p, "inter");
   assert.deepEqual([a.face, b.face, icon.face, add("button", {}).face], ["inter", "orbitron", undefined, "inter"]);
@@ -525,7 +612,7 @@ test("changing the project font keeps fonts picked by hand", () => {
 });
 
 test("cleaning leaves every normal project exactly as it was", () => {
-  for (const board of [E.BOARDS[0], E.BOARDS.find(b => !b.round && b.w > b.h), E.BOARDS.find(b => b.w < b.h)]) for (const tpl of templates) {
+  for (const board of [ROUND, E.BOARDS.find(b => !b.round && b.w > b.h), E.BOARDS.find(b => b.w < b.h)]) for (const tpl of templates) {
     const p = project(E.withRotation(board, 0), tpl);
     p.pid = "p1abcdef";
     const all = p.screens.flatMap(s => s.widgets);

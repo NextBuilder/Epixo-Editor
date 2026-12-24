@@ -110,7 +110,7 @@ static const lv_font_t * ep_font(void)
         case 44: return &lv_font_montserrat_44;
         case 46: return &lv_font_montserrat_46;
         case 48: return &lv_font_montserrat_48;
-        default: return &lv_font_montserrat_16;
+        default: return P.font > 48 ? &lv_font_montserrat_48 : &lv_font_montserrat_16;
     }
 }
 
@@ -353,6 +353,18 @@ static ep_image_t * ep_image_take(int id, lv_obj_t * scr)
     im->screen = scr;
     P.img = NULL;
     return im;
+}
+
+/* On a dark background LVGL's own light lines and keys stand out too much, so they take a shade of the background. */
+static bool ep_dark(uint32_t c)
+{
+    return ((c >> 16) & 255) * 2 + ((c >> 8) & 255) * 5 + (c & 255) < 1024;
+}
+
+static lv_color_t ep_shade(uint32_t c)
+{
+    uint32_t r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+    return lv_color_make(r + (((255 - r) * 28) >> 8), g + (((255 - g) * 28) >> 8), b + (((255 - b) * 28) >> 8));
 }
 
 /* A keyboard types into the text field that has focus. */
@@ -660,6 +672,7 @@ static void ep_build(void)
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_border_width(v, 0, 0);
+        if(ep_dark(P.bg)) lv_obj_set_style_line_color(v, ep_shade(P.bg), 0);
         lv_chart_series_t * ser = lv_chart_add_series(v, lv_color_hex(P.accent), LV_CHART_AXIS_PRIMARY_Y);
         for(int i = 0; i < n; i++) lv_chart_set_next_value(v, ser, vals[i]);
     }
@@ -703,6 +716,7 @@ static void ep_build(void)
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), 0);
         lv_obj_set_style_text_font(v, ep_font(), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
+        if(ep_dark(P.bg)) lv_obj_set_style_border_color(v, ep_shade(P.bg), 0);
         lv_obj_set_style_border_color(v, lv_color_hex(P.accent), LV_STATE_FOCUSED);
         lv_obj_set_scrollbar_mode(v, LV_SCROLLBAR_MODE_OFF);
         if(P.pad) {
@@ -723,6 +737,10 @@ static void ep_build(void)
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), LV_PART_ITEMS);
         lv_obj_set_style_text_font(v, ep_font(), LV_PART_ITEMS);
         lv_obj_set_style_radius(v, P.radius, LV_PART_ITEMS);
+        if(ep_dark(P.accent)) {
+            lv_obj_set_style_bg_color(v, ep_shade(P.accent), LV_PART_ITEMS | LV_STATE_CHECKED);
+            lv_obj_set_style_text_color(v, lv_color_hex(P.fg), LV_PART_ITEMS | LV_STATE_CHECKED);
+        }
         for(int i = 0; i < widget_count; i++) {
             lv_obj_t * c = widgets[i].obj;
             if(lv_obj_check_type(c, &lv_textarea_class) && lv_obj_get_screen(c) == cur_screen) {

@@ -31,7 +31,10 @@ const boards = [
   ['cyd_port', E.BOARDS.find(b => b.name == 'ESP32-2432S028R'), 0],
   ['ws169', E.BOARDS.find(b => b.name == 'ESP32-S3-Touch-LCD-1.69'), 0],
   ['tamoled', E.BOARDS.find(b => b.name == 'T-Display-S3 AMOLED'), 0],
-  ['tab5', E.BOARDS.find(b => b.name == 'Tab5'), 0]
+  ['tab5', E.BOARDS.find(b => b.name == 'Tab5'), 0],
+  ['oled096', E.BOARDS.find(b => b.id == 'generic-0-96-inch-oled'), 0],
+  ['epaper29', E.BOARDS.find(b => b.id == 'waveshare-2-9inch-e-paper'), 0],
+  ['epaper73', E.BOARDS.find(b => b.colours == 'Six colours' && b.w == 800 && b.h == 480), 0]
 ];
 const cases = [];
 for (const [bk, b0, rot] of boards) {

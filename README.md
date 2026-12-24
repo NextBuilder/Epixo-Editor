@@ -17,9 +17,9 @@
 
 ## Overview
 
-**Epixo** is a visual editor for [LVGL](https://lvgl.io), the graphics library behind most ESP32 touch displays. Choose your board, drag in buttons, sliders, arcs and charts, and export code that compiles the first time.
+**Epixo** is a visual editor for [LVGL](https://lvgl.io), the graphics library behind screens on microcontrollers and small computers. Choose your display, from a tiny OLED to a large HDMI monitor, drag in buttons, sliders, arcs and charts, and export code that compiles the first time.
 
-Most UI tools draw an approximation of LVGL and hope the device agrees. Epixo doesn't guess. Its canvas **is** LVGL, compiled to WebAssembly and running in your browser, so every pixel you design is the pixel your board will show.
+Most UI tools draw an approximation of LVGL and hope the device agrees. Epixo doesn't guess. Its canvas **is** LVGL, compiled to WebAssembly and running in your browser, so every pixel you design is the pixel your display will show.
 
 It runs entirely in the browser, with nothing to install, and is built for beginners and professionals alike. A short welcome helps first-time makers pick their board and start from an idea, a blank screen or a sentence for AI.
 
@@ -61,7 +61,7 @@ Name the reading a widget shows, like `temperature`, and every export gets one f
 
 ### Fonts with character
 
-Pick from 17 fonts for your screens, from clean Inter and Poppins to a squared dashboard Rajdhani and a futuristic Orbitron. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
+Pick from 18 fonts for your screens, from clean Inter and Poppins to the slanted Exo 2 Italic, up to 96 px for one big reading, and a futuristic Orbitron. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
 
 Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away. The file stays in your browser; the project only holds the letters at the sizes you use.
 
@@ -69,7 +69,7 @@ Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away.
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
 
-Start from ten finished templates, from a smart home panel to a Wi-Fi setup screen with a keyboard. Each one rebuilds itself for the board you pick, so a dial stays round on a watch and a dashboard spreads out on a 7-inch panel.
+Start from twelve finished templates, from a smart home panel to a power bank with live wattage. They are drawn on black, with thin outlines and bright readings that rise into place. Each one rebuilds itself for the display you pick, so a dial stays round on a watch, a dashboard spreads out on a 7-inch panel, and e-paper gets only the inks it can print.
 
 ### A community of makers
 
@@ -89,7 +89,7 @@ Start a team, invite people by their handle and share projects with them. Change
 | **AI design** | Describe a screen or upload a sketch and get an editable layout. |
 | **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
 | **19 widgets, 42 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
-| **Themes** | Restyle a whole project in one tap, from Daylight to Midnight. |
+| **Themes** | Restyle a whole project in one tap, from Black to Daylight. |
 | **Keyboard first** | Command menu, Ask AI with `/`, nudging, duplicating and full undo history. |
 | **Accessible** | Touch-target and contrast checks, and full reduced-motion support. |
 
@@ -97,32 +97,28 @@ Start a team, invite people by their handle and share projects with them. Change
 
 ## Supported hardware
 
-Epixo knows displays from 13 makers, round and square. Pick one and the editor sets the resolution, shape, touch and drivers for you.
+Pick a display and the editor sets the resolution, shape and touch for you. Every kind is covered: LCD, OLED, AMOLED and e-paper, round and square, on a board or on its own.
 
-| Maker | Boards | | Maker | Boards |
-|---|:-:|---|---|:-:|
-| Waveshare | 24 | | Guition | 6 |
-| Elecrow | 14 | | Seeed Studio | 6 |
-| Sunton (Cheap Yellow Display) | 13 | | Makerfabs | 4 |
-| Viewe | 13 | | Adafruit | 2 |
-| LilyGO | 12 | | Arduino | 1 |
-| Espressif | 10 | | Wireless-Tag | 1 |
-| M5Stack | 7 | | | |
+| | |
+|---|---|
+| **Waveshare** | The whole range: ESP32 and RP2350 boards with a screen, LCD and OLED modules from 0.49 to 4 inch, e-paper from 1.02 to 13.3 inch, Raspberry Pi displays, and HDMI and USB-C displays up to 27 inch |
+| **Generic** | The displays without a brand that most kits include: SSD1306 and SH1106 OLEDs, ST7735, ST7789, ILI9341, ILI9488 and GC9A01 LCDs, RGB panels, Nokia 5110, 12864, HDMI and e-paper |
+| **More makers** | Elecrow, Sunton (Cheap Yellow Display), Viewe, LilyGO, Espressif, M5Stack, Guition, Seeed Studio, Makerfabs, Adafruit, Arduino and Wireless-Tag |
 
-A tick means the size, chip, display and pins were checked against code from the board's maker or a driver library that supports it. It is blue on the 56 boards whose export is ready to build, and green on the other 55, where you add the display driver. 111 of the 113 boards have one, and each board page lists the pins with a link to the file. Any other display works through a custom size.
+A blue tick means **ready to use**. A board with one exports a project you can build, and a display on its own had its size and driver checked against its maker's page or an open source driver, so you only add your wiring. A green tick means the pins were checked, and you add the display driver. Every page links to its source. One-colour displays start in black and white, and any other display works through a custom size.
 
 <br>
 
 ## Exports
 
-Every change to the code generators is tested against real toolchains. The suite builds 77 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
+Every change to the code generators is tested against real toolchains. The suite builds 127 projects, covering every template on ten different displays plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
 
 | Export | How it is checked | Result |
 |---|---|:-:|
-| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 77 / 77 identical |
-| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 77 / 77 identical† |
-| ESPHome YAML | Validated with `esphome config` | 77 / 77 valid |
-| MicroPython | Run on lv_micropython, rendered and compared | 76 / 77 identical* |
+| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 127 / 127 identical |
+| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 127 / 127 identical† |
+| ESPHome YAML | Validated with `esphome config` | 127 / 127 valid |
+| MicroPython | Run on lv_micropython, rendered and compared | 126 / 127 identical* |
 
 <sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out. Tabs in an XML screen open on the first tab, except on your first screen.</sub>
 
@@ -165,7 +161,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] "Which export do I need?" chooser
 - [x] Pictures, rollers, text fields and keyboards
 - [x] Actions that call your firmware code
-- [x] 16 device fonts in 19 sizes
+- [x] 17 device fonts in 19 sizes, with five larger ones for readings
 - [x] Tabs and tables
 - [x] Your own font files
 - [x] Live data bindings from sensors
@@ -176,7 +172,7 @@ Found a problem? Please report it privately, as described in the [security polic
 ## Feedback
 
 - **Found a bug?** [Open a bug report](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=bug_report.yml)
-- **Missing a board?** [Request it](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=board_request.yml)
+- **Missing a display?** [Request it](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=board_request.yml)
 - **Have an idea?** [Suggest a feature](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=feature_request.yml)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work with contributions.

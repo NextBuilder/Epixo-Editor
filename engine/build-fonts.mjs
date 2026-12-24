@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), work = path.join(here
 const editor = path.resolve(here, "../apps/editor"), out = path.join(editor, "fonts"), corePath = path.join(editor, "core.js");
 const E = createRequire(import.meta.url)(corePath);
 
-// id: [name, Google Fonts family, weight, npm package, version, what it suits]
+// id: [name, Google Fonts family, weight, npm package, version, what it suits, style]
 const FONTS = {
   montserrat_bold: ["Montserrat Bold", "Montserrat", 700, "montserrat", "5.3.1", "strong titles and numbers"],
   inter: ["Inter", "Inter", 500, "inter", "5.3.2", "clear interface text"],
@@ -24,6 +24,7 @@ const FONTS = {
   space_grotesk: ["Space Grotesk", "Space Grotesk", 500, "space-grotesk", "5.3.1", "technical with character"],
   barlow_condensed: ["Barlow Condensed", "Barlow Condensed", 500, "barlow-condensed", "5.3.1", "narrow, fits more text"],
   rajdhani: ["Rajdhani", "Rajdhani", 600, "rajdhani", "5.3.1", "narrow and squared, for dashboards"],
+  exo_italic: ["Exo 2 Italic", "Exo 2", 600, "exo-2", "5.3.1", "slanted, for readings on gadgets", "italic"],
   oswald: ["Oswald", "Oswald", 500, "oswald", "5.3.1", "tall, bold headlines"],
   bebas_neue: ["Bebas Neue", "Bebas Neue", 400, "bebas-neue", "5.3.1", "capitals only, big numbers"],
   orbitron: ["Orbitron", "Orbitron", 600, "orbitron", "5.3.1", "futuristic and wide"],
@@ -65,23 +66,23 @@ async function convert(source, id, size) {
 }
 const table = [], owners = new Set();
 let licence = "";
-for (const [id, [name, family, weight, pkg, , suits]] of Object.entries(FONTS)) {
+for (const [id, [name, family, weight, pkg, , suits, style = "normal"]] of Object.entries(FONTS)) {
   const dir = path.join(work, "node_modules/@fontsource", pkg), text = fs.readFileSync(path.join(dir, "LICENSE"), "utf8");
   const owner = text.split("\n")[0].replace(/ \S+\.ttf: .*/, "").trim();
   // A changed font may not keep a reserved name, so such a font cannot be used here.
   if (/reserved font name/i.test(text.split("SIL OPEN FONT LICENSE Version")[0])) throw new Error(`${name} has a reserved font name`);
   owners.add(owner);
   licence = text.slice(text.indexOf("This Font Software is licensed"));
-  const files = await Promise.all(E.FONTS.map(size => convert(path.join(dir, "files", `${pkg}-latin-${weight}-normal.woff`), id, size)));
-  const heights = files.map(f => f.lineHeight), last = files[files.length - 1], widths = [];
-  for (let c = 32; c < 127; c++) { const g = last.glyph(c); widths.push(g ? Math.round(g.adv * 1000 / 16 / E.FONTS[E.FONTS.length - 1]) : 0); }
+  const files = await Promise.all(E.sizesOf(id).map(size => convert(path.join(dir, "files", `${pkg}-latin-${weight}-${style}.woff`), id, size)));
+  const heights = files.map(f => f.lineHeight), last = { ...files.at(-1), size: E.sizesOf(id).at(-1) }, widths = [];
+  for (let c = 32; c < 127; c++) { const g = last.glyph(c); widths.push(g ? Math.round(g.adv * 1000 / 16 / last.size) : 0); }
   // What the compiled font takes in flash: its pixels, 8 bytes a letter, and the letter pairs.
   const sizes = files.map(f => Math.ceil((f.bitmap.length + f.glyphs.length * 8 + (f.kern ? f.kern.values.length + (f.kern.pairs || [...f.kern.left, ...f.kern.right]).length : 0) + 300) / 1024));
-  table.push(`  ${id}: {n: ${JSON.stringify(name)}, d: ${JSON.stringify(suits)}, family: ${JSON.stringify(family)}, weight: ${weight}, by: ${JSON.stringify(owner)},\n    lh: ${JSON.stringify(heights)}, kb: ${JSON.stringify(sizes)}, adv: ${JSON.stringify(widths)}},`);
+  table.push(`  ${id}: {n: ${JSON.stringify(name)}, d: ${JSON.stringify(suits)}, family: ${JSON.stringify(family)}, weight: ${weight}, ${style == "italic" ? "italic: true, " : ""}by: ${JSON.stringify(owner)},\n    lh: ${JSON.stringify(heights)}, kb: ${JSON.stringify(sizes)}, adv: ${JSON.stringify(widths)}},`);
   console.log(name);
 }
 fs.writeFileSync(path.join(out, "OFL.txt"), [...owners].join("\n") + "\n\n" + licence);
 const core = fs.readFileSync(corePath, "utf8"), begin = "// Made by engine/build-fonts.mjs.\nconst FACES = {\n", end = "\n};\n", a = core.indexOf(begin);
 if (a < 0) throw new Error("core.js has no FACES table");
 fs.writeFileSync(corePath, core.slice(0, a) + begin + table.join("\n") + core.slice(core.indexOf(end, a)));
-console.log(`${table.length} fonts, ${E.FONTS.length} sizes each`);
+console.log(`${table.length} fonts, ${E.FONTS.length} sizes each, and ${E.SIZES.length} for the ones made for big readings`);

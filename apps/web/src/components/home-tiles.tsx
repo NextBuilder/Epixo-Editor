@@ -3,8 +3,8 @@ import { ArrowRight, Check, Sparkles, Usb } from "@/components/icons";
 import { Device } from "@/components/device";
 
 const LINE_UP = [
-  { key: "fitness", w: 466, h: 466, round: true, width: "w-[33%] sm:w-[19%]" },
-  { key: "energy", w: 800, h: 480, width: "w-[62%] sm:w-[36%]" },
+  { key: "clock", w: 466, h: 466, round: true, width: "w-[33%] sm:w-[19%]" },
+  { key: "charger", w: 800, h: 480, width: "w-[62%] sm:w-[36%]" },
   { key: "music", w: 480, h: 480, width: "max-sm:hidden sm:w-[20%]" },
   { key: "settings", w: 320, h: 480, width: "max-sm:hidden sm:w-[13.5%]" },
 ];
@@ -29,7 +29,7 @@ const Mark = ({ ok }: { ok?: boolean }) => <span className={`grid size-5 shrink-
 export function HomeTiles() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
-      <Tile wide title="Every shape. Every size." text="Pick your display. Its size, shape and touch are set up for you." href="/boards" more="Browse boards">
+      <Tile wide title="Every shape. Every size." text="LCD, OLED, AMOLED and e-paper, from a tiny module to a large monitor." href="/boards" more="Browse displays">
         <div className="flex w-full max-w-[920px] items-end justify-between" aria-hidden>
           {LINE_UP.map(({ key, width, ...d }) => <div key={key} className={width}><Picture name={key} {...d} width="100%" /></div>)}
         </div>
@@ -53,7 +53,7 @@ export function HomeTiles() {
         </ul>
       </Tile>
 
-      <Tile title="Start with something finished." text="Templates that rebuild themselves for your board." href="/templates" more="See templates">
+      <Tile title="Start with something finished." text="Templates that rebuild themselves for your display." href="/templates" more="See templates">
         <div className="flex w-full max-w-[400px] items-center justify-center gap-6" aria-hidden>
           <Picture name="weather" w={480} h={480} width="50%" />
           <Picture name="lock" w={320} h={480} width="34%" />

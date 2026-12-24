@@ -273,7 +273,7 @@ function renderEngChip() {
   const c = $('#engChip'), on = engineState == 'on', off = engineState == 'off';
   c.className = 'engchip' + (on ? ' on' : off ? ' off' : '');
   c.querySelector('span').textContent = on ? 'LVGL 9.2' : off ? 'Quick preview' : 'Loading';
-  c.title = on ? 'Drawn by real LVGL, exactly like on your board' : off ? 'LVGL could not start here, so this is an approximate preview. ' + engineErr : '';
+  c.title = on ? 'Drawn by real LVGL, exactly like on your display' : off ? 'LVGL could not start here, so this is an approximate preview. ' + engineErr : '';
 }
 function syncScreen(s) {
   if (!ENG) return;
@@ -295,14 +295,17 @@ function syncCurrent() {
   ENG.exec('L\t' + E.sid(cur().id));
   mirrorPush();
 }
-let last = 0, rafQ = false;
+// When a screen opens in preview, its readings rise to their value. A touch finishes the rise at once.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let last = 0, rafQ = false, riseAt = 0;
 function frame(t) {
   const dt = last ? Math.min(100, t - last) : 16; last = t;
   if (ENG && !document.hidden) {
+    if (riseAt) { const k = riseAt < 0 ? 1 : (t - riseAt) / 1100; ENG.exec(E.riseScript(cur(), Math.min(1, Math.max(0, k)))); if (k >= 1) riseAt = 0; }
     if (ENG.tick(dt)) ENG.paint(ctx);
     if (S.mode == 'preview') {
       const a = ENG.active();
-      if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; renderTabs(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
+      if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; riseAt = calm.matches ? 0 : t; renderTabs(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
     }
   }
   requestAnimationFrame(frame);
@@ -345,7 +348,7 @@ function bezel() { const b = S.p.board; return R(clamp(Math.max(b.w, b.h) * .035
 function renderCanvas() {
   const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, s = cur();
   const fr = $('#frame'); fr.style.width = fw + 'px'; fr.style.height = fh + 'px'; fr.style.borderRadius = b.round ? '50%' : R(bz * 1.6) + 'px';
-  const sw = $('#screenwrap'); sw.style.left = bz + 'px'; sw.style.top = bz + 'px'; sw.style.width = b.w + 'px'; sw.style.height = b.h + 'px'; sw.style.borderRadius = b.round ? '50%' : R(bz * .5) + 'px';
+  const sw = $('#screenwrap'); sw.style.left = bz + 'px'; sw.style.top = bz + 'px'; sw.style.width = b.w + 'px'; sw.style.height = b.h + 'px'; sw.style.borderRadius = b.round ? '50%' : R(bz * .5) + 'px'; $('#tint').style.background = E.tintOf(b);
   if (engineState != 'on') scrEl.style.background = s.bg;
   scrEl.replaceChildren(...s.widgets.map(wEl));
   renderTabs(); applyZoom();
@@ -552,7 +555,7 @@ function renderLive(all) {
 function previewPointer(e, down) {
   if (!ENG) return;
   const p = pt(e), x = clamp(p.x, 0, BW() - 1), y = clamp(p.y, 0, BH() - 1);
-  if (down === true) { clearTimeout(prelT); pdown = true; pdownAt = performance.now(); scrEl.setPointerCapture(e.pointerId); ENG.pointer(x, y, true); ENG.tick(1); return; }
+  if (down === true) { if (riseAt) riseAt = -1; clearTimeout(prelT); pdown = true; pdownAt = performance.now(); scrEl.setPointerCapture(e.pointerId); ENG.pointer(x, y, true); ENG.tick(1); return; }
   if (down === false) {
     pdown = false;
     const held = performance.now() - pdownAt, wait = Math.max(0, 70 - held);
@@ -611,7 +614,7 @@ function addWidget(type, at) {
     const c = at || {x: b.w / 2, y: b.h / 2}; pr.x = R(clamp(c.x - pr.w / 2, 0, b.w - pr.w)); pr.y = R(clamp(c.y - pr.h / 2, 0, b.h - pr.h));
     if (type == 'label' || type == 'checkbox') { const tmp = Object.assign({type}, d, pr); E.fitWidget(tmp); pr.font = tmp.font; }
     if (type == 'keyboard') { pr.w = b.w; pr.h = R(clamp(b.h * .42, Math.min(b.h, 120), b.h)); pr.x = 0; pr.y = b.h - pr.h; pr.font = E.F(clamp(pr.h / 11, 12, 24)); }
-    const w = E.mkW(S.p, type, pr); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
+    const w = S.p.board.look ? E.mkW(S.p, type, pr) : E.dress(cur(), E.mkW(S.p, type, pr)); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
     const on = E.tabOf(cur(), w), a = on && E.tabArea(on.tabs);
     if (a) { if (!E.SQUARE[type]) { w.w = Math.min(w.w, a.w); w.h = Math.min(w.h, a.h); } w.x = clamp(w.x, a.x, Math.max(a.x, a.x + a.w - w.w)); w.y = clamp(w.y, a.y, Math.max(a.y, a.y + a.h - w.h)); }
   });
@@ -625,8 +628,8 @@ function setMode(m) {
   btn.classList.toggle('on', on); btn.title = on ? 'Stop (P)' : 'Try it (P)'; btn.querySelector('svg').innerHTML = on ? I.stop : I.play;
   scrEl.style.cursor = on ? 'pointer' : '';
   if (ENG) {
-    if (on) { syncAll(); }
-    else { ENG.pointer(0, 0, false); ENG.synced.clear(); syncAll(); }
+    if (on) { syncAll(); riseAt = calm.matches ? 0 : last; }
+    else { riseAt = 0; ENG.pointer(0, 0, false); ENG.synced.clear(); syncAll(); }
   }
   if (on && engineState != 'on') toast('Trying it out needs the LVGL engine, which is not running here.');
   renderAll();
@@ -940,7 +943,7 @@ function fieldHTML(w, k) {
   else if (kind == 'range') { const mx = k == 'radius' ? Math.max(4, R(Math.min(w.w, w.h) / 2), v || 0) : b; ctl = `<div class="rangef"><input type="range" min="${a}" max="${mx}" data-k="${k}" value="${v || 0}" style="--p:${((v || 0) - a) / (mx - a) * 100}%" aria-label="${lab}"><span>${v || 0}</span></div>`; }
   else if (kind == 'toggle') ctl = `<button class="toggle${v ? ' on' : ''}" data-tg="${k}" role="switch" aria-checked="${!!v}" aria-label="${lab}"></button>`;
   else if (kind == 'face') ctl = faceBtn(E.faceOf(w));
-  else if (kind == 'font') ctl = `<select class="fld" data-k="${k}" aria-label="Text size">${E.FONTS.map(f => `<option value="${f}"${f == v ? ' selected' : ''}>${f} px</option>`).join('')}</select>`;
+  else if (kind == 'font') ctl = `<select class="fld" data-k="${k}" aria-label="Text size">${E.sizesOf(E.faceOf(w)).map(f => `<option value="${f}"${f == v ? ' selected' : ''}>${f} px</option>`).join('')}</select>`;
   else ctl = `<div class="radio">${SEG[k].filter(x => w.type != 'tabs' || x[0] != 'center').map(([x, i, n]) => `<button data-set="${k}" data-v="${x}" class="${(v || SEG[k][0][0]) == x ? 'on' : ''}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}</div>`;
   return `<div class="frow"><span class="lbl">${lab}</span>${ctl}</div>`;
 }
@@ -983,7 +986,7 @@ function renderInspector() {
     });
     inp.addEventListener('change', () => { if (k == 'font') ownSizes(); if (inp.tagName == 'SELECT' && k != 'font') { save(); if (k != 'page' || !reveal(w)) renderAll(); return; } save(); if (k == 'options') renderInspector(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
   });
-  const fb = rb.querySelector('[data-face]'); if (fb) fb.onclick = () => facePop(fb, fb.dataset.face, k => mutate(() => ws.forEach(x => { if (k) x.face = k; else delete x.face; })));
+  const fb = rb.querySelector('[data-face]'); if (fb) fb.onclick = () => facePop(fb, fb.dataset.face, k => mutate(() => ws.forEach(x => E.setWidgetFace(x, k))));
   bindColor(rb, (k, v) => { set(k, v); live(); }, () => { save(); renderInspector(); refreshDoc(); });
   rb.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.tg, !w[b.dataset.tg])));
   rb.querySelectorAll('[data-set]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.set, b.dataset.v)));
@@ -1008,8 +1011,8 @@ function renderScreenInfo() {
   <div class="sec"><div class="frow"><span class="lbl">Background</span>${colorF('bg', s.bg)}</div></div>
   <div class="sec"><h4>Theme</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}" title="${t.n}" aria-label="${t.n} theme"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i></button>`).join('')}</div></div>
   <div class="sec"><h4>Font for all screens</h4>${faceBtn(S.p.face || '')}</div>
-  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b><span>${esc(b.name)}</span>${tick(b)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
-    <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd></dl>${pins.length ? `<details class="pins"><summary>Pins${ico(I.right)}</summary><dl class="kv"><dt>Bus</dt><dd>${E.BUSES[b.bus]}</dd>${pins.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a href="${esc(b.src)}" target="_blank" rel="noopener">Source</a></details>` : ''}</div>`;
+  <div class="sec"><h4>Display</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b><span>${esc(b.name)}</span>${tick(b)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
+    <dl class="kv"><dt>Panel</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.full ? esc(b.full) + '</dd><dt>Design size</dt><dd>' : ''}${b.w} × ${b.h}</dd><dt>${b.bare ? 'Works with' : 'Chip'}</dt><dd>${b.bare ? esc(E.worksWith(b)) : esc(b.chip)}</dd>${b.colours ? `<dt>Colours</dt><dd>${esc(b.colours)}</dd>` : ''}${b.bare && b.bus ? `<dt>Connection</dt><dd>${E.BUSES[b.bus]}</dd>` : ''}${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd></dl>${pins.length ? `<details class="pins"><summary>Pins${ico(I.right)}</summary><dl class="kv"><dt>Bus</dt><dd>${E.BUSES[b.bus]}</dd>${pins.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a href="${esc(b.src)}" target="_blank" rel="noopener">Source</a></details>` : b.bare && b.src ? `<a class="src" href="${esc(b.src)}" target="_blank" rel="noopener">Source</a>` : ''}</div>`;
   $('#scrName').addEventListener('change', e => setScreenName(s, e.target.value.trim()));
   rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
   $('#chgBoard').onclick = openBoards;
@@ -1107,7 +1110,7 @@ function renderDoctor(body) {
   const list = [...DOC].sort((a, b) => (a.screen != S.p.cur) - (b.screen != S.p.cur) || SEV[a.sev] - SEV[b.sev]);
   head('Design Doctor');
   body.innerHTML = `<div class="doc-sum"><svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--fill2)" stroke-width="5"/><circle cx="26" cy="26" r="22" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C * score / 100} ${C}" transform="rotate(-90 26 26)"/><text x="26" y="31" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)" font-family="var(--f-ui)">${score}</text></svg>
-    <div><b>${score < 60 ? 'Needs work' : er || wn ? 'Almost ready' : 'Ready for your board'}</b>${list.length ? `<small>${list.length} ${list.length == 1 ? 'suggestion' : 'suggestions'}</small>` : ''}</div></div>
+    <div><b>${score < 60 ? 'Needs work' : er || wn ? 'Almost ready' : 'Ready for your display'}</b>${list.length ? `<small>${list.length} ${list.length == 1 ? 'suggestion' : 'suggestions'}</small>` : ''}</div></div>
     ${fixable.length ? `<button class="btn2 wide" id="fixAll">${ico(I.wand)}Fix ${fixable.length == 1 ? 'it' : 'all ' + fixable.length}</button>` : ''}
     ${list.length ? `<div class="issues">${list.map((i, n) => { const s = i.screen != S.p.cur && S.p.screens.find(x => x.id == i.screen); return `<div class="issue ${i.sev}" data-n="${n}" role="button" tabindex="0"><span class="sv"></span><p>${esc(i.msg)}</p>${i.fix ? `<button class="fix" data-fix="${n}">Fix</button>` : ''}${s ? `<small>${esc(s.name)}</small>` : ''}</div>`; }).join('')}</div>` : ''}
     <div class="sub"><div class="sech">Memory</div><div class="mem"><span>Fonts</span><b>${mem.flashFontsKB} KB</b>${mem.flashImagesKB ? `<span>Pictures</span><b>${mem.flashImagesKB} KB</b>` : ''}<span title="Set LV_MEM_SIZE to at least this. The export does it for you.">Widgets</span><b>${mem.lvMemKB} KB</b><span title="One full screen of pixels${mem.fullFrameKB > 320 ? ', which needs PSRAM' : ''}">Full frame</span><b>${mem.fullFrameKB} KB</b></div></div>`;
@@ -1285,44 +1288,45 @@ function modal(html, onClose) {
 }
 const xBtn = `<button class="x" data-x aria-label="Close">${ico(I.close)}</button>`;
 function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="${title}"><div class="sheet-h"><div class="grow"><h2>${title}</h2><p>${body}</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Cancel</button><button class="primary bad" id="cfm">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
-// Blue when the export builds as it is, green when only the pins are checked.
-const tick = b => E.isVerified(b) ? `<svg class="tick${E.packOf(b) ? '' : ' checked'}" viewBox="0 0 256 256" role="img" aria-label="${E.packOf(b) ? 'Ready to build' : 'Verified'}"><title>${E.packOf(b) ? 'Ready to build, with pins checked' : 'Pins checked'} against the maker's code or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
+// Blue when it is ready to use, green on a board whose display driver is the maker's to add.
+const tick = b => E.isVerified(b) ? `<svg class="tick${E.isReady(b) ? '' : ' checked'}" viewBox="0 0 256 256" role="img" aria-label="${E.isReady(b) ? 'Ready to use' : 'Verified'}"><title>${E.isReady(b) ? 'Ready to use, checked' : 'Pins checked'} against the maker's own page or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
 function boardShape(b, k) { const s = (k || 34) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span>`; }
 
 let brandSel = null, bFilter = 'all', bRot = null;
-const BOARD_FILTERS = {all: ['All', () => true], pack: ['Board pack', b => b.pack], verified: ['Verified', b => b.verified], round: ['Round', b => b.round], amoled: ['AMOLED', b => b.panel == 'AMOLED'], touch: ['Touch', b => b.touch]};
+const BOARD_FILTERS = {all: ['All', () => true], ...Object.fromEntries(E.KINDS.map(k => [k.id, [k.name, k.is]])), ready: ['Ready to use', b => b.ready], round: ['Round', b => b.round], touch: ['Touch', b => b.touch]};
 function openBoards() {
   const brands = [...new Set(E.BOARDS.map(b => b.brand))];
   brandSel = brandSel || S.p.board.brand; if (!brands.includes(brandSel)) brandSel = 'All';
   bRot = S.p.board.rot || 0;
-  const m = modal(`<div class="sheet" style="height:min(720px,100%)"><div class="sheet-h"><div class="grow"><h2>Choose your board</h2></div><label class="search" style="width:min(260px,44vw)">${ico(I.search)}<input id="bq" placeholder="Search" aria-label="Search boards" autocomplete="off"></label>${xBtn}</div>
+  const m = modal(`<div class="sheet" style="height:min(720px,100%)"><div class="sheet-h"><div class="grow"><h2>Choose your display</h2></div><label class="search" style="width:min(260px,44vw)">${ico(I.search)}<input id="bq" placeholder="Search" aria-label="Search displays" autocomplete="off"></label>${xBtn}</div>
     <div class="sheet-b flush"><div class="boards"><div class="brands" id="brandList"></div><div class="bgrid">
-      <div class="rotrow"><div class="bfilter" id="bFilter">${Object.entries(BOARD_FILTERS).map(([k, f]) => `<button data-f="${k}">${f[0]}</button>`).join('')}</div><span class="grow"></span><button class="tbtn" id="rotSel" title="Turn the display 90°" aria-label="Turn the display 90°">${ico(I.rotate)}</button></div>
+      <div class="rotrow"><div class="bfilter" id="bFilter">${Object.entries(BOARD_FILTERS).map(([k, f]) => `<button data-f="${k}">${f[0]}</button>`).join('')}</div><button class="tbtn" id="rotSel" title="Turn the display 90°" aria-label="Turn the display 90°">${ico(I.rotate)}</button></div>
       <div class="bcards" id="bcards"></div>
       <div class="custom"><b>Custom size</b><input class="fld" id="cw" type="number" value="${S.p.board.w}" aria-label="Width"><span class="lbl">×</span><input class="fld" id="ch" type="number" value="${S.p.board.h}" aria-label="Height"><span class="lbl">Round</span><button class="toggle" id="cr" role="switch" aria-label="Round"></button><button class="btn2" id="capply">Use</button></div></div></div></div></div>`);
   const find = s => m.el.querySelector(s);
   const draw = () => {
     const q = find('#bq').value.toLowerCase(), ok = BOARD_FILTERS[bFilter][1];
-    const list = E.BOARDS.filter(b => ok(b) && (q ? (b.brand + ' ' + b.name + ' ' + b.chip + ' ' + b.lcd + ' ' + b.w + 'x' + b.h).toLowerCase().includes(q) : brandSel == 'All' || b.brand == brandSel));
+    const list = E.BOARDS.filter(b => ok(b) && (q ? E.boardMatch(b, q) : brandSel == 'All' || b.brand == brandSel));
     find('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}</button>`).join('');
     m.el.querySelectorAll('#bFilter button').forEach(b => b.classList.toggle('on', b.dataset.f == bFilter));
     find('#rotSel').classList.toggle('on', bRot == 90);
-    find('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot); return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.size)} ${esc(b.panel)} · ${d.w} × ${d.h}</small><small>${esc(b.chip)}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}No boards found. Set a custom size below.</div>`;
+    let kind = '';
+    find('#bcards').innerHTML = list.map(b => { const g = E.groupOf(b), head = !q && brandSel != 'All' && g != kind && list.some(x => E.groupOf(x) != g) ? `<h3>${kind = g}</h3>` : ''; const d = E.withRotation(b, bRot); return `${head}<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.size)} ${esc(b.panel)} · ${b.full || d.w + ' × ' + d.h}</small><small>${esc(E.madeOf(b))}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}Nothing found. Set a custom size below.</div>`;
     m.el.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { brandSel = x.dataset.b; find('#bq').value = ''; draw(); });
     m.el.querySelectorAll('.bcard').forEach(x => x.onclick = () => { setBoard(E.withRotation(E.BOARDS.find(b => b.id == x.dataset.id), bRot)); m.close(); });
   };
-  m.el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { bFilter = x.dataset.f; draw(); });
+  m.el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { bFilter = x.dataset.f; if (!E.BOARDS.some(b => b.brand == brandSel && BOARD_FILTERS[bFilter][1](b))) brandSel = 'All'; draw(); });
   find('#rotSel').onclick = () => { bRot = bRot ? 0 : 90; draw(); };
   draw(); find('#bq').addEventListener('input', draw);
   const cr = find('#cr'); cr.classList.toggle('on', !!S.p.board.round); cr.onclick = () => cr.classList.toggle('on');
-  find('#capply').onclick = () => { const w = clamp(+find('#cw').value || 320, 64, 2048), hh = clamp(+find('#ch').value || 240, 64, 2048), r = cr.classList.contains('on'); setBoard({id: `custom-${w}-${hh}-${r ? 'r' : 's'}`, brand: 'Custom', name: `${w}×${hh} display`, size: '—', w, h: hh, round: r, panel: 'Custom', chip: 'Any', touch: true, lcd: '', tp: '', pack: null, v: 'spec', src: '', rot: 0}); m.close(); };
+  find('#capply').onclick = () => { const w = clamp(+find('#cw').value || 320, 32, 3840), hh = clamp(+find('#ch').value || 240, 32, 3840), r = cr.classList.contains('on'); setBoard({id: `custom-${w}-${hh}-${r ? 'r' : 's'}`, brand: 'Custom', name: `${w}×${hh} display`, size: '—', w, h: hh, round: r, panel: 'Custom', chip: 'Any', touch: true, lcd: '', tp: '', pack: null, v: 'spec', src: '', rot: 0}); m.close(); };
   if (!isMob()) find('#bq').focus();
 }
 
 /* ---------------- AI ---------------- */
 function aiSpec() {
   const b = S.p.board;
-  return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. Coordinates are integers, origin top-left, every widget fully inside the screen.
+  return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. ${b.look ? 'It shows ONE COLOUR: use only #000000 and #FFFFFF, with a ' + (b.look == 'dark' ? 'black' : 'white') + ' background. ' : ''}Coordinates are integers, origin top-left, every widget fully inside the screen.
 Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #F2F3F7, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
 Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}${Object.entries(S.p.fonts || {}).map(([k, f]) => ', ' + k + ' (the maker\'s own font "' + f.n + '", only in sizes ' + Object.keys(f.sizes).join(',') + ')').join('')}. Without face the text is ${faceName(S.p.face)}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
 Widget types and fields (all optional except type,x,y,w,h):
@@ -1446,7 +1450,7 @@ async function runAgent(text) {
     return out;
   }}));
   const w = selW();
-  const rules = 'You are Epixo AI inside a visual editor for LVGL touch screens on ESP32 displays. Use the tools to do what the maker asks, then reply in one or two short, friendly sentences saying what you did. Never paste JSON or code in the reply.\n' + E.DESIGN_RULES +
+  const rules = 'You are Epixo AI inside a visual editor for LVGL screens on any display. Use the tools to do what the maker asks, then reply in one or two short, friendly sentences saying what you did. Never paste JSON or code in the reply.\n' + E.DESIGN_RULES +
     '\nThe board is ' + S.p.board.brand + ' ' + S.p.board.name + ', ' + S.p.board.w + ' x ' + S.p.board.h + (S.p.board.round ? ', round' : '') + '. The open screen is "' + cur().name + '".' + (w ? ' The maker has selected the widget "' + w.name + '"; "this" or "it" usually means that widget.' : '') +
     (AI.mode == 'new' ? '\nThe maker wants a NEW screen: build it in one design_screen call with every widget, then check_design and fix what it finds.' : '\nThe maker wants changes to the open screen: call get_screen first, keep edits minimal and precise, then check_design.');
   const turns = [{role: 'user', content: rules}];
@@ -1507,7 +1511,7 @@ The generator behind this export was checked on every template and a test projec
 - LVGL XML loads in LVGL 9.4's XML engine and renders pixel-identical.
 - ESPHome YAML passes \`esphome config\` (ESPHome 2026.12.2).
 - MicroPython runs on lv_micropython (LVGL 9.3) and matches pixel for pixel, except the spinner, which the binding does not expose and Epixo draws as an arc. Fonts other than Montserrat need firmware with LVGL's font loader (\`lv.binfont_create_from_buffer\`); without it that text shows in Montserrat.
-Board packs follow the official driver library examples but were not compiled for ESP32 by Epixo. Test once on your board.
+Board packs follow the official driver library examples but Epixo has not built them on every board. Test once on yours.
 `;
 async function buildZip(sel, st) {
   if (!window.JSZip) throw new Error('zip tool did not load');
@@ -1609,8 +1613,8 @@ function openVerify() {
   const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '77 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '77 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '77 projects', 'Same pixels on 76, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them for ESP32 yet.</small></div></div>
-    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>A tick means the size, display and pins match the maker's code or an official driver. Blue is ready to build. Green needs your display driver.</small></div></div>
+    <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them on every board yet.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Displays</b><small>A blue tick is ready to use, checked against the maker's own page or an official driver. Green has checked pins and needs your display driver.</small></div></div>
   </div></div></div>`);
 }
 
@@ -1647,7 +1651,7 @@ function openPalette() {
   const c = (i, n, run, k, more) => ({i: I[i], n, run, k, more: more || ''});
   const cmds = [
     c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
-    c('chip', 'Change board', openBoards, '', 'display size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
+    c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
     c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'),
     c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
     c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
@@ -1680,7 +1684,7 @@ let toastT;
 function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = h(`<div class="toast" role="status">${esc(t)}</div>`); document.body.appendChild(el); clearTimeout(toastT); toastT = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2600); }
 
 /* ---------------- welcome for first-time makers ---------------- */
-const POPULAR = [['sunton-cyd-esp32-2432s028r', 'The Cheap Yellow Display. A great first board.'], ['waveshare-esp32-s3-touch-lcd-4-3', 'A roomy 4.3 inch touch panel.'], ['waveshare-esp32-s3-touch-amoled-1-75', 'A bright round AMOLED, like a watch.'], ['m5stack-core2', 'A finished device in a case.'], ['elecrow-crowpanel-7-0-hmi', 'A big 7 inch control panel.'], ['lilygo-t-display-s3', 'A small, tall stick display.']];
+const POPULAR = [['waveshare-esp32-s3-touch-lcd-4-3', 'A roomy 4.3 inch touch panel.'], ['sunton-cyd-esp32-2432s028r', 'The Cheap Yellow Display. A great first board.'], ['waveshare-esp32-s3-touch-amoled-1-75', 'A bright round AMOLED, like a watch.'], ['waveshare-1-47inch-lcd-module', 'A small colour display for any microcontroller.'], ['generic-0-96-inch-oled', 'The tiny OLED found in most kits.'], ['waveshare-4-2inch-e-paper', 'E-paper that keeps its picture without power.'], ['waveshare-7inch-dsi-lcd-c', 'A 7 inch touch display for a Raspberry Pi.'], ['waveshare-7inch-1080x1080-lcd', 'A large round HDMI display.']];
 const seenWelcome = () => { try { return !!localStorage.getItem('epixo.welcomed'); } catch (e) { return true; } };
 const markWelcome = () => { try { localStorage.setItem('epixo.welcomed', '1'); } catch (e) {} };
 function openWelcome(newProject) {
@@ -1701,7 +1705,7 @@ function openWelcome(newProject) {
     if (step == 0) {
       wh.innerHTML = `<img class="ico" src="assets/epixo-mark.webp" alt=""><h2>${newProject ? 'New project' : 'Welcome to Epixo'}</h2><p>Which display do you have?</p>`;
       wb.innerHTML = `<div class="choices">${POPULAR.map(([id, d]) => { const b = E.BOARDS.find(x => x.id == id); return b ? `<button class="choice${board.id == id ? ' on' : ''}" data-b="${id}" title="${d}">${boardShape(b, 48)}<b>${esc(b.name)}</b><small>${esc(b.size)} · ${b.w} × ${b.h}</small></button>` : ''; }).join('')}</div>`;
-      wf.innerHTML = `${dots}<button class="btn2" id="wOther">All boards</button><button class="primary" id="wNext">Continue</button>`;
+      wf.innerHTML = `${dots}<button class="btn2" id="wOther">All displays</button><button class="primary" id="wNext">Continue</button>`;
       wb.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { board = E.withRotation(E.BOARDS.find(b => b.id == x.dataset.b), 0); step = 1; draw(); });
       wf.querySelector('#wOther').onclick = () => { m.close(); openBoards(); };
       wf.querySelector('#wNext').onclick = () => { step = 1; draw(); };

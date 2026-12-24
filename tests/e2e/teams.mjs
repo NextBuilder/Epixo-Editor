@@ -3,6 +3,7 @@
 import { createRequire } from "node:module";
 
 const E = createRequire(import.meta.url)("../../apps/editor/core.js");
+const ROUND = E.BOARDS.find(b => b.id === "waveshare-esp32-s3-touch-amoled-1-75");
 const BASE = process.env.BASE || "http://localhost:8787", run = Date.now().toString(36);
 let failed = 0;
 const check = (name, ok, got) => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` ${JSON.stringify(got)}`}`); };
@@ -17,7 +18,7 @@ async function person(as) {
   };
   return { call, handle: (await call("GET", "/api/me")).data.user.handle };
 }
-const project = (id, name) => { const p = E.blank(E.BOARDS[0]); p.name = name; p.pid = id; const s = E.mkScreen(p, "Home"); s.widgets.push(E.mkW(p, "label", { text: name })); p.cur = s.id; return JSON.stringify(p); };
+const project = (id, name) => { const p = E.blank(ROUND); p.name = name; p.pid = id; const s = E.mkScreen(p, "Home"); s.widgets.push(E.mkW(p, "label", { text: name })); p.cur = s.id; return JSON.stringify(p); };
 
 const [ann, ben, vic, out] = [await person("owner"), await person("editor"), await person("viewer"), await person("guest")];
 if (new Set([ann, ben, vic, out].map(p => p.handle)).size !== 4) throw new Error("test sign-in gave the same person twice");

@@ -11,10 +11,11 @@ export const DOCS: Doc[] = [
     body: (
       <>
         <p>Epixo is an LVGL screen designer that runs in your browser. The canvas is drawn by LVGL itself, compiled to WebAssembly, so what you see is what your board will show.</p>
-        <h2>1. Pick a board</h2>
-        <p>Open the <a href="/editor">editor</a> and press the board name at the top. Boards are grouped by maker. Search by name, chip or resolution, or choose Custom size for any screen. Round boards get a round canvas.</p>
+        <h2>1. Pick your display</h2>
+        <p>Open the <a href="/editor">editor</a> and press the display name at the top. Displays are grouped by maker, and <strong>Generic</strong> holds the common ones without a brand. Search by name, driver or resolution, or choose Custom size for anything else. Round displays get a round canvas.</p>
+        <p>A blue tick means it is ready to use: the size and driver were checked against the maker&apos;s own page or an official driver. A green tick marks a board with checked pins that still needs your display driver. One-colour OLED and e-paper displays start in black and white.</p>
         <h2>2. Start from a template or a blank screen</h2>
-        <p>Templates lay themselves out for the board you picked. A thermostat dial stays centred on a round watch and spreads out on a 7-inch panel.</p>
+        <p>Templates lay themselves out for the display you picked. A thermostat dial stays centred on a round watch and spreads out on a 7-inch panel.</p>
         <h2>3. Add and arrange widgets</h2>
         <ul>
           <li>Drag a widget from the left panel onto the canvas.</li>
@@ -190,7 +191,7 @@ void ui_action_fan(lv_event_t * e)
           <li>Boards supported by Espressif&apos;s ESP32_Display_Panel library, including many Waveshare, Espressif, M5Stack, Elecrow, Guition and Viewe boards. These packs use LVGL 8.4.</li>
           <li>Cheap Yellow Display and similar Sunton and Guition boards supported by esp32-smartdisplay. These packs use LVGL 9.</li>
         </ul>
-        <p>The <a href="/boards">boards page</a> lists every board. Board pages say whether a pack is included.</p>
+        <p>The <a href="/boards">displays page</a> lists every board and display, and each page says what is included. A display on its own has no pack, because the wiring is yours: use the C export and add your driver.</p>
         <h2>Using a pack</h2>
         <ul>
           <li>Install VS Code and the PlatformIO extension.</li>
@@ -303,12 +304,12 @@ K  <screen id>                 delete a screen`}</pre>
     summary: "What we test before every release, and what we have not tested yet.",
     body: (
       <>
-        <p>The test suite builds 77 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, one with an added font, one with live readings, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
+        <p>The test suite builds 127 projects: 12 templates on 10 displays, one project that uses every other widget and option, one that uses every font, one with an added font, one with live readings, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
         <ul>
-          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 77 of 77 identical on each version.</li>
-          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module with the exported loader, rendered and compared. 77 of 77 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
-          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 77 of 77 valid, including actions, fonts and pictures.</li>
-          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 77 of 77 ran and 76 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
+          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 127 of 127 identical on each version.</li>
+          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module with the exported loader, rendered and compared. 127 of 127 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
+          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 127 of 127 valid, including actions, fonts and pictures.</li>
+          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 127 of 127 ran and 126 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
         </ul>
         <h2>Not yet tested</h2>
         <p>Board packs and Live Mirror firmware have not been compiled and flashed on every physical board. Try one board before you rely on them in a product.</p>
@@ -328,8 +329,8 @@ K  <screen id>                 delete a screen`}</pre>
         <p>Yes. Your designs and exported code are yours. When you publish to the community, others can open and remix your project, and remixes link back to you.</p>
         <h2>Which browsers work?</h2>
         <p>The editor works in current Chrome, Edge, Safari and Firefox. Live Mirror needs Chrome or Edge on desktop.</p>
-        <h2>My board is not listed</h2>
-        <p>Pick Custom size and enter the resolution. The C, MicroPython, XML and ESPHome exports work on any LVGL board. Tell us which board you use and we will add it.</p>
+        <h2>My display is not listed</h2>
+        <p>Pick Custom size and enter the resolution. The C, MicroPython, XML and ESPHome exports work anywhere LVGL runs. Tell us which display you use and we will add it.</p>
         <h2>Can I use the exported code in a commercial product?</h2>
         <p>Yes. The generated code is yours. LVGL is MIT-licensed. Board packs include their driver library&apos;s licence file.</p>
       </>
