@@ -22,7 +22,7 @@ export const DOCS: Doc[] = [
           <li>To fit more on one screen, add <strong>Tabs</strong> and drop widgets onto the open tab. Click a tab&apos;s name to open it and fill the next one.</li>
           <li>Set a button&apos;s On tap action to move to another screen. Press Try it to tap through it on real LVGL.</li>
         </ul>
-        <p>To change the look of all your text at once, click an empty part of the canvas and pick a <strong>Font for all screens</strong>. You can also give one widget its own font, such as a bold one for a big number.</p>
+        <p>To change the look of all your text at once, click an empty part of the canvas and pick a <strong>Font for all screens</strong>. You can also give one widget its own font, such as a bold one for a big number, or add your own TTF, OTF or WOFF file from the same menu.</p>
         <h2>4. Check it with Doctor</h2>
         <p>Doctor looks for text that will clip, buttons too small for a finger on your screen&apos;s real size, low contrast and memory that will not fit. Most problems have a one-click fix.</p>
         <h2>5. Export</h2>
@@ -86,6 +86,7 @@ void setup() {
 }`}</pre>
         <h2>Fonts</h2>
         <p>Montserrat is part of LVGL. Every other font you use comes as its own <code>ui_font_</code> file next to <code>ui.c</code>, one per size, so compile them with your project. Each takes about 4 to 45 KB of flash, and the Device panel shows the total. They are all free to use in products under the SIL Open Font License.</p>
+        <p>To use your own, open the font menu and choose <strong>Add your font</strong>. Epixo draws its letters at the sizes your text uses and puts those in the project. The font file itself stays in your browser, so it is not shared with the project. Check that its licence lets you use it in your product.</p>
         <h2>Board pack project</h2>
         <p>For boards with a pack, Epixo adds a ready PlatformIO project (and an Arduino sketch for ESP32_Display_Panel boards) with the display and touch already configured. See <a href="/docs/board-packs">Board packs</a>.</p>
         <h2>MicroPython</h2>
@@ -216,7 +217,7 @@ ui.actions["fan"] = fan   # runs when the widget named fan changes`}</pre>
         <p>The ESPHome export is an <code>lvgl:</code> block with fonts, pages and widgets. Paste it into your device YAML under your display and touchscreen setup.</p>
         <pre>{`packages:
   ui: !include esphome/epixo_ui.yaml`}</pre>
-        <p>ESPHome downloads your fonts from Google Fonts when it compiles, so the computer that builds it needs internet. It draws the letters itself, so they can look slightly different from the canvas.</p>
+        <p>ESPHome downloads your fonts from Google Fonts when it compiles, so the computer that builds it needs internet. It draws the letters itself, so they can look slightly different from the canvas. If you use a font of your own, keep its file in the <code>fonts</code> folder from the ZIP.</p>
         <p>Every test project passes <code>esphome config</code>. Charts are left out because ESPHome&apos;s LVGL component has no chart widget. Screen changes from button taps are included, and each action becomes a script you can fill in.</p>
       </>
     ),
@@ -262,12 +263,12 @@ K  <screen id>                 delete a screen`}</pre>
     summary: "What we test before every release, and what we have not tested yet.",
     body: (
       <>
-        <p>The test suite builds 75 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
+        <p>The test suite builds 76 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, one with an added font, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
         <ul>
-          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 75 of 75 identical on each version.</li>
-          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module, rendered and compared. 75 of 75 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
-          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 75 of 75 valid, including actions, fonts and pictures.</li>
-          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 75 of 75 ran and 74 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
+          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 76 of 76 identical on each version.</li>
+          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module, rendered and compared. 76 of 76 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
+          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 76 of 76 valid, including actions, fonts and pictures.</li>
+          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 76 of 76 ran and 75 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
         </ul>
         <h2>Not yet tested</h2>
         <p>Board packs and Live Mirror firmware have not been compiled and flashed on every physical board. Try one board before you rely on them in a product.</p>

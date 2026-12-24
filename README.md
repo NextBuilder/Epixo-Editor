@@ -60,6 +60,8 @@ Give any button, switch, slider or text field a name under **Run code**, and the
 
 Pick from 17 fonts for your screens, from clean Inter and Poppins to a squared dashboard Rajdhani and a futuristic Orbitron. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
 
+Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away. The file stays in your browser; the project only holds the letters at the sizes you use.
+
 ### One design, every screen
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
@@ -106,14 +108,14 @@ A tick means the size, chip, display and pins were checked against code from the
 
 ## Exports
 
-Every change to the code generators is tested against real toolchains. The suite builds 75 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
+Every change to the code generators is tested against real toolchains. The suite builds 76 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
 
 | Export | How it is checked | Result |
 |---|---|:-:|
-| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 75 / 75 identical |
-| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 75 / 75 identical† |
-| ESPHome YAML | Validated with `esphome config` | 75 / 75 valid |
-| MicroPython | Run on lv_micropython, rendered and compared | 74 / 75 identical* |
+| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 76 / 76 identical |
+| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 76 / 76 identical† |
+| ESPHome YAML | Validated with `esphome config` | 76 / 76 valid |
+| MicroPython | Run on lv_micropython, rendered and compared | 75 / 76 identical* |
 
 <sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out. Tabs in an XML screen open on the first tab, except on your first screen.</sub>
 
@@ -158,7 +160,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] Actions that call your firmware code
 - [x] 16 device fonts in 19 sizes
 - [x] Tabs and tables
-- [ ] Your own font files
+- [x] Your own font files
 - [ ] Live data bindings from sensors
 - [ ] Team projects and shared libraries
 

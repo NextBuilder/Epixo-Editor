@@ -29,6 +29,7 @@ display:
     update_interval: never
 YAML
   [ -d $d/epixo_images ] && cp -r $d/epixo_images esphome/
+  cp -r $d/fonts esphome/
   sed 's/^lvgl:$/lvgl:\n  displays: lcd/' $d/epixo.yaml >> $f
   if ${ESPHOME:-esphome} config $f > esphome/$n.log 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $n"; fi
 done

@@ -42,11 +42,15 @@ const FACES = {
   instrument_serif: {n: "Instrument Serif", d: "elegant thin serif for large text", family: "Instrument Serif", weight: 400, by: "Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)",
     lh: [13,15,17,19,21,22,26,29,31,32,35,37,39,41,42,45,47,49,51], kb: [6,7,8,9,9,10,12,13,14,16,17,18,20,22,23,25,27,29,32], adv: [171,237,371,635,417,590,579,233,340,340,444,531,217,430,214,258,460,249,404,371,393,382,404,365,434,402,214,217,531,531,531,316,660,457,478,480,530,453,408,521,546,249,249,496,413,665,540,540,466,540,513,408,461,536,457,651,546,477,427,326,258,326,434,376,354,398,443,339,457,355,288,402,470,223,215,451,220,704,470,408,444,441,318,309,259,454,393,596,385,401,353,318,253,318,531]},
 };
-const faceOf = w => w.type != 'icon' && FACES[w.face] ? w.face : '';
-const lineHeight = (font, face) => FACES[face] ? FACES[face].lh[FONTS.indexOf(font)] : LH[font];
+// A maker's own fonts live in the project as P.fonts: letter pictures for each size it uses, made in the browser. The
+// font file itself is never part of the project. OWN describes them like FACES, for the projects used last.
+const OWN = new Map();
+const faceInfo = k => Object.hasOwn(FACES, k) ? FACES[k] : OWN.get(k);
+const faceOf = w => w.type != 'icon' && w.face && faceInfo(w.face) ? w.face : '';
+const lineHeight = (font, face) => face && faceInfo(face) ? faceInfo(face).lh[FONTS.indexOf(font)] : LH[font];
 const lhOf = w => lineHeight(w.font, faceOf(w));
 function measureText(font, str, face) {
-  const own = FACES[face], a = own ? own.adv : ADV[font] || ADV[16];
+  const own = face && faceInfo(face), a = own ? own.adv : ADV[font] || ADV[16];
   let w = 0;
   for (const ch of String(str)) { const c = ch.codePointAt(0); w += (c >= 32 && c <= 126) ? a[c - 32] : a[33]; }
   return own ? w * font / 1000 : w / 16;
@@ -489,7 +493,7 @@ function mkW(p, type, props) {
 }
 // Changes the project's font: new widgets use it, and so does every widget that had the old one. Fonts picked by hand stay.
 function setFace(P, face) {
-  const was = P.face || '', now = FACES[face] ? face : '';
+  const was = P.face || '', now = faceInfo(face) ? face : '';
   if (now) P.face = now; else delete P.face;
   P.screens.forEach(s => s.widgets.forEach(w => { if (w.font && w.type != 'icon' && faceOf(w) == was) { if (now) w.face = now; else delete w.face; } }));
 }
@@ -892,17 +896,130 @@ function usedFaces(P) {
   P.screens.forEach(s => s.widgets.forEach(w => {
     const face = faceOf(w); if (!face || !w.font || (w.type == 'arc' && !w.showValue)) return;
     const key = face + '_' + w.font, f = m.get(key) || {face, size: w.font, key, name: fontName(face, w.font), symbols: false};
-    const adv = FACES[face].adv;
+    const adv = faceInfo(face).adv;
     if (SYMBOLS_IN[w.type] || [...String(w.type == 'roller' ? w.options : w.text || '')].some(c => { const n = c.codePointAt(0); return n > 32 && !adv[n - 32]; })) f.symbols = true;
     m.set(key, f);
   }));
   return [...m.values()].sort((a, b) => a.key < b.key ? -1 : 1);
 }
+// The characters in every font file: ASCII, the degree sign and the bullet.
+const CHARS = [...Array.from({length: 95}, (_, i) => 32 + i), 0xB0, 0x2022];
+const toB64 = u => { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
+const fromB64 = t => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+// One size of an own font, as text for the project. glyphs follow CHARS: null for a character the font does not have, or
+// {adv, x, y, w, h, px} with adv in 1/16 px, x and y from the baseline to the bottom left, and px from 0 to 15.
+function packFont(glyphs) {
+  const got = glyphs.filter(g => g && g.h), top = Math.max(1, ...got.map(g => g.y + g.h)), low = Math.min(0, ...got.map(g => g.y)), out = [top - low, -low], px = glyphs.flatMap(g => g ? g.px : []), runs = [], pairs = [];
+  glyphs.forEach(g => out.push(...(g ? [g.adv & 255, g.adv >> 8, g.w, g.h, g.x & 255, g.y & 255, 1] : [0, 0, 0, 0, 0, 0, 0])));
+  // Runs of one shade as a byte each, or two pixels to a byte when that is shorter.
+  for (let i = 0; i < px.length;) { let n = 1; while (n < 16 && px[i + n] == px[i]) n++; runs.push(px[i] << 4 | n - 1); i += n; }
+  for (let i = 0; i < px.length; i += 2) pairs.push(px[i] << 4 | (px[i + 1] || 0));
+  const short = runs.length < pairs.length; out.splice(2, 0, short ? 1 : 0);
+  return toB64(Uint8Array.from([...out, ...(short ? runs : pairs)]));
+}
+// Pairs of letters that sit closer or further apart, in thousandths of the text size. Letters that behave alike share a row.
+function packKern(rows) {
+  const max = Math.max(0, ...rows.flat().map(Math.abs)); if (max < 1) return '';
+  const unit = Math.max(1, Math.ceil(max / 127 * 65.536)), v = rows.map(l => l.map(x => R(x * 65.536 / unit))), classes = lists => { const seen = new Map(); return [lists.map(l => { if (!l.some(Boolean)) return 0; const k = l.join(); if (!seen.has(k)) seen.set(k, [seen.size + 1, l]); return seen.get(k)[0]; }), [...seen.values()].map(x => x[1])]; };
+  const [right] = classes(CHARS.map((_, c) => v.map(l => l[c]))), cols = Math.max(...right), at = Array.from({length: cols}, (_, k) => right.indexOf(k + 1)), [left, kept] = classes(v.map(l => at.map(c => l[c])));
+  return toB64(Uint8Array.from([kept.length, cols, unit & 255, unit >> 8, ...left, ...right, ...kept.flat().map(x => x & 255)]));
+}
+// The parts of a packed size, or null when anything about it is wrong.
+const opened = new Map();
+function openFont(text) {
+  if (opened.has(text)) return opened.get(text);
+  const f = readPacked(text);
+  if (f) { if (opened.size >= 60) opened.clear(); opened.set(text, f); }
+  return f;
+}
+function readPacked(text) {
+  if (typeof text != 'string' || text.length > 120000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) return null;
+  let u; try { u = fromB64(text); } catch (e) { return null; }
+  const at = 3 + CHARS.length * 7; if (u.length < at || !u[0] || u[0] > 200 || u[1] > u[0] || u[2] > 1) return null;
+  const s8 = b => b << 24 >> 24, glyphs = CHARS.map((_, i) => { const o = 3 + i * 7; return u[o + 6] ? {adv: u[o] | u[o + 1] << 8, w: u[o + 2], h: u[o + 3], x: s8(u[o + 4]), y: s8(u[o + 5])} : null; });
+  let total = 0;
+  for (const g of glyphs) if (g) { total += g.w * g.h; if (g.w > 200 || g.h > u[0] || g.adv > 4096 || g.y < -u[1] || g.y + g.h > u[0] - u[1]) return null; }
+  if (total > 600000) return null;
+  const px = new Uint8Array(total + 16); let n = 0;
+  for (let i = at; i < u.length; i++) { if (n >= total) return null; if (u[2]) for (let k = u[i] & 15; k >= 0; k--) px[n++] = u[i] >> 4; else { px[n++] = u[i] >> 4; px[n++] = u[i] & 15; } }
+  if (n < total || n > total + (u[2] ? 0 : 1) || !glyphs.some(Boolean)) return null;
+  n = 0; for (const g of glyphs) if (g) g.px = px.subarray(n, n += g.w * g.h);
+  return {lineHeight: u[0], baseLine: u[1], glyphs, bytes: CHARS.length * 8 + (total >> 1)};
+}
+function openKern(text) {
+  if (typeof text != 'string' || !text || text.length > 20000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) return null;
+  let u; try { u = fromB64(text); } catch (e) { return null; }
+  const n = CHARS.length, [rows, cols] = u, left = u.subarray(4, 4 + n), right = u.subarray(4 + n, 4 + 2 * n);
+  return rows && cols && (u[2] || u[3]) && u.length == 4 + 2 * n + rows * cols && left.every(x => x <= rows) && right.every(x => x <= cols) ? {rows, cols, unit: u[2] | u[3] << 8, left, right, values: u.subarray(4 + 2 * n)} : null;
+}
+// An own font as the same kind of file that fonts/ holds, for the engine, MicroPython and the C export.
+const built = new Map();
+function ownFile(face, size) {
+  const own = OWN.get(face), f = own && own.open(size); if (!f) return null;
+  const key = face + '_' + size, was = built.get(key), {src} = own;
+  if (was && was.text == src.sizes[size] && was.kern == src.kern) return was.file;
+  const file = buildFile(own, f, size);
+  if (built.size >= 60) built.clear();
+  built.set(key, {text: src.sizes[size], kern: src.kern, file});
+  return file;
+}
+function buildFile(own, f, size) {
+  const kern = own.kern, have = CHARS.map((c, i) => [c, i]).filter(([, i]) => f.glyphs[i]), list = [null, ...have.map(([, i]) => f.glyphs[i])];
+  const table = (tag, body) => { const pad = -(body.length + 8) & 3, n = body.length + 8 + pad; return [...le(n, 4), ...[...tag].map(c => c.charCodeAt(0)), ...body, ...Array(pad).fill(0)]; }, le = (v, n) => Array.from({length: n}, (_, i) => v >> 8 * i & 255);
+  const glyf = [], loca = [];
+  for (const g of list) {
+    let bits = 0, n = 0; const put = (v, k) => { for (let b = k - 1; b >= 0; b--) { bits = bits << 1 | v >> b & 1; if (++n == 8) { glyf.push(bits); bits = n = 0; } } };
+    loca.push(8 + glyf.length); const {adv, x, y, w, h, px} = g || {adv: 0, x: 0, y: 0, w: 0, h: 0, px: []};
+    put(adv, 13); put(x, 8); put(y, 8); put(w, 8); put(h, 8); for (let i = 0; i < w * h; i++) put(px[i], 4); if (n) put(0, 8 - n);
+  }
+  const long = glyf.length > 65000, up = f.lineHeight - f.baseLine, down = -f.baseLine, step = kern ? kern.unit * size / 256 : 0, scale = Math.ceil(step);
+  return Uint8Array.from([
+    ...table('head', [...le(1, 4), ...le(kern ? 4 : 3, 2), ...le(size, 2), ...le(up, 2), ...le(down, 2), ...le(up, 2), ...le(down, 2), 0, 0, ...le(down, 2), ...le(up, 2), 0, 0, ...le(scale, 2), long ? 1 : 0, 0, 1, 4, 8, 8, 13, 0, 0, 0, ...le(-Math.max(1, R(size / 10)), 2), ...le(Math.max(1, R(size / 20)), 2)]),
+    ...table('cmap', [...le(1, 4), ...le(28, 4), ...le(have[0][0], 4), ...le(have[have.length - 1][0] - have[0][0] + 1, 2), ...le(1, 2), ...le(have.length, 2), 3, 0, ...have.flatMap(([c]) => le(c - have[0][0], 2))]),
+    ...table('loca', [...le(list.length, 4), ...loca.flatMap(o => le(o, long ? 4 : 2))]), ...table('glyf', glyf),
+    ...(kern ? table('kern', [3, 0, 0, 0, ...le(list.length, 2), kern.rows, kern.cols, 0, ...have.map(([, i]) => kern.left[i]), 0, ...have.map(([, i]) => kern.right[i]), ...Array.from(kern.values, v => R((v << 24 >> 24) * step / scale) & 255)]) : [])]);
+}
+// Makes a project's own fonts known to everything that measures or exports text.
+function useOwnFonts(P) {
+  for (const id in P && P.fonts || {}) {
+    const src = P.fonts[id], key = Object.keys(src.sizes).join() + src.n, had = OWN.get(id);
+    if (had && had.src == src && had.key == key) continue;
+    const open = size => src.sizes[size] ? openFont(src.sizes[size]) : null;
+    const sizes = Object.keys(src.sizes).map(Number).filter(open).sort((a, b) => a - b); if (!sizes.length) continue;
+    const big = open(sizes[sizes.length - 1]), z = sizes[sizes.length - 1], scaled = (size, v) => R(v * size / z);
+    if (!had && OWN.size >= 40) OWN.clear();
+    OWN.set(id, {n: src.n, own: true, src, key, open, sizes, ext: src.ext, kern: openKern(src.kern), adv: big.glyphs.slice(0, 95).map(g => g ? R(g.adv * 1000 / 16 / z) : 0),
+      lh: FONTS.map(f => (open(f) || {}).lineHeight || scaled(f, big.lineHeight)), kb: FONTS.map(f => Math.ceil(((open(f) || {}).bytes || big.bytes * (f / z) ** 2) / 1024))});
+  }
+  return P;
+}
+// Text in an own font can only use the sizes in the project, so others move to the nearest one.
+function snapOwn(P) {
+  let n = 0;
+  const here = k => Object.hasOwn(FACES, k) || !!(P.fonts && P.fonts[k] && OWN.has(k));
+  if (P.face && !here(P.face)) delete P.face;
+  P.screens.forEach(s => s.widgets.forEach(w => {
+    if (w.face && !here(w.face)) { delete w.face; return; }
+    const f = w.face && !Object.hasOwn(FACES, w.face) && OWN.get(w.face);
+    if (f && w.font && !f.sizes.includes(w.font)) { w.font = f.sizes.reduce((a, b) => Math.abs(b - w.font) < Math.abs(a - w.font) ? b : a); n++; }
+  }));
+  return n;
+}
+function safeFonts(fonts) {
+  const out = {};
+  if (!fonts || typeof fonts != 'object') return null;
+  for (const id of Object.keys(fonts).slice(0, 12)) {
+    const f = fonts[id]; if (!/^own_[a-f0-9]{10}$/.test(id) || !f || typeof f != 'object' || !f.sizes || typeof f.sizes != 'object' || Object.keys(out).length == 6) continue;
+    const sizes = {}; for (const z of FONTS) if (own(f.sizes, String(z)) && openFont(f.sizes[z])) sizes[z] = f.sizes[z];
+    if (Object.keys(sizes).length) out[id] = {n: words(f.n, 40) || 'My font', ext: ['ttf', 'otf', 'woff'].includes(f.ext) ? f.ext : 'ttf', ...(openKern(f.kern) ? {kern: f.kern} : {}), sizes};
+  }
+  return Object.keys(out).length ? out : null;
+}
 // One font as a C file for LVGL 8 and 9, from an entry of usedFaces and the bytes of its file in fonts/.
 function genFontC(f, bytes) {
   const d = readFont(bytes), hex = a => { const L = []; for (let i = 0; i < a.length; i += 24) L.push('    ' + Array.from(a.slice(i, i + 24), b => '0x' + (b < 16 ? '0' : '') + b.toString(16)).join(',') + ','); return L; };
   const list = (type, name, a) => ['static const ' + type + ' ' + name + '[] = {', ...Array.from({length: Math.ceil(a.length / 24)}, (_, i) => '    ' + a.slice(i * 24, i * 24 + 24).join(', ') + ','), '};', ''];
-  const L = ['/* ' + FACES[f.face].n + ', ' + f.size + ' px, for LVGL. Made by Epixo.', ' * ' + FACES[f.face].by, ' * SIL Open Font License 1.1, https://openfontlicense.org */', '', ...INCLUDE_LVGL, '', 'static LV_ATTRIBUTE_LARGE_CONST const uint8_t bitmaps[] = {', ...hex(d.bitmap), '};', '',
+  const face = faceInfo(f.face), L = ['/* ' + face.n + ', ' + f.size + ' px, for LVGL. Made by Epixo.', ...(face.own ? [' * Made from a font file you added. Check that its licence allows this use. */'] : [' * ' + face.by, ' * SIL Open Font License 1.1, https://openfontlicense.org */']), '', ...INCLUDE_LVGL, '', 'static LV_ATTRIBUTE_LARGE_CONST const uint8_t bitmaps[] = {', ...hex(d.bitmap), '};', '',
     'static const lv_font_fmt_txt_glyph_dsc_t glyphs[] = {', ...d.glyphs.map(g => '    {.bitmap_index = ' + g.at + ', .adv_w = ' + g.adv + ', .box_w = ' + g.w + ', .box_h = ' + g.h + ', .ofs_x = ' + g.x + ', .ofs_y = ' + g.y + '},'), '};', ''];
   d.maps.forEach((m, i) => { if (m.codes) L.push(...list('uint16_t', 'codes_' + i, m.codes)); if (m.ids) L.push(...list(m.type ? 'uint16_t' : 'uint8_t', 'ids_' + i, m.ids)); });
   L.push('static const lv_font_fmt_txt_cmap_t maps[] = {', ...d.maps.map((m, i) => '    {.range_start = ' + m.start + ', .range_length = ' + m.len + ', .glyph_id_start = ' + m.id + ', .unicode_list = ' + (m.codes ? 'codes_' + i : 'NULL') + ', .glyph_id_ofs_list = ' + (m.ids ? 'ids_' + i : 'NULL') + ', .list_length = ' + (m.codes ? m.codes.length : m.ids ? m.len : 0) + ', .type = LV_FONT_FMT_TXT_CMAP_' + ['FORMAT0_FULL', 'SPARSE_FULL', 'FORMAT0_TINY', 'SPARSE_TINY'][m.type] + '},'), '};', '');
@@ -938,9 +1055,9 @@ function genImages(P, lv, brief) {
 // Every font file an export needs, from a function that gives the bytes of a file in fonts/.
 // kind: 'c' for LVGL C and XML, 'py' for MicroPython, 'runtime' for Live Mirror.
 function fontFiles(P, kind, bytesOf) {
-  const fs = usedFaces(P);
-  if (kind == 'py') return fs.map(f => ({name: 'fonts/' + f.key + '.bin', data: bytesOf(f.key)}));
-  return [...fs.map(f => ({name: f.name + '.c', data: genFontC(f, bytesOf(f.key))})), ...(kind == 'runtime' && fs.length ? [{name: 'epixo_fonts.c', data: genFontTable(P)}] : [])];
+  const fs = usedFaces(P), bytes = f => ownFile(f.face, f.size) || bytesOf(f.key);
+  if (kind == 'py') return fs.map(f => ({name: 'fonts/' + f.key + '.bin', data: bytes(f)}));
+  return [...fs.map(f => ({name: f.name + '.c', data: genFontC(f, bytes(f))})), ...(kind == 'runtime' && fs.length ? [{name: 'epixo_fonts.c', data: genFontTable(P)}] : [])];
 }
 // Hands the fonts in the firmware to the Live Mirror runtime.
 function genFontTable(P) {
@@ -1281,7 +1398,7 @@ function genXMLLoader(P) {
 const yf = w => faceOf(w) && w.type != 'keyboard' ? fontOf(w) : 'montserrat_' + w.font;
 function yamlFonts(P) {
   const fs = usedFaces(P).filter(f => P.screens.some(s => s.widgets.some(w => w.font == f.size && faceOf(w) == f.face && w.type != 'keyboard')));
-  return fs.length ? ['', '# Fonts, downloaded from Google Fonts when ESPHome builds.', 'font:', ...fs.flatMap(f => ['  - file: "gfonts://' + FACES[f.face].family + '@' + FACES[f.face].weight + '"', '    id: ' + f.name, '    size: ' + f.size, '    bpp: 4', '    glyphs: ' + JSON.stringify(Array.from({length: 95}, (_, i) => FACES[f.face].adv[i] ? String.fromCharCode(32 + i) : '').join('') + '\u00B0\u2022')])] : [];
+  return fs.length ? ['', fs.some(f => faceInfo(f.face).own) ? '# Fonts. Keep your own font files in the fonts folder next to this file.' : '# Fonts, downloaded from Google Fonts when ESPHome builds.', 'font:', ...fs.flatMap(f => ['  - file: "' + (faceInfo(f.face).own ? 'fonts/' + f.face + '.' + faceInfo(f.face).ext : 'gfonts://' + FACES[f.face].family + '@' + FACES[f.face].weight) + '"', '    id: ' + f.name, '    size: ' + f.size, '    bpp: 4', '    glyphs: ' + JSON.stringify(Array.from({length: 95}, (_, i) => faceInfo(f.face).adv[i] ? String.fromCharCode(32 + i) : '').join('') + '\u00B0\u2022')])] : [];
 }
 // Words ESPHome will not accept as an id.
 const YAML_TAKEN = new Set('alarm and asm auto bool break case catch char class clock compl concept const continue default delete do double else enum explicit export extern false float for friend goto if inline int long mutable namespace new not operator or private protected public register requires return short signed sizeof static struct switch template text this throw true try typedef union unsigned using virtual void volatile while xor delay close pause sleep open setup loop'.split(' '));
@@ -1436,7 +1553,7 @@ function memoryReport(P) {
   const b = P.board, px = b.w * b.h;
   const fontKB = {12:13,14:16,16:19,18:23,20:27,22:31,24:36,26:41,28:46,30:52,32:58,34:65,36:72,38:78,40:86,42:93,44:101,46:108,48:117};
   const own = usedFaces(P), fonts = [...usedFonts(P), ...own.map(f => f.key)];
-  const flashFonts = usedFonts(P).reduce((a, f) => a + (fontKB[f] || 40), 0) + own.reduce((a, f) => a + FACES[f.face].kb[FONTS.indexOf(f.size)], 0);
+  const flashFonts = usedFonts(P).reduce((a, f) => a + (fontKB[f] || 40), 0) + own.reduce((a, f) => a + faceInfo(f.face).kb[FONTS.indexOf(f.size)], 0);
   const nW = P.screens.reduce((a, s) => a + s.widgets.length, 0);
   const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, roller: 320, textarea: 420, keyboard: 950, tabs: 900, table: 400};
   let ram = 0;
@@ -1587,7 +1704,7 @@ function cleanWidget(b, w, partial) {
   if (w.bg === 'transparent' || w.bg === 'none') p.bg = 'transparent';
   for (const k of ['text', 'options', 'data']) if (w[k] != null) p[k] = (Array.isArray(w[k]) ? w[k].join(k == 'options' ? '\n' : ',') : String(w[k])).replace(/[^\x20-\x7E\n]/g, '').slice(0, k == 'options' ? 600 : 160);
   if (w.font) p.font = F(+w.font);
-  if (w.face != null) p.face = FACES[w.face] ? w.face : 'montserrat';
+  if (w.face != null) p.face = faceInfo(w.face) ? w.face : 'montserrat';
   if (w.radius != null) p.radius = clamp(R(+w.radius || 0), 0, 600);
   if (w.thick) p.thick = clamp(R(+w.thick), 1, 200);
   if (w.border != null) p.border = clamp(R(+w.border || 0), 0, 12);
@@ -1624,7 +1741,7 @@ function safeWidget(w) {
   if (o.data) o.data = o.data.replace(/[^\d.,eE+\s-]/g, '');
   for (const k of FLAG_FIELDS) if (w[k] != null) o[k] = !!w[k];
   if (w.font) o.font = F(safeNumber(w.font, 0, 999, d.font || 16)); else if (d.font) o.font = d.font;
-  if (own(FACES, w.face)) o.face = w.face;
+  if (faceInfo(w.face)) o.face = w.face;
   if (['left', 'center', 'right'].includes(w.align)) o.align = w.align; else if (d.align) o.align = d.align;
   if (['top', 'center', 'bottom'].includes(w.valign)) o.valign = w.valign;
   if (w.type == 'icon') o.icon = own(ICONS, w.icon) ? w.icon : 'home';
@@ -1646,6 +1763,7 @@ function safeBoard(b) {
 function cleanProject(p) {
   if (!p || typeof p != 'object' || !p.board || typeof p.board != 'object' || !Array.isArray(p.screens)) return null;
   const o = {v: 2, name: words(p.name, 80) || 'Untitled UI', board: safeBoard(p.board), cur: null, seq: 0, counts: {}, screens: [], lvgl: [8, 9, 96].includes(p.lvgl) ? p.lvgl : 9, updated: safeNumber(p.updated, 0, 1e14, Date.now())};
+  const fonts = safeFonts(p.fonts); if (fonts) { o.fonts = fonts; useOwnFonts(o); }
   const used = new Set(), lost = [];
   const keep = x => { if (x.id && !used.has(x.id)) { used.add(x.id); o.seq = Math.max(o.seq, sid(x.id)); } else lost.push(x); };
   for (const s of p.screens.slice(0, 60)) {
@@ -1659,7 +1777,8 @@ function cleanProject(p) {
   lost.forEach(x => { x.id = (x.widgets ? 's' : 'w') + (++o.seq); });
   for (const k in TYPES) if (p.counts && own(p.counts, k)) o.counts[k] = R(safeNumber(p.counts[k], 0, 1e6, 0));
   o.cur = o.screens.some(s => s.id === p.cur) ? p.cur : o.screens[0].id;
-  if (own(FACES, p.face)) o.face = p.face;
+  if (faceInfo(p.face)) o.face = p.face;
+  snapOwn(o);
   if (fits(/^[a-z0-9]{6,40}$/i, p.pid)) o.pid = p.pid;
   if (fits(/^[a-z0-9]{1,20}$/i, p.remixOf)) o.remixOf = p.remixOf;
   return o;
@@ -1772,13 +1891,13 @@ const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the
 
 const DESIGN_RULES = 'Design rules for Epixo screens: they run on LVGL on small ESP32 touch displays. Keep every widget inside the screen (and inside the circle on round displays, about 16% margin). ' +
   'Use calm, premium, iOS-like layouts: generous spacing, rounded cards drawn first with widgets on top, one accent colour, large readable text (' + FONTS[0] + ' to ' + FONTS[FONTS.length - 1] + ' px), touch targets at least the size check_design asks for. ' +
-  'Fonts: montserrat is built in and costs nothing extra. ' + Object.keys(FACES).map(k => k + ' (' + FACES[k].d + ')').join(', ') + '. Pick one that suits the design with set_font, and at most one more for titles or big numbers through the face field. ' +
+  'Fonts: montserrat is built in and costs nothing extra. ' + Object.keys(FACES).map(k => k + ' (' + FACES[k].d + ')').join(', ') + '. A project can also have ownFonts, which only come in the sizes listed: choose one with set_font. Pick one that suits the design with set_font, and at most one more for titles or big numbers through the face field. ' +
   'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. Use tabs to fit several groups of widgets on one screen: add the tabs widget first, then put widgets inside it with page set, keeping clear of the bar (valign bottom moves the bar to the bottom). Use a table for rows of readings. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. ' +
   'Give a button, switch, slider or text field an action name (like "fan" or "save_wifi") when it should run firmware code. After building, always call check_design and fix what it reports. Use get_screen to see positions as a text map.';
 
 const AI_TOOLS = [
   {name: 'get_project', description: 'Overview of the project: board, screens, open screen, LVGL version and design rules. Call this first.', inputSchema: {type: 'object', properties: {}},
-    run(P) { const s = findScreen(P); return {name: P.name, board: boardBrief(P.board), lvgl: P.lvgl || 9, font: P.face || 'montserrat', openScreen: s.name, screens: P.screens.map(x => ({name: x.name, widgets: x.widgets.length, background: x.bg})), templates: Object.keys(TPL), themes: THEMES.map(t => t.n), rules: DESIGN_RULES}; }},
+    run(P) { const s = findScreen(P); return {name: P.name, board: boardBrief(P.board), lvgl: P.lvgl || 9, font: P.face || 'montserrat', ...(P.fonts ? {ownFonts: Object.keys(P.fonts).map(k => ({font: k, name: P.fonts[k].n, sizes: Object.keys(P.fonts[k].sizes).map(Number)}))} : {}), openScreen: s.name, screens: P.screens.map(x => ({name: x.name, widgets: x.widgets.length, background: x.bg})), templates: Object.keys(TPL), themes: THEMES.map(t => t.n), rules: DESIGN_RULES}; }},
   {name: 'get_screen', description: 'Every widget on a screen with all its fields, plus a text map of the layout and any Design Doctor problems.', inputSchema: {type: 'object', properties: {screen: SCREEN_REF}},
     run(P, a, m) { const s = findScreen(P, a.screen); return {screen: s.name, background: s.bg, width: P.board.w, height: P.board.h, round: !!P.board.round, widgets: s.widgets.map(w => widgetBrief(P, w)), layout: layoutMap(P, s), problems: issuesOf(P, m, s)}; }},
   {name: 'design_screen', description: 'Build a whole screen in one go: give it a name, a background and all its widgets in drawing order (cards first). Adds a new screen, or replaces the widgets of an existing screen with replace set.', inputSchema: {type: 'object', properties: {name: {type: 'string'}, background: {type: 'string', description: '#RRGGBB'}, replace: {type: 'boolean', description: 'Replace the widgets of the screen with this name instead of adding a new one.'}, widgets: {type: 'array', items: WIDGET_SCHEMA}}, required: ['name', 'widgets']},
@@ -1840,8 +1959,8 @@ const AI_TOOLS = [
     run(P, a) { if (!TPL[a.template]) throw new Error('Templates: ' + Object.keys(TPL).join(', ')); const b = P.board, ss = addTemplate(P, a.template, b.w, b.h, b.round); P.cur = ss[0].id; return {ok: true, screens: ss.map(s => s.name)}; }},
   {name: 'apply_theme', description: 'Restyle a screen, or every screen, with a theme. Custom colours are kept.', inputSchema: {type: 'object', properties: {theme: {type: 'string', enum: THEMES.map(t => t.n)}, screen: SCREEN_REF, all: {type: 'boolean'}}, required: ['theme']},
     run(P, a) { const t = THEMES.find(x => x.n.toLowerCase() == String(a.theme).toLowerCase()); if (!t) throw new Error('Themes: ' + THEMES.map(x => x.n).join(', ')); const ss = a.all ? P.screens : [findScreen(P, a.screen)]; ss.forEach(s => applyTheme(s, t)); return {ok: true, theme: t.n, screens: ss.map(s => s.name)}; }},
-  {name: 'set_font', description: 'Choose the font for the whole project. Widgets that already have a different font of their own keep it.', inputSchema: {type: 'object', properties: {font: {type: 'string', enum: ['montserrat', ...Object.keys(FACES)]}}, required: ['font']},
-    run(P, a, m) { if (a.font != 'montserrat' && !FACES[a.font]) throw new Error('Fonts: montserrat, ' + Object.keys(FACES).join(', ')); setFace(P, a.font); return {ok: true, font: a.font, problems: issuesOf(P, m)}; }},
+  {name: 'set_font', description: 'Choose the font for the whole project. Widgets that already have a different font of their own keep it.', inputSchema: {type: 'object', properties: {font: {type: 'string', description: 'montserrat, ' + Object.keys(FACES).join(', ') + ', or one of the ownFonts from get_project'}}, required: ['font']},
+    run(P, a, m) { if (a.font != 'montserrat' && !own(FACES, a.font) && !own(P.fonts || {}, a.font)) throw new Error('Fonts: montserrat, ' + Object.keys(FACES).join(', ')); setFace(P, a.font); return {ok: true, font: a.font, problems: issuesOf(P, m)}; }},
   {name: 'find_boards', description: 'Search the ' + BOARDS.length + ' supported displays by maker, model, chip or size like "800x480".', inputSchema: {type: 'object', properties: {query: {type: 'string'}, round: {type: 'boolean'}, limit: {type: 'integer'}}},
     run(P, a) { const q = String(a.query || '').toLowerCase().split(/\s+/).filter(Boolean); return {boards: BOARDS.filter(b => (a.round == null || !!b.round == a.round) && q.every(t => (b.brand + ' ' + b.name + ' ' + b.chip + ' ' + b.size + ' ' + b.w + 'x' + b.h + ' ' + b.panel).toLowerCase().includes(t))).slice(0, clamp(+a.limit || 15, 1, 50)).map(boardBrief)}; }},
   {name: 'set_board', description: 'Switch the project to another display by board id (from find_boards). Every screen is adapted to the new size and shape.', inputSchema: {type: 'object', properties: {board: {type: 'string'}, rotated: {type: 'boolean', description: 'Turn the display 90 degrees.'}}, required: ['board']},
@@ -1859,7 +1978,9 @@ const READ_ONLY = {get_project: 1, get_screen: 1, find_boards: 1, check_design: 
 function runTool(P, name, input, measure) {
   const t = AI_TOOLS.find(x => x.name == name);
   if (!t) throw new Error('Unknown tool ' + name);
-  return t.run(P, input || {}, measure || measureText);
+  const out = t.run(P, input || {}, measure || measureText);
+  if (!own(READ_ONLY, name)) snapOwn(P);
+  return out;
 }
 // A short, friendly line saying what a tool call changed, shown to the maker.
 function toolNote(name, a) {
@@ -1867,7 +1988,7 @@ function toolNote(name, a) {
   const n = k => Array.isArray(a[k]) ? a[k].length : 0, s = (k, one) => n(k) + ' ' + one + (n(k) == 1 ? '' : 's');
   return ({design_screen: 'Designed ' + (typeof a.name == 'string' ? a.name.slice(0, 40) : 'a screen'), add_widgets: 'Added ' + s('widgets', 'widget'), update_widgets: 'Changed ' + s('changes', 'widget'),
     delete_widgets: 'Removed ' + s('names', 'widget'), arrange_widgets: 'Arranged widgets', manage_screen: 'Updated screens', add_template: 'Added a template',
-    apply_theme: 'Applied ' + (typeof a.theme == 'string' ? a.theme.slice(0, 20) : 'a') + ' theme', set_board: 'Changed the board', set_font: 'Changed the font to ' + (FACES[a.font] ? FACES[a.font].n : 'Montserrat'), fix_design: 'Fixed design problems'})[name] || 'Updated the design';
+    apply_theme: 'Applied ' + (typeof a.theme == 'string' ? a.theme.slice(0, 20) : 'a') + ' theme', set_board: 'Changed the board', set_font: 'Changed the font to ' + (faceInfo(a.font) ? faceInfo(a.font).n : 'Montserrat'), fix_design: 'Fixed design problems'})[name] || 'Updated the design';
 }
 const toolSpecs = () => AI_TOOLS.map(t => ({name: t.name, description: t.description, inputSchema: t.inputSchema}));
 
@@ -1903,7 +2024,7 @@ function usedColors(P) {
 }
 
 const API = {
-  R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
+  R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
@@ -1911,6 +2032,8 @@ const API = {
   memoryReport, doctor, applyFix, contrast, touchTarget,
   alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };
+// Everything that measures or exports a whole project first learns that project's own fonts.
+for (const k of ['toScript', 'scriptScreen', 'usedFaces', 'fontFiles', 'genFontTable', 'setFace', 'genC', 'genPy', 'genXML', 'genXMLLoader', 'genYAML', 'mainForPack', 'memoryReport', 'doctor', 'applyFix', 'layoutMap', 'runTool']) { const f = API[k]; API[k] = (P, ...a) => f(useOwnFonts(P), ...a); }
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.EpixoCore = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

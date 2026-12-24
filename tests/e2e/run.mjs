@@ -1,5 +1,6 @@
 // End-to-end checks for the website and the editor, driven in a real browser.
 // Usage: BASE=http://localhost:8787 node tests/e2e/run.mjs   (needs Playwright and a local build with test sign-in)
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { deflateSync } from "node:zlib";
 import fs from "node:fs";
@@ -202,6 +203,20 @@ await step("editor: a widget added over tabs joins the open tab and hides with i
   await ed.click(`#leftBody .row[data-id="${tabs.id}"] .nm`);
   await ed.keyboard.press("Delete");
   expect(!(await last()).some(w => w.id === tabs.id || w.id === table.id), "deleting the tabs left something behind");
+  expect(!ed.errors.length, ed.errors.join("; "));
+});
+
+await step("editor: add a font file, and it is drawn at every size the project uses", async () => {
+  const fonts = () => ed.evaluate(() => { const p = EpixoApp.project(); return { face: p.face, fonts: Object.entries(p.fonts ?? {}).map(([id, f]) => [id, f.n, Object.keys(f.sizes).length]) }; });
+  await ed.keyboard.press("Escape");
+  await ed.keyboard.press("Escape");
+  await ed.click("#rightBody [data-face]");
+  await ed.setInputFiles(".addf input", fileURLToPath(new URL("../fonts/bebas-neue.woff", import.meta.url)));
+  await ed.waitForFunction(() => EpixoApp.project().face?.startsWith("own_"));
+  const { face, fonts: [[id, name, sizes]] } = await fonts();
+  expect(face === id && name === "bebas neue" && sizes > 1, JSON.stringify([face, id, name, sizes]));
+  await ed.click("#undoBtn");
+  expect(!(await fonts()).face, "undo kept the font");
   expect(!ed.errors.length, ed.errors.join("; "));
 });
 

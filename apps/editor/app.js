@@ -651,13 +651,14 @@ const TF = {label:['text','fg','face','font','align','valign','bg','radius'],but
   image:['picture'],roller:['options','value','face','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','face','font','fg','bg','accent','radius'],keyboard:['face','font','fg','accent','bg','radius']};
 function colorF(k, v, none) { const empty = !v || v == 'transparent'; return `<div class="color"><button class="swatch${empty ? ' none' : ''}" style="${empty ? '' : 'background:' + v}" data-sw="${k}"${none ? ' data-none' : ''} aria-label="Choose a colour"></button><input class="fld" data-k="${k}" data-hex value="${empty ? 'None' : esc(v).toUpperCase()}" aria-label="Colour code" spellcheck="false"></div>`; }
 const SEG = {align: [['left', 'tl', 'Left'], ['center', 'tc', 'Centre'], ['right', 'tr', 'Right']], valign: [['top', 'vt', 'Top'], ['center', 'vm', 'Middle'], ['bottom', 'vb', 'Bottom']]};
-const faceName = k => k ? E.FACES[k].n : 'Montserrat';
-const faceBtn = k => `<button class="fld pick" data-face="${k}" aria-label="Font" aria-haspopup="listbox">${faceName(k)}</button>`;
+const faceName = k => k ? (E.faceInfo(k) || {n: 'Montserrat'}).n : 'Montserrat';
+const faceBtn = k => `<button class="fld pick" data-face="${k}" aria-label="Font" aria-haspopup="listbox">${esc(faceName(k))}</button>`;
 // Draws a font's name with the font itself, exactly as the board will show it.
 async function drawFace(cv, key) {
-  const bytes = await EpixoEngine.font(ENGINE, key + '_36'); if (!bytes) return;
+  const own = (E.faceInfo(key) || {}).sizes, size = own ? own.reduce((a, b) => Math.abs(b - 36) < Math.abs(a - 36) ? b : a) : 36;
+  const bytes = await EpixoEngine.font(ENGINE, key + '_' + size); if (!bytes || !cv.isConnected) return;
   const f = E.readFont(bytes), text = faceName(key), gs = [...text].map(c => f.glyph(c.charCodeAt(0))), wide = Math.ceil(gs.reduce((n, g) => n + (g ? g.adv / 16 : 0), 0)) + 4, high = f.lineHeight;
-  const c = cv.getContext('2d'); cv.width = wide; cv.height = high; cv.style.width = wide / 2 + 'px'; cv.style.height = high / 2 + 'px';
+  const c = cv.getContext('2d'); cv.width = wide; cv.height = high; cv.style.width = wide * 18 / size + 'px'; cv.style.height = high * 18 / size + 'px';
   const ink = getComputedStyle(cv).color.match(/[\d.]+/g).map(Number), img = c.createImageData(wide, high); let x = 2;
   for (const g of gs) {
     if (!g) continue;
@@ -670,12 +671,111 @@ async function drawFace(cv, key) {
   c.putImageData(img, 0, 0); cv.hidden = false; cv.nextElementSibling.hidden = true;
 }
 function facePop(anchor, value, pick) {
-  const cap = t => t[0].toUpperCase() + t.slice(1), row = (k, d) => `<button role="option" data-f="${k}" aria-selected="${k == value}" aria-label="${faceName(k)}">${k ? '<canvas hidden></canvas>' : ''}<b${k ? '' : ' class="mont"'}>${faceName(k)}</b><small>${d}</small>${k == value ? ico(I.ok) : ''}</button>`;
-  const el = h(`<div class="menu faces" role="listbox" aria-label="Font" tabindex="-1">${row('', 'Built into LVGL')}${Object.entries(E.FACES).map(([k, f]) => row(k, cap(f.d))).join('')}</div>`);
-  const b = anchor.getBoundingClientRect(), close = popup(el, b.right - 280, b.bottom + 6), all = [...el.querySelectorAll('[data-f]')];
+  const cap = t => t[0].toUpperCase() + t.slice(1), row = (k, d) => `<button role="option" data-f="${k}" aria-selected="${k == value}" aria-label="${esc(faceName(k))}">${k ? '<canvas hidden></canvas>' : ''}<b${k ? '' : ' class="mont"'}>${esc(faceName(k))}</b><small>${d}</small>${k == value ? ico(I.ok) : ''}</button>`;
+  const el = h(`<div class="menu faces" role="listbox" aria-label="Font" tabindex="-1"><div class="mine"></div><label class="addf" tabindex="0">${ico(I.plus)}<b>Add your font</b><small>TTF, OTF or WOFF</small><input type="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" hidden></label><hr>${row('', 'Built into LVGL')}${Object.entries(E.FACES).map(([k, f]) => row(k, cap(f.d))).join('')}</div>`);
+  const b = anchor.getBoundingClientRect(), close = popup(el, b.right - 280, b.bottom + 6); let all = [...el.querySelectorAll('[data-f]')];
   all.forEach(x => { x.onclick = () => { close(); pick(x.dataset.f); }; if (x.dataset.f) drawFace(x.querySelector('canvas'), x.dataset.f); });
   el.onkeydown = e => { const n = {ArrowDown: 1, ArrowUp: -1}[e.key]; if (n) { e.preventDefault(); all[clamp(all.indexOf(document.activeElement) + n, 0, all.length - 1)].focus(); } };
-  const on = all.find(x => x.dataset.f == value); on.scrollIntoView({block: 'nearest'}); on.focus({preventScroll: true});
+  const on = all.find(x => x.dataset.f == value); if (on) { on.scrollIntoView({block: 'nearest'}); on.focus({preventScroll: true}); }
+  const add = el.querySelector('.addf'), file = add.querySelector('input');
+  add.onkeydown = e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); file.click(); } };
+  file.onchange = async () => { const f = file.files[0]; if (!f) return; close(); try { const id = await addOwnFont(f); if (id) { pick(id); toast('Font added'); } } catch (e) { toast(e.message || 'That font could not be opened.'); } };
+  ownFontList().then(async list => {
+    const files = await OWNDB.all();
+    if (!el.isConnected || !list.length) return;
+    const box = el.querySelector('.mine');
+    box.innerHTML = list.map(f => `<div class="own"><button role="option" data-f="${f.id}" aria-selected="${f.id == value}" aria-label="${esc(f.n)}"><canvas hidden></canvas><b>${esc(f.n)}</b><small>Your font</small>${f.id == value ? ico(I.ok) : ''}</button>${f.file ? `<button class="x" data-rm="${f.id}" title="Remove" aria-label="Remove ${esc(f.n)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
+    box.querySelectorAll('[data-f]').forEach(x => { x.onclick = async () => { close(); try { await useOwnFont(x.dataset.f); pick(x.dataset.f); } catch (e) { toast('That font could not be opened.'); } }; const f = files.find(y => y.id == x.dataset.f); if (f) ownFamily(f).then(n => { x.querySelector('b').style.cssText = `font:18px "${n}"`; }, () => {}); else drawFace(x.querySelector('canvas'), x.dataset.f); });
+    box.querySelectorAll('[data-rm]').forEach(x => x.onclick = async () => { close(); await OWNDB.del(x.dataset.rm); if (S.p.fonts && S.p.fonts[x.dataset.rm]) mutate(() => { S.p.fonts = Object.fromEntries(Object.entries(S.p.fonts).filter(([k]) => k != x.dataset.rm)); E.snapOwn(S.p); }); toast('Font removed'); });
+    all = [...el.querySelectorAll('[data-f]')]; if (value.startsWith('own_')) (all.find(x => x.dataset.f == value) || all[0]).focus();
+  });
+}
+
+/* ---------------- your own fonts ---------------- */
+// Font files stay in this browser. A project only carries the letters, drawn at the sizes it uses.
+const OWNDB = (() => {
+  const mem = new Map();
+  const run = (mode, fn) => new Promise((ok, no) => { const o = indexedDB.open('epixo-fonts', 1); o.onupgradeneeded = () => o.result.createObjectStore('fonts', {keyPath: 'id'}); o.onerror = () => no(o.error); o.onsuccess = () => { const db = o.result, t = db.transaction('fonts', mode), r = fn(t.objectStore('fonts')); t.oncomplete = () => { db.close(); ok(r.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; }; });
+  return {
+    all: () => run('readonly', s => s.getAll()).catch(() => []).then(l => [...l, ...[...mem.values()].filter(f => !l.some(x => x.id == f.id))]),
+    get: id => run('readonly', s => s.get(id)).catch(() => null).then(f => f || mem.get(id)),
+    put: f => run('readwrite', s => s.put(f)).catch(() => mem.set(f.id, f)),
+    del: id => { mem.delete(id); return run('readwrite', s => s.delete(id)).catch(() => {}); }
+  };
+})();
+async function ownFontList() {
+  const files = await OWNDB.all(), here = Object.entries(S.p.fonts || {}).map(([id, f]) => ({id, n: f.n}));
+  return [...files.map(f => ({id: f.id, n: f.n, file: true})), ...here.filter(f => !files.some(x => x.id == f.id))];
+}
+const ownFaces = new Map();
+function ownFamily(f) {
+  if (!ownFaces.has(f.id)) ownFaces.set(f.id, (async () => { const face = new FontFace(f.id, f.bytes); await face.load(); document.fonts.add(face); return f.id; })());
+  return ownFaces.get(f.id);
+}
+// Draws every letter at one size, the way it will look on the device: 16 shades, no hinting.
+function drawFont(family, size) {
+  const c = document.createElement('canvas'), z = size * 4; c.width = c.height = z;
+  const g = c.getContext('2d', {willReadFrequently: true}), at = size, base = size * 2.5 | 0;
+  g.textRendering = 'geometricPrecision';
+  return E.packFont(E.CHARS.map(code => {
+    const ch = String.fromCharCode(code), wide = fall => { g.font = `${size}px "${family}", ${fall}`; return g.measureText(ch).width; }, adv = wide('monospace');
+    if (adv != wide('serif')) return null;
+    g.clearRect(0, 0, z, z); g.fillText(ch, at, base);
+    const d = g.getImageData(0, 0, z, z).data, q = i => (d[i * 4 + 3] * 15 + 127) / 255 | 0; let x0 = z, y0 = z, x1 = -1, y1 = -1;
+    for (let y = 0; y < z; y++) for (let x = 0; x < z; x++) if (q(y * z + x)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = y; }
+    const w = Math.max(0, x1 - x0 + 1), h = Math.max(0, y1 - y0 + 1), px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(q((y0 + y) * z + x0 + x));
+    return {adv: R(adv * 16), x: w ? x0 - at : 0, y: h ? base - 1 - y1 : 0, w, h, px};
+  }));
+}
+function drawKern(family) {
+  const g = document.createElement('canvas').getContext('2d'); g.textRendering = 'geometricPrecision'; g.font = `1000px "${family}"`; g.fontKerning = 'normal';
+  if ('letterSpacing' in g) g.letterSpacing = '0.01px'; // keeps "fi" two letters
+  const ch = E.CHARS.map(c => String.fromCharCode(c)), w = ch.map(c => g.measureText(c).width);
+  return E.packKern(ch.map((a, i) => ch.map((b, k) => { const d = R(g.measureText(a + b).width - w[i] - w[k]); return Math.abs(d) < 4 ? 0 : clamp(d, -500, 500); })));
+}
+// Sizes used by text in this project. With a font named, only text that uses it.
+const sizesUsed = id => [...new Set(S.p.screens.flatMap(s => s.widgets.filter(w => w.font && w.type != 'icon' && (!id || w.face == id)).map(w => w.font)))];
+const OWN_LIMIT = 400000, fontsLength = fonts => JSON.stringify(fonts || {}).length;
+async function useOwnFont(id, file) {
+  const f = file || await OWNDB.get(id), had = (S.p.fonts || {})[id];
+  if (!f) { if (had) return; throw new Error('missing'); }
+  const family = await ownFamily(f), sizes = {...(had && had.sizes)};
+  for (const z of [...new Set([36, ...sizesUsed()])]) if (!sizes[z]) sizes[z] = drawFont(family, z);
+  const kern = had ? had.kern : drawKern(family), test = E.cleanFonts({[id]: {n: f.n, ext: f.ext, kern, sizes}});
+  if (!test) throw new Error('This font has no English letters that fit a small screen.');
+  if (!had && Object.keys(S.p.fonts || {}).length >= 6) throw new Error('A project can have up to 6 fonts of your own.');
+  if (fontsLength({...S.p.fonts, ...test}) > OWN_LIMIT) throw new Error('This project has too many font sizes. Use fewer sizes, or remove a font.');
+  S.p.fonts = {...S.p.fonts, ...test}; E.useOwnFonts(S.p);
+}
+async function addOwnFont(file) {
+  if (file.size > 5e6) throw new Error('Choose a font under 5 MB.');
+  const bytes = await file.arrayBuffer(), u = new Uint8Array(bytes), tag = String.fromCharCode(...u.subarray(0, 4)), ext = {'\0\x01\0\0': 'ttf', true: 'ttf', OTTO: 'otf', wOFF: 'woff'}[tag];
+  if (!ext) throw new Error('Choose a TTF, OTF or WOFF font.');
+  const id = 'own_' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 5).map(b => b.toString(16).padStart(2, '0')).join('');
+  const f = {id, n: file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\s*(Regular|wght|VariableFont)\b/gi, '').trim().slice(0, 40) || 'My font', ext, bytes};
+  try { await ownFamily(f); } catch (e) { ownFaces.delete(id); throw new Error('That font could not be opened.'); }
+  await useOwnFont(id, f); await OWNDB.put(f); return id;
+}
+// After a size changes: draw the sizes that are missing, and drop the ones nothing uses any more.
+let ownBusy = false;
+async function ownSizes() {
+  const P = S.p; if (!P.fonts || ownBusy) return; ownBusy = true;
+  try {
+    const next = {}; let changed = false, stuck = false;
+    for (const [id, f] of Object.entries(P.fonts)) {
+      const used = sizesUsed(id), need = used.filter(z => !f.sizes[z]), extra = Object.keys(f.sizes).filter(z => !used.includes(+z));
+      if (!need.length && (!extra.length || (!used.length && P.face == id))) { next[id] = f; continue; }
+      const file = await OWNDB.get(id); if (!file) { next[id] = f; stuck = stuck || need.length > 0; continue; }
+      changed = true; if (!used.length && P.face != id) continue;
+      const family = await ownFamily(file), sizes = {}; for (const z of used) sizes[z] = f.sizes[z] || drawFont(family, z);
+      next[id] = {...f, sizes: used.length ? sizes : f.sizes};
+      if (fontsLength(next) > OWN_LIMIT) { next[id] = f; stuck = true; }
+    }
+    if (S.p != P) return;
+    if (changed) { if (Object.keys(next).length) P.fonts = next; else delete P.fonts; E.useOwnFonts(P); }
+    if (stuck && E.snapOwn(P)) { changed = true; toast('Used the nearest size this font has in the project.'); }
+    if (changed) { if (ENG) { ENG.synced.clear(); syncAll(); } save(); renderAll(); }
+  } finally { ownBusy = false; }
 }
 function setFont(k) { mutate(() => E.setFace(S.p, k)); }
 function fieldHTML(w, k) {
@@ -732,7 +832,7 @@ function renderInspector() {
       if (inp.type == 'range') { inp.nextElementSibling.textContent = v; inp.style.setProperty('--p', (v - inp.min) / (inp.max - inp.min) * 100 + '%'); }
       live();
     });
-    inp.addEventListener('change', () => { if (inp.tagName == 'SELECT' && k != 'font') { save(); if (k != 'page' || !reveal(w)) renderAll(); return; } save(); if (k == 'options') renderInspector(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
+    inp.addEventListener('change', () => { if (k == 'font') ownSizes(); if (inp.tagName == 'SELECT' && k != 'font') { save(); if (k != 'page' || !reveal(w)) renderAll(); return; } save(); if (k == 'options') renderInspector(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
   });
   const fb = rb.querySelector('[data-face]'); if (fb) fb.onclick = () => facePop(fb, fb.dataset.face, k => mutate(() => ws.forEach(x => { if (k) x.face = k; else delete x.face; })));
   bindColor(rb, (k, v) => { set(k, v); live(); }, () => { save(); renderInspector(); refreshDoc(); });
@@ -758,7 +858,7 @@ function renderScreenInfo() {
   <div class="sec"><div class="frow"><span class="lbl">Background</span>${colorF('bg', s.bg)}</div></div>
   <div class="sec"><h4>Theme</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}" title="${t.n}" aria-label="${t.n} theme"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i></button>`).join('')}</div></div>
   <div class="sec"><h4>Font for all screens</h4>${faceBtn(S.p.face || '')}</div>
-  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b>${esc(b.name)}${tick(b)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
+  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b><span>${esc(b.name)}</span>${tick(b)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
     <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd></dl>${pins.length ? `<details class="pins"><summary>Pins${ico(I.right)}</summary><dl class="kv"><dt>Bus</dt><dd>${E.BUSES[b.bus]}</dd>${pins.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a href="${esc(b.src)}" target="_blank" rel="noopener">Source</a></details>` : ''}</div>`;
   $('#scrName').addEventListener('change', e => setScreenName(s, e.target.value.trim()));
   rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
@@ -977,7 +1077,7 @@ function renderSel() {
   const rows = document.querySelectorAll('#leftBody .row[data-id]'), ids = selIds();
   if (rows.length == cur().widgets.length) rows.forEach(r => r.classList.toggle('sel', ids.includes(r.dataset.id))); else renderLeft();
 }
-function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); renderAskMode(); }
+function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); renderAskMode(); ownSizes(); }
 
 /* ---------------- actions ---------------- */
 function addCopy(src, dx, dy) {
@@ -1035,7 +1135,8 @@ function modal(html, onClose) {
 }
 const xBtn = `<button class="x" data-x aria-label="Close">${ico(I.close)}</button>`;
 function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="${title}"><div class="sheet-h"><div class="grow"><h2>${title}</h2><p>${body}</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Cancel</button><button class="primary bad" id="cfm">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
-const tick = b => E.isVerified(b) ? `<svg class="tick" viewBox="0 0 256 256" role="img" aria-label="Verified"><title>Pins checked against the maker's code or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
+// Blue when the export builds as it is, green when only the pins are checked.
+const tick = b => E.isVerified(b) ? `<svg class="tick${E.packOf(b) ? '' : ' checked'}" viewBox="0 0 256 256" role="img" aria-label="${E.packOf(b) ? 'Ready to build' : 'Verified'}"><title>${E.packOf(b) ? 'Ready to build, with pins checked' : 'Pins checked'} against the maker's code or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
 function boardShape(b, k) { const s = (k || 34) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span>`; }
 
 let brandSel = null, bFilter = 'all', bRot = null;
@@ -1073,7 +1174,7 @@ function aiSpec() {
   const b = S.p.board;
   return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. Coordinates are integers, origin top-left, every widget fully inside the screen.
 Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #F2F3F7, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
-Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}. Without face the text is ${S.p.face ? E.FACES[S.p.face].n : 'Montserrat'}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
+Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}${Object.entries(S.p.fonts || {}).map(([k, f]) => ', ' + k + ' (the maker\'s own font "' + f.n + '", only in sizes ' + Object.keys(f.sizes).join(',') + ')').join('')}. Without face the text is ${faceName(S.p.face)}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
 Widget types and fields (all optional except type,x,y,w,h):
 label{text,fg,font,align:"left"|"center"|"right",valign:"top"|"center"|"bottom"}
 button{text,bg,fg,font,radius}
@@ -1248,10 +1349,8 @@ ${parts.map(p => '- ' + p).join('\n')}
 3. Call \`ui_init()\` once your display and touch drivers run. \`ui_get_screen(i)\` returns screen *i*.
 
 ${E.actionGuide(P)}${E.usedFaces(P).length ? `## Fonts
-${[...new Set(E.usedFaces(P).map(f => E.FACES[f.face].n + ', ' + E.FACES[f.face].by))].map(x => '- ' + x).join('\n')}
-
-These fonts are free to use in your products under the SIL Open Font License 1.1 (https://openfontlicense.org). Keep the notes at the top of the font files.
-` : ''}
+${[...new Set(E.usedFaces(P).map(f => E.faceInfo(f.face)).map(f => f.n + ', ' + (f.own ? 'from your own font file. Check that its licence allows this use.' : f.by)))].map(x => '- ' + x).join('\n')}
+${E.usedFaces(P).some(f => !E.faceInfo(f.face).own) ? '\nFonts with a copyright line above are free to use in your products under the SIL Open Font License 1.1 (https://openfontlicense.org). Keep the notes at the top of the font files.\n' : ''}` : ''}
 ## Verified by Epixo
 The generator behind this export was checked on every template and a test project with every widget:
 - C output compiles with \`-Wall -Wextra -Werror\` and renders pixel-identical to the editor on LVGL 8.4, 9.2, 9.4 and 9.6.
@@ -1303,7 +1402,7 @@ async function buildZip(sel, st) {
   }
   if (sel.py) { z.file('micropython/ui.py', E.genPy(P)); fontsTo('micropython/', 'py'); parts.push('`micropython/ui.py` for lv_micropython' + (files.size ? ', with its `fonts/` folder' : '')); }
   if (sel.xml) { const xs = E.genXML(P); xs.forEach(x => z.file('xml/' + x.name + '.xml', x.xml)); z.file('xml/epixo_xml_init.c', E.genXMLLoader(P)); fontsTo('xml/', 'c'); parts.push('`xml/` LVGL XML screens' + (xs.skipped.length ? ' (without ' + xs.skipped.join(', ') + ')' : '')); }
-  if (sel.yaml) { const y = E.genYAML(P); z.file('esphome/epixo_ui.yaml', y.yaml); y.files.forEach(f => z.file('esphome/' + f.name, f.bytes)); parts.push('`esphome/epixo_ui.yaml`' + (y.skipped.length ? ' (charts left out)' : '')); }
+  if (sel.yaml) { const y = E.genYAML(P); z.file('esphome/epixo_ui.yaml', y.yaml); y.files.forEach(f => z.file('esphome/' + f.name, f.bytes)); const gone = []; for (const id of new Set(E.usedFaces(P).map(f => f.face))) { const o = E.faceInfo(id); if (!o.own) continue; const f = await OWNDB.get(id); if (f) z.file('esphome/fonts/' + id + '.' + o.ext, f.bytes); else gone.push('`fonts/' + id + '.' + o.ext + '` (' + o.n + ')'); } parts.push('`esphome/epixo_ui.yaml`' + (y.skipped.length ? ' (charts left out)' : '') + (gone.length ? '. Add these font files yourself: ' + gone.join(', ') : '')); }
   if (sel.png) { for (let i = 0; i < P.screens.length; i++) { if (st) st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Rendering ' + P.screens[i].name; const b = await renderPNG(P.screens[i]); if (b) z.file('screens/' + (i + 1) + '-' + E.ident(P.screens[i].name).toLowerCase() + '.png', b); } parts.push('`screens/` PNG renders straight from LVGL'); }
   if (sel.json) { z.file('project.epixo.json', JSON.stringify(P, null, 2)); parts.push('`project.epixo.json` to reopen in Epixo'); }
   z.file('README.md', README(P, parts));
@@ -1357,12 +1456,12 @@ function openProjectFile(f, st, m) {
 }
 
 function openVerify() {
-  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '75 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '76 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them for ESP32 yet.</small></div></div>
-    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>Size, display and pins of ${n} of the ${E.BOARDS.length} boards match the maker's code or an official driver. They have a blue tick.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Boards</b><small>Size, display and pins of ${n} of the ${E.BOARDS.length} boards match the maker's code or an official driver. They have a tick: blue when the export is ready to build, green when it needs your display driver.</small></div></div>
   </div></div></div>`);
 }
 
@@ -1406,7 +1505,7 @@ function openPalette() {
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
     ...Object.entries(E.TYPES).map(([k, v]) => ({i: v.i, n: 'Add ' + v.n, run: () => addWidget(k), more: 'widget ' + k})),
     ...Object.entries(E.TPL).map(([k, v]) => c('tpl', v.n + ' template', () => useTemplate(k))),
-    ...['', ...Object.keys(E.FACES)].map(k => ({i: E.TYPES.label.i, n: faceName(k) + ' font', run: () => setFont(k), more: 'text typeface letters'})),
+    ...['', ...Object.keys(S.p.fonts || {}), ...Object.keys(E.FACES)].map(k => ({i: E.TYPES.label.i, n: faceName(k) + ' font', run: () => setFont(k), more: 'text typeface letters'})),
     ...E.THEMES.map(t => c('palette', t.n + ' theme', () => applyTheme(t), '', 'colour')),
     c('light', 'Light appearance', () => setTheme('light')), c('dark', 'Dark appearance', () => setTheme('dark'), '', 'night'), c('auto', 'Automatic appearance', () => setTheme('auto')), c('keys', 'Shortcuts', openKeys, '?', 'help'), c('house', 'Welcome tour', () => openWelcome(false), '', 'help'), c('sealed', 'What is tested', openVerify, '', 'help verified')];
   let idx = 0, list = cmds;

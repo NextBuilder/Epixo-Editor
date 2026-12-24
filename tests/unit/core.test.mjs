@@ -353,6 +353,74 @@ test("a font reaches every export, and only the sizes in use", () => {
   assert.ok(E.memoryReport(p).fonts.includes("inter_24"));
 });
 
+// Bebas Neue, packed the way the editor packs a font file someone adds.
+const ownFont = (...sizes) => ({ n: "Mine", ext: "ttf", sizes: Object.fromEntries(sizes.map(z => {
+  const f = E.readFont(fontBytes(`bebas_neue_${z}`));
+  return [z, E.packFont(E.CHARS.map(c => { const g = f.glyph(c); return g && { ...g, px: Array.from({ length: g.w * g.h }, (_, i) => (f.bitmap[g.at + (i >> 1)] >> (i & 1 ? 0 : 4)) & 15) }; }))];
+})) });
+const OWN_ID = "own_0123456789";
+
+test("a font someone adds keeps every pixel, and reaches every export", () => {
+  const p = E.blank(E.BOARDS[0]);
+  E.mkScreen(p, "Home");
+  p.fonts = { [OWN_ID]: ownFont(24, 40) };
+  E.useOwnFonts(p);
+  for (const z of [24, 40]) {
+    const a = E.readFont(fontBytes(`bebas_neue_${z}`)), b = E.readFont(E.ownFile(OWN_ID, z));
+    assert.deepEqual([b.lineHeight, b.baseLine], [a.lineHeight, a.baseLine]);
+    for (const c of E.CHARS) {
+      const g = a.glyph(c), h = b.glyph(c);
+      assert.deepEqual([h.adv, h.x, h.y, h.w, h.h], [g.adv, g.x, g.y, g.w, g.h]);
+      assert.deepEqual(b.bitmap.slice(h.at, h.at + Math.ceil(g.w * g.h / 2)), a.bitmap.slice(g.at, g.at + Math.ceil(g.w * g.h / 2)));
+    }
+  }
+  p.screens[0].widgets.push(E.mkW(p, "label", { text: "Hi", font: 24, face: OWN_ID }));
+  const [c] = E.fontFiles(p, "c", () => assert.fail("nothing to download"));
+  assert.equal(c.name, `ui_font_${OWN_ID}_24.c`);
+  assert.ok(!c.data.includes("Open Font License"), "a stranger's font is not called open");
+  assert.match(E.genC(p), new RegExp(`&ui_font_${OWN_ID}_24`));
+  assert.match(E.genYAML(p).yaml, new RegExp(`file: "fonts/${OWN_ID}.ttf"`));
+  assert.match(E.genPy(p), new RegExp(`load_font\\('${OWN_ID}', 24\\)`));
+});
+
+test("letters that sit closer together keep their distance", () => {
+  const i = c => E.CHARS.indexOf(c.charCodeAt(0)), rows = E.CHARS.map(() => E.CHARS.map(() => 0));
+  rows[i("A")][i("V")] = -60; rows[i("L")][i("T")] = -80; rows[i("r")][i("n")] = 25;
+  const p = { fonts: { [OWN_ID]: { ...ownFont(40), kern: E.packKern(rows) } } };
+  E.useOwnFonts(p);
+  const { kern, kernScale } = E.readFont(E.ownFile(OWN_ID, 40));
+  const gap = (a, b) => kern.values[(kern.left[i(a) + 1] - 1) * kern.cols + kern.right[i(b) + 1] - 1] * kernScale / 256;
+  assert.ok(Math.abs(gap("A", "V") + 2.4) < 0.1 && Math.abs(gap("L", "T") + 3.2) < 0.1 && Math.abs(gap("r", "n") - 1) < 0.1);
+  assert.equal(E.packKern(E.CHARS.map(() => E.CHARS.map(() => 0))), "");
+});
+
+test("a project keeps its own fonts, and a damaged one falls back", () => {
+  const p = E.blank(E.BOARDS[0]);
+  E.mkScreen(p, "Home");
+  p.fonts = { [OWN_ID]: ownFont(24, 40) };
+  E.useOwnFonts(p);
+  const add = pr => { const w = E.mkW(p, "label", pr); p.screens[0].widgets.push(w); return w; };
+  add({ face: OWN_ID, font: 24 }); add({ face: OWN_ID, font: 36 }); add({ face: "own_ffffffffff", font: 20 });
+  const clean = q => E.cleanProject(JSON.parse(JSON.stringify(q)));
+  const good = clean(p), faces = good.screens[0].widgets.map(w => [w.face, w.font]);
+  assert.deepEqual(good.fonts, p.fonts);
+  assert.deepEqual(faces, [[OWN_ID, 24], [OWN_ID, 40], [undefined, 20]], "sizes move to the nearest one there is");
+  E.runTool(p, "set_font", { font: OWN_ID });
+  assert.equal(p.face, OWN_ID);
+  assert.deepEqual(E.runTool(p, "get_project", {}).ownFonts, [{ font: OWN_ID, name: "Mine", sizes: [24, 40] }]);
+  assert.throws(() => E.runTool(E.blank(E.BOARDS[0]), "set_font", { font: OWN_ID }), /Fonts:/, "another project's font stays there");
+  E.setFace(p, "montserrat");
+  const { sizes } = p.fonts[OWN_ID], text = sizes[24];
+  for (const bad of ["", "AAAA", text.slice(4), text + "AAAA", text.slice(0, 40), "<script>", 7, null, "A".repeat(200000)]) {
+    const q = clean({ ...p, fonts: { [OWN_ID]: { n: "x", sizes: { 24: bad } } } });
+    assert.ok(!q.fonts && !q.screens[0].widgets.some(w => w.face), String(bad).slice(0, 20));
+  }
+  const odd = clean({ ...p, fonts: { __proto__: null, "own_<b>": p.fonts[OWN_ID], [OWN_ID]: { n: "*/ <img> \n x", ext: "exe", kern: "AAAA", extra: 1, sizes } } });
+  assert.deepEqual(Object.keys(odd.fonts), [OWN_ID]);
+  assert.deepEqual(Object.keys(odd.fonts[OWN_ID]).sort(), ["ext", "n", "sizes"]);
+  assert.ok(odd.fonts[OWN_ID].ext == "ttf" && !/[<>\n]|\*\//.test(odd.fonts[OWN_ID].n));
+});
+
 test("changing the project font keeps fonts picked by hand", () => {
   const p = E.blank(E.BOARDS[0]), s = E.mkScreen(p, "Home"), add = (type, props) => { const w = E.mkW(p, type, { x: 0, y: 0, ...props }); s.widgets.push(w); return w; };
   const a = add("label", {}), b = add("label", { face: "orbitron" }), icon = add("icon", {});

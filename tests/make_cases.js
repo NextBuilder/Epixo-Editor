@@ -139,8 +139,30 @@ for (const [bk, b0, rot] of boards) {
   p.cur = p.screens[0].id;
   cases.push(['fonts', p]);
 }
+const fileOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../apps/editor/fonts', key + '.bin')));
+// A font of the maker's own, next to a device font: every size, with letters that sit closer together, and one letter it lacks.
+{
+  const b = E.BOARDS.find(x => x.name == 'Tab5'), p = E.blank(b), id = 'own_0a1b2c3d4e', sizes = {}; p.name = 'own_font';
+  const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  for (const z of E.FONTS) {
+    const f = E.readFont(fileOf('bebas_neue_' + z));
+    sizes[z] = E.packFont(E.CHARS.map(c => { const g = f.glyph(c); return c == 0x7E || !g ? null : {...g, px: Array.from({length: g.w * g.h}, (_, i) => f.bitmap[g.at + (i >> 1)] >> (i & 1 ? 0 : 4) & 15)}; }));
+  }
+  const at = c => E.CHARS.indexOf(c.charCodeAt(0)), kern = E.CHARS.map(() => E.CHARS.map(() => 0));
+  for (const [a, c, v] of [['A', 'V', -60], ['V', 'A', -60], ['T', 'o', -45], ['T', 'e', -45], ['L', 'T', -80], ['r', 'n', 25]]) kern[at(a)][at(c)] = v;
+  p.fonts = {[id]: {n: 'Bebas "Neue"', ext: 'woff', kern: E.packKern(kern), sizes}}; E.useOwnFonts(p); p.face = id;
+  const s = E.mkScreen(p, 'Mine', '#F2F3F7'), all = E.mkScreen(p, 'Sizes', '#FFFFFF');
+  add(s, 'label', {x: 10, y: 10, w: 700, h: 60, text: 'AVATAR To LT rn 21.5 °C ~ •', font: 48, align: 'left'});
+  add(s, 'label', {x: 10, y: 80, w: 700, h: 90, text: 'Long text in your own font wraps to the next line when it does not fit', font: 24});
+  add(s, 'button', {x: 10, y: 190, w: 170, h: 60, text: 'Save', font: 22}); add(s, 'dropdown', {x: 200, y: 190, w: 200, h: 54, options: 'One\nTwo', font: 20});
+  add(s, 'arc', {x: 420, y: 190, w: 150, h: 150, value: 42, font: 30}); add(s, 'checkbox', {x: 10, y: 270, w: 220, h: 40, text: 'Checked', checked: true, font: 18});
+  add(s, 'table', {x: 10, y: 360, w: 560, h: 200, options: 'Room,Now\nKitchen,21 °C', font: 18}); add(s, 'label', {x: 600, y: 200, w: 400, h: 50, text: 'And a device font', font: 28, face: 'inter'});
+  E.FONTS.forEach((f, i) => add(all, 'label', {x: 10 + (i % 3) * 420, y: 8 + Math.floor(i / 3) * 100, w: 400, h: 90, text: 'Wave 21.5 LT ' + f, font: f, valign: 'center'}));
+  p.cur = s.id;
+  cases.push(['own_font', p]);
+}
 fs.rmSync(out, {recursive: true, force: true});
-const bytesOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../apps/editor/fonts', key + '.bin')));
+const bytesOf = f => E.ownFile(f.face, f.size) || fileOf(f.key);
 for (const [name, p] of cases) {
   const d = path.join(out, name); fs.mkdirSync(d, {recursive: true});
   fs.writeFileSync(d + '/project.json', JSON.stringify(p));
@@ -150,7 +172,7 @@ for (const [name, p] of cases) {
   fs.writeFileSync(d + '/ui_v96.c', E.genC(p, {lvgl: 96}));
   fs.writeFileSync(d + '/ui.h', E.genH(p));
   const own = E.usedFaces(p); fs.mkdirSync(d + '/fonts', {recursive: true});
-  own.forEach(f => { fs.writeFileSync(d + '/fonts/' + f.name + '.c', E.genFontC(f, bytesOf(f.key))); fs.writeFileSync(d + '/fonts/' + f.key + '.bin', bytesOf(f.key)); });
+  own.forEach(f => { fs.writeFileSync(d + '/fonts/' + f.name + '.c', E.genFontC(f, bytesOf(f))); fs.writeFileSync(d + '/fonts/' + f.key + '.bin', bytesOf(f)); if (E.faceInfo(f.face).own) fs.copyFileSync(__dirname + '/fonts/bebas-neue.woff', d + '/fonts/' + f.face + '.woff'); });
   if (own.length) { fs.writeFileSync(d + '/epixo_fonts.c', E.genFontTable(p)); fs.writeFileSync(d + '/xml_fonts.inc', own.map(f => 'lv_xml_register_font(NULL, "' + f.name + '", &' + f.name + ');').join('\n') + '\n'); }
   fs.writeFileSync(d + '/ui.py', E.genPy(p));
   const xs = E.genXML(p); fs.mkdirSync(d + '/xml', {recursive: true}); xs.forEach(x => fs.writeFileSync(d + '/xml/' + x.name + '.xml', x.xml)); fs.writeFileSync(d + '/xml/index.txt', xs.map(x => x.name).join('\n') + '\n'); fs.writeFileSync(d + '/xml/skipped.txt', [...xs.skipped, ...xs.firstTab].join('\n'));

@@ -21,6 +21,7 @@ function compile(url) {
 // Font files, shared by every engine on the page: name_size to its bytes, or to a promise while it downloads.
 const fontFiles = new Map();
 function fontFile(source, key) {
+  if (key.startsWith('own_')) return ownFont(key) || Promise.resolve(null);
   let f = fontFiles.get(key);
   if (!f) {
     f = source(key);
@@ -29,6 +30,8 @@ function fontFile(source, key) {
   }
   return f;
 }
+// A maker's own fonts come from the open project, not from a download.
+const ownFont = key => { const i = key.lastIndexOf('_'); return globalThis.EpixoCore ? globalThis.EpixoCore.ownFile(key.slice(0, i), +key.slice(i + 1)) : null; };
 const beside = url => String(url).replace(/[^/]*$/, '') + 'fonts/';
 const download = base => key => fetch(base + key + '.bin').then(r => { if (!r.ok) throw new Error(key); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
 // The fonts a script asks for, besides the built-in Montserrat.
@@ -58,7 +61,7 @@ class Engine {
     this.fbPtr = this.x.ep_fb();
     this.img = null;
     this.synced = new Map();
-    this.fonts = new Set();
+    this.fonts = new Map();
   }
   str(s) {
     const b = this.enc.encode(s + '\0');
@@ -74,7 +77,7 @@ class Engine {
       if (file.then) return true;
       const i = key.lastIndexOf('_'), face = this.str(key.slice(0, i)), p = this.x.ep_alloc(file.length);
       new Uint8Array(this.x.memory.buffer, p, file.length).set(file);
-      if (this.x.ep_font_load(face, +key.slice(i + 1), p, file.length)) this.fonts.add(key);
+      if (this.x.ep_font_load(face, +key.slice(i + 1), p, file.length)) this.fonts.set(key, file);
       this.x.ep_free(p); this.x.ep_free(face);
       return false;
     });
@@ -84,6 +87,8 @@ class Engine {
   // Text shows in Montserrat until its font arrives. onfonts then tells the page to draw again.
   exec(script) {
     if (!script) return;
+    // Two projects can hold different letters under one font name. The engine starts again to change them.
+    if (fontsIn(script).some(key => key.startsWith('own_') && this.fonts.has(key) && ownFont(key) && ownFont(key) != this.fonts.get(key))) { this.init(this.w, this.h); if (this.onfonts) setTimeout(this.onfonts); }
     const late = this.useFonts(fontsIn(script));
     if (late.length) Promise.all(late.map(key => fontFile(this.fontSource, key))).then(got => { if (this.onfonts && got.some(Boolean)) this.onfonts(); });
     const p = this.str(script);
