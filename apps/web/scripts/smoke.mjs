@@ -25,9 +25,10 @@ for (const p of pages) {
 const login = await fetch(base + "/api/auth/dev?next=/dashboard", { redirect: "manual" });
 const cookie = login.headers.get("set-cookie")?.split(";")[0];
 const me = cookie ? await fetch(base + "/api/projects", { headers: { cookie } }) : null;
-const signedIn = login.status === 307 && me?.status === 200;
+const live = base.startsWith("https:");
+const signedIn = live ? !cookie : login.status === 307 && me?.status === 200;
 if (!signedIn) failed++;
-console.log(`${signedIn ? "ok  " : "FAIL"} test sign-in and account API`);
+console.log(`${signedIn ? "ok  " : "FAIL"} ${live ? "test sign-in is refused on the live site" : "test sign-in and account API"}`);
 
 const mcp = await fetch(base + "/api/mcp/epx_not_a_real_token_000000000000", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
 if (mcp.status !== 401) failed++;

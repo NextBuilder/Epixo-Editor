@@ -70,7 +70,7 @@ This does not update the database. When a push adds a file to `apps/web/migratio
 Then check the live site:
 
 ```sh
-curl -sI https://your-domain.com | head -5
+node scripts/smoke.mjs https://your-domain.com
 ```
 
 Open the site, sign in with each service, save a project and publish it.
