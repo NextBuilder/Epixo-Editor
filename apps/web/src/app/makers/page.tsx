@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
 import { HIRE_TYPES } from "@/lib/profile";
 import { listMakers, makerCovers } from "@/lib/makers";
+import { firstImage } from "@/lib/posts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -62,8 +63,7 @@ export default async function Makers({ searchParams }: { searchParams: SP }) {
                 <div className={`grid h-[132px] gap-1 p-1 ${["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3"][Math.min(3, cv.length)]}`}>
                   {Array.from({ length: Math.max(1, Math.min(3, cv.length)) }, (_, i) => i).map((i, _x, all) => {
                     const c = cv[i];
-                    let img: string | null = null;
-                    try { img = c ? `/api/media/${(JSON.parse(c.images) as string[])[0]}` : null; } catch {}
+                    const img = c ? firstImage(c) : null;
                     return (
                       <div key={i} className={`flex items-center justify-center overflow-hidden bg-stage ${i === 0 ? "rounded-l-[18px]" : ""} ${i === all.length - 1 ? "rounded-r-[18px]" : ""}`}>
                         {img && (c!.round

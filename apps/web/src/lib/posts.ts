@@ -89,10 +89,13 @@ export async function communityStats() {
   }
 }
 
+// A key starting with a slash is a picture that ships with the site, in public/designs.
+export const pictureUrl = (key: string) => (key.startsWith("/") ? key : `/api/media/${key}`);
+
 export const firstImage = (p: Pick<PostRow, "images">) => {
   try {
     const k = (JSON.parse(p.images) as string[])[0];
-    return k ? `/api/media/${k}` : null;
+    return k ? pictureUrl(k) : null;
   } catch {
     return null;
   }
@@ -100,7 +103,7 @@ export const firstImage = (p: Pick<PostRow, "images">) => {
 
 export const imagesOf = (p: Pick<PostRow, "images">) => {
   try {
-    return (JSON.parse(p.images) as string[]).map(k => `/api/media/${k}`);
+    return (JSON.parse(p.images) as string[]).map(pictureUrl);
   } catch {
     return [];
   }
