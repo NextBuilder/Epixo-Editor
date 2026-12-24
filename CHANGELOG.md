@@ -5,6 +5,11 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Select several widgets with a box or Shift-click, then move, align, space out, restyle, copy or delete them together.
+- Right-click menus on the canvas, layers and screens, with copy and paste of a widget's style.
+- A colour picker that shows the colours your project already uses, a palette and an eyedropper.
+- Screen tabs above the canvas: double-click to rename, right-click to duplicate, reorder or delete.
+- An 8 px grid with snapping, layers you drag into order, and a shortcuts sheet (press ?).
 - Sign in with Apple, next to Google and GitHub. The sign-in page shows only the ways that are set up.
 - A launch guide, [LAUNCH.md](LAUNCH.md), and `npm run deploy` in `apps/web`, which builds, updates the database and publishes.
 - `robots.txt` and a sitemap with every guide and board.
@@ -20,6 +25,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
 ### Changed
+- A new editor design: an icon rail, flat panels, one contextual inspector, the Geist typeface, icons throughout and far less text. Design Doctor and Device moved to the left, and explanations moved into tooltips.
+- Undo takes back one edit at a time in the inspector, and opening a field no longer adds an empty step.
 - Pages load the next page only when you point at a link. Opening the community used to start 41 page renders in the background; now it starts none.
 - Signed-out visitors get public pages from a shared copy that refreshes every minute, and guides and other fixed pages are served without starting Next.js.
 - The editor's scripts, engine and fonts are kept by the browser until they change, the engine compiles while it downloads, and fonts come from Epixo instead of Google.
@@ -38,6 +45,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Typing text directly on the canvas no longer stops after one letter when the mouse moves.
 - The runtime compiles with GCC 14 and newer on LVGL 9.4 and 9.6, where a missing declaration had become an error.
 - Links in page previews use the site's real address.
 - Liking, saving and following twice at the same moment can no longer fail or miscount.

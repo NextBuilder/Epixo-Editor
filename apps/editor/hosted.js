@@ -132,17 +132,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   pub.innerHTML = '<svg class="i" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.62,87.62,0,0,1-6.4,32.94l-44.7-27.49a15.92,15.92,0,0,0-6.24-2.23l-22.82-3.08a16.11,16.11,0,0,0-16,7.86h-8.72l-3.8-7.86a15.91,15.91,0,0,0-11-8.67l-8-1.73L96.14,104h16.71a16.06,16.06,0,0,0,7.73-2l12.25-6.76a16.62,16.62,0,0,0,3-2.14l26.91-24.34A15.93,15.93,0,0,0,166,49.1l-.36-.65A88.11,88.11,0,0,1,216,128ZM143.31,41.34,152,56.9,125.09,81.24,112.85,88H96.14a16,16,0,0,0-13.88,8l-8.73,15.23L63.38,84.19,74.32,58.32a87.87,87.87,0,0,1,69-17ZM40,128a87.53,87.53,0,0,1,8.54-37.8l11.34,30.27a16,16,0,0,0,11.62,10l21.43,4.61L96.74,143a16.09,16.09,0,0,0,14.4,9h1.48l-7.23,16.23a16,16,0,0,0,2.86,17.37l.14.14L128,205.94l-1.94,10A88.11,88.11,0,0,1,40,128Zm102.58,86.78,1.13-5.81a16.09,16.09,0,0,0-4-13.9,1.85,1.85,0,0,1-.14-.14L120,174.74,133.7,144l22.82,3.08,45.72,28.12A88.18,88.18,0,0,1,142.58,214.78Z"/></svg><span class="lbl-l">Publish</span>';
   exp.before(pub);
   const acct = document.createElement('a');
-  acct.className = 'tbtn'; acct.style.padding = '0 4px'; acct.style.textDecoration = 'none';
+  acct.className = 'tbtn'; acct.style.padding = '0 3px';
   if (user) {
     acct.href = '/dashboard'; acct.title = 'Your dashboard';
-    acct.innerHTML = user.avatar ? `<img src="${A.esc(user.avatar)}" alt="" referrerpolicy="no-referrer" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : `<span style="width:26px;height:26px;border-radius:50%;background:#0A6CFF;color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px">${A.esc(user.name.slice(0, 1).toUpperCase())}</span>`;
+    acct.innerHTML = user.avatar ? `<img src="${A.esc(user.avatar)}" alt="" referrerpolicy="no-referrer" style="width:26px;height:26px;border-radius:50%;object-fit:cover">` : `<span style="width:26px;height:26px;border-radius:50%;background:var(--accent-fill);color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px">${A.esc(user.name.slice(0, 1).toUpperCase())}</span>`;
   } else {
-    acct.href = '/login?next=' + encodeURIComponent('/editor'); acct.textContent = 'Sign in'; acct.style.padding = '0 10px'; acct.style.color = 'var(--accent)'; acct.style.fontWeight = '600';
+    acct.href = '/login?next=' + encodeURIComponent('/editor'); acct.textContent = 'Sign in'; acct.style.padding = '0 10px';
   }
   exp.after(acct);
   pub.onclick = () => {
     if (user) return openPublish(A);
-    A.toast('Sign in to publish. Your project stays saved in this browser.');
+    A.toast('Sign in to publish');
     setTimeout(() => { location.href = '/login?next=' + encodeURIComponent('/editor'); }, 1200);
   };
 
@@ -211,18 +211,18 @@ function followAI(A) {
 
 function openPublish(A) {
   const P = A.project(), esc = A.esc;
-  const m = A.modal(`<div class="sheet md"><div class="sheet-h"><div style="flex:1;min-width:0"><h2>Publish to the community</h2><p>Anyone can see it, open it in Epixo and publish their own version with credit to you.</p></div>${A.xBtn}</div>
-    <form id="pubForm" style="padding:14px 18px 18px;display:grid;gap:12px">
-      <div id="pubShots" style="display:flex;gap:8px;overflow-x:auto;min-height:72px;align-items:center"><span class="note" style="margin:0">Rendering screens…</span></div>
-      <label style="display:grid;gap:6px;font-weight:600;font-size:13px">Title<input class="fld" name="title" required minlength="3" maxlength="80" value="${esc(P.name)}"></label>
-      <label style="display:grid;gap:6px;font-weight:600;font-size:13px">What is it for? <span style="font-weight:400;color:var(--ink3)">Optional. Wiring notes and sensors help others.</span><textarea class="fld" name="description" maxlength="2000" rows="4" style="height:auto;padding:8px 10px;resize:vertical"></textarea></label>
-      <label style="display:grid;gap:6px;font-weight:600;font-size:13px">Tags <span style="font-weight:400;color:var(--ink3)">Up to 6, separated by commas</span><input class="fld" name="tags" maxlength="120" placeholder="smart-home, esp32, weather"></label>
-      <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end"><span class="status" id="pubSt" style="flex:1;margin:0"></span><button class="primary" id="pubGo" disabled>Publish</button></div>
+  const m = A.modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Publish</h2><p>Anyone can see it and make their own version.</p></div>${A.xBtn}</div>
+    <form id="pubForm" style="display:contents"><div class="sheet-b stack" style="gap:14px">
+      <div id="pubShots" style="display:flex;gap:8px;overflow-x:auto;min-height:72px;align-items:center"><span class="dots"><i></i><i></i><i></i></span></div>
+      <label class="f col"><span class="lbl">Title</span><input class="fld" name="title" required minlength="3" maxlength="80" value="${esc(P.name)}"></label>
+      <label class="f col"><span class="lbl">About it</span><textarea class="fld" name="description" maxlength="2000" rows="4" placeholder="Wiring and sensors help others build it"></textarea></label>
+      <label class="f col"><span class="lbl">Tags</span><input class="fld" name="tags" maxlength="120" placeholder="smart-home, weather"></label></div>
+      <div class="sheet-f"><span class="status" id="pubSt" role="status"></span><button class="primary" id="pubGo" disabled>Publish</button></div>
     </form></div>`);
   const shots = m.el.querySelector('#pubShots'), st = m.el.querySelector('#pubSt'), go = m.el.querySelector('#pubGo'), blobs = [];
   (async () => {
     for (const s of P.screens.slice(0, 12)) { const b = await A.png(s); if (b) blobs.push(b); }
-    if (!blobs.length) { shots.innerHTML = '<span class="note" style="margin:0">The LVGL engine is not running, so screens cannot be rendered here.</span>'; return; }
+    if (!blobs.length) { shots.innerHTML = '<span class="note" style="margin:0">Your screens could not be drawn here.</span>'; return; }
     shots.innerHTML = '';
     for (const b of blobs) { const img = document.createElement('img'); img.src = URL.createObjectURL(b); img.alt = ''; img.style.cssText = 'height:72px;border-radius:' + (P.board.round ? '50%' : '6px') + ';background:#111;flex:none'; shots.appendChild(img); }
     go.disabled = false;
@@ -236,7 +236,7 @@ function openPublish(A) {
       ['title', 'description', 'tags'].forEach(k => fd.append(k, f.get(k) || ''));
       blobs.forEach((b, i) => fd.append('images', b, 'screen-' + (i + 1) + '.png'));
       const j = await (await api('/api/projects/' + P.pid + '/publish', {method: 'POST', body: fd})).json();
-      st.innerHTML = 'Published. <a href="' + esc(j.url) + '" target="_blank" style="color:var(--accent);font-weight:600">View it in the community</a>';
+      st.innerHTML = 'Published. <a href="' + esc(j.url) + '" target="_blank" >View it</a>';
       go.textContent = 'Update post'; go.disabled = false;
     } catch (er) {
       st.textContent = er && er.message ? er.message : 'Could not publish. Try again.'; go.disabled = false;

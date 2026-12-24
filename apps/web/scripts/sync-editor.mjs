@@ -22,6 +22,7 @@ html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3
 
 // Fonts come from this site: nothing to wait for from other servers, and nobody else learns who visits.
 const FONTS = [
+  ["Geist", "100 900", "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"],
   ["Montserrat", 400, "@fontsource/montserrat/files/montserrat-latin-400-normal.woff2"],
   ["Montserrat", 500, "@fontsource/montserrat/files/montserrat-latin-500-normal.woff2"],
   ["JetBrains Mono", "100 800", "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"],

@@ -142,9 +142,9 @@ await step("editor: build a screen with a roller, text field, keyboard and pictu
   await ed.waitForFunction(() => document.querySelector("#leftBody .tile"));
   await ed.keyboard.press("Escape");
   await ed.waitForTimeout(900);
-  await ed.click('#leftTabs button:has-text("Screens")');
+  await ed.click('#leftTabs [data-t="screens"]');
   await ed.click("#addScr");
-  await ed.click('#leftTabs button:has-text("Add")');
+  await ed.click('#leftTabs [data-t="widgets"]');
   for (const t of ["roller", "textarea", "keyboard"]) await ed.click(`#leftBody .tile[data-type="${t}"]`);
   await ed.evaluate(b64 => {
     const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dt = new DataTransfer();
@@ -152,7 +152,7 @@ await step("editor: build a screen with a roller, text field, keyboard and pictu
     document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true }));
   }, png(48, 48).toString("base64"));
   await ed.waitForSelector("text=Picture added");
-  await ed.click('#leftTabs button:has-text("Layers")');
+  await ed.click('#leftTabs [data-t="layers"]');
   await ed.click('#leftBody .row:has-text("TextField") .nm');
   await ed.fill("#wAct", "join wifi");
   await ed.press("#wAct", "Tab");
@@ -163,6 +163,18 @@ await step("editor: build a screen with a roller, text field, keyboard and pictu
   await ed.waitForFunction(() => /lv_image_dsc_t|lv_img_dsc_t/.test(document.querySelector("#codePre")?.textContent || ""));
   await ed.click("#codeBtn");
   expect(!ed.errors.length, ed.errors.join("; "));
+});
+
+await step("editor: select several widgets, line them up, and undo in one step", async () => {
+  const spots = () => ed.evaluate(() => { const p = EpixoApp.project(); return p.screens.find(x => x.id === p.cur).widgets.map(w => [w.id, w.x, w.y].join()).join(" "); });
+  await ed.click('#leftBody .row:has-text("TextField") .nm');
+  await ed.click('#leftBody .row:has-text("Roller") .nm', { modifiers: ["Shift"] });
+  expect(await ed.locator("#leftBody .row.sel").count() === 2, "Shift-click did not add to the selection");
+  const before = await spots();
+  await ed.click('[data-align="r"]');
+  expect(await spots() !== before, "align did not move anything");
+  await ed.keyboard.press("Control+z");
+  expect(await spots() === before, "one undo did not put both widgets back");
 });
 
 await step("editor: Try it says which firmware function a tap runs", async () => {

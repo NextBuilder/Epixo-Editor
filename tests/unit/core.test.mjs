@@ -277,3 +277,32 @@ test("only PNG data URLs are accepted as pictures", () => {
     assert.equal(w.image, undefined, src);
   }
 });
+
+test("widgets line up with each other, and a single one with the screen", () => {
+  const board = { w: 320, h: 240 }, a = { x: 10, y: 20, w: 40, h: 20 }, b = { x: 100, y: 90, w: 60, h: 30 };
+  E.alignWidgets([a, b], "l", board); assert.deepEqual([a.x, b.x], [10, 10]);
+  E.alignWidgets([a, b], "b", board); assert.deepEqual([a.y, b.y], [100, 90]);
+  E.alignWidgets([a], "c", board); assert.equal(a.x, 140);
+  E.alignWidgets([a], "r", board); assert.equal(a.x, 280);
+});
+
+test("spreading gives equal gaps and keeps the outer widgets still", () => {
+  const ws = [{ x: 200, y: 0, w: 20, h: 10 }, { x: 0, y: 0, w: 20, h: 10 }, { x: 30, y: 0, w: 40, h: 10 }];
+  E.spreadWidgets(ws, "x");
+  assert.deepEqual(ws.map(w => w.x), [200, 0, 90]);
+  const two = [{ x: 0, y: 0, w: 5, h: 5 }, { x: 50, y: 0, w: 5, h: 5 }];
+  E.spreadWidgets(two, "x"); assert.deepEqual(two.map(w => w.x), [0, 50]);
+});
+
+test("copying a look leaves text and place alone and skips what does not apply", () => {
+  const P = E.blank(E.BOARDS[0]); E.mkScreen(P, "Home");
+  const from = E.mkW(P, "button", { bg: "#112233", fg: "#FFFFFF", radius: 9, x: 5 }), to = E.mkW(P, "label", { text: "Hi", x: 70 }), sw = E.mkW(P, "switch", {});
+  E.copyLook(from, to); E.copyLook(from, sw);
+  assert.deepEqual([to.bg, to.fg, to.radius, to.text, to.x], ["#112233", "#FFFFFF", 9, "Hi", 70]);
+  assert.equal("font" in sw, false);
+});
+
+test("project colours are listed once, most used first", () => {
+  const P = { screens: [{ bg: "#ffffff", widgets: [{ fg: "#0a6cff", bg: "transparent" }, { fg: "#0A6CFF", bg: "#FFFFFF" }, { fg: "#0A6CFF", borderColor: "#123456", border: 0 }] }] };
+  assert.deepEqual(E.usedColors(P), ["#0A6CFF", "#FFFFFF"]);
+});

@@ -1482,13 +1482,41 @@ function toolNote(name, a) {
 }
 const toolSpecs = () => AI_TOOLS.map(t => ({name: t.name, description: t.description, inputSchema: t.inputSchema}));
 
+// Lines widgets up with each other. A single widget lines up with the screen instead.
+function alignWidgets(ws, how, board) {
+  if (!ws.length) return;
+  const one = ws.length == 1, x0 = one ? 0 : Math.min(...ws.map(w => w.x)), y0 = one ? 0 : Math.min(...ws.map(w => w.y));
+  const x1 = one ? board.w : Math.max(...ws.map(w => w.x + w.w)), y1 = one ? board.h : Math.max(...ws.map(w => w.y + w.h));
+  for (const w of ws) {
+    if (how == 'l') w.x = x0; else if (how == 'c') w.x = R((x0 + x1 - w.w) / 2); else if (how == 'r') w.x = x1 - w.w;
+    else if (how == 't') w.y = y0; else if (how == 'm') w.y = R((y0 + y1 - w.h) / 2); else if (how == 'b') w.y = y1 - w.h;
+  }
+}
+// Keeps the outer two widgets where they are and gives the ones between them equal gaps.
+function spreadWidgets(ws, axis) {
+  if (ws.length < 3) return;
+  const at = axis == 'y' ? 'y' : 'x', len = axis == 'y' ? 'h' : 'w', list = [...ws].sort((a, b) => a[at] - b[at] || a[len] - b[len]);
+  const first = list[0], last = list[list.length - 1], gap = (last[at] + last[len] - first[at] - list.reduce((n, w) => n + w[len], 0)) / (list.length - 1);
+  let pos = first[at];
+  for (const w of list) { if (w != last) w[at] = R(pos); pos += w[len] + gap; }
+}
+// Copies looks, never content or position, and only what the other widget can show.
+const LOOKS = ['fg', 'bg', 'accent', 'borderColor', 'font', 'align', 'valign', 'radius', 'thick', 'border', 'shadow', 'opacity'];
+function copyLook(from, to) { for (const k of LOOKS) if (from[k] != null && (k == 'opacity' || k in to || k in TYPES[to.type].d)) to[k] = from[k]; }
+// Every colour a project uses, most used first.
+function usedColors(P) {
+  const n = new Map(), add = v => { if (/^#[0-9a-f]{6}$/i.test(v || '')) { v = v.toUpperCase(); n.set(v, (n.get(v) || 0) + 1); } };
+  for (const s of P.screens) { add(s.bg); for (const w of s.widgets) for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (k in w && (k != 'borderColor' || w.border)) add(w[k]); }
+  return [...n].sort((a, b) => b[1] - a[1]).map(c => c[0]);
+}
+
 const API = {
   R, clamp, FONTS, LH, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, VERIFY, TPL, SRC,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
   memoryReport, doctor, applyFix, contrast, touchTarget,
-  cleanWidget, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
+  alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.EpixoCore = API;

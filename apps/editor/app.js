@@ -33,15 +33,74 @@ const I = {
   chat:'<path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/>',
   send:'<path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/>',
   play:'<path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/>',
-  stop:'<path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z"/>'
+  stop:'<path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z"/>',
+  more:'<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>',
+  right:'<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>',
+  paste:'<path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/>',
+  front:'<path d="M205.66,138.34a8,8,0,0,1-11.32,11.32L136,91.31V224a8,8,0,0,1-16,0V91.31L61.66,149.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0ZM216,32H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>',
+  back:'<path d="M50.34,117.66a8,8,0,0,1,11.32-11.32L120,164.69V32a8,8,0,0,1,16,0V164.69l58.34-58.35a8,8,0,0,1,11.32,11.32l-72,72a8,8,0,0,1-11.32,0ZM216,208H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>',
+  brush:'<path d="M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM92,208H34.63C41.38,198.41,48,183.92,48,164a44,44,0,1,1,44,44Zm32.42-94.45q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z"/>',
+  grid:'<path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,80H136V56h64ZM120,56v64H56V56ZM56,136h64v64H56Zm144,64H136V136h64v64Z"/>',
+  dropper:'<path d="M224,67.3a35.79,35.79,0,0,0-11.26-25.66c-14-13.28-36.72-12.78-50.62,1.13L142.8,62.2a24,24,0,0,0-33.14.77l-9,9a16,16,0,0,0,0,22.64l2,2.06-51,51a39.75,39.75,0,0,0-10.53,38l-8,18.41A13.68,13.68,0,0,0,36,219.3a15.92,15.92,0,0,0,17.71,3.35L71.23,215a39.89,39.89,0,0,0,37.06-10.75l51-51,2.06,2.06a16,16,0,0,0,22.62,0l9-9a24,24,0,0,0,.74-33.18l19.75-19.87A35.75,35.75,0,0,0,224,67.3ZM97,193a24,24,0,0,1-24,6,8,8,0,0,0-5.55.31l-18.1,7.91L57,189.41a8,8,0,0,0,.25-5.75A23.88,23.88,0,0,1,63,159l51-51,33.94,34ZM202.13,82l-25.37,25.52a8,8,0,0,0,0,11.3l4.89,4.89a8,8,0,0,1,0,11.32l-9,9L112,83.26l9-9a8,8,0,0,1,11.31,0l4.89,4.89a8,8,0,0,0,11.33,0l24.94-25.09c7.81-7.82,20.5-8.18,28.29-.81a20,20,0,0,1,.39,28.7Z"/>',
+  info:'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/>',
+  ok:'<path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/>',
+  sealed:'<path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/>',
+  tl:'<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z"/>',
+  tc:'<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM64,96a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Zm152,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-24,40H64a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Z"/>',
+  tr:'<path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM216,96H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>',
+  vt:'<path d="M208,32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,32ZM176,72V224a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16V72A16,16,0,0,1,96,56h64A16,16,0,0,1,176,72Zm-16,0H96V224h64Z"/>',
+  vm:'<path d="M208,120H176V48a16,16,0,0,0-16-16H96A16,16,0,0,0,80,48v72H48a8,8,0,0,0,0,16H80v72a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16V136h32a8,8,0,0,0,0-16Zm-48,88H96V48h64Z"/>',
+  vb:'<path d="M208,232a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,232ZM80,192V40A16,16,0,0,1,96,24h64a16,16,0,0,1,16,16V192a16,16,0,0,1-16,16H96A16,16,0,0,1,80,192Zm16,0h64V40H96Z"/>',
+  spreadx:'<path d="M112,48V208a8,8,0,0,1-16,0V136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H96V48a8,8,0,0,1,16,0Zm125.66,74.34-32-32a8,8,0,0,0-11.32,11.32L212.69,120H160V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V136h52.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,237.66,122.34Z"/>',
+  spready:'<path d="M216,152a8,8,0,0,1-8,8H136v52.69l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L120,212.69V160H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,152ZM48,112H208a8,8,0,0,0,0-16H136V43.31l18.34,18.35a8,8,0,0,0,11.32-11.32l-32-32a8,8,0,0,0-11.32,0l-32,32a8,8,0,0,0,11.32,11.32L120,43.31V96H48a8,8,0,0,0,0,16Z"/>',
+  all:'<path d="M104,40a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,40Zm40,168H112a8,8,0,0,0,0,16h32a8,8,0,0,0,0-16ZM208,32H184a8,8,0,0,0,0,16h24V72a8,8,0,0,0,16,0V48A16,16,0,0,0,208,32Zm8,72a8,8,0,0,0-8,8v32a8,8,0,0,0,16,0V112A8,8,0,0,0,216,104Zm0,72a8,8,0,0,0-8,8v24H184a8,8,0,0,0,0,16h24a16,16,0,0,0,16-16V184A8,8,0,0,0,216,176ZM40,152a8,8,0,0,0,8-8V112a8,8,0,0,0-16,0v32A8,8,0,0,0,40,152Zm32,56H48V184a8,8,0,0,0-16,0v24a16,16,0,0,0,16,16H72a8,8,0,0,0,0-16ZM40,80a8,8,0,0,0,8-8V48H72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,48V72A8,8,0,0,0,40,80ZM176,184H80a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8v96A8,8,0,0,1,176,184Zm-8-96H88v80h80Z"/>',
+  folder:'<path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/>',
+  filec:'<path d="M48,180c0,11,7.18,20,16,20a14.24,14.24,0,0,0,10.22-4.66A8,8,0,0,1,85.78,206.4,30.06,30.06,0,0,1,64,216c-17.65,0-32-16.15-32-36s14.35-36,32-36a30.06,30.06,0,0,1,21.78,9.6,8,8,0,0,1-11.56,11.06A14.24,14.24,0,0,0,64,160C55.18,160,48,169,48,180ZM216,88V216a16,16,0,0,1-16,16H120a8,8,0,0,1,0-16h80V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88Zm-56-8h28.69L160,51.31Z"/>',
+  pkg:'<path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/>',
+  code:'<path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/>',
+  house:'<path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>',
+  pencil:'<path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/>',
+  camera:'<path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/>',
+  image:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',
+  palette:'<path d="M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z"/>',
+  cornersOut:'<path d="M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z"/>',
+  rotate:'<path d="M205.66,221.66l-24,24a8,8,0,0,1-11.32-11.32L180.69,224H80a24,24,0,0,1-24-24V104a8,8,0,0,1,16,0v96a8,8,0,0,0,8,8H180.69l-10.35-10.34a8,8,0,0,1,11.32-11.32l24,24A8,8,0,0,1,205.66,221.66ZM80,72a8,8,0,0,0,5.66-13.66L75.31,48H176a8,8,0,0,1,8,8v96a8,8,0,0,0,16,0V56a24,24,0,0,0-24-24H75.31L85.66,21.66A8,8,0,1,0,74.34,10.34l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,80,72Z"/>',
+  py:'<path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v72a8,8,0,0,0,16,0V40h88V88a8,8,0,0,0,8,8h48V216H168a8,8,0,0,0,0,16h32a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM64,144H48a8,8,0,0,0-8,8v56a8,8,0,0,0,16,0v-8h8a28,28,0,0,0,0-56Zm0,40H56V160h8a12,12,0,0,1,0,24Zm90.78-27.76-18.78,30V208a8,8,0,0,1-16,0V186.29l-18.78-30a8,8,0,1,1,13.56-8.48L128,168.91l13.22-21.15a8,8,0,1,1,13.56,8.48Z"/>',
+  xml:'<path d="M181.66,146.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L164.69,152l-18.35-18.34a8,8,0,0,1,11.32-11.32Zm-72-24a8,8,0,0,0-11.32,0l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L91.31,152l18.35-18.34A8,8,0,0,0,109.66,122.34ZM216,88V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88Zm-56-8h28.69L160,51.31Zm40,136V96H152a8,8,0,0,1-8-8V40H56V216H200Z"/>',
+  file:'<path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z"/>',
+  layers:'<path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/>',
+  screens:'<path d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/>',
+  tpl:'<path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/>',
+  doctor:'<path d="M220,160a12,12,0,1,1-12-12A12,12,0,0,1,220,160Zm-4.55,39.29A48.08,48.08,0,0,1,168,240H144a48.05,48.05,0,0,1-48-48V151.49A64,64,0,0,1,40,88V40a8,8,0,0,1,8-8H72a8,8,0,0,1,0,16H56V88a48,48,0,0,0,48.64,48c26.11-.34,47.36-22.25,47.36-48.83V48H136a8,8,0,0,1,0-16h24a8,8,0,0,1,8,8V87.17c0,32.84-24.53,60.29-56,64.31V192a32,32,0,0,0,32,32h24a32.06,32.06,0,0,0,31.22-25,40,40,0,1,1,16.23.27ZM232,160a24,24,0,1,0-24,24A24,24,0,0,0,232,160Z"/>',
+  keys:'<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/>',
+  add:'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48-88a8,8,0,0,1-8,8H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32A8,8,0,0,1,176,128Z"/>',
+  undo:'<path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/>',
+  redo:'<path d="M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z"/>',
+  left:'<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>',
+  sidebar:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z"/>',
+  copy:'<path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>',
+  al:'<path d="M48,40V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0Zm16,64V64A16,16,0,0,1,80,48h96a16,16,0,0,1,16,16v40a16,16,0,0,1-16,16H80A16,16,0,0,1,64,104Zm16,0h96V64H80Zm152,48v40a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V152a16,16,0,0,1,16-16H216A16,16,0,0,1,232,152Zm-16,40V152H80v40H216Z"/>',
+  ac:'<path d="M208,136H136V120h48a16,16,0,0,0,16-16V64a16,16,0,0,0-16-16H136V32a8,8,0,0,0-16,0V48H72A16,16,0,0,0,56,64v40a16,16,0,0,0,16,16h48v16H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16h72v16a8,8,0,0,0,16,0V208h72a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136ZM72,64H184v40H72ZM208,192H48V152H208v40Z"/>',
+  ar:'<path d="M224,40V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0ZM192,64v40a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V64A16,16,0,0,1,80,48h96A16,16,0,0,1,192,64Zm-16,0H80v40h96Zm16,88v40a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V152a16,16,0,0,1,16-16H176A16,16,0,0,1,192,152Zm-16,0H40v40H176Z"/>',
+  at:'<path d="M224,40a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,40ZM208,80v96a16,16,0,0,1-16,16H152a16,16,0,0,1-16-16V80a16,16,0,0,1,16-16h40A16,16,0,0,1,208,80Zm-16,0H152v96h40Zm-72,0V216a16,16,0,0,1-16,16H64a16,16,0,0,1-16-16V80A16,16,0,0,1,64,64h40A16,16,0,0,1,120,80Zm-16,0H64V216h40Z"/>',
+  am:'<path d="M224,120H208V72a16,16,0,0,0-16-16H152a16,16,0,0,0-16,16v48H120V48a16,16,0,0,0-16-16H64A16,16,0,0,0,48,48v72H32a8,8,0,0,0,0,16H48v72a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V136h16v48a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V136h16a8,8,0,0,0,0-16ZM104,208H64V48h40Zm88-24H152V72h40Z"/>',
+  ab:'<path d="M224,216a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,216Zm-88-40V80a16,16,0,0,1,16-16h40a16,16,0,0,1,16,16v96a16,16,0,0,1-16,16H152A16,16,0,0,1,136,176Zm16,0h40V80H152ZM48,176V40A16,16,0,0,1,64,24h40a16,16,0,0,1,16,16V176a16,16,0,0,1-16,16H64A16,16,0,0,1,48,176Zm16,0h40V40H64Z"/>',
+  auto:'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/>',
+  light:'<path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>',
+  dark:'<path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/>'
 };
-const FONT_KB = {12:13,14:16,16:19,18:23,20:27,22:31,24:36,26:41,28:46,30:52,32:58,34:65,36:72,38:78,40:86,42:93,44:101,46:108,48:117};
 
-const S = {p: null, sel: null, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, code: false, ctab: 'c', lv: 9, left: 'widgets', right: 'design', q: '', mob: null, lastFit: true};
+// Choosing a widget with S.sel = id always clears the rest of a multiple selection, which lives in S.more.
+const S = {p: null, picked: null, more: [], get sel() { return this.picked; }, set sel(id) { this.picked = id; this.more = []; }, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, look: null, grid: false, code: false, ctab: 'c', lv: 9, left: 'widgets', q: '', mob: null, lastFit: true};
 const LKEY = 'epixo.project.v2';
 const cur = () => S.p.screens.find(s => s.id == S.p.cur) || S.p.screens[0];
 const selW = () => S.sel ? cur().widgets.find(w => w.id == S.sel) : null;
+const selIds = () => S.sel ? [S.sel, ...S.more] : [];
+const selWs = () => { const ids = selIds(); return cur().widgets.filter(w => ids.includes(w.id)); };
 const BW = () => S.p.board.w, BH = () => S.p.board.h;
+const isMob = () => innerWidth <= 900;
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+const keys = s => MAC ? s : s.replace(/⇧⌘/g, 'Ctrl Shift ').replace(/⌥⌘/g, 'Ctrl Alt ').replace(/⌘/g, 'Ctrl ').replace(/⇧/g, 'Shift ').replace(/⌥/g, 'Alt ').replace(/⌫/g, 'Del');
 
 /* ---------------- capabilities ---------------- */
 const use = n => (window.epixoHost && window.epixoHost.use) ? window.epixoHost.use(n).catch(() => null) : Promise.resolve(null);
@@ -50,7 +109,7 @@ const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('
   CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us;
   if (us && db) { try { CAP.uid = await us.id(); } catch (e) { CAP.uid = null; } }
   renderSaveState();
-  if (S.right == 'device') renderRight();
+  if (S.left == 'device') renderLeft();
 });
 
 /* ---------------- persistence ---------------- */
@@ -94,19 +153,22 @@ async function cloudSave() {
   if (cloudDirty) { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 800); }
 }
 function renderSaveState() {
-  const el = $('#saveState'); if (!el) return;
-  const cloud = CAP.db && CAP.uid;
-  el.className = 'save' + (cloud && cloudOk === true && !cloudBusy && !cloudDirty ? ' cloud' : '') + (cloudBusy || (cloud && cloudDirty) ? ' busy' : '');
-  if (CAP.uid == 'local') { el.className = 'save'; el.querySelector('span').textContent = 'Saved in this browser'; return; }
-  el.querySelector('span').textContent = !cloud ? 'Saved in this browser' : cloudBusy || cloudDirty ? 'Saving…' : cloudOk === true ? 'Saved to your account' : cloudOk === 'big' ? 'Too big for cloud · saved here' : cloudOk === false ? 'Cloud save failed · saved here' : 'Saved in this browser';
+  const el = $('#saveState'), cloud = CAP.db && CAP.uid && CAP.uid != 'local', busy = cloud && (cloudBusy || cloudDirty);
+  const text = !cloud ? 'Saved in this browser' : busy ? 'Saving' : cloudOk === true ? 'Saved to your account' : cloudOk === 'big' ? 'Too big for your account, saved in this browser' : cloudOk === false ? 'Your account could not be reached, saved in this browser' : 'Saved in this browser';
+  el.className = 'save' + (busy ? ' busy' : cloud && cloudOk === true ? ' cloud' : '');
+  el.title = text; el.querySelector('span').textContent = 'Projects. ' + text;
 }
 
 /* ---------------- history ---------------- */
 const snap = () => JSON.stringify(S.p);
-function push() { S.hist.push(snap()); if (S.hist.length > 150) S.hist.shift(); S.fut = []; }
-function fixSel() { if (!S.p.screens.some(s => s.id == S.p.cur)) S.p.cur = S.p.screens[0].id; if (S.sel && !selW()) S.sel = null; }
-function undo() { if (!S.hist.length) return; S.fut.push(snap()); const b = S.p.board; S.p = JSON.parse(S.hist.pop()); fixSel(); boardChanged(b); save(); renderAll(); }
-function redo() { if (!S.fut.length) return; S.hist.push(snap()); const b = S.p.board; S.p = JSON.parse(S.fut.pop()); fixSel(); boardChanged(b); save(); renderAll(); }
+function push(before) { S.hist.push(before || snap()); if (S.hist.length > 150) S.hist.shift(); S.fut = []; }
+function fixSel() { if (!S.p.screens.some(s => s.id == S.p.cur)) S.p.cur = S.p.screens[0].id; const ids = selWs().map(w => w.id); S.sel = ids[0] || null; S.more = ids.slice(1); }
+function step(from, to) {
+  const now = snap(); while (from.length && from[from.length - 1] == now) from.pop();
+  if (!from.length) { renderHeader(); return; }
+  to.push(now); const b = S.p.board; S.p = JSON.parse(from.pop()); fixSel(); boardChanged(b); save(); renderAll();
+}
+const undo = () => step(S.hist, S.fut), redo = () => step(S.fut, S.hist);
 function mutate(fn) { const b = S.p.board; push(); fn(); boardChanged(b); save(); renderAll(); }
 function boardChanged(prev) { const b = S.p.board; if (ENG && (prev.w != b.w || prev.h != b.h)) { ENG.init(b.w, b.h); sizeCanvas(); } }
 
@@ -119,7 +181,7 @@ async function startEngine() {
     ENG = await EpixoEngine.create('epixo-lvgl.wasm', BW(), BH());
     sizeCanvas(); engineState = 'on';
     canvas.hidden = false; $('#screen').classList.add('engine');
-    syncAll(); renderEngChip(); renderLeft(); renderRight();
+    syncAll(); renderEngChip(); renderLeft(); renderInspector();
     requestAnimationFrame(frame);
   } catch (e) {
     engineState = 'off'; engineErr = String(e && e.message || e);
@@ -133,10 +195,10 @@ async function thumbEngine() {
   return TH;
 }
 function renderEngChip() {
-  const c = $('#engChip');
-  c.className = 'engchip ' + (engineState == 'on' ? 'on' : engineState == 'off' ? 'off' : '');
-  c.querySelector('span').textContent = engineState == 'on' ? 'LVGL 9.2 engine' : engineState == 'off' ? 'Quick preview' : 'Loading LVGL…';
-  c.title = engineState == 'on' ? 'Real LVGL 9.2 compiled to WebAssembly. What you see is what the device draws.' : engineState == 'off' ? 'The LVGL engine could not start here (' + engineErr + '). Showing an approximate HTML preview.' : '';
+  const c = $('#engChip'), on = engineState == 'on', off = engineState == 'off';
+  c.className = 'engchip' + (on ? ' on' : off ? ' off' : '');
+  c.querySelector('span').textContent = on ? 'LVGL 9.2' : off ? 'Quick preview' : 'Loading';
+  c.title = on ? 'Drawn by real LVGL, exactly like on your board' : off ? 'LVGL could not start here, so this is an approximate preview. ' + engineErr : '';
 }
 function syncScreen(s) {
   if (!ENG) return;
@@ -165,7 +227,7 @@ function frame(t) {
     if (ENG.tick(dt)) ENG.paint(ctx);
     if (S.mode == 'preview') {
       const a = ENG.active();
-      if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; renderTag(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
+      if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; renderTabs(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
     }
   }
   requestAnimationFrame(frame);
@@ -209,25 +271,23 @@ function renderCanvas() {
   const sw = $('#screenwrap'); sw.style.left = bz + 'px'; sw.style.top = bz + 'px'; sw.style.width = b.w + 'px'; sw.style.height = b.h + 'px'; sw.style.borderRadius = b.round ? '50%' : R(bz * .5) + 'px';
   if (engineState != 'on') scrEl.style.background = s.bg;
   scrEl.replaceChildren(...s.widgets.map(wEl));
-  renderTag(); applyZoom();
+  renderTabs(); applyZoom();
   if (engineState == 'on') syncCurrent();
 }
-function renderTag() { const b = S.p.board, bz = bezel(), tag = $('#boardtag'); tag.innerHTML = `<b>${esc(cur().name)}</b><span>${b.w} × ${b.h}${b.round ? ' · round' : ''}</span>`; tag.style.top = (b.h + 2 * bz + 16) + 'px'; tag.style.transform = `translateX(-50%) scale(${1 / S.zoom})`; }
 function applyZoom() {
   const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, z = S.zoom;
-  $('#stage').style.transform = `scale(${z})`; $('#stagebox').style.width = fw * z + 'px'; $('#stagebox').style.height = (fh * z + 40) + 'px';
-  $('#stage').style.setProperty('--iz', 1 / z); $('#zoomV').textContent = R(z * 100) + '%'; $('#boardtag').style.transform = `translateX(-50%) scale(${1 / z})`;
+  $('#stage').style.transform = `scale(${z})`; $('#stagebox').style.width = fw * z + 'px'; $('#stagebox').style.height = fh * z + 'px';
+  $('#stage').style.setProperty('--iz', 1 / z); $('#zoomV').textContent = R(z * 100) + '%';
   canvas.style.imageRendering = z >= 2 ? 'pixelated' : 'auto';
 }
-// The visible canvas is the window minus the floating panels, top bar and AI bar. The same sizes drive .stagewrap's padding.
+// The visible canvas is the window minus the panels and bars. The same sizes drive .stagewrap's padding.
 function canvasArea() {
-  const cs = getComputedStyle($('#app')), v = k => parseFloat(cs.getPropertyValue(k)) || 0, focus = $('#app').classList.contains('focus');
-  const mob = innerWidth <= 900, side = mob || focus ? 0 : 48, gap = v('--gap');
-  const w = vp.clientWidth - (focus ? 0 : v('--lw') + v('--rw')) - 2 * gap - 2 * side;
-  const h = vp.clientHeight - (gap + v('--top') + (mob ? 16 : 40)) - (S.code ? vp.clientHeight * .42 + 40 : v('--dock') + (mob ? 16 : 60));
+  const cs = getComputedStyle($('#app')), v = k => parseFloat(cs.getPropertyValue(k)) || 0, mob = isMob();
+  const w = vp.clientWidth - v('--lw') - v('--rw') - 2 * (mob ? 12 : 36);
+  const h = vp.clientHeight - v('--top') - (mob ? 16 : 32) - (S.code ? innerHeight * .42 + (mob ? 80 : 24) : v('--dock') + (mob ? 12 : 24));
   return {w: Math.max(80, w), h: Math.max(80, h)};
 }
-function fit() { const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz + 40, a = canvasArea(); S.zoom = Math.floor(clamp(Math.min(a.w / fw, a.h / fh), .15, 4) * 100) / 100; S.lastFit = true; applyZoom(); renderOverlay(); }
+function fit() { const b = S.p.board, bz = bezel(), a = canvasArea(); S.zoom = Math.floor(clamp(Math.min(a.w / (b.w + 2 * bz), a.h / (b.h + 2 * bz)), .15, 4) * 100) / 100; S.lastFit = true; applyZoom(); renderOverlay(); }
 function setZoom(z, at) {
   const old = S.zoom, st = $('#stage'); let p = null;
   if (at) { const r = st.getBoundingClientRect(); p = {x: (at.x - r.left) / old, y: (at.y - r.top) / old}; }
@@ -235,22 +295,55 @@ function setZoom(z, at) {
   if (p) { const r = st.getBoundingClientRect(); vp.scrollLeft += r.left + p.x * S.zoom - at.x; vp.scrollTop += r.top + p.y * S.zoom - at.y; }
 }
 
+/* ---------------- screen tabs ---------------- */
+const tabBox = $('#scrTabs');
+function renderTabs() {
+  const key = JSON.stringify([S.p.cur, S.p.screens.map(s => [s.id, s.name])]);
+  if (tabBox.dataset.key == key) return;
+  tabBox.dataset.key = key;
+  tabBox.innerHTML = S.p.screens.map(s => `<button class="stab${s.id == S.p.cur ? ' on' : ''}" role="tab" aria-selected="${s.id == S.p.cur}" data-id="${s.id}">${esc(s.name)}</button>`).join('') + `<button class="tbtn" id="newScr" title="New screen" aria-label="New screen">${ico(I.plus)}</button>`;
+  tabBox.querySelector('.on').scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+tabBox.addEventListener('click', e => {
+  if (e.target.closest('#newScr')) { newScreen(); return; }
+  const t = e.target.closest('.stab'); if (t && t.dataset.id != S.p.cur) goScreen(t.dataset.id);
+});
+tabBox.addEventListener('dblclick', e => { if (!e.target.closest('input,#newScr')) renameScreen(cur()); });
+tabBox.addEventListener('contextmenu', e => { const t = e.target.closest('.stab'); if (t) { e.preventDefault(); screenMenu(S.p.screens.find(s => s.id == t.dataset.id), e.clientX, e.clientY); } });
+function renameIn(el, value, done) {
+  const inp = h(`<input class="renamer" value="${esc(value)}" aria-label="Name" spellcheck="false">`); el.replaceWith(inp); inp.focus(); inp.select();
+  let over = false; const fin = ok => { if (over) return; over = true; done(ok ? inp.value.trim() : value); };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') fin(true); if (e.key == 'Escape') fin(false); });
+  inp.addEventListener('blur', () => fin(true));
+}
+function setScreenName(s, name) { if (name && name != s.name) mutate(() => { s.name = E.uniqueName({screens: S.p.screens.filter(x => x != s)}, name); }); else { tabBox.dataset.key = ''; renderTabs(); if (S.left == 'screens') renderLeft(); } }
+function renameScreen(s) { if (s.id != S.p.cur) goScreen(s.id); const el = tabBox.querySelector('.stab.on'); if (el) renameIn(el, s.name, v => setScreenName(s, v)); }
+function newScreen() { mutate(() => { const s = E.mkScreen(S.p, 'Screen', cur().bg); S.p.cur = s.id; S.sel = null; }); }
+function dupScreen(s) { mutate(() => { const n = JSON.parse(JSON.stringify(s)); n.id = 's' + (++S.p.seq); n.name = E.uniqueName(S.p, s.name + ' copy'); n.widgets.forEach(w => w.id = 'w' + (++S.p.seq)); S.p.screens.splice(S.p.screens.indexOf(s) + 1, 0, n); S.p.cur = n.id; S.sel = null; }); }
+function delScreen(s) { mutate(() => { S.p.screens = S.p.screens.filter(x => x != s); S.p.screens.forEach(x => x.widgets.forEach(w => { if (w.onTap && w.onTap.to == s.id) w.onTap = null; })); fixSel(); S.sel = null; }); toast(keys('Deleted ' + s.name + '. ⌘Z brings it back.')); }
+function moveScreen(s, by) { mutate(() => { const a = S.p.screens, i = a.indexOf(s); a.splice(i, 1); a.splice(i + by, 0, s); }); }
+function screenMenu(s, x, y) {
+  const i = S.p.screens.indexOf(s), n = S.p.screens.length;
+  menu(x, y, [{i: 'pencil', n: 'Rename', run: () => renameScreen(s)}, {i: 'dup', n: 'Duplicate', run: () => dupScreen(s)}, {i: 'left', n: 'Move left', off: !i, run: () => moveScreen(s, -1)}, {i: 'right', n: 'Move right', off: i == n - 1, run: () => moveScreen(s, 1)}, '-', {i: 'trash', n: 'Delete', bad: 1, off: n < 2, run: () => delScreen(s)}]);
+}
+
 function issueBoxes() {
-  if (S.right != 'doctor' || S.mode != 'design') return '';
+  if (S.left != 'doctor' || S.mode != 'design' || $('#app').classList.contains('lclosed')) return '';
   const s = cur();
   return DOC.filter(i => i.screen == s.id && i.widget).map(i => { const w = s.widgets.find(x => x.id == i.widget); return w ? `<div class="issuebox ${i.sev}" style="left:${w.x - 3}px;top:${w.y - 3}px;width:${w.w + 6}px;height:${w.h + 6}px"></div>` : ''; }).join('');
 }
+const HANDLES = {nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5]};
+const boxOf = ws => { const x = Math.min(...ws.map(w => w.x)), y = Math.min(...ws.map(w => w.y)); return {x, y, w: Math.max(...ws.map(w => w.x + w.w)) - x, h: Math.max(...ws.map(w => w.y + w.h)) - y}; };
 function renderOverlay(guides) {
-  const w = selW(); let html = '';
-  if (S.p.board.round && S.mode == 'design') html += '';
-  html += issueBoxes();
-  const hv = S.hover && S.hover != S.sel ? cur().widgets.find(x => x.id == S.hover) : null;
-  if (hv && S.mode == 'design') html += `<div class="hoverbox" style="left:${hv.x}px;top:${hv.y}px;width:${hv.w}px;height:${hv.h}px"></div>`;
-  if (w && S.mode == 'design' && !w.hidden) {
-    html += `<div class="selbox" style="left:${w.x}px;top:${w.y}px;width:${w.w}px;height:${w.h}px"></div>`;
-    if (!w.locked) { const pts = {nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5]}; for (const k in pts) { if (E.SQUARE[w.type] && k.length == 1) continue; html += `<div class="hd" data-h="${k}" style="left:${w.x + w.w * pts[k][0]}px;top:${w.y + w.h * pts[k][1]}px"></div>`; } }
-    html += `<div class="sizetag" style="left:${w.x + w.w / 2}px;top:${w.y + w.h}px;margin-top:calc(8px * var(--iz))">${w.w} × ${w.h}</div>`;
-  }
+  if (ovl.querySelector('.inline-edit')) return;
+  if (S.mode != 'design') { ovl.innerHTML = ''; return; }
+  const at = (c, b) => `<div class="${c}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`;
+  const ws = selWs().filter(w => !w.hidden), one = ws.length == 1 ? ws[0] : null, hv = S.hover && !selIds().includes(S.hover) && cur().widgets.find(x => x.id == S.hover);
+  let html = (S.grid ? '<div class="gridov"></div>' : '') + issueBoxes();
+  if (hv && !hv.hidden) html += at('hoverbox', hv);
+  html += ws.map(w => at('selbox', w)).join('');
+  if (one && !one.locked) for (const k in HANDLES) { if (E.SQUARE[one.type] && k.length == 1) continue; html += `<div class="hd" data-h="${k}" style="left:${one.x + one.w * HANDLES[k][0]}px;top:${one.y + one.h * HANDLES[k][1]}px"></div>`; }
+  if (ws.length) { const b = boxOf(ws); if (!one) html += at('groupbox', b); html += `<div class="sizetag" style="left:${b.x + b.w / 2}px;top:${b.y + b.h}px;margin-top:calc(8px * var(--iz))">${b.w} × ${b.h}</div>`; }
   for (const g of guides || []) html += g.v != null ? `<div class="guide v" style="left:${g.v}px"></div>` : `<div class="guide h" style="top:${g.h}px"></div>`;
   ovl.innerHTML = html;
 }
@@ -260,25 +353,48 @@ function snapMove(w, nx, ny, others) {
   for (const o of others) { tx.push(o.x, o.x + o.w / 2, o.x + o.w); ty.push(o.y, o.y + o.h / 2, o.y + o.h); }
   let bx = null, bdx = T; for (const off of [0, w.w / 2, w.w]) for (const t of tx) { const d = Math.abs(nx + off - t); if (d < bdx) { bdx = d; bx = [t - off, t]; } }
   let by = null, bdy = T; for (const off of [0, w.h / 2, w.h]) for (const t of ty) { const d = Math.abs(ny + off - t); if (d < bdy) { bdy = d; by = [t - off, t]; } }
-  if (bx) { nx = bx[0]; g.push({v: bx[1]}); } if (by) { ny = by[0]; g.push({h: by[1]}); }
+  if (bx) { nx = bx[0]; g.push({v: bx[1]}); } else if (S.grid) nx = R(nx / 8) * 8;
+  if (by) { ny = by[0]; g.push({h: by[1]}); } else if (S.grid) ny = R(ny / 8) * 8;
   return {x: R(nx), y: R(ny), g};
 }
 let drag = null, liveQ = false;
 function liveSync() { if (liveQ) return; liveQ = true; requestAnimationFrame(() => { liveQ = false; if (engineState == 'on') syncCurrent(); }); }
 function hitAt(p) { const ws = cur().widgets; for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i]; if (!w.hidden && p.x >= w.x && p.y >= w.y && p.x <= w.x + w.w && p.y <= w.y + w.h) return w; } return null; }
+function pick(ids) { S.sel = ids[0] || null; S.more = ids.slice(1); renderSel(); }
+function toggleSel(id) { const ids = selIds(); pick(ids.includes(id) ? ids.filter(x => x != id) : [...ids, id]); }
+const adding = e => e.shiftKey || (MAC ? e.metaKey : e.ctrlKey);
+// Pressing on the canvas ends typing, so shortcuts like Delete and ⌘Z act on the design.
+function endTyping() { const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur(); }
 scrEl.addEventListener('pointerdown', e => {
   if (S.mode == 'preview') { previewPointer(e, true); return; }
   if (e.button !== 0) return;
-  // Pressing on the canvas ends typing, so shortcuts like Delete and ⌘Z act on the design.
-  const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
+  endTyping();
   const p = pt(e), w = hitAt(p);
-  if (!w) { if (S.sel) { S.sel = null; renderSel(); } return; }
-  if (S.sel != w.id) { S.sel = w.id; renderSel(); }
+  if (!w) { if (e.pointerType == 'touch') pick([]); else selectBox(e); return; }
+  if (adding(e)) { toggleSel(w.id); return; }
+  const inGroup = S.more.length && selIds().includes(w.id);
+  if (!inGroup && S.sel != w.id) { S.sel = w.id; renderSel(); }
   if (w.locked) return;
   e.preventDefault();
-  drag = {kind: 'move', w, sx: p.x, sy: p.y, ox: w.x, oy: w.y, moved: false, others: cur().widgets.filter(o => o.id != w.id && !o.hidden)};
+  const ws = selWs().filter(x => !x.locked);
+  drag = {kind: 'move', w, ws, from: ws.map(x => [x.x, x.y]), box: boxOf(ws), inGroup, sx: p.x, sy: p.y, moved: false, others: cur().widgets.filter(o => !ws.includes(o) && !o.hidden)};
   scrEl.setPointerCapture(e.pointerId);
 });
+// Dragging over empty canvas selects what the box touches; cards only count when they are fully inside it.
+function selectBox(e) {
+  const keep = adding(e) ? selIds() : [], x0 = e.clientX, y0 = e.clientY; let el = null;
+  if (!keep.length && S.sel) pick([]);
+  const move = ev => {
+    if (!el) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; el = h('<div class="marq"></div>'); $('#app').appendChild(el); }
+    const l = Math.min(x0, ev.clientX), t = Math.min(y0, ev.clientY), w = Math.abs(ev.clientX - x0), hh = Math.abs(ev.clientY - y0);
+    Object.assign(el.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: hh + 'px'});
+    const a = pt({clientX: l, clientY: t}), b = pt({clientX: l + w, clientY: t + hh});
+    const hits = cur().widgets.filter(o => !o.hidden && !o.locked && (o.type == 'panel' ? o.x >= a.x && o.y >= a.y && o.x + o.w <= b.x && o.y + o.h <= b.y : o.x < b.x && o.y < b.y && o.x + o.w > a.x && o.y + o.h > a.y));
+    const ids = [...new Set([...keep, ...hits.map(o => o.id)])]; if (ids.join() != selIds().join()) pick(ids);
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (el) el.remove(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 scrEl.addEventListener('pointermove', e => {
   if (S.mode == 'preview') { previewPointer(e, null); return; }
   if (!drag) { const w = hitAt(pt(e)); const id = w ? w.id : null; if (id != S.hover) { S.hover = id; renderOverlay(); } return; }
@@ -293,20 +409,22 @@ ovl.addEventListener('pointerdown', e => {
 });
 function onMove(e) {
   if (!drag) return;
-  const p = pt(e), w = drag.w, dx = p.x - drag.sx, dy = p.y - drag.sy;
+  const p = pt(e), w = drag.w; let dx = p.x - drag.sx, dy = p.y - drag.sy, g = [];
   if (!drag.moved) { if (Math.hypot(dx, dy) * S.zoom < 3) return; drag.moved = true; push(); }
-  let g = [];
-  if (drag.kind == 'move') { const r = e.altKey ? {x: R(drag.ox + dx), y: R(drag.oy + dy), g: []} : snapMove(w, drag.ox + dx, drag.oy + dy, drag.others); w.x = r.x; w.y = r.y; g = r.g; }
-  else {
+  if (drag.kind == 'move') {
+    const b = drag.box, r = e.altKey ? {x: R(b.x + dx), y: R(b.y + dy), g: []} : snapMove(b, b.x + dx, b.y + dy, drag.others);
+    drag.ws.forEach((x, i) => { x.x = drag.from[i][0] + r.x - b.x; x.y = drag.from[i][1] + r.y - b.y; }); g = r.g;
+  } else {
     const o = drag.o, hh = drag.h; let x = o.x, y = o.y, ww = o.w, hgt = o.h;
+    if (S.grid && !e.altKey) { const ex = o.x + (hh.includes('e') ? o.w : 0), ey = o.y + (hh.includes('s') ? o.h : 0); dx = R((ex + dx) / 8) * 8 - ex; dy = R((ey + dy) / 8) * 8 - ey; }
     if (hh.includes('e')) ww = o.w + dx; if (hh.includes('s')) hgt = o.h + dy; if (hh.includes('w')) { ww = o.w - dx; x = o.x + dx; } if (hh.includes('n')) { hgt = o.h - dy; y = o.y + dy; }
     if (E.SQUARE[w.type] || e.shiftKey) { const s = Math.max(ww, hgt * (o.w / o.h)); ww = s; hgt = s * (o.h / o.w); if (hh.includes('w')) x = o.x + o.w - ww; if (hh.includes('n')) y = o.y + o.h - hgt; }
     w.w = Math.max(6, R(ww)); w.h = Math.max(4, R(hgt)); w.x = R(Math.min(x, o.x + o.w - 6)); w.y = R(Math.min(y, o.y + o.h - 4));
   }
-  const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w));
-  renderOverlay(g); liveInspector(); liveSync();
+  redraw(drag.ws || [w]); renderOverlay(g); liveInspector(); liveSync();
 }
-function onUp() { if (!drag) return; const m = drag.moved; drag = null; if (m) { save(); renderAll(); } else renderOverlay(); }
+function redraw(ws) { ws.forEach(w => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); }); }
+function onUp() { if (!drag) return; const d = drag; drag = null; if (d.moved) { save(); renderAll(); } else if (d.inGroup) pick([d.w.id]); else renderOverlay(); }
 ovl.addEventListener('pointermove', onMove);
 scrEl.addEventListener('pointerup', e => { if (S.mode == 'preview') { previewPointer(e, false); return; } onUp(); });
 ovl.addEventListener('pointerup', onUp); scrEl.addEventListener('pointercancel', onUp); ovl.addEventListener('pointercancel', onUp);
@@ -316,12 +434,12 @@ function inlineEdit(w) {
   const inp = document.createElement('input'); inp.className = 'inline-edit'; inp.value = w.text;
   Object.assign(inp.style, {left: w.x + 'px', top: w.y + 'px', width: Math.max(w.w, 80) + 'px', height: Math.max(w.h, 28) + 'px', fontSize: (w.font || 16) + 'px'});
   ovl.appendChild(inp); inp.focus(); inp.select();
-  let done = false; const fin = ok => { if (done) return; done = true; if (ok && inp.value !== w.text) mutate(() => { w.text = inp.value; }); else renderOverlay(); };
+  let done = false; const fin = ok => { if (done) return; done = true; inp.remove(); if (ok && inp.value !== w.text) mutate(() => { w.text = inp.value; }); else renderOverlay(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key == 'Enter') fin(true); if (e.key == 'Escape') fin(false); });
   inp.addEventListener('blur', () => fin(true));
 }
 let pdown = false, pdownAt = 0, prelT = 0;
-function actNote(v) { const a = E.actionName(v); return a ? `Your firmware runs <code>ui_action_${a}()</code>. Write it in your own code; the export shows how.` : 'Name it, like <code>lights_on</code>, to run your own firmware code. Try it in Preview.'; }
+function actNote(v) { const a = E.actionName(v); return a ? `Runs <code>ui_action_${a}()</code>` : ''; }
 function previewPointer(e, down) {
   if (!ENG) return;
   const p = pt(e), x = clamp(p.x, 0, BW() - 1), y = clamp(p.y, 0, BH() - 1);
@@ -390,17 +508,16 @@ function addWidget(type, at) {
 }
 function goScreen(id) { if (!S.p.screens.some(s => s.id == id)) return; S.p.cur = id; S.sel = null; save(); renderAll(); }
 function setMode(m) {
-  S.mode = m; if (m == 'preview') { S.sel = null; S.hover = null; }
-  $('#modepill').hidden = m != 'preview';
-  $('#playBtn').classList.toggle('on', m == 'preview');
-  $('#playBtn').querySelector('span').textContent = m == 'preview' ? 'Done' : 'Try it';
-  $('#playBtn').querySelector('svg').innerHTML = m == 'preview' ? I.stop : I.play;
-  scrEl.style.cursor = m == 'preview' ? 'pointer' : '';
+  const on = m == 'preview', btn = $('#playBtn');
+  S.mode = m; if (on) { S.sel = null; S.hover = null; }
+  $('#modepill').hidden = !on;
+  btn.classList.toggle('on', on); btn.title = on ? 'Stop (P)' : 'Try it (P)'; btn.querySelector('svg').innerHTML = on ? I.stop : I.play;
+  scrEl.style.cursor = on ? 'pointer' : '';
   if (ENG) {
-    if (m == 'preview') { syncAll(); }
+    if (on) { syncAll(); }
     else { ENG.pointer(0, 0, false); ENG.synced.clear(); syncAll(); }
   }
-  if (m == 'preview' && engineState != 'on') toast('Preview needs the LVGL engine, which is not running here.');
+  if (on && engineState != 'on') toast('Trying it out needs the LVGL engine, which is not running here.');
   renderAll();
 }
 
@@ -433,239 +550,309 @@ function templatePreview(key, b) {
   if (!TPLS.has(k)) { const tmp = E.blank(b); const ss = E.addTemplate(tmp, key, b.w, b.h, b.round); TPLS.set(k, [tmp, ss[0]]); }
   return TPLS.get(k);
 }
-function miniCanvas(host) { const b = S.p.board, cv = document.createElement('canvas'); if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; const r = b.w / b.h; cv.style.aspectRatio = r; cv.style.width = r >= 1.6 ? '92%' : 'auto'; cv.style.height = r >= 1.6 ? 'auto' : '92%'; host.replaceChildren(cv); return cv; }
-// iOS-style segmented control: one thumb slides under the chosen tab.
-function segThumb(seg) {
-  let t = seg.querySelector('.thumb'); if (!t) { t = document.createElement('span'); t.className = 'thumb'; seg.prepend(t); }
-  const on = seg.querySelector('button.on'); if (!on || !on.offsetWidth) return;
-  t.style.left = on.offsetLeft + 'px'; t.style.width = on.offsetWidth + 'px';
+function miniCanvas(host) { const b = S.p.board, cv = document.createElement('canvas'), r = b.w / b.h, wide = r >= 1.6; if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; cv.style.aspectRatio = r; cv.style.width = wide ? '86%' : 'auto'; cv.style.height = wide ? 'auto' : '86%'; host.replaceChildren(cv); return cv; }
+let shown = null;
+function head(title, count, btns) { $('#leftHead').innerHTML = `<b>${title}</b>${count != null ? `<span>${count}</span>` : ''}${btns || ''}`; }
+function setLeft(t) {
+  S.left = t;
+  const app = $('#app');
+  if (isMob()) { openMob(t); return; }
+  if (app.classList.contains('focus')) toggleFocus();
+  if (app.classList.contains('lclosed')) togglePanel();
+  if (t == 'doctor') DOC = E.doctor(S.p, measure);
+  renderLeft(); renderOverlay();
 }
-const shown = {left: null, right: null};
-function swapIn(el, side, tab) { if (shown[side] != tab) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); shown[side] = tab; } }
+function togglePanel() { $('#app').classList.toggle('lclosed'); if (S.lastFit) fit(); renderRail(); renderOverlay(); }
+function renderRail() { const open = !$('#app').classList.contains('lclosed'); document.querySelectorAll('#leftTabs button').forEach(b => { const on = open && b.dataset.t == S.left; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+const onEnter = fn => e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); fn(); } };
+function useTemplate(k) { const b = S.p.board; mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); toast('Added ' + E.TPL[k].n); closeMob(); }
 function renderLeft() {
-  document.querySelectorAll('#leftTabs button').forEach(b => b.classList.toggle('on', b.dataset.t == S.left));
-  segThumb($('#leftTabs'));
+  renderRail();
   const body = $('#leftBody'), t = S.left;
-  swapIn(body, 'left', t);
-  if (t == 'widgets') {
-    const q = S.q.toLowerCase(), groups = [['basic', 'Basics'], ['ctl', 'Controls'], ['data', 'Data and status']];
-    body.innerHTML = `<label class="search">${ico(I.search)}<input id="wq" placeholder="Search widgets" value="${esc(S.q)}" autocomplete="off"></label>` +
-      groups.map(([g, n]) => { const items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); if (!items.length) return ''; return `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" data-g="${g}" tabindex="0" role="button" aria-label="Add ${v.n}"><div class="ti">${ico(v.i)}</div>${v.n}</div>`).join('')}</div>`; }).join('') +
-      `<p class="hint">Drag onto the screen or tap to drop it in the centre. Every widget is a real LVGL object, drawn by LVGL itself.</p>`;
-    const wq = $('#wq'); wq.addEventListener('input', () => { S.q = wq.value; const pos = wq.selectionStart; renderLeft(); const n = $('#wq'); n.focus(); n.setSelectionRange(pos, pos); });
-    body.querySelectorAll('.tile').forEach(el => { el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', el.dataset.type); e.dataTransfer.effectAllowed = 'copy'; }); el.addEventListener('click', () => addWidget(el.dataset.type)); el.addEventListener('keydown', e => { if (e.key == 'Enter') addWidget(el.dataset.type); }); });
-  } else if (t == 'layers') {
-    const ws = [...cur().widgets].reverse();
-    body.innerHTML = ws.length ? `<div class="grp">${esc(cur().name)}<span>${ws.length} layers</span></div><div class="rows">${ws.map(w => `<div class="row${w.id == S.sel ? ' sel' : ''}${w.hidden ? ' dim' : ''}" data-id="${w.id}">${ico(E.TYPES[w.type].i)}<span class="nm">${esc(w.name)}</span>
-      <button class="rb" data-a="up" title="Bring forward">${ico(I.up)}</button><button class="rb" data-a="down" title="Send backward">${ico(I.down)}</button>
-      <button class="rb${w.locked ? ' lit' : ''}" data-a="lock" title="${w.locked ? 'Unlock' : 'Lock'}">${ico(w.locked ? I.lock : I.unlock)}</button>
-      <button class="rb${w.hidden ? ' lit' : ''}" data-a="eye" title="${w.hidden ? 'Show' : 'Hide'}">${ico(w.hidden ? I.eyeoff : I.eye)}</button></div>`).join('')}</div><p class="hint">Top of the list draws on top. Double-click a name to rename it; names become C variable names.</p>`
-      : `<p class="hint">This screen is empty. Add a widget from the Widgets tab or press ⌘K.</p>`;
-    body.querySelectorAll('.row').forEach(r => {
-      const w = cur().widgets.find(x => x.id == r.dataset.id);
-      r.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) { e.stopPropagation(); const arr = cur().widgets, i = arr.indexOf(w);
-        if (a.dataset.a == 'eye') mutate(() => w.hidden = !w.hidden); else if (a.dataset.a == 'lock') mutate(() => w.locked = !w.locked);
-        else if (a.dataset.a == 'up' && i < arr.length - 1) mutate(() => { arr.splice(i, 1); arr.splice(i + 1, 0, w); }); else if (a.dataset.a == 'down' && i > 0) mutate(() => { arr.splice(i, 1); arr.splice(i - 1, 0, w); }); return; }
-        if (S.sel != w.id) { S.sel = w.id; renderSel(); } });
-      // With a mouse, rows select on press, so a list refresh between press and release cannot swallow the click. Touch keeps tap to select, so scrolling the list does not select.
-      r.addEventListener('pointerdown', e => { if (e.pointerType != 'mouse' || e.button || e.target.closest('[data-a], input')) return; if (S.sel != w.id) { S.sel = w.id; renderSel(); } });
-      r.addEventListener('mouseenter', () => { S.hover = w.id; renderOverlay(); });
-      r.addEventListener('mouseleave', () => { S.hover = null; renderOverlay(); });
-      r.addEventListener('dblclick', e => { if (e.target.closest('[data-a]')) return; const nm = r.querySelector('.nm'), inp = h(`<input class="renamer" value="${esc(w.name)}">`); nm.replaceWith(inp); inp.focus(); inp.select();
-        const fin = () => { const v = inp.value.replace(/[^A-Za-z0-9_]/g, '') ? E.uniqueWidgetName(S.p.screens.find(x => x.widgets.includes(w)) || cur(), inp.value, w) : w.name; if (v != w.name) mutate(() => w.name = v); else renderLeft(); };
-        inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key == 'Enter') inp.blur(); if (ev.key == 'Escape') { inp.value = w.name; inp.blur(); } }); inp.addEventListener('blur', fin); });
-    });
-  } else if (t == 'screens') {
-    body.innerHTML = `<div class="grp">Screens<span>${S.p.screens.length}</span></div><div class="scards">${S.p.screens.map((s, i) => `<div class="scard${s.id == S.p.cur ? ' on' : ''}" data-id="${s.id}" role="button" tabindex="0"><div class="mini" data-mini="${s.id}"></div><div class="meta"><b>${esc(s.name)}</b><span>${s.widgets.length}</span>
-      <button class="rb lit" data-a="dup" title="Duplicate">${ico(I.dup)}</button>${S.p.screens.length > 1 ? `<button class="rb lit" data-a="del" title="Delete">${ico(I.trash)}</button>` : ''}</div></div>`).join('')}</div><button class="ghost" id="addScr">${ico(I.plus)}New screen</button>`;
-    const jobs = [];
-    body.querySelectorAll('[data-mini]').forEach(m => { const s = S.p.screens.find(x => x.id == m.dataset.mini); jobs.push([miniCanvas(m), S.p, s]); });
-    paintThumbs(jobs);
-    body.querySelectorAll('.scard').forEach(c => c.addEventListener('click', e => {
-      const id = c.dataset.id, a = e.target.closest('[data-a]');
-      if (a && a.dataset.a == 'dup') { mutate(() => { const s = S.p.screens.find(x => x.id == id), n = JSON.parse(JSON.stringify(s)); n.id = 's' + (++S.p.seq); n.name = E.uniqueName(S.p, s.name + ' copy'); n.widgets.forEach(w => w.id = 'w' + (++S.p.seq)); S.p.screens.splice(S.p.screens.indexOf(s) + 1, 0, n); S.p.cur = n.id; S.sel = null; }); return; }
-      if (a && a.dataset.a == 'del') { confirmSheet('Delete this screen?', 'Its widgets go with it. ⌘Z brings it back.', 'Delete', () => mutate(() => { S.p.screens = S.p.screens.filter(x => x.id != id); S.p.screens.forEach(s => s.widgets.forEach(w => { if (w.onTap && w.onTap.to == id) w.onTap = null; })); fixSel(); S.sel = null; })); return; }
-      if (id != S.p.cur) { goScreen(id); closeMob(); }
-    }));
-    $('#addScr').onclick = () => mutate(() => { const s = E.mkScreen(S.p, 'Screen', cur().bg); S.p.cur = s.id; S.sel = null; });
-  } else if (t == 'templates') {
-    const b = S.p.board;
-    body.innerHTML = `<div class="grp">Fitted to ${b.w} × ${b.h}${b.round ? ' round' : ''}</div><div class="scards">${Object.entries(E.TPL).map(([k, v]) => `<div class="scard" data-k="${k}" tabindex="0" role="button"><div class="mini" data-tmini="${k}"></div><div class="meta col"><b>${v.n}</b><span>${v.d}</span></div></div>`).join('')}</div><p class="hint">Templates rebuild themselves for your board, and text is sized with Montserrat's real glyph widths so it fits.</p>`;
-    const jobs = [];
-    body.querySelectorAll('[data-tmini]').forEach(m => { const [tmp, scr] = templatePreview(m.dataset.tmini, b); jobs.push([miniCanvas(m), tmp, scr]); });
-    paintThumbs(jobs);
-    body.querySelectorAll('[data-k]').forEach(c => { const go = () => { mutate(() => { const ss = E.addTemplate(S.p, c.dataset.k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); toast('Added ' + E.TPL[c.dataset.k].n); closeMob(); }; c.addEventListener('click', go); c.addEventListener('keydown', e => { if (e.key == 'Enter') go(); }); });
-  }
+  if (shown != t) { body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap'); body.scrollTop = 0; shown = t; }
+  ({widgets: renderAdd, layers: renderLayers, screens: renderScreens, templates: renderTemplates, doctor: renderDoctor, device: renderDevice})[t](body);
+}
+function renderAdd(body) {
+  const q = S.q.toLowerCase(), groups = [['basic', 'Basics'], ['ctl', 'Controls'], ['data', 'Data']];
+  head('Add');
+  body.innerHTML = `<label class="search">${ico(I.search)}<input id="wq" placeholder="Search" aria-label="Search widgets" value="${esc(S.q)}" autocomplete="off"></label>` +
+    (groups.map(([g, n]) => { const items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); return items.length ? `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" tabindex="0" role="button" aria-label="Add ${v.n}">${ico(v.i)}${v.n}</div>`).join('')}</div>` : ''; }).join('') || `<div class="empty">${ico(I.search)}Nothing found</div>`);
+  const wq = $('#wq'); wq.addEventListener('input', () => { S.q = wq.value; const pos = wq.selectionStart; renderLeft(); const n = $('#wq'); n.focus(); n.setSelectionRange(pos, pos); });
+  wq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.q && first) addWidget(first.dataset.type); });
+  body.querySelectorAll('.tile').forEach(el => { const add = () => addWidget(el.dataset.type); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', el.dataset.type); e.dataTransfer.effectAllowed = 'copy'; }); el.addEventListener('click', add); el.addEventListener('keydown', onEnter(add)); });
+}
+function renderLayers(body) {
+  const ws = [...cur().widgets].reverse(), ids = selIds();
+  head('Layers', ws.length);
+  body.innerHTML = ws.length ? `<div class="rows">${ws.map(w => `<div class="row${ids.includes(w.id) ? ' sel' : ''}${w.hidden ? ' dim' : ''}" data-id="${w.id}" draggable="true">${ico(E.TYPES[w.type].i)}<span class="nm">${esc(w.name)}</span>
+    <button class="rb${w.locked ? ' lit' : ''}" data-a="locked" title="${w.locked ? 'Unlock' : 'Lock'}" aria-label="${w.locked ? 'Unlock' : 'Lock'}">${ico(w.locked ? I.lock : I.unlock)}</button><button class="rb${w.hidden ? ' lit' : ''}" data-a="hidden" title="${w.hidden ? 'Show' : 'Hide'}" aria-label="${w.hidden ? 'Show' : 'Hide'}">${ico(w.hidden ? I.eyeoff : I.eye)}</button></div>`).join('')}</div>`
+    : `<div class="empty">${ico(I.layers)}Nothing on this screen yet</div>`;
+  const clear = () => body.querySelectorAll('.dt,.db').forEach(x => x.classList.remove('dt', 'db'));
+  const above = (r, e) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; };
+  body.querySelectorAll('.row').forEach(r => {
+    const w = cur().widgets.find(x => x.id == r.dataset.id); let pressed = false;
+    const select = e => { if (adding(e)) toggleSel(w.id); else if (S.sel != w.id || S.more.length) { S.sel = w.id; renderSel(); } };
+    // With a mouse, rows select on press, so a list refresh between press and release cannot swallow the click. Touch keeps tap to select, so scrolling the list does not select.
+    r.addEventListener('pointerdown', e => { if (e.pointerType != 'mouse' || e.button || e.target.closest('[data-a], input')) return; pressed = true; select(e); });
+    r.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) mutate(() => { w[a.dataset.a] = !w[a.dataset.a]; }); else if (!pressed && !e.target.closest('input')) select(e); pressed = false; });
+    r.addEventListener('mouseenter', () => { S.hover = w.id; renderOverlay(); });
+    r.addEventListener('mouseleave', () => { S.hover = null; renderOverlay(); });
+    r.addEventListener('contextmenu', e => { e.preventDefault(); if (!selIds().includes(w.id)) pick([w.id]); widgetMenu(e.clientX, e.clientY); });
+    r.addEventListener('dblclick', e => { if (e.target.closest('[data-a],input')) return; r.draggable = false; renameIn(r.querySelector('.nm'), w.name, v => { if (v != w.name && v.replace(/[^A-Za-z0-9_]/g, '')) mutate(() => { w.name = E.uniqueWidgetName(cur(), v, w); }); else renderLeft(); }); });
+    r.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo-layer', w.id); e.dataTransfer.effectAllowed = 'move'; });
+    r.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('text/epixo-layer')) return; e.preventDefault(); clear(); r.classList.add(above(r, e) ? 'dt' : 'db'); });
+    r.addEventListener('drop', e => { const id = e.dataTransfer.getData('text/epixo-layer'), m = cur().widgets.find(x => x.id == id); clear(); if (!m || m == w) return; e.preventDefault(); const up = above(r, e); mutate(() => { const arr = cur().widgets; arr.splice(arr.indexOf(m), 1); arr.splice(arr.indexOf(w) + (up ? 1 : 0), 0, m); }); });
+    r.addEventListener('dragend', clear);
+  });
+}
+function renderScreens(body) {
+  head('Screens', null, `<button class="x" id="addScr" title="New screen" aria-label="New screen">${ico(I.plus)}</button>`);
+  body.innerHTML = `<div class="scards">${S.p.screens.map(s => `<div class="scard${s.id == S.p.cur ? ' on' : ''}" data-id="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}"><div class="mini" data-mini="${s.id}"></div><div class="meta"><b>${esc(s.name)}</b><button class="rb lit" data-a="more" title="More" aria-label="More">${ico(I.more)}</button></div></div>`).join('')}</div>`;
+  paintThumbs([...body.querySelectorAll('[data-mini]')].map(m => [miniCanvas(m), S.p, S.p.screens.find(x => x.id == m.dataset.mini)]));
+  body.querySelectorAll('.scard').forEach(c => {
+    const s = S.p.screens.find(x => x.id == c.dataset.id), go = () => { if (s.id != S.p.cur) { goScreen(s.id); closeMob(); } };
+    c.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) { const b = a.getBoundingClientRect(); screenMenu(s, b.left, b.bottom + 4); } else go(); });
+    c.addEventListener('keydown', e => { if (e.target == c) onEnter(go)(e); });
+    c.addEventListener('contextmenu', e => { e.preventDefault(); screenMenu(s, e.clientX, e.clientY); });
+  });
+  $('#addScr').onclick = newScreen;
+}
+function renderTemplates(body) {
+  head('Templates');
+  body.innerHTML = `<div class="scards two">${Object.entries(E.TPL).map(([k, v]) => `<div class="scard" data-k="${k}" tabindex="0" role="button" title="${v.d}"><div class="mini" data-tmini="${k}"></div><div class="meta"><b>${v.n}</b></div></div>`).join('')}</div>`;
+  paintThumbs([...body.querySelectorAll('[data-tmini]')].map(m => { const [tmp, scr] = templatePreview(m.dataset.tmini, S.p.board); return [miniCanvas(m), tmp, scr]; }));
+  body.querySelectorAll('[data-k]').forEach(c => { const go = () => useTemplate(c.dataset.k); c.addEventListener('click', go); c.addEventListener('keydown', onEnter(go)); });
 }
 
 /* ---------------- right panel ---------------- */
-const FLD = {text:['Text','text'],options:['Options','area'],data:['Values','text'],fg:['Text colour','color'],bg:['Fill','color'],accent:['Accent','color'],borderColor:['Border colour','color'],
-  font:['Font size','font'],align:['Align','align'],valign:['Vertical','valign'],radius:['Corner radius','range',0,240],thick:['Thickness','range',1,80],border:['Border','range',0,12],
-  value:['Value','num'],min:['Min','num'],max:['Max','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
-  oneLine:['One line','toggle'],password:['Password','toggle'],picture:['Picture','picture']};
+const FLD = {text:['Text','text'],options:['Options','area'],data:['Values','text'],fg:['Text','color'],bg:['Fill','color'],accent:['Accent','color'],borderColor:['Border','color'],
+  font:['Size','font'],align:['Align','align'],valign:['Position','valign'],radius:['Corners','range',0,240],thick:['Thickness','range',1,80],border:['Border size','range',0,12],
+  value:['Value','num'],min:['Minimum','num'],max:['Maximum','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
+  oneLine:['One line','toggle'],password:['Password','toggle'],picture:['Picture','picture'],opacity:['Opacity','range',0,100]};
+// What a widget says comes first in the inspector, how it looks second.
+const CONTENT = ['text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
 // Field names that read better for a particular widget.
-const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Key labels'}};
+const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
 const TF = {label:['text','fg','font','align','valign','bg','radius'],button:['text','bg','fg','font','radius'],switch:['checked','accent','bg'],slider:['value','min','max','accent','bg'],
   arc:['value','min','max','thick','showValue','accent','bg','fg','font'],bar:['value','min','max','accent','bg','radius'],checkbox:['text','checked','accent','fg','font'],
   panel:['bg','radius','shadow','border','borderColor'],icon:['icon','fg'],dropdown:['options','bg','fg','font','radius'],chart:['data','accent','bg','radius'],spinner:['accent','bg','thick'],led:['checked','accent'],
   image:['picture'],roller:['options','value','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','font','fg','bg','accent','radius'],keyboard:['font','fg','accent','bg','radius']};
-function colorF(k, v, allowNone) { const none = !v || v == 'transparent'; return `<div class="color"><label class="swatch${none ? ' none' : ''}" style="${none ? '' : 'background:' + v}"><input type="color" data-k="${k}" value="${none ? '#ffffff' : v}" aria-label="Pick colour"></label><input class="fld" data-k="${k}" data-hex value="${none ? 'none' : esc(v).toUpperCase()}" spellcheck="false">${allowNone && !none ? `<button class="rb lit" data-clear="${k}" title="No fill">${ico(I.close)}</button>` : ''}</div>`; }
+function colorF(k, v, none) { const empty = !v || v == 'transparent'; return `<div class="color"><button class="swatch${empty ? ' none' : ''}" style="${empty ? '' : 'background:' + v}" data-sw="${k}"${none ? ' data-none' : ''} aria-label="Choose a colour"></button><input class="fld" data-k="${k}" data-hex value="${empty ? 'None' : esc(v).toUpperCase()}" aria-label="Colour code" spellcheck="false"></div>`; }
+const SEG = {align: [['left', 'tl', 'Left'], ['center', 'tc', 'Centre'], ['right', 'tr', 'Right']], valign: [['top', 'vt', 'Top'], ['center', 'vm', 'Middle'], ['bottom', 'vb', 'Bottom']]};
 function fieldHTML(w, k) {
-  const [lab0, kind, a, b] = FLD[k], lab = (LBL[w.type] && LBL[w.type][k]) || lab0, v = w[k]; let ctl = '';
+  const [lab0, kind, a, b] = FLD[k], lab = (LBL[w.type] && LBL[w.type][k]) || lab0, v = k == 'opacity' && w[k] == null ? 100 : w[k]; let ctl = '';
   if (kind == 'picture') {
     const pic = E.pictureOf(w), ok = pic && !pic.error;
-    return `<div class="picf">${ok ? `<img src="${esc(w.image.src)}" alt="">` : `<span class="ph">${ico(I.img)}</span>`}<div class="col"><label class="btn2 pick">${ico(I.img)}${w.image ? 'Replace picture' : 'Choose a picture'}<input type="file" accept="image/*" data-pic hidden></label>
-      <small>${ok ? pic.w + ' × ' + pic.h + (pic.alpha ? ' · see-through' : '') + ' · ' + Math.ceil(E.picBytes(pic).length / 1024) + ' KB of flash' : pic && pic.error ? esc(pic.error) : 'PNG, JPEG, WebP or SVG. You can also drop or paste one onto the screen.'}</small></div></div>`;
+    return `<div class="picf">${ok ? `<img src="${esc(w.image.src)}" alt="">` : `<span class="ph">${ico(I.image)}</span>`}<div><label class="btn2">${w.image ? 'Replace' : 'Choose a picture'}<input type="file" accept="image/*" data-pic hidden></label>${ok ? `<small>${pic.w} × ${pic.h} · ${Math.ceil(E.picBytes(pic).length / 1024)} KB</small>` : pic && pic.error ? `<small>${esc(pic.error)}</small>` : ''}</div></div>`;
   }
-  if (kind == 'text') ctl = `<input class="fld" data-k="${k}" value="${esc(v)}">`;
-  else if (kind == 'area') return `<div class="f col" style="margin-top:8px"><span class="lbl">${lab}</span><textarea class="fld" data-k="${k}" rows="3">${esc(v)}</textarea></div>`;
+  if (kind == 'icon') return `<div class="iconpick">${Object.keys(E.ICONS).map(n => `<button data-set="icon" data-v="${n}" class="${v == n ? 'on' : ''}" title="${n[0].toUpperCase() + n.slice(1)}" aria-label="${n}"><svg class="i st" viewBox="0 0 24 24">${E.ICONS[n][0]}</svg></button>`).join('')}</div>`;
+  if (kind == 'area') return `<div class="f col"><span class="lbl">${lab}</span><textarea class="fld" data-k="${k}" rows="3" aria-label="${lab}">${esc(v)}</textarea></div>`;
+  if (kind == 'text') ctl = `<input class="fld" data-k="${k}" value="${esc(v)}" aria-label="${lab}">`;
   else if (kind == 'color') ctl = colorF(k, v, w.type == 'label' && k == 'bg');
-  else if (kind == 'num') ctl = `<input class="fld" type="number" data-k="${k}" value="${v}">`;
-  else if (kind == 'range') { const mx = k == 'radius' ? Math.max(b, R(Math.min(w.w, w.h) / 2)) : b; ctl = `<div class="rangef"><input type="range" min="${a}" max="${mx}" data-k="${k}" value="${v || 0}"><span>${v || 0}</span></div>`; }
+  else if (kind == 'num') ctl = `<input class="fld" type="number" data-k="${k}" value="${v}" aria-label="${lab}">`;
+  else if (kind == 'range') { const mx = k == 'radius' ? Math.max(4, R(Math.min(w.w, w.h) / 2), v || 0) : b; ctl = `<div class="rangef"><input type="range" min="${a}" max="${mx}" data-k="${k}" value="${v || 0}" style="--p:${((v || 0) - a) / (mx - a) * 100}%" aria-label="${lab}"><span>${v || 0}</span></div>`; }
   else if (kind == 'toggle') ctl = `<button class="toggle${v ? ' on' : ''}" data-tg="${k}" role="switch" aria-checked="${!!v}" aria-label="${lab}"></button>`;
-  else if (kind == 'font') ctl = `<select class="fld" data-k="${k}">${E.FONTS.map(f => `<option value="${f}"${f == v ? ' selected' : ''}>Montserrat ${f} · ${FONT_KB[f]} KB</option>`).join('')}</select>`;
-  else if (kind == 'align') ctl = `<div class="radio">${['left', 'center', 'right'].map(x => `<button data-al="${x}" class="${v == x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>`;
-  else if (kind == 'valign') ctl = `<div class="radio">${['top', 'center', 'bottom'].map(x => `<button data-va="${x}" class="${(v || 'top') == x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>`;
-  else if (kind == 'icon') return `<div class="f col"><span class="lbl">${lab}</span><div class="iconpick">${Object.keys(E.ICONS).map(n => `<button data-ic="${n}" class="${v == n ? 'on' : ''}" title="${n}"><svg class="i st" viewBox="0 0 24 24">${E.ICONS[n][0]}</svg></button>`).join('')}</div></div>`;
+  else if (kind == 'font') ctl = `<select class="fld" data-k="${k}" aria-label="Text size">${E.FONTS.map(f => `<option value="${f}"${f == v ? ' selected' : ''}>${f} px</option>`).join('')}</select>`;
+  else ctl = `<div class="radio">${SEG[k].map(([x, i, n]) => `<button data-set="${k}" data-v="${x}" class="${(v || SEG[k][0][0]) == x ? 'on' : ''}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}</div>`;
   return `<div class="frow"><span class="lbl">${lab}</span>${ctl}</div>`;
 }
-let insPushed = null;
+// One undo step per edit: the state before typing or dragging is kept, and only stored once something changes.
+let before = null;
 const rb = $('#rightBody');
-rb.addEventListener('focusin', e => { if (e.target.matches('.fld,input') && insPushed !== S.sel + e.target.dataset.k) { insPushed = S.sel + e.target.dataset.k; push(); } });
-rb.addEventListener('focusout', () => { insPushed = null; });
-function renderRight() {
-  document.querySelectorAll('#rightTabs button').forEach(b => b.classList.toggle('on', b.dataset.t == S.right));
-  updateDocBadge(); segThumb($('#rightTabs')); swapIn(rb, 'right', S.right);
-  if (S.right == 'design') renderInspector(); else if (S.right == 'doctor') renderDoctor(); else renderDevice();
-}
+rb.addEventListener('focusin', () => { before = snap(); });
+rb.addEventListener('input', () => { if (before) { push(before); before = null; } }, true);
+rb.addEventListener('change', () => { setTimeout(() => { if (rb.contains(document.activeElement)) before = snap(); }, 0); }, true);
+const ALIGN = [['l', 'al', 'Align left'], ['c', 'ac', 'Align centre'], ['r', 'ar', 'Align right'], ['t', 'at', 'Align top'], ['m', 'am', 'Align middle'], ['b', 'ab', 'Align bottom']];
+const alignsHTML = many => `<div class="aligns">${ALIGN.map(([k, i, n]) => `<button data-align="${k}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}${many > 2 ? `<button data-spread="x" title="Space out sideways" aria-label="Space out sideways">${ico(I.spreadx)}</button><button data-spread="y" title="Space out up and down" aria-label="Space out up and down">${ico(I.spready)}</button>` : ''}</div>`;
 function renderInspector() {
-  const w = selW();
-  if (!w) {
-    const s = cur(), b = S.p.board, V = E.VERIFY[b.v] || E.VERIFY.spec;
-    rb.innerHTML = `<div class="insp-h"><div class="ti">${ico(I.screen)}</div><div style="flex:1;min-width:0"><input id="scrName" value="${esc(s.name)}" aria-label="Screen name"><small>Screen · ${s.widgets.length} widgets</small></div></div>
-    <div class="sec"><h4>Background</h4>${colorF('__bg', s.bg)}</div>
-    <div class="sec"><h4>One-tap themes</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i>${t.n}</button>`).join('')}</div></div>
-    <div class="sec"><h4>Board <button class="tbtn" id="chgBoard" style="height:24px;font-size:11px;color:var(--accent)">Change</button></h4>
-      <dl class="kv"><dt>Maker</dt><dd>${esc(b.brand)}</dd><dt>Model</dt><dd>${esc(b.name)}</dd><dt>Display</dt><dd>${b.size} ${b.panel}${b.round ? ' · round' : ''}</dd><dt>Resolution</dt><dd>${b.w} × ${b.h}${b.rot == 90 ? ' (rotated)' : ''}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>LCD driver</dt><dd>${esc(b.lcd)}</dd>` : ''}${b.tp ? `<dt>Touch</dt><dd>${esc(b.tp)}</dd>` : `<dt>Touch</dt><dd>${b.touch ? 'Yes' : 'No'}</dd>`}<dt>Board pack</dt><dd>${b.pack ? (b.pack.startsWith('espanel') ? 'ESP32_Display_Panel' : 'esp32-smartdisplay') : 'UI files only'}</dd></dl>
-      <p class="note"><span class="vchip ${b.v || 'spec'}">${V.label}</span> ${V.note}${b.src ? ` <a href="${esc(b.src)}" target="_blank" rel="noopener">Source</a>` : ''}</p></div>
-    <div class="sec"><h4>Shortcuts</h4><div class="keys"><span>Command menu</span><kbd>⌘K</kbd><span>Try it on LVGL</span><kbd>P</kbd><span>Ask AI</span><kbd>/</kbd><span>Focus mode</span><kbd>\\</kbd><span>Pan the canvas</span><kbd>Space drag</kbd><span>Duplicate</span><kbd>⌘D</kbd><span>Nudge 1 / 10 px</span><kbd>← ⇧←</kbd><span>Free move (no snap)</span><kbd>⌥ drag</kbd><span>Fit to view</span><kbd>⇧1</kbd><span>Zoom to the pointer</span><kbd>⌘ scroll</kbd></div></div>`;
-    const sn = $('#scrName'); sn.addEventListener('change', () => { s.name = E.uniqueName({screens: S.p.screens.filter(x => x != s)}, sn.value); save(); renderAll(); });
-    rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
-    $('#chgBoard').onclick = openBoards;
-    bindColor(rb, (k, v) => { s.bg = v; liveSync(); }, () => { save(); renderAll(); });
-    return;
-  }
-  const t = E.TYPES[w.type], fields = TF[w.type], targets = S.p.screens.filter(s => s.id != S.p.cur);
-  rb.innerHTML = `<div class="insp-h"><div class="ti">${ico(t.i)}</div><div style="flex:1;min-width:0"><input id="wName" value="${esc(w.name)}" aria-label="Widget name"><small>${t.n} · ${t.lv}</small></div></div>
-  <div class="sec"><h4>Layout</h4><div class="g2">${['x', 'y', 'w', 'h'].map(k => `<div class="f"><label class="scrub" data-scrub="${k}">${k.toUpperCase()}</label><input class="fld" type="number" data-k="${k}" value="${w[k]}"></div>`).join('')}</div>
-    <div class="aligns">${[['l','<path d="M48,40V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0Zm16,64V64A16,16,0,0,1,80,48h96a16,16,0,0,1,16,16v40a16,16,0,0,1-16,16H80A16,16,0,0,1,64,104Zm16,0h96V64H80Zm152,48v40a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V152a16,16,0,0,1,16-16H216A16,16,0,0,1,232,152Zm-16,40V152H80v40H216Z"/>','Align left'],['c','<path d="M208,136H136V120h48a16,16,0,0,0,16-16V64a16,16,0,0,0-16-16H136V32a8,8,0,0,0-16,0V48H72A16,16,0,0,0,56,64v40a16,16,0,0,0,16,16h48v16H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16h72v16a8,8,0,0,0,16,0V208h72a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136ZM72,64H184v40H72ZM208,192H48V152H208v40Z"/>','Centre horizontally'],['r','<path d="M224,40V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0ZM192,64v40a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V64A16,16,0,0,1,80,48h96A16,16,0,0,1,192,64Zm-16,0H80v40h96Zm16,88v40a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V152a16,16,0,0,1,16-16H176A16,16,0,0,1,192,152Zm-16,0H40v40H176Z"/>','Align right'],['t','<path d="M224,40a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,40ZM208,80v96a16,16,0,0,1-16,16H152a16,16,0,0,1-16-16V80a16,16,0,0,1,16-16h40A16,16,0,0,1,208,80Zm-16,0H152v96h40Zm-72,0V216a16,16,0,0,1-16,16H64a16,16,0,0,1-16-16V80A16,16,0,0,1,64,64h40A16,16,0,0,1,120,80Zm-16,0H64V216h40Z"/>','Align top'],['m','<path d="M224,120H208V72a16,16,0,0,0-16-16H152a16,16,0,0,0-16,16v48H120V48a16,16,0,0,0-16-16H64A16,16,0,0,0,48,48v72H32a8,8,0,0,0,0,16H48v72a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V136h16v48a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V136h16a8,8,0,0,0,0-16ZM104,208H64V48h40Zm88-24H152V72h40Z"/>','Centre vertically'],['b','<path d="M224,216a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,216Zm-88-40V80a16,16,0,0,1,16-16h40a16,16,0,0,1,16,16v96a16,16,0,0,1-16,16H152A16,16,0,0,1,136,176Zm16,0h40V80H152ZM48,176V40A16,16,0,0,1,64,24h40a16,16,0,0,1,16,16V176a16,16,0,0,1-16,16H64A16,16,0,0,1,48,176Zm16,0h40V40H64Z"/>','Align bottom']].map(a => `<button data-align="${a[0]}" title="${a[2]}">${ico(a[1])}</button>`).join('')}</div></div>
-  <div class="sec"><h4>${w.type == 'icon' ? 'Symbol' : 'Content and style'}</h4>${fields.map(k => fieldHTML(w, k)).join('')}<div class="frow"><span class="lbl">Opacity</span><div class="rangef"><input type="range" min="0" max="100" data-k="opacity" value="${w.opacity == null ? 100 : w.opacity}"><span>${w.opacity == null ? 100 : w.opacity}</span></div></div></div>
-  ${E.ACTION_EVENT[w.type] ? `<div class="sec"><h4>${E.TAPPABLE[w.type] ? 'On tap' : 'When it changes'}</h4>${E.TAPPABLE[w.type] ? `<div class="frow"><span class="lbl">Go to</span><select class="fld" id="tapTo"><option value="">Nothing</option>${targets.map(s => `<option value="${s.id}"${w.onTap && w.onTap.to == s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
-    <div class="frow"><span class="lbl">Transition</span><select class="fld" id="tapAnim">${E.ANIMS.map(a => `<option value="${a[0]}"${w.onTap && w.onTap.anim == a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>` : ''}
-    <div class="frow"><span class="lbl">Run code</span><input class="fld mono" id="wAct" value="${esc(w.action || '')}" placeholder="lights_on" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"></div><p class="note" id="actNote">${actNote(w.action)}</p></div>` : ''}
-  <div class="sec"><div class="g2"><button class="btn2" style="margin:0" id="dupW">${ico(I.dup)}Duplicate</button><button class="btn2 danger" style="margin:0" id="delW">${ico(I.trash)}Delete</button></div></div>`;
-  const live = () => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); renderOverlay(); liveSync(); queueCode(); };
-  rb.querySelectorAll('[data-k]:not([data-hex]):not([type=color])').forEach(inp => { const k = inp.dataset.k; inp.addEventListener('input', () => { let v = inp.value;
-    if (['x', 'y', 'w', 'h', 'value', 'min', 'max', 'radius', 'thick', 'border', 'opacity', 'font'].includes(k)) v = +v || 0; if (['w', 'h'].includes(k)) v = Math.max(4, v);
-    if (E.SQUARE[w.type] && (k == 'w' || k == 'h')) { w.w = w.h = v; } else w[k] = v;
-    const sp = inp.parentElement.querySelector('span'); if (inp.type == 'range' && sp) sp.textContent = v; live(); }); inp.addEventListener('change', () => { save(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); }); });
-  bindColor(rb, (k, v) => { w[k] = v; live(); }, () => { save(); renderInspector(); refreshDoc(); });
-  rb.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => mutate(() => { w[b.dataset.clear] = 'transparent'; }));
-  rb.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => mutate(() => { w[b.dataset.tg] = !w[b.dataset.tg]; }));
-  rb.querySelectorAll('[data-al]').forEach(b => b.onclick = () => mutate(() => { w.align = b.dataset.al; }));
-  rb.querySelectorAll('[data-va]').forEach(b => b.onclick = () => mutate(() => { w.valign = b.dataset.va; }));
-  rb.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => mutate(() => { w.icon = b.dataset.ic; }));
-  rb.querySelectorAll('[data-align]').forEach(b => b.onclick = () => mutate(() => { const B = S.p.board, a = b.dataset.align; if (a == 'l') w.x = 0; if (a == 'c') w.x = R((B.w - w.w) / 2); if (a == 'r') w.x = B.w - w.w; if (a == 't') w.y = 0; if (a == 'm') w.y = R((B.h - w.h) / 2); if (a == 'b') w.y = B.h - w.h; }));
-  const wn = $('#wName'); wn.addEventListener('change', () => { if (wn.value.replace(/[^A-Za-z0-9_]/g, '')) w.name = E.uniqueWidgetName(cur(), wn.value, w); save(); renderAll(); });
+  const ws = selWs(), w = ws[0];
+  before = null;
+  if (!w) { renderScreenInfo(); return; }
+  const many = ws.length > 1, t = E.TYPES[w.type], targets = S.p.screens.filter(s => s.id != S.p.cur);
+  const fields = many ? TF[w.type].filter(k => !CONTENT.includes(k) && ws.every(x => TF[x.type].includes(k))) : TF[w.type], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
+  const locked = ws.every(x => x.locked);
+  rb.innerHTML = `<div class="insp-h">${ico(many ? I.all : t.i)}${many ? `<b>${ws.length} selected</b>` : `<input id="wName" value="${esc(w.name)}" aria-label="Name" title="${t.n}, ${t.lv} in LVGL" spellcheck="false">`}
+    <button class="x${locked ? ' lit' : ''}" id="lockW" title="${locked ? 'Unlock' : 'Lock'}" aria-label="${locked ? 'Unlock' : 'Lock'}">${ico(locked ? I.lock : I.unlock)}</button><button class="x" id="moreW" title="More" aria-label="More">${ico(I.more)}</button></div>
+  <div class="sec">${many ? '' : `<div class="g2">${['x', 'y', 'w', 'h'].map(k => `<div class="num"><span class="scrub" data-scrub="${k}">${k.toUpperCase()}</span><input class="fld" type="number" data-k="${k}" value="${w[k]}" aria-label="${{x: 'Left', y: 'Top', w: 'Width', h: 'Height'}[k]}"></div>`).join('')}</div>`}${alignsHTML(ws.length)}</div>
+  ${content.length ? `<div class="sec">${content.map(k => fieldHTML(w, k)).join('')}</div>` : ''}
+  <div class="sec"><h4>Style</h4>${style.map(k => fieldHTML(w, k)).join('')}</div>
+  ${!many && E.ACTION_EVENT[w.type] ? `<div class="sec"><h4>${E.TAPPABLE[w.type] ? 'On tap' : 'On change'}</h4>${E.TAPPABLE[w.type] ? `<div class="frow"><span class="lbl">Go to</span><select class="fld" id="tapTo" aria-label="Go to"><option value="">Nothing</option>${targets.map(s => `<option value="${s.id}"${w.onTap && w.onTap.to == s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+    ${w.onTap ? `<div class="frow"><span class="lbl">Transition</span><select class="fld" id="tapAnim" aria-label="Transition">${E.ANIMS.map(a => `<option value="${a[0]}"${w.onTap.anim == a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>` : ''}` : ''}
+    <div class="frow"><span class="lbl">Run code</span><input class="fld mono" id="wAct" value="${esc(w.action || '')}" placeholder="lights_on" title="Name a function to write in your own firmware" aria-label="Run code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"></div><p class="note" id="actNote">${actNote(w.action)}</p></div>` : ''}`;
+  const live = () => { redraw(ws); renderOverlay(); liveSync(); queueCode(); };
+  const set = (k, v) => ws.forEach(x => { x[k] = v; });
+  const size = (k, v) => { if (E.SQUARE[w.type] && (k == 'w' || k == 'h')) w.w = w.h = v; else w[k] = v; };
+  rb.querySelectorAll('[data-k]:not([data-hex])').forEach(inp => {
+    const k = inp.dataset.k;
+    inp.addEventListener('input', () => {
+      let v = inp.value; if (inp.type == 'number' || inp.type == 'range' || k == 'font') v = +v || 0;
+      if ('xywh'.includes(k)) size(k, k == 'w' || k == 'h' ? Math.max(4, v) : v); else set(k, v);
+      if (inp.type == 'range') { inp.nextElementSibling.textContent = v; inp.style.setProperty('--p', (v - inp.min) / (inp.max - inp.min) * 100 + '%'); }
+      live();
+    });
+    inp.addEventListener('change', () => { save(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
+  });
+  bindColor(rb, (k, v) => { set(k, v); live(); }, () => { save(); renderInspector(); refreshDoc(); });
+  rb.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.tg, !w[b.dataset.tg])));
+  rb.querySelectorAll('[data-set]').forEach(b => b.onclick = () => mutate(() => set(b.dataset.set, b.dataset.v)));
+  rb.querySelectorAll('[data-align]').forEach(b => b.onclick = () => mutate(() => E.alignWidgets(ws, b.dataset.align, S.p.board)));
+  rb.querySelectorAll('[data-spread]').forEach(b => b.onclick = () => mutate(() => E.spreadWidgets(ws, b.dataset.spread)));
+  $('#lockW').onclick = () => mutate(() => set('locked', !locked));
+  $('#moreW').onclick = e => { const b = e.currentTarget.getBoundingClientRect(); widgetMenu(b.right - 210, b.bottom + 4); };
+  const wn = $('#wName'); if (wn) wn.addEventListener('change', () => { if (wn.value.replace(/[^A-Za-z0-9_]/g, '')) w.name = E.uniqueWidgetName(cur(), wn.value, w); save(); renderAll(); });
   const pk = rb.querySelector('[data-pic]'); if (pk) pk.onchange = () => { const f = pk.files[0]; if (f) setPicture(w, f); };
   const wa = $('#wAct'); if (wa) { wa.oninput = () => { $('#actNote').innerHTML = actNote(wa.value); }; wa.onchange = () => mutate(() => { const a = E.actionName(wa.value); if (a) w.action = a; else delete w.action; }); }
-  const tt = $('#tapTo'); if (tt) { tt.onchange = () => mutate(() => { w.onTap = tt.value ? {to: tt.value, anim: (w.onTap && w.onTap.anim) || 'move_left'} : null; }); $('#tapAnim').onchange = e => mutate(() => { if (w.onTap) w.onTap.anim = e.target.value; }); }
-  $('#dupW').onclick = dup; $('#delW').onclick = del;
+  const tt = $('#tapTo'), ta = $('#tapAnim');
+  if (tt) tt.onchange = () => mutate(() => { w.onTap = tt.value ? {to: tt.value, anim: (w.onTap && w.onTap.anim) || 'move_left'} : null; });
+  if (ta) ta.onchange = () => mutate(() => { w.onTap.anim = ta.value; });
   rb.querySelectorAll('[data-scrub]').forEach(l => l.addEventListener('pointerdown', e => { e.preventDefault(); const k = l.dataset.scrub, sx = e.clientX, o = w[k]; push(); l.setPointerCapture(e.pointerId);
-    const mv = ev => { let v = R(o + (ev.clientX - sx) * (ev.shiftKey ? 5 : 1)); if (k == 'w' || k == 'h') v = Math.max(4, v); if (E.SQUARE[w.type] && (k == 'w' || k == 'h')) w.w = w.h = v; else w[k] = v; liveInspector(); live(); };
+    const mv = ev => { const v = R(o + (ev.clientX - sx) * (ev.shiftKey ? 5 : 1)); size(k, k == 'w' || k == 'h' ? Math.max(4, v) : v); liveInspector(); live(); };
     const up = () => { l.removeEventListener('pointermove', mv); l.removeEventListener('pointerup', up); save(); renderAll(); }; l.addEventListener('pointermove', mv); l.addEventListener('pointerup', up); }));
 }
+function renderScreenInfo() {
+  const s = cur(), b = S.p.board, V = E.VERIFY[b.v] || E.VERIFY.spec;
+  rb.innerHTML = `<div class="insp-h">${ico(I.screen)}<input id="scrName" value="${esc(s.name)}" aria-label="Screen name" spellcheck="false"></div>
+  <div class="sec"><div class="frow"><span class="lbl">Background</span>${colorF('bg', s.bg)}</div></div>
+  <div class="sec"><h4>Theme</h4><div class="themes">${E.THEMES.map((t, i) => `<button class="theme" data-th="${i}" title="${t.n}" aria-label="${t.n} theme"><i style="background:${t.bg}"><b style="background:${t.card}"></b><b style="background:${t.acc}"></b><b style="background:${t.card}"></b><b style="background:${t.ink}"></b></i></button>`).join('')}</div></div>
+  <div class="sec"><h4>Board</h4><button class="brow" id="chgBoard">${boardShape(b, 34)}<span class="grow"><b>${esc(b.name)}</b><small>${esc(b.brand)}</small></span>${ico(I.right)}</button>
+    <dl class="kv"><dt>Display</dt><dd>${b.size == '—' ? '' : esc(b.size) + ' '}${esc(b.panel)}</dd><dt>Pixels</dt><dd>${b.w} × ${b.h}</dd><dt>Chip</dt><dd>${esc(b.chip)}</dd>${b.lcd ? `<dt>Driver</dt><dd>${esc(b.lcd)}</dd>` : ''}<dt>Touch</dt><dd>${esc(b.tp) || (b.touch ? 'Yes' : 'No')}</dd>${b.src ? `<dt title="${esc(V.note)}">Source</dt><dd><a href="${esc(b.src)}" target="_blank" rel="noopener">${V.label}</a></dd>` : ''}</dl></div>`;
+  $('#scrName').addEventListener('change', e => setScreenName(s, e.target.value.trim()));
+  rb.querySelectorAll('[data-th]').forEach(x => x.onclick = () => applyTheme(E.THEMES[x.dataset.th]));
+  $('#chgBoard').onclick = openBoards;
+  bindColor(rb, (k, v) => { s.bg = v; if (engineState != 'on') scrEl.style.background = v; liveSync(); }, () => { save(); renderAll(); });
+}
 function bindColor(root, set, done) {
-  root.querySelectorAll('input[type=color]').forEach(inp => { inp.addEventListener('input', () => { set(inp.dataset.k, inp.value.toUpperCase()); const sw = inp.parentElement; sw.classList.remove('none'); sw.style.background = inp.value; const hx = sw.parentElement.querySelector('[data-hex]'); if (hx) hx.value = inp.value.toUpperCase(); }); inp.addEventListener('change', done); });
-  root.querySelectorAll('[data-hex]').forEach(inp => inp.addEventListener('change', () => { let v = inp.value.trim(); if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { set(inp.dataset.k, v.toUpperCase()); done(); } else done(); }));
+  root.querySelectorAll('[data-sw]').forEach(sw => sw.addEventListener('click', () => {
+    const k = sw.dataset.sw, hex = sw.nextElementSibling;
+    colorPop(sw, hex.value, 'none' in sw.dataset, v => { set(k, v); const empty = v == 'transparent'; sw.classList.toggle('none', empty); sw.style.background = empty ? '' : v; hex.value = empty ? 'None' : v; }, done);
+  }));
+  root.querySelectorAll('[data-hex]').forEach(inp => inp.addEventListener('change', () => { let v = inp.value.trim(); if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) set(inp.dataset.k, v.toUpperCase()); done(); }));
 }
-function liveInspector() { const w = selW(); if (!w || S.right != 'design') return; ['x', 'y', 'w', 'h'].forEach(k => { const i = rb.querySelector(`input[data-k="${k}"]`); if (i && document.activeElement !== i) i.value = w[k]; }); }
-function applyTheme(t) {
-  mutate(() => E.applyTheme(cur(), t));
-  toast(t.n + ' theme applied to ' + cur().name);
+const PALETTE = ['#FFFFFF', '#F2F3F7', '#D3D7DF', '#8D93A1', '#4A5160', '#1F2430', '#0E1525', '#000000', '#E5372C', '#FF8A1E', '#FFC21A', '#2FB457', '#12A594', '#0A6CFF', '#6E56CF', '#E6399B'];
+function colorPop(anchor, value, none, set, done) {
+  const start = snap(), used = E.usedColors(S.p).slice(0, 16), grid = list => `<div class="cg">${list.map(c => `<button data-c="${c}" style="background:${c}" class="${c == value.toUpperCase() ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`;
+  let pushed = false; const apply = v => { if (!pushed) { push(start); pushed = true; } set(v); };
+  const el = h(`<div class="cp" role="dialog" aria-label="Colours">${used.length ? `<p>In this project</p>${grid(used)}` : ''}<p>Palette</p>${grid(PALETTE)}<div class="cf"><label class="btn2">Custom<input type="color" value="${/^#/.test(value) ? value : '#ffffff'}"></label>${window.EyeDropper ? `<button class="btn2" data-eye title="Pick from the screen" aria-label="Pick from the screen">${ico(I.dropper)}</button>` : ''}${none ? '<button class="btn2" data-c="transparent">None</button>' : ''}</div></div>`);
+  const b = anchor.getBoundingClientRect(), close = popup(el, b.left - 4, b.bottom + 8);
+  el.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { apply(x.dataset.c); close(); done(); });
+  const own = el.querySelector('input'); own.oninput = () => apply(own.value.toUpperCase()); own.onchange = () => { close(); done(); };
+  const eye = el.querySelector('[data-eye]'); if (eye) eye.onclick = () => new EyeDropper().open().then(r => { apply(r.sRGBHex.toUpperCase()); close(); done(); }, () => {});
 }
+function liveInspector() { const w = selW(); if (!w || S.more.length) return; ['x', 'y', 'w', 'h'].forEach(k => { const i = rb.querySelector(`input[data-k="${k}"]`); if (i && document.activeElement !== i) i.value = w[k]; }); }
+function applyTheme(t) { mutate(() => E.applyTheme(cur(), t)); }
+
+/* ---------------- menus and tooltips ---------------- */
+let closePop = null;
+function popup(el, x, y) {
+  if (closePop) closePop();
+  document.body.appendChild(el);
+  const r = el.getBoundingClientRect(); el.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px'; el.style.top = Math.max(8, y + r.height > innerHeight - 8 ? innerHeight - r.height - 8 : y) + 'px';
+  const back = document.activeElement;
+  const out = e => { if (!el.contains(e.target)) close(); }, key = e => { if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); close(); if (back && back.isConnected) back.focus(); } };
+  const close = () => { el.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); removeEventListener('resize', close); if (closePop == close) closePop = null; };
+  document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); addEventListener('resize', close);
+  return closePop = close;
+}
+function menu(x, y, items) {
+  const el = h(`<div class="menu" role="menu" tabindex="-1">${items.map((it, i) => it == '-' ? '<hr>' : `<button role="menuitem" data-i="${i}"${it.bad ? ' class="bad"' : ''}${it.off ? ' disabled' : ''}>${ico(I[it.i])}<span>${it.n}</span>${it.k ? `<kbd>${keys(it.k)}</kbd>` : ''}</button>`).join('')}</div>`);
+  const close = popup(el, x, y), all = [...el.querySelectorAll('button:not([disabled])')];
+  all.forEach(b => b.onclick = () => { close(); items[b.dataset.i].run(); });
+  el.focus({preventScroll: true});
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('keydown', e => { const d = {ArrowDown: 1, ArrowUp: -1}[e.key]; if (d) { e.preventDefault(); const i = all.indexOf(document.activeElement); all[(i + d + all.length + (i < 0 && d < 0 ? 1 : 0)) % all.length].focus(); } e.stopPropagation(); });
+}
+function widgetMenu(x, y) {
+  const ws = selWs(), one = ws.length == 1 ? ws[0] : null, locked = ws.every(w => w.locked), hidden = ws.every(w => w.hidden);
+  menu(x, y, [{i: 'dup', n: 'Duplicate', k: '⌘D', run: dup}, {i: 'copy', n: 'Copy', k: '⌘C', run: copy}, {i: 'paste', n: 'Paste', k: '⌘V', off: !S.clip, run: () => paste()}, '-',
+    {i: 'brush', n: 'Copy style', k: '⌥⌘C', off: !one, run: copyStyle}, {i: 'palette', n: 'Paste style', k: '⌥⌘V', off: !S.look, run: pasteStyle}, '-',
+    {i: 'front', n: 'Bring to front', k: ']', run: () => order(1)}, {i: 'back', n: 'Send to back', k: '[', run: () => order(0)}, '-',
+    {i: locked ? 'unlock' : 'lock', n: locked ? 'Unlock' : 'Lock', run: () => mutate(() => ws.forEach(w => { w.locked = !locked; }))}, {i: hidden ? 'eye' : 'eyeoff', n: hidden ? 'Show' : 'Hide', run: () => mutate(() => ws.forEach(w => { w.hidden = !hidden; }))}, '-',
+    {i: 'trash', n: 'Delete', k: '⌫', bad: 1, run: del}]);
+}
+vp.addEventListener('contextmenu', e => {
+  if (S.mode != 'design') return;
+  e.preventDefault(); onUp();
+  const p = pt(e), w = e.target.closest('#frame') ? hitAt(p) : null;
+  if (w) { if (!selIds().includes(w.id)) pick([w.id]); widgetMenu(e.clientX, e.clientY); return; }
+  if (S.sel) pick([]);
+  menu(e.clientX, e.clientY, [{i: 'paste', n: 'Paste here', k: '⌘V', off: !S.clip, run: () => paste(p)}, {i: 'all', n: 'Select all', k: '⌘A', off: !cur().widgets.length, run: selectAll}, '-', {i: 'add', n: 'Add a widget', run: () => setLeft('widgets')}, {i: 'grid', n: S.grid ? 'Hide grid' : 'Show grid', k: 'G', run: toggleGrid}, {i: 'cornersOut', n: 'Fit to view', k: '⇧1', run: fit}, {i: 'camera', n: 'Save as picture', run: screenshot}]);
+});
+// Every title attribute becomes the editor's own tooltip. A shortcut goes in brackets at the end: "Undo (⌘Z)".
+let tipT = 0, tipEl = null, tipFor = null;
+function hideTip() { clearTimeout(tipT); if (tipEl) tipEl.remove(); tipEl = tipFor = null; }
+function showTip(t) {
+  if (!t.isConnected) return;
+  const [, text, key] = /^(.*?)(?: \(([^)]+)\))?$/s.exec(t.dataset.tip), b = t.getBoundingClientRect(), side = t.closest('[data-side="right"]');
+  tipEl = h(`<div class="tip" role="tooltip"><span>${esc(text)}</span>${key ? `<kbd>${esc(keys(key))}</kbd>` : ''}</div>`); document.body.appendChild(tipEl);
+  const r = tipEl.getBoundingClientRect(), under = b.bottom + 8 + r.height < innerHeight;
+  tipEl.style.left = clamp(side ? b.right + 8 : b.left + b.width / 2 - r.width / 2, 8, innerWidth - r.width - 8) + 'px';
+  tipEl.style.top = (side ? b.top + b.height / 2 - r.height / 2 : under ? b.bottom + 8 : b.top - r.height - 8) + 'px';
+}
+document.addEventListener('pointerover', e => {
+  const t = e.pointerType != 'touch' && e.target.closest && e.target.closest('[title],[data-tip]');
+  if (t && t.hasAttribute('title')) { t.dataset.tip = t.title; t.removeAttribute('title'); }
+  if (t === tipFor) return;
+  const quick = !!tipEl; hideTip(); if (!t || !t.dataset.tip) return;
+  tipFor = t; tipT = setTimeout(() => showTip(t), quick ? 60 : 500);
+});
+document.addEventListener('pointerdown', hideTip, true); document.addEventListener('keydown', hideTip, true); document.addEventListener('wheel', hideTip, {passive: true});
 
 /* ---------------- Design Doctor ---------------- */
 let DOC = [];
-function refreshDoc() { DOC = E.doctor(S.p, measure); updateDocBadge(); if (S.right == 'doctor') renderDoctor(); }
+function refreshDoc() { DOC = E.doctor(S.p, measure); updateDocBadge(); if (S.left == 'doctor') renderLeft(); }
 function updateDocBadge() {
   const er = DOC.filter(i => i.sev == 'error').length, wn = DOC.filter(i => i.sev == 'warn').length;
-  const b = document.querySelector('#rightTabs [data-t="doctor"]');
-  b.innerHTML = 'Doctor' + (er ? `<em>${er}</em>` : wn ? `<em class="warn">${wn}</em>` : '<em class="ok">✓</em>');
-  segThumb($('#rightTabs'));
+  document.querySelectorAll('[data-t="doctor"],[data-m="doctor"]').forEach(b => { const old = b.querySelector('em'); if (old) old.remove(); if (er || wn) b.appendChild(h(`<em class="${er ? '' : 'warn'}">${er || wn}</em>`)); });
 }
-function renderDoctor() {
-  const er = DOC.filter(i => i.sev == 'error').length, wn = DOC.filter(i => i.sev == 'warn').length, inf = DOC.filter(i => i.sev == 'info').length;
-  const score = Math.max(0, 100 - er * 15 - wn * 5 - inf);
-  const col = score >= 85 ? 'var(--ok)' : score >= 60 ? 'var(--warn)' : 'var(--bad)';
-  const C = 2 * Math.PI * 22, mem = E.memoryReport(S.p);
-  const sorted = [...DOC].sort((a, b) => (a.screen == S.p.cur ? 0 : 1) - (b.screen == S.p.cur ? 0 : 1) || ({error: 0, warn: 1, info: 2}[a.sev] - {error: 0, warn: 1, info: 2}[b.sev]));
-  const fixable = DOC.filter(i => i.fix && i.sev != 'info');
-  rb.innerHTML = `<div class="doc-sum"><svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#EEF0F4" stroke-width="6"/><circle cx="26" cy="26" r="22" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * score / 100} ${C}" transform="rotate(-90 26 26)"/><text x="26" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="${col}" font-family="var(--f-ui)">${score}</text></svg>
-    <div style="min-width:0"><b>${er ? 'Needs fixes before you ship' : wn ? 'Almost ready' : 'Ready for the device'}</b><small>${er} errors · ${wn} warnings · ${inf} tips. Text is measured with LVGL's own font engine.</small></div></div>
-    ${fixable.length ? `<div style="margin:0 12px 10px"><button class="btn2" id="fixAll" style="margin:0">${ico(I.wand)}Fix ${fixable.length} automatically</button></div>` : ''}
-    <div class="issues">${sorted.map((i, n) => { const s = S.p.screens.find(x => x.id == i.screen); return `<div class="issue ${i.sev}" data-n="${n}" role="button" tabindex="0"><span class="sv"></span><p>${esc(i.msg)}</p><small>${s ? esc(s.name) : 'Project'}${i.fix ? `<button class="fix" data-fix="${n}">Fix</button>` : ''}</small></div>`; }).join('') || '<p class="hint" style="margin:4px 4px 0">No problems found. Every widget is on screen, readable and big enough to tap.</p>'}</div>
-    <div class="sec"><h4>Device budget</h4><div class="mem">
-      <span>Fonts in flash (${mem.fonts.length} sizes)</span><b>${mem.flashFontsKB} KB</b>${mem.flashImagesKB ? `<span>Pictures in flash</span><b>${mem.flashImagesKB} KB</b>` : ''}
-      <span>UI objects in RAM</span><b>≈ ${mem.uiRamKB} KB</b>
-      <span>Suggested LV_MEM_SIZE</span><b>${mem.lvMemKB} KB</b>
-      <span>Partial draw buffer (1/10)</span><b>${mem.partialBufKB} KB</b>
-      <span>Full frame buffer</span><b>${mem.fullFrameKB} KB</b>
-      <div class="full meter"><i style="width:${Math.min(100, mem.fullFrameKB / 80)}%"></i></div>
-      <p class="note full" style="margin:0">${mem.fullFrameKB > 320 ? 'A full frame needs PSRAM. Boards in this class (S3 with RGB panels) have it.' : 'Fits comfortably in internal RAM with a partial buffer.'}</p></div></div>`;
-  rb.querySelectorAll('.issue').forEach(el => { const i = sorted[+el.dataset.n]; el.addEventListener('click', e => { if (e.target.closest('[data-fix]')) return; if (i.screen && i.screen != S.p.cur) S.p.cur = i.screen; S.sel = i.widget || null; renderAll(); }); });
-  rb.querySelectorAll('[data-fix]').forEach(b => b.onclick = e => { e.stopPropagation(); const i = sorted[+b.dataset.fix]; mutate(() => E.applyFix(S.p, i, measure)); toast('Fixed'); });
-  const fa = $('#fixAll'); if (fa) fa.onclick = () => { let n = 0; mutate(() => { for (let pass = 0; pass < 3; pass++) E.doctor(S.p, measure).filter(i => i.fix && i.sev != 'info').forEach(i => { if (E.applyFix(S.p, i, measure)) n++; }); }); toast('Applied ' + n + ' fixes'); };
+const SEV = {error: 0, warn: 1, info: 2};
+function renderDoctor(body) {
+  const count = s => DOC.filter(i => i.sev == s).length, er = count('error'), wn = count('warn');
+  const score = Math.max(0, 100 - er * 15 - wn * 5 - count('info')), col = score >= 85 ? 'var(--ok)' : score >= 60 ? 'var(--warn)' : 'var(--bad)';
+  const C = 2 * Math.PI * 22, mem = E.memoryReport(S.p), fixable = DOC.filter(i => i.fix && i.sev != 'info');
+  const list = [...DOC].sort((a, b) => (a.screen != S.p.cur) - (b.screen != S.p.cur) || SEV[a.sev] - SEV[b.sev]);
+  head('Design Doctor');
+  body.innerHTML = `<div class="doc-sum"><svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--fill2)" stroke-width="5"/><circle cx="26" cy="26" r="22" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C * score / 100} ${C}" transform="rotate(-90 26 26)"/><text x="26" y="31" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)" font-family="var(--f-ui)">${score}</text></svg>
+    <div><b>${score < 60 ? 'Needs work' : er || wn ? 'Almost ready' : 'Ready for your board'}</b>${list.length ? `<small>${list.length} ${list.length == 1 ? 'suggestion' : 'suggestions'}</small>` : ''}</div></div>
+    ${fixable.length ? `<button class="btn2 wide" id="fixAll">${ico(I.wand)}Fix ${fixable.length == 1 ? 'it' : 'all ' + fixable.length}</button>` : ''}
+    ${list.length ? `<div class="issues">${list.map((i, n) => { const s = i.screen != S.p.cur && S.p.screens.find(x => x.id == i.screen); return `<div class="issue ${i.sev}" data-n="${n}" role="button" tabindex="0"><span class="sv"></span><p>${esc(i.msg)}</p>${i.fix ? `<button class="fix" data-fix="${n}">Fix</button>` : ''}${s ? `<small>${esc(s.name)}</small>` : ''}</div>`; }).join('')}</div>` : ''}
+    <div class="sub"><div class="sech">Memory</div><div class="mem"><span>Fonts</span><b>${mem.flashFontsKB} KB</b>${mem.flashImagesKB ? `<span>Pictures</span><b>${mem.flashImagesKB} KB</b>` : ''}<span title="Set LV_MEM_SIZE to at least this. The export does it for you.">Widgets</span><b>${mem.lvMemKB} KB</b><span title="One full screen of pixels${mem.fullFrameKB > 320 ? ', which needs PSRAM' : ''}">Full frame</span><b>${mem.fullFrameKB} KB</b></div></div>`;
+  body.querySelectorAll('.issue').forEach(el => { const i = list[+el.dataset.n], go = () => { if (i.screen) S.p.cur = i.screen; S.sel = i.widget || null; renderAll(); }; el.addEventListener('click', e => { if (!e.target.closest('[data-fix]')) go(); }); el.addEventListener('keydown', e => { if (e.target == el) onEnter(go)(e); }); });
+  body.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => mutate(() => E.applyFix(S.p, list[+b.dataset.fix], measure)));
+  const fa = $('#fixAll'); if (fa) fa.onclick = fixAll;
 }
+function fixAll() { let n = 0; mutate(() => { for (let pass = 0; pass < 3; pass++) E.doctor(S.p, measure).filter(i => i.fix && i.sev != 'info').forEach(i => { if (E.applyFix(S.p, i, measure)) n++; }); }); toast(n ? 'Fixed ' + n : 'Nothing to fix'); }
 
 /* ---------------- Device / Live Mirror ---------------- */
 const MIR = {port: null, writer: null, on: false, err: ''};
 const serialOK = () => 'serial' in navigator;
-function renderDevice() {
-  const b = S.p.board, pack = E.packOf(b);
-  rb.innerHTML = `<div class="sec"><h4>Live Mirror</h4>
-    <div class="dev-state${MIR.on ? ' on' : ''}"><i></i><div><b>${MIR.on ? 'Mirroring to your board' : 'Not connected'}</b><small>${MIR.on ? 'Every edit appears on the real screen in about a tenth of a second.' : MIR.err ? esc(MIR.err) : 'Flash the Epixo runtime once, then edits stream over USB.'}</small></div></div>
-    <button class="primary" id="mirBtn" style="width:100%;margin-top:10px">${ico(I.usb)}${MIR.on ? 'Disconnect' : 'Connect board over USB'}</button>
-    ${MIR.on ? '<button class="btn2" id="mirPush">Send the whole project again</button>' : ''}
-    <p class="note">${serialOK() ? 'Uses Web Serial in Chrome or Edge.' : 'This view cannot reach USB devices. Live Mirror works in Chrome or Edge when you run the editor from the exported project folder (see its README).'}</p></div>
-    <div class="sec"><h4>Runtime firmware</h4>
-    ${pack ? `<p class="note" style="margin:0 0 4px">A ready PlatformIO project for <b>${esc(b.name)}</b> using ${pack.kind == 'espanel' ? 'Espressif\'s ESP32_Display_Panel driver (LVGL 8.4)' : 'the esp32-smartdisplay driver (LVGL 9)'} plus the Epixo runtime.</p>
-      <ol class="steps"><li>Export with “Live Mirror firmware” ticked.</li><li>Open <code>live-mirror/</code> in VS Code with PlatformIO and press Upload.</li><li>Come back here and press Connect.</li></ol>
-      <button class="btn2" id="fwBtn">${ico(I.dl)}Export firmware project</button>`
-      : `<p class="note" style="margin:0">This board has no driver pack yet. Export the runtime source (<code>epixo_rt.c</code>) and call <code>epixo_rt_line()</code> with each line received over serial after your own display setup.</p><button class="btn2" id="fwBtn">${ico(I.dl)}Export runtime source</button>`}
-    <p class="note">The runtime is the same C code that draws this editor's canvas, compiled for your board.</p></div>
-    <div class="sec"><h4>AI apps</h4><p class="note" style="margin:0">${document.querySelector('.livepill') ? 'This editor is linked to your AI app through the Epixo MCP server. Ask Claude or ChatGPT for a screen and watch it appear here.' : window.EPX_HOSTED ? 'Let Claude or ChatGPT design here. Connect them once, then ask for a screen in plain words and watch it build in this editor.' : 'Claude, ChatGPT and other AI apps can design here through the Epixo MCP server in <code>apps/mcp</code>. Run it and open the editor it serves to watch them work live.'}</p>${window.EPX_HOSTED ? `<a class="btn2" href="/connect" target="_blank" rel="noopener" style="text-decoration:none">${ico(I.spark)}Connect Claude or ChatGPT</a>` : ''}</div>
-    <div class="sec"><h4>Protocol</h4><p class="note" style="margin:0">Plain text lines over serial: <code>S</code> screen, <code>W</code> widget, <code>P</code> property, <code>E</code> end, <code>L</code> load. Any tool can drive it, including your own scripts.</p></div>`;
+const showDevice = () => { if (S.left == 'device') renderLeft(); };
+function renderDevice(body) {
+  const pack = E.packOf(S.p.board), linked = document.querySelector('.livepill');
+  head('Device');
+  body.innerHTML = `<div class="dev${MIR.on ? ' on' : ''}">${ico(I.usb)}<b>${MIR.on ? 'Connected' : 'See it on your board'}</b><small>${MIR.on ? 'Every change shows up as you make it.' : MIR.err ? esc(MIR.err) : serialOK() ? 'Your design, live over USB.' : 'Open Epixo in Chrome or Edge to connect over USB.'}</small></div>
+    <div class="stack"><button class="${MIR.on ? 'btn2' : 'primary'} wide" id="mirBtn"${serialOK() ? '' : ' disabled'}>${MIR.on ? 'Disconnect' : 'Connect'}</button>${MIR.on ? '<button class="btn2 wide" id="mirPush">Send everything again</button>' : ''}</div>
+    <div class="sub"><div class="sech">First time</div><ol class="steps">${pack ? '<li>Export the firmware</li><li>Upload it with PlatformIO</li><li>Connect here</li>' : '<li>Export the runtime</li><li>Add your display driver</li><li>Connect here</li>'}</ol><button class="btn2 wide" id="fwBtn">${ico(I.dl)}${pack ? 'Export firmware' : 'Export runtime'}</button></div>
+    ${linked ? '' : `<div class="sub"><div class="sech">Claude and ChatGPT</div>${window.EPX_HOSTED ? `<a class="btn2 wide" href="/connect" target="_blank" rel="noopener">${ico(I.spark)}Connect your AI</a>` : '<p class="note" style="margin:0">Run the Epixo server in <code>apps/mcp</code> to let them design here.</p>'}</div>`}`;
   $('#mirBtn').onclick = () => MIR.on ? mirrorClose() : mirrorOpen();
   const mp = $('#mirPush'); if (mp) mp.onclick = () => mirrorSend(E.toScript(S.p));
   $('#fwBtn').onclick = () => openExport(['runtime']);
 }
 async function mirrorOpen() {
   MIR.err = '';
-  if (!serialOK()) { MIR.err = 'Web Serial is not available in this view.'; renderDevice(); return; }
+  if (!serialOK()) { MIR.err = 'USB is not available here.'; showDevice(); return; }
   try {
     MIR.port = await navigator.serial.requestPort();
     await MIR.port.open({baudRate: 921600});
     MIR.writer = MIR.port.writable.getWriter();
-    MIR.on = true; renderDevice();
+    MIR.on = true; showDevice();
     await mirrorSend(E.toScript(S.p));
     toast('Connected. Your board now mirrors the editor.');
-  } catch (e) { MIR.on = false; MIR.err = e && e.name == 'NotFoundError' ? 'No port was chosen.' : e && e.name == 'SecurityError' ? 'This view is not allowed to use USB. Run the exported editor locally.' : 'Could not open the port: ' + (e && e.message || e); renderDevice(); }
+  } catch (e) { MIR.on = false; MIR.err = e && e.name == 'NotFoundError' ? 'No port was chosen.' : e && e.name == 'SecurityError' ? 'This view is not allowed to use USB. Run the exported editor locally.' : 'Could not open the port: ' + (e && e.message || e); showDevice(); }
 }
-async function mirrorClose() { try { MIR.writer && MIR.writer.releaseLock(); await MIR.port.close(); } catch (e) {} MIR.on = false; MIR.port = MIR.writer = null; renderDevice(); }
+async function mirrorClose() { try { MIR.writer && MIR.writer.releaseLock(); await MIR.port.close(); } catch (e) {} MIR.on = false; MIR.port = MIR.writer = null; showDevice(); }
 const enc = new TextEncoder();
 let mirQ = Promise.resolve();
-function mirrorSend(text) { if (!MIR.on || !MIR.writer) return Promise.resolve(); mirQ = mirQ.then(() => MIR.writer.write(enc.encode(text))).catch(e => { MIR.on = false; MIR.err = 'The board disconnected.'; renderDevice(); }); return mirQ; }
+function mirrorSend(text) { if (!MIR.on || !MIR.writer) return Promise.resolve(); mirQ = mirQ.then(() => MIR.writer.write(enc.encode(text))).catch(e => { MIR.on = false; MIR.err = 'The board disconnected.'; showDevice(); }); return mirQ; }
 let mirT;
 function mirrorPush() { if (!MIR.on) return; clearTimeout(mirT); mirT = setTimeout(() => mirrorSend(E.scriptScreen(S.p, cur()) + '\nL\t' + E.sid(cur().id) + '\n'), 90); }
 
@@ -710,22 +897,25 @@ function hl(src, lang) {
 }
 let codeT;
 function queueCode() { if (!S.code) return; clearTimeout(codeT); codeT = setTimeout(renderCode, 150); }
+const lvSelect = () => `<select class="lvsel" id="lvSel" aria-label="LVGL version">${LVT.map(([v, n]) => `<option value="${v}"${S.lv == v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+function setLv(v) { S.lv = +v; S.p.lvgl = S.lv; save(); queueCode(); }
 async function renderCode() {
   $('#codePanel').hidden = !S.code; $('#app').classList.toggle('codeopen', S.code); $('#codeBtn').classList.toggle('on', S.code);
   if (!S.code) return;
   const tabs = codeTabs(); if (!tabs.some(t => t[0] == S.ctab)) S.ctab = 'c';
-  $('#codeTabs').innerHTML = tabs.map(([k, n]) => `<button class="ctab${S.ctab == k ? ' on' : ''}" data-c="${k}">${n}</button>`).join('') + `<div class="grow"></div><select class="lvsel" id="lvSel" aria-label="LVGL version">${LVT.map(([v, n]) => `<option value="${v}"${S.lv == v ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="tbtn" id="copyCode">${ico(I.dup)}Copy</button><button class="tbtn" id="closeCode" aria-label="Close code">${ico(I.close)}</button>`;
+  $('#codeTabs').innerHTML = `<div class="stabs">${tabs.map(([k, n]) => `<button class="stab${S.ctab == k ? ' on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>${lvSelect()}<button class="x" id="copyCode" title="Copy" aria-label="Copy">${ico(I.copy)}</button><button class="x" id="closeCode" title="Close (⌘/)" aria-label="Close code">${ico(I.close)}</button>`;
   $('#codeTabs').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.ctab = b.dataset.c; renderCode(); });
-  $('#lvSel').onchange = e => { S.lv = +e.target.value; S.p.lvgl = S.lv; save(); renderCode(); };
+  $('#codeTabs .on').scrollIntoView({block: 'nearest', inline: 'nearest'});
+  $('#lvSel').onchange = e => setLv(e.target.value);
   $('#closeCode').onclick = toggleCode;
   let out;
-  try { out = await codeFor(S.ctab); } catch (e) { out = {src: '/* Could not load the lv_conf.h template in this view. It is included in the export. */', lang: 'c'}; }
+  try { out = await codeFor(S.ctab); } catch (e) { out = {src: '/* This file could not be loaded here. It is included in the export. */', lang: 'c'}; }
   const note = $('#codeNote'); note.hidden = !out.note; note.textContent = out.note || '';
   $('#codePre').innerHTML = hl(out.src, out.lang);
   $('#copyCode').onclick = () => copyText(out.src, 'Copied');
 }
 function copyText(t, msg) {
-  const fb = () => { const r = document.createRange(); r.selectNodeContents($('#codePre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Selected. Press ⌘C to copy'); };
+  const fb = () => { const r = document.createRange(); r.selectNodeContents($('#codePre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(keys('Selected. Press ⌘C to copy')); };
   try { navigator.clipboard.writeText(t).then(() => toast(msg), fb); } catch (e) { fb(); }
 }
 function toggleCode() { S.code = !S.code; renderCode(); setTimeout(() => S.lastFit && fit(), 10); }
@@ -733,72 +923,95 @@ function toggleCode() { S.code = !S.code; renderCode(); setTimeout(() => S.lastF
 /* ---------------- header & render ---------------- */
 function renderHeader() {
   const b = S.p.board; $('#pname').value = S.p.name;
-  $('#boardChip').innerHTML = `<span class="dot">${ico(I.chip)}</span><span class="bc"><b>${esc(b.name)}</b><em>${esc(b.brand)} · ${b.w} × ${b.h}${b.round ? ' · round' : ''}</em></span>${ico(I.chev)}`;
+  $('#boardChip').innerHTML = `${ico(I.chip)}<b>${esc(b.name)}</b><em>${b.w} × ${b.h}</em>${ico(I.chev)}`;
   $('#undoBtn').disabled = !S.hist.length; $('#redoBtn').disabled = !S.fut.length;
 }
 function renderSel() {
-  renderOverlay(); if (S.right == 'design') renderInspector();
+  renderOverlay(); renderInspector();
   if (S.left != 'layers') return;
-  const rows = document.querySelectorAll('#leftBody .row[data-id]');
-  if (rows.length == cur().widgets.length) rows.forEach(r => r.classList.toggle('sel', r.dataset.id == S.sel)); else renderLeft();
+  const rows = document.querySelectorAll('#leftBody .row[data-id]'), ids = selIds();
+  if (rows.length == cur().widgets.length) rows.forEach(r => r.classList.toggle('sel', ids.includes(r.dataset.id))); else renderLeft();
 }
-let docT;
-function renderAll() { renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); clearTimeout(docT); DOC = E.doctor(S.p, measure); renderRight(); queueCode(); renderAskMode(); }
+function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); renderAskMode(); }
 
 /* ---------------- actions ---------------- */
-function dup() { const w = selW(); if (!w) return; mutate(() => { const n = Object.assign(JSON.parse(JSON.stringify(w)), {id: 'w' + (++S.p.seq)}); S.p.counts[w.type] = (S.p.counts[w.type] || 0) + 1; n.name = E.uniqueWidgetName(cur(), E.TYPES[w.type].n.replace(/\W/g, '') + S.p.counts[w.type]); n.x = Math.min(w.x + 12, BW() - w.w); n.y = Math.min(w.y + 12, BH() - w.h); cur().widgets.push(n); S.sel = n.id; }); }
-function del() { const w = selW(); if (!w) return; mutate(() => { cur().widgets = cur().widgets.filter(x => x.id != w.id); S.sel = null; }); }
+function addCopy(src, dx, dy) {
+  const n = Object.assign(JSON.parse(JSON.stringify(src)), {id: 'w' + (++S.p.seq)});
+  S.p.counts[n.type] = (S.p.counts[n.type] || 0) + 1; n.name = E.uniqueWidgetName(cur(), E.TYPES[n.type].n.replace(/\W/g, '') + S.p.counts[n.type]);
+  n.x = R(clamp(n.x + dx, 0, Math.max(0, BW() - n.w))); n.y = R(clamp(n.y + dy, 0, Math.max(0, BH() - n.h)));
+  if (n.onTap && !S.p.screens.some(s => s.id == n.onTap.to)) n.onTap = null;
+  cur().widgets.push(n); return n.id;
+}
+function addCopies(list, dx, dy) { mutate(() => { const ids = list.map(w => addCopy(w, dx, dy)); S.sel = ids[0]; S.more = ids.slice(1); }); }
+function dup() { const ws = selWs(); if (ws.length) addCopies(ws, 12, 12); }
+function copy() { const ws = selWs(); if (!ws.length) return; S.clip = JSON.parse(JSON.stringify(ws)); toast(ws.length > 1 ? 'Copied ' + ws.length : 'Copied'); }
+function paste(at) { if (!S.clip) return; const b = boxOf(S.clip); addCopies(S.clip, at ? at.x - b.x : 12, at ? at.y - b.y : 12); }
+function del() { const ids = selIds(); if (ids.length) mutate(() => { cur().widgets = cur().widgets.filter(x => !ids.includes(x.id)); S.sel = null; }); }
+function order(front) { const ws = selWs(); if (ws.length) mutate(() => { const rest = cur().widgets.filter(w => !ws.includes(w)); cur().widgets = front ? [...rest, ...ws] : [...ws, ...rest]; }); }
+function copyStyle() { const w = selW(); if (w) { S.look = JSON.parse(JSON.stringify(w)); toast('Style copied'); } }
+function pasteStyle() { const ws = selWs(); if (S.look && ws.length) mutate(() => ws.forEach(w => E.copyLook(S.look, w))); }
+function selectAll() { pick(cur().widgets.filter(w => !w.hidden && !w.locked).map(w => w.id)); }
+function toggleGrid() { S.grid = !S.grid; try { localStorage.setItem('epixo.grid', S.grid ? '1' : ''); } catch (e) {} $('#gridBtn').classList.toggle('on', S.grid); renderOverlay(); }
 function setBoard(b) {
   const o = S.p.board; if (o.id == b.id && o.w == b.w && o.h == b.h) return;
   let toRound = false;
   mutate(() => { toRound = E.adaptToBoard(S.p, b); });
   TH = null; fit(); flashFrame();
-  const n = E.doctor(S.p, measure).filter(i => i.sev != 'info').length;
-  toast('Layout adapted to ' + b.w + ' × ' + b.h + (toRound ? ' and fitted inside the circle' : '') + (n ? '. Doctor has ' + n + ' suggestions.' : ''));
+  toast('Fitted to ' + b.w + ' × ' + b.h + (toRound ? ', inside the circle' : ''));
 }
 function flashFrame() { const f = $('#frame'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
 
 /* ---------------- modals ---------------- */
 function modal(html, onClose) {
   const root = $('#modalRoot'), sc = h(`<div class="scrim">${html}</div>`); root.appendChild(sc);
+  const back = document.activeElement, sheet = sc.firstElementChild;
+  sheet.tabIndex = -1; sheet.focus({preventScroll: true});
   let closed = false;
-  const close = () => { if (closed) return; closed = true; sc.classList.add('out'); setTimeout(() => sc.remove(), 220); document.removeEventListener('keydown', k); onClose && onClose(); };
-  const k = e => { if (e.key == 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => { if (closed) return; closed = true; if (sc.contains(document.activeElement) && back && back.isConnected) back.focus({preventScroll: true}); sc.classList.add('out'); setTimeout(() => sc.remove(), 220); document.removeEventListener('keydown', k); onClose && onClose(); };
+  const k = e => {
+    if (sc != root.lastElementChild) return;
+    if (e.key == 'Escape') { e.stopPropagation(); close(); }
+    if (e.key == 'Tab') {
+      const all = [...sc.querySelectorAll('button, input, select, textarea, a[href]')].filter(x => !x.disabled && x.offsetParent), at = document.activeElement;
+      const to = e.shiftKey ? (at == all[0] || at == sheet) && all[all.length - 1] : at == all[all.length - 1] && all[0];
+      if (to) { e.preventDefault(); to.focus(); }
+    }
+  };
   document.addEventListener('keydown', k); sc.addEventListener('pointerdown', e => { if (e.target == sc) close(); }); sc.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
   return {el: sc, close};
 }
 const xBtn = `<button class="x" data-x aria-label="Close">${ico(I.close)}</button>`;
-function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm"><div class="sheet-h"><div style="flex:1"><h2>${title}</h2><p>${body}</p></div>${xBtn}</div><div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 18px"><button class="btn2" data-x style="width:auto;margin:0;padding:0 16px">Cancel</button><button class="primary" id="cfm" style="background:var(--bad);box-shadow:none">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
+function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="${title}"><div class="sheet-h"><div class="grow"><h2>${title}</h2><p>${body}</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Cancel</button><button class="primary bad" id="cfm">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
+function boardShape(b, k) { const s = (k || 34) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span>`; }
 
 let brandSel = null, bFilter = 'all', bRot = null;
+const BOARD_FILTERS = {all: ['All', () => true], pack: ['Board pack', b => b.pack], verified: ['Verified', b => b.v != 'spec'], round: ['Round', b => b.round], amoled: ['AMOLED', b => b.panel == 'AMOLED'], touch: ['Touch', b => b.touch]};
 function openBoards() {
   const brands = [...new Set(E.BOARDS.map(b => b.brand))];
   brandSel = brandSel || S.p.board.brand; if (!brands.includes(brandSel)) brandSel = 'All';
   bRot = S.p.board.rot || 0;
-  const filters = [['all', 'All'], ['pack', 'Board pack'], ['verified', 'Verified'], ['round', 'Round'], ['amoled', 'AMOLED'], ['touch', 'Touch']];
-  const m = modal(`<div class="sheet" style="height:min(740px,100%)"><div class="sheet-h"><div style="flex:1;min-width:0"><h2>Choose your board</h2><p>${E.BOARDS.length} boards from ${brands.length} makers · ${E.BOARDS.filter(b => b.v != 'spec').length} checked against a primary source</p></div><label class="search" style="margin:0;width:min(240px,36vw)">${ico(I.search)}<input id="bq" placeholder="Search boards or chips" autocomplete="off"></label>${xBtn}</div>
-    <div class="sheet-b"><div class="boards"><div class="brands" id="brandList"></div><div class="bgrid">
-      <div class="rotrow"><span class="lbl">Orientation</span><div class="radio" id="rotSel"><button data-r="0">Native</button><button data-r="90">Rotated 90°</button></div><div class="grow"></div><div class="bfilter" id="bFilter">${filters.map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div></div>
+  const m = modal(`<div class="sheet" style="height:min(720px,100%)"><div class="sheet-h"><div class="grow"><h2>Choose your board</h2></div><label class="search" style="width:min(260px,44vw)">${ico(I.search)}<input id="bq" placeholder="Search ${E.BOARDS.length} boards" aria-label="Search boards" autocomplete="off"></label>${xBtn}</div>
+    <div class="sheet-b flush"><div class="boards"><div class="brands" id="brandList"></div><div class="bgrid">
+      <div class="rotrow"><div class="bfilter" id="bFilter">${Object.entries(BOARD_FILTERS).map(([k, f]) => `<button data-f="${k}">${f[0]}</button>`).join('')}</div><span class="grow"></span><button class="tbtn" id="rotSel" title="Turn the display 90°" aria-label="Turn the display 90°">${ico(I.rotate)}</button></div>
       <div class="bcards" id="bcards"></div>
-      <div class="custom"><div style="flex:1;min-width:160px"><b>Custom display</b><p class="note" style="margin:2px 0 0">Any resolution, rectangular or round.</p></div><div class="f col"><span class="lbl">Width</span><input class="fld" id="cw" type="number" value="${S.p.board.w}"></div><div class="f col"><span class="lbl">Height</span><input class="fld" id="ch" type="number" value="${S.p.board.h}"></div><div class="f col" style="width:auto"><span class="lbl">Round</span><button class="toggle" id="cr" aria-label="Round"></button></div><button class="primary" id="capply">Use custom</button></div>
-      <p class="note"><span class="vchip driver">Driver-verified</span> from ESP32_Display_Panel or esp32-smartdisplay board files · <span class="vchip web">Maker-checked</span> against the maker's page · <span class="vchip spec">Listed spec</span> not yet cross-checked.</p></div></div></div></div>`);
+      <div class="custom"><b>Custom size</b><input class="fld" id="cw" type="number" value="${S.p.board.w}" aria-label="Width"><span class="lbl">×</span><input class="fld" id="ch" type="number" value="${S.p.board.h}" aria-label="Height"><span class="lbl">Round</span><button class="toggle" id="cr" role="switch" aria-label="Round"></button><button class="btn2" id="capply">Use</button></div></div></div></div></div>`);
+  const find = s => m.el.querySelector(s);
   const draw = () => {
-    const q = (m.el.querySelector('#bq').value || '').toLowerCase();
-    const ok = b => bFilter == 'all' || (bFilter == 'pack' && b.pack) || (bFilter == 'verified' && b.v != 'spec') || (bFilter == 'round' && b.round) || (bFilter == 'amoled' && b.panel == 'AMOLED') || (bFilter == 'touch' && b.touch);
+    const q = find('#bq').value.toLowerCase(), ok = BOARD_FILTERS[bFilter][1];
     const list = E.BOARDS.filter(b => ok(b) && (q ? (b.brand + ' ' + b.name + ' ' + b.chip + ' ' + b.lcd + ' ' + b.w + 'x' + b.h).toLowerCase().includes(q) : brandSel == 'All' || b.brand == brandSel));
-    m.el.querySelector('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}<span>${n == 'All' ? E.BOARDS.filter(ok).length : E.BOARDS.filter(b => b.brand == n && ok(b)).length}</span></button>`).join('');
+    find('#brandList').innerHTML = ['All', ...brands].map(n => `<button data-b="${esc(n)}" class="${!q && n == brandSel ? 'on' : ''}">${esc(n)}<span>${E.BOARDS.filter(b => (n == 'All' || b.brand == n) && ok(b)).length}</span></button>`).join('');
     m.el.querySelectorAll('#bFilter button').forEach(b => b.classList.toggle('on', b.dataset.f == bFilter));
-    m.el.querySelectorAll('#rotSel button').forEach(b => b.classList.toggle('on', +b.dataset.r == bRot));
-    m.el.querySelector('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot), k = 36 / Math.max(d.w, d.h); return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}"><span class="bshape"><i style="width:${R(d.w * k)}px;height:${R(d.h * k)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span><span style="min-width:0"><b>${esc(b.name)}</b><small>${esc(b.brand)} · ${b.size} · ${d.w}×${d.h}</small><span class="chips"><span class="vchip ${b.v}" style="padding:2px 6px">${E.VERIFY[b.v].label}</span><span class="chip ${b.panel == 'AMOLED' ? 'amo' : b.panel == 'ePaper' ? 'epd' : ''}">${b.panel}</span>${b.round ? '<span class="chip rnd">Round</span>' : ''}<span class="chip">${esc(b.chip)}</span>${b.pack ? '<span class="chip pack">Board pack</span>' : ''}</span></span></button>`; }).join('') || `<p class="hint">No boards match. Try a chip name like "S3", a size like "800x480", or a custom size below.</p>`;
-    m.el.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { brandSel = x.dataset.b; m.el.querySelector('#bq').value = ''; draw(); });
-    m.el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { bFilter = x.dataset.f; draw(); });
-    m.el.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { bRot = +x.dataset.r; draw(); });
+    find('#rotSel').classList.toggle('on', bRot == 90);
+    find('#bcards').innerHTML = list.map(b => { const d = E.withRotation(b, bRot), V = E.VERIFY[b.v]; return `<button class="bcard${b.id == S.p.board.id ? ' on' : ''}" data-id="${b.id}">${boardShape(d, 36)}<span class="grow"><b>${esc(b.name)}${b.v != 'spec' ? `<span title="${esc(V.label + '. ' + V.note)}">${ico(I.sealed, 'i seal ' + b.v)}</span>` : ''}</b><small>${esc(b.size)} ${esc(b.panel)} · ${d.w} × ${d.h}</small><small>${esc(b.chip)}</small></span></button>`; }).join('') || `<div class="empty" style="grid-column:1/-1">${ico(I.search)}No boards found. Set a custom size below.</div>`;
+    m.el.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { brandSel = x.dataset.b; find('#bq').value = ''; draw(); });
     m.el.querySelectorAll('.bcard').forEach(x => x.onclick = () => { setBoard(E.withRotation(E.BOARDS.find(b => b.id == x.dataset.id), bRot)); m.close(); });
   };
-  draw(); m.el.querySelector('#bq').addEventListener('input', draw);
-  const cr = m.el.querySelector('#cr'); cr.classList.toggle('on', !!S.p.board.round); cr.onclick = () => cr.classList.toggle('on');
-  m.el.querySelector('#capply').onclick = () => { const w = clamp(+m.el.querySelector('#cw').value || 320, 64, 2048), hh = clamp(+m.el.querySelector('#ch').value || 240, 64, 2048); const r = cr.classList.contains('on'); setBoard({id: `custom-${w}-${hh}-${r ? 'r' : 's'}`, brand: 'Custom', name: `${w}×${hh} display`, size: '—', w, h: hh, round: r, panel: 'Custom', chip: 'Any', touch: true, lcd: '', tp: '', pack: null, v: 'spec', src: '', rot: 0}); m.close(); };
-  setTimeout(() => m.el.querySelector('#bq').focus(), 50);
+  m.el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { bFilter = x.dataset.f; draw(); });
+  find('#rotSel').onclick = () => { bRot = bRot ? 0 : 90; draw(); };
+  draw(); find('#bq').addEventListener('input', draw);
+  const cr = find('#cr'); cr.classList.toggle('on', !!S.p.board.round); cr.onclick = () => cr.classList.toggle('on');
+  find('#capply').onclick = () => { const w = clamp(+find('#cw').value || 320, 64, 2048), hh = clamp(+find('#ch').value || 240, 64, 2048), r = cr.classList.contains('on'); setBoard({id: `custom-${w}-${hh}-${r ? 'r' : 's'}`, brand: 'Custom', name: `${w}×${hh} display`, size: '—', w, h: hh, round: r, panel: 'Custom', chip: 'Any', touch: true, lcd: '', tp: '', pack: null, v: 'spec', src: '', rot: 0}); m.close(); };
+  if (!isMob()) find('#bq').focus();
 }
 
 /* ---------------- AI ---------------- */
@@ -832,64 +1045,36 @@ function sanitize(d) {
 function pickTemplate(t) { t = t.toLowerCase(); const map = [['lock', /lock|keypad|pin|door/], ['thermostat', /thermo|heat|temp|climate|hvac|fan/], ['weather', /weather|forecast|rain|sun/], ['music', /music|player|song|audio|radio/], ['fitness', /fit|ring|step|health|activity|workout/], ['energy', /energy|solar|power|battery|inverter|chart|monitor|sensor|plant|air/], ['settings', /setting|toggle|list|menu|config/]]; for (const [k, r] of map) if (r.test(t)) return k; return 'home'; }
 function aiErrHTML(c) { return c == 'signed_out' && window.EPX_HOSTED ? 'Sign in to use AI design. <a href="/login?next=/editor">Sign in</a>' : c == 'no_credits' && window.EPX_HOSTED ? 'You have used all your AI credits. You can still <a href="/connect" target="_blank">design with Claude or ChatGPT</a> for free.' : esc(aiErr(c)); }
 function aiErr(c) { return c == 'signed_out' ? 'Sign in to use AI design.' : c == 'no_credits' ? 'You have used all your AI credits.' : c == 'ai_off' ? 'AI is not switched on for this site yet.' : c == 'rate_limited' ? 'Too many requests right now. Try again in a minute.' : c == 'invalid_json' || c == 'empty' ? 'The design came back incomplete. Try again or ask for fewer elements.' : c == 'refused' ? 'That request was declined. Try describing it differently.' : c == 'image_rejected' ? 'That image could not be read. Try a JPEG or PNG under 20 MB.' : c == 'images_unavailable' ? 'Image input is not available in this view.' : 'Something interrupted the request. Try again.'; }
-function openAI(startTab) {
-  let tab = startTab || 'describe', mode = 'new', ctl = null, img = null;
-  const b = S.p.board;
-  if (startTab == 'copilot') { $('#askIn').focus(); return; }
-  const m = modal(`<div class="sheet md"><div class="sheet-h"><div class="ask" style="width:auto;height:auto;padding:0;box-shadow:none;background:none"><span class="spark">${ico(I.spark)}</span></div><div style="flex:1;min-width:0"><h2>Epixo AI</h2><p>Designs native LVGL screens for ${b.w} × ${b.h}${b.round ? ' round' : ''}. ${window.EPX_HOSTED ? 'Uses your Epixo AI credits.' : 'Uses your AI account.'}</p></div>${xBtn}</div>
-    <div style="padding:0 20px 12px"><div class="radio" id="aiTabs"><button data-t="describe">Describe a screen</button><button data-t="sketch">Sketch or photo</button></div></div>
-    <div class="ai" id="aiBody"></div></div>`, () => ctl && ctl.abort());
-  const body = m.el.querySelector('#aiBody');
-  const draw = () => {
-    m.el.querySelectorAll('#aiTabs button').forEach(x => x.classList.toggle('on', x.dataset.t == tab));
-    if (tab == 'describe') body.innerHTML = `<textarea id="aiq" placeholder="A plant monitor with soil moisture gauge, temperature, light level and a Water now button"></textarea>
-      <div class="pchips">${['Smart thermostat with fan modes', 'Bike computer with speed and distance', '3D printer status with progress', 'Air quality monitor with AQI gauge', 'Smart lock keypad'].map(t => `<button class="pchip">${t}</button>`).join('')}</div>
-      <div class="airow"><div class="radio" id="aimode"><button data-m="new" class="on">Add as new screen</button><button data-m="replace">Replace current</button></div><div class="grow"></div><button class="btn2" id="aistop" hidden style="width:auto;margin:0">Stop</button><button class="primary" id="aigo">${ico(I.spark)}Generate</button></div><div class="status" id="aist"></div>`;
-    else if (tab == 'sketch') body.innerHTML = `<label class="drop" id="drop"><input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp" hidden>${img ? `<img id="imgPrev" alt="">` : ico(I.img)}<div><b>${img ? esc(img.name) : 'Drop a sketch, screenshot or photo'}</b><div class="note" style="margin:2px 0 0">${img ? 'Choose another file to replace it.' : 'Pencil on paper works. Epixo rebuilds it as real widgets.'}</div></div></label>
-      <textarea id="aiq" placeholder="Optional: anything the picture does not show, like colours or what each button does" style="min-height:60px"></textarea>
-      <div class="airow"><div class="radio" id="aimode"><button data-m="new" class="on">Add as new screen</button><button data-m="replace">Replace current</button></div><div class="grow"></div><button class="btn2" id="aistop" hidden style="width:auto;margin:0">Stop</button><button class="primary" id="aigo">${ico(I.spark)}Build from image</button></div><div class="status" id="aist"></div>`;
-    const q = body.querySelector('#aiq'), st = body.querySelector('#aist'), go = body.querySelector('#aigo'), stop = body.querySelector('#aistop');
-    body.querySelectorAll('.pchip').forEach(c => c.onclick = () => { q.value = c.textContent; q.focus(); });
-    body.querySelectorAll('#aimode button').forEach(x => x.onclick = () => { mode = x.dataset.m; body.querySelectorAll('#aimode button').forEach(y => y.classList.toggle('on', y == x)); });
-    stop.onclick = () => ctl && ctl.abort();
-    q.addEventListener('keydown', e => { if (e.key == 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click(); } });
-    if (tab == 'sketch') {
-      const inp = body.querySelector('#imgIn'), drop = body.querySelector('#drop');
-      if (img) { const u = URL.createObjectURL(img); body.querySelector('#imgPrev').src = u; }
-      inp.onchange = () => { if (inp.files[0]) { img = inp.files[0]; draw(); } };
-      drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-      drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { img = f; draw(); } });
-    }
-    setTimeout(() => q.focus(), 30);
-    go.onclick = async () => {
-      const text = q.value.trim();
-      if (tab == 'describe' && !text) { q.focus(); return; }
-      if (tab == 'sketch' && !img) { st.textContent = 'Choose an image first.'; return; }
-      await capsReady;
-      if (!CAP.sample) {
-        if (tab == 'describe') { const k = pickTemplate(text); mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); st.textContent = 'AI is not available in this view, so Epixo started from the closest template: ' + E.TPL[k].n + '.'; }
-        else st.textContent = 'AI is not available in this view.';
-        return;
-      }
-      ctl = new AbortController(); go.disabled = true; stop.hidden = false;
-      try {
-        st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>' + (tab == 'sketch' ? 'Reading your image' : 'Designing your screen');
-        const prompt = 'You design embedded touch screen UIs that run on LVGL. Create ONE screen.\n' + aiSpec() + '\n' + (tab == 'sketch' ? 'Rebuild the attached image (a sketch, screenshot or photo of a UI) as this screen. Keep its layout and content, clean it up, and make it look premium. ' + (text ? 'Notes: ' + text.slice(0, 500) : '') : 'Request: "' + text.slice(0, 600) + '"') + '\nReply with only JSON: {"name":"ScreenName","bg":"#RRGGBB","widgets":[{"type":"label","name":"Title","x":24,"y":20,"w":300,"h":40,"text":"Hello","fg":"#0E1525","font":28}]} with 6 to 30 widgets.';
-        const opts = {signal: ctl.signal, cache: false, modelTier: 'default'};
-        if (tab == 'sketch') opts.images = img;
-        const data = await CAP.sample.json(prompt, opts);
-        const scr = sanitize(data); if (!scr.widgets.length) throw {code: 'empty'};
-        mutate(() => { const ws = scr.widgets.map(([t, p]) => E.mkW(S.p, t, p)).filter(Boolean); ws.forEach(w => { if (w.type == 'label' && !w.valign) w.valign = 'center'; }); const holder = {widgets: []}; ws.forEach(w => { w.name = E.uniqueWidgetName(holder, w.name, w); holder.widgets.push(w); });
-          if (mode == 'replace') { const c = cur(); c.widgets = ws; c.bg = scr.bg; } else { const s = E.mkScreen(S.p, scr.name, scr.bg); s.widgets = ws; S.p.cur = s.id; } S.sel = null; });
-        const issues = E.doctor(S.p, measure).filter(i => i.screen == S.p.cur && i.sev != 'info').length;
-        st.textContent = 'Added “' + cur().name + '” with ' + cur().widgets.length + ' widgets.' + (issues ? ' Design Doctor found ' + issues + ' things to polish.' : '');
-        setTimeout(() => m.close(), issues ? 1600 : 900);
-      } catch (e) { const c = e && e.code; if (c == 'cancelled') st.textContent = 'Stopped.'; else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) st.textContent = 'AI was not allowed in this view.'; else st.innerHTML = aiErrHTML(c); }
-      finally { go.disabled = false; stop.hidden = true; ctl = null; }
-    };
+// Builds a screen from a sketch, screenshot or photo. Words go through the AI bar instead.
+function openAI() {
+  let mode = 'new', ctl = null, img = null;
+  const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Build from a picture</h2></div>${xBtn}</div><div class="sheet-b ai">
+    <label class="drop" id="drop"><input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp" hidden><span id="dropIn">${ico(I.image)}</span><b>Drop a sketch, screenshot or photo</b></label>
+    <textarea id="aiq" placeholder="Anything to add? (optional)" aria-label="Notes" style="min-height:64px"></textarea>
+    <div class="airow"><div class="radio" id="aimode"><button data-m="new" class="on">New screen</button><button data-m="replace">Replace this one</button></div><span class="grow"></span><button class="btn2" id="aistop" hidden>Stop</button><button class="primary" id="aigo">Build</button></div><div class="status" id="aist" role="status"></div></div></div>`, () => ctl && ctl.abort());
+  const find = s => m.el.querySelector(s), st = find('#aist'), go = find('#aigo'), stop = find('#aistop'), drop = find('#drop'), b = S.p.board;
+  const use = f => { if (!f || !/^image\//.test(f.type)) return; img = f; const im = new Image(); im.alt = ''; im.src = URL.createObjectURL(f); find('#dropIn').replaceChildren(im); drop.querySelector('b').textContent = f.name; };
+  find('#imgIn').onchange = e => use(e.target.files[0]);
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); use(e.dataTransfer.files[0]); });
+  m.el.querySelectorAll('#aimode button').forEach(x => x.onclick = () => { mode = x.dataset.m; m.el.querySelectorAll('#aimode button').forEach(y => y.classList.toggle('on', y == x)); });
+  stop.onclick = () => ctl && ctl.abort();
+  go.onclick = async () => {
+    if (!img) { st.textContent = 'Choose a picture first.'; return; }
+    await capsReady;
+    if (!CAP.sample) { st.textContent = 'AI is not available here.'; return; }
+    ctl = new AbortController(); go.disabled = true; stop.hidden = false;
+    try {
+      st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Building your screen';
+      const text = find('#aiq').value.trim();
+      const prompt = 'You design embedded touch screen UIs that run on LVGL. Create ONE screen.\n' + aiSpec() + '\nRebuild the attached image (a sketch, screenshot or photo of a UI) as this screen. Keep its layout and content, clean it up, and make it look premium. ' + (text ? 'Notes: ' + text.slice(0, 500) : '') + '\nReply with only JSON: {"name":"ScreenName","bg":"#RRGGBB","widgets":[{"type":"label","name":"Title","x":24,"y":20,"w":300,"h":40,"text":"Hello","fg":"#0E1525","font":28}]} with 6 to 30 widgets.';
+      const scr = sanitize(await CAP.sample.json(prompt, {signal: ctl.signal, cache: false, modelTier: 'default', images: img})); if (!scr.widgets.length) throw {code: 'empty'};
+      mutate(() => { const ws = scr.widgets.map(([t, p]) => E.mkW(S.p, t, p)).filter(Boolean); ws.forEach(w => { if (w.type == 'label' && !w.valign) w.valign = 'center'; }); const holder = {widgets: []}; ws.forEach(w => { w.name = E.uniqueWidgetName(holder, w.name, w); holder.widgets.push(w); });
+        if (mode == 'replace') { const c = cur(); c.widgets = ws; c.bg = scr.bg; } else { const s = E.mkScreen(S.p, scr.name, scr.bg); s.widgets = ws; S.p.cur = s.id; } S.sel = null; });
+      m.close(); toast('Built ' + cur().name);
+    } catch (e) { const c = e && e.code; if (c == 'cancelled') st.textContent = 'Stopped.'; else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) st.textContent = 'AI is not allowed here.'; else st.innerHTML = aiErrHTML(c); }
+    finally { go.disabled = false; stop.hidden = true; ctl = null; }
   };
-  m.el.querySelectorAll('#aiTabs button').forEach(x => x.onclick = () => { if (ctl) ctl.abort(); tab = x.dataset.t; draw(); });
-  draw();
 }
 
 /* ---------------- AI bar ---------------- */
@@ -899,19 +1084,16 @@ const SUGGEST = {
   edit: ['Make the title bigger and centre it', 'Switch this screen to a dark theme', 'Add a battery bar under the header', 'Fix everything Design Doctor found'],
   new: ['A thermostat with a big dial and fan modes', 'A bike computer with speed, distance and time', 'A 3D printer status screen with progress', 'An air quality monitor with an AQI gauge']
 };
-function renderAskMode() {
-  $('#askMode').textContent = AI.mode == 'edit' ? 'Edit this screen' : 'New screen';
-  askIn.placeholder = AI.mode == 'edit' ? 'Ask AI to change ' + cur().name : 'Describe a new screen for AI to build';
-}
+function renderAskMode() { askIn.placeholder = AI.mode == 'edit' ? 'Ask AI to change ' + cur().name : 'Describe a new screen'; }
+function setAsk(mode) { AI.mode = mode; renderAskMode(); if (AI.open) renderAskPop(); askIn.focus(); }
 function renderAskPop() {
-  if (!AI.open) { askPop.hidden = true; return; }
-  askPop.hidden = false;
-  askPop.innerHTML = `<div class="ah"><b>Epixo AI</b><div class="radio" id="askModes"><button data-m="edit" class="${AI.mode == 'edit' ? 'on' : ''}">Edit this screen</button><button data-m="new" class="${AI.mode == 'new' ? 'on' : ''}">New screen</button></div><button class="x" id="askX" aria-label="Close">${ico(I.close)}</button></div>
-    <div class="chat" id="askLog">${AI.chat.map(c => `<div class="msg ${c.cls}">${esc(c.text)}</div>`).join('') || `<div class="msg ai">${AI.mode == 'edit' ? 'Tell me what to change on ' + esc(cur().name) + '. I can move, restyle, add and remove widgets, link screens and fix problems. Every change is one undo step.' : 'Describe the screen you want, and I will build it with real LVGL widgets sized for your ' + esc(S.p.board.name) + '.'}</div>`}</div>
-    ${AI.chat.length ? '' : `<div class="sugg">${SUGGEST[AI.mode].map(t => `<button class="pchip">${esc(t)}</button>`).join('')}</div>`}`;
-  const log = askPop.querySelector('#askLog'); log.scrollTop = log.scrollHeight;
+  askPop.hidden = !AI.open;
+  if (!AI.open) return;
+  askPop.innerHTML = `<div class="ah"><div class="radio">${[['edit', 'This screen'], ['new', 'New screen']].map(([k, n]) => `<button data-m="${k}" class="${AI.mode == k ? 'on' : ''}">${n}</button>`).join('')}</div><button class="x" id="askX" aria-label="Close">${ico(I.close)}</button></div>
+    ${AI.chat.length ? `<div class="chat" id="askLog">${AI.chat.map(c => `<div class="msg ${c.cls}">${esc(c.text)}</div>`).join('')}</div>` : `<div class="sugg">${SUGGEST[AI.mode].map(t => `<button class="pchip">${esc(t)}</button>`).join('')}</div>`}`;
+  const log = askPop.querySelector('#askLog'); if (log) log.scrollTop = log.scrollHeight;
   askPop.querySelector('#askX').onclick = () => { AI.open = false; renderAskPop(); };
-  askPop.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { AI.mode = b.dataset.m; renderAskMode(); renderAskPop(); askIn.focus(); });
+  askPop.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setAsk(b.dataset.m));
   askPop.querySelectorAll('.pchip').forEach(b => b.onclick = () => { askIn.value = b.textContent; askGo.disabled = false; askForm.requestSubmit(); });
 }
 function aiSay(cls, text) {
@@ -929,7 +1111,6 @@ function aiSay(cls, text) {
 askIn.addEventListener('input', () => { askGo.disabled = !askIn.value.trim() && !AI.ctl; });
 askIn.addEventListener('focus', () => { if (!AI.open) { AI.open = true; renderAskPop(); } });
 askIn.addEventListener('keydown', e => { if (e.key == 'Escape') { e.stopPropagation(); if (AI.ctl) AI.ctl.abort(); else { AI.open = false; renderAskPop(); askIn.blur(); } } });
-$('#askMode').onclick = () => { AI.mode = AI.mode == 'edit' ? 'new' : 'edit'; renderAskMode(); if (AI.open) renderAskPop(); askIn.focus(); };
 document.addEventListener('pointerdown', e => { if (AI.open && !AI.ctl && !e.target.closest('#askPop,#ask,.scrim,.toast')) { AI.open = false; renderAskPop(); } });
 askForm.addEventListener('submit', async e => {
   e.preventDefault();
@@ -1066,42 +1247,45 @@ async function buildZip(sel, st) {
   return z.generateAsync({type: 'blob'});
 }
 function boardJsonFor(b) { return b.chip == 'ESP32-P4' ? 'BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD' : b.chip == 'ESP32-C3' ? 'BOARD_ESPRESSIF_ESP32_C3_LCDKIT' : b.chip == 'ESP32' ? 'BOARD_M5STACK_M5CORE2' : 'BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2_V1_5'; }
+const zipName = () => E.ident(S.p.name).toLowerCase() || 'epixo';
 function openExport(preset) {
-  const P = S.p, pk = E.packOf(P.board), nW = P.screens.reduce((a, s) => a + s.widgets.length, 0), er = DOC.filter(i => i.sev == 'error').length;
+  const P = S.p, pk = E.packOf(P.board), er = DOC.filter(i => i.sev == 'error').length;
   const opts = [
-    ['c', 'C', 'LVGL C · ui.c, ui.h, lv_conf.h', 'Arduino IDE, PlatformIO, ESP-IDF, any MCU', 'Pixel-verified', '#E6EFFF', '#0A5AE0', true],
-    ['pack', 'PIO', 'Board pack project', pk ? (pk.kind == 'espanel' ? 'ESP32_Display_Panel for ' + P.board.name + ' · PlatformIO and Arduino IDE' : 'esp32-smartdisplay for ' + P.board.name) : 'Not available for this board yet', pk ? 'Official driver' : 'Unavailable', '#E5F7EA', '#1C8C3F', !!pk],
-    ['runtime', '⚡', 'Live Mirror firmware', pk ? 'Flash once, then stream edits over USB' : 'Runtime source only for this board', 'Same code as the editor', '#FFF4E0', '#C26A00', true],
-    ['py', 'PY', 'MicroPython', 'For lv_micropython (LVGL 9)', 'Ran on LVGL 9.3', '#E8F7EE', '#1C8C3F', true],
-    ['xml', 'XML', 'LVGL XML', 'LVGL 9.4+ XML module, with a font loader', 'Pixel-verified', '#F4EAFE', '#7C3AED', true],
-    ['yaml', 'YML', 'ESPHome', 'lvgl: block for Home Assistant devices', 'esphome config passes', '#FFF1DE', '#C26A00', true],
-    ['png', 'PNG', 'Screen images', 'Rendered by LVGL, ready for README and videos', 'From the engine', '#EEF0F4', '#566075', engineState == 'on'],
-    ['json', '{}', 'Project file', 'Reopen this project in Epixo later', '', '#EEF0F4', '#566075', true]
+    ['c', 'filec', 'LVGL code', 'C files for any project', true],
+    ['pack', 'pkg', 'Board pack', pk ? 'Ready project for your board' : 'Not for this board yet', !!pk],
+    ['runtime', 'bolt', 'Live Mirror', 'Firmware to see edits on your board', true],
+    ['py', 'py', 'MicroPython', 'For lv_micropython', true],
+    ['xml', 'xml', 'LVGL XML', 'For LVGL 9.4 and newer', true],
+    ['yaml', 'house', 'ESPHome', 'For Home Assistant', true],
+    ['png', 'image', 'Pictures', 'Every screen as PNG', engineState == 'on'],
+    ['json', 'file', 'Project file', 'Open it in Epixo again', true]
   ];
-  const sel = {c: 1, pack: !!pk, runtime: false, py: 1, xml: 1, yaml: 1, png: engineState == 'on', json: 1};
+  const sel = {c: 1, pack: !!pk, runtime: 0, py: 1, xml: 1, yaml: 1, png: engineState == 'on', json: 1};
   // "I build with" picks the parts each toolchain needs, and is remembered for next time.
-  const FOR = [['arduino', 'Arduino IDE', ['c', 'pack']], ['pio', 'PlatformIO', ['c', 'pack']], ['idf', 'ESP-IDF', ['c']], ['esphome', 'ESPHome', ['yaml', 'png']], ['mpy', 'MicroPython', ['py']], ['all', 'Everything', ['c', 'pack', 'py', 'xml', 'yaml', 'png']]];
+  const FOR = [['arduino', 'Arduino', ['c', 'pack']], ['pio', 'PlatformIO', ['c', 'pack']], ['idf', 'ESP-IDF', ['c']], ['esphome', 'ESPHome', ['yaml', 'png']], ['mpy', 'MicroPython', ['py']], ['all', 'Everything', ['c', 'pack', 'py', 'xml', 'yaml', 'png']]];
   let forKey = ''; try { forKey = localStorage.getItem('epixo.exportFor') || ''; } catch (e) {}
   const usePreset = list => { Object.keys(sel).forEach(k => sel[k] = 0); list.forEach(k => sel[k] = k == 'pack' ? !!pk : k == 'png' ? engineState == 'on' : 1); sel.json = 1; };
   if (preset) usePreset(preset); else if (FOR.some(f => f[0] == forKey)) usePreset(FOR.find(f => f[0] == forKey)[2]);
-  const m = modal(`<div class="sheet md"><div class="sheet-h"><div style="flex:1;min-width:0"><h2>Export</h2><p>${esc(P.board.brand)} ${esc(P.board.name)} · ${P.board.w} × ${P.board.h} · LVGL target <b>${LVT.find(x => x[0] == S.lv)[1]}</b></p></div>${xBtn}</div>
-    <div class="sheet-b"><div class="ex"><div class="exsum"><div><b>${P.screens.length}</b><span>Screens</span></div><div><b>${nW}</b><span>Widgets</span></div><div><b>${E.usedFonts(P).length}</b><span>Font sizes</span></div><div><b style="color:${er ? 'var(--bad)' : 'var(--ok)'}">${er ? er : '✓'}</b><span>${er ? 'Doctor errors' : 'Doctor clean'}</span></div></div>
-    <div class="for"><span>I build with</span><div class="forbtns">${FOR.map(f => `<button data-for="${f[0]}"${!preset && f[0] == forKey ? ' class="on"' : ''}>${f[1]}</button>`).join('')}</div></div>
-    <div class="opts">${opts.map(o => `<label class="opt${sel[o[0]] ? ' on' : ''}"${o[7] ? '' : ' style="opacity:.5;pointer-events:none"'}><input type="checkbox" data-o="${o[0]}"${sel[o[0]] ? ' checked' : ''}${o[7] ? '' : ' disabled'}><span class="fi" style="background:${o[5]};color:${o[6]}">${o[1]}</span><span class="grow"><b>${o[2]}</b><small>${o[3]}</small></span>${o[4] ? `<span class="vtag${o[4] == 'Official driver' || o[4] == 'Same code as the editor' || o[4] == 'From the engine' ? ' info' : o[4] == 'Unavailable' ? ' warn' : ''}">${o[4]}</span>` : ''}</label>`).join('')}</div>
-    <div class="exbtns"><button class="primary" id="exZip">${ico(I.dl)}Download .zip</button><button class="btn2" id="exJson">Project file only</button><label class="btn2" style="width:auto;margin:0;padding:0 14px;cursor:pointer">Open project file<input type="file" id="exOpen" accept=".json,application/json" hidden></label><button class="btn2" id="verRep">What is verified?</button></div>
-    <div class="status" id="exst"></div></div></div></div>`);
-  const st = m.el.querySelector('#exst');
-  m.el.querySelectorAll('[data-o]').forEach(c => c.onchange = () => { sel[c.dataset.o] = c.checked ? 1 : 0; c.closest('.opt').classList.toggle('on', c.checked); });
-  m.el.querySelectorAll('[data-for]').forEach(b => b.onclick = () => {
-    const f = FOR.find(x => x[0] == b.dataset.for); usePreset(f[2]);
+  const m = modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Export</h2></div>${xBtn}</div>
+    <div class="sheet-b"><div class="forbtns" role="group" aria-label="I build with">${FOR.map(f => `<button data-for="${f[0]}"${!preset && f[0] == forKey ? ' class="on"' : ''}>${f[1]}</button>`).join('')}</div>
+    <div class="opts">${opts.map(([k, i, n, d, ok]) => `<label class="opt${sel[k] ? ' on' : ''}${ok ? '' : ' off'}"><input type="checkbox" data-o="${k}"${sel[k] ? ' checked' : ''}${ok ? '' : ' disabled'}>${ico(I[i])}<span class="grow"><b>${n}</b><small>${d}</small></span><span class="tick">${ico(I.ok)}</span></label>`).join('')}</div>
+    <div class="frow" style="margin-top:14px"><span class="lbl">Code for</span><select class="fld" id="exLv" aria-label="LVGL version">${LVT.map(([v, n]) => `<option value="${v}"${S.lv == v ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div class="sheet-f"><div class="status" id="exst" role="status">${er ? `<button class="btn2" id="exDoc">${ico(I.doctor)}${er} to fix first</button>` : ''}</div><button class="x" id="verRep" title="What is tested" aria-label="What is tested">${ico(I.info)}</button><button class="primary" id="exZip">${ico(I.dl)}Download</button></div></div>`);
+  const find = s => m.el.querySelector(s), st = find('#exst'), all = q => m.el.querySelectorAll(q);
+  const show = () => all('[data-o]').forEach(c => { if (!c.disabled) { c.checked = !!sel[c.dataset.o]; c.closest('.opt').classList.toggle('on', c.checked); } });
+  all('[data-o]').forEach(c => c.onchange = () => { sel[c.dataset.o] = c.checked ? 1 : 0; show(); all('[data-for]').forEach(x => x.classList.remove('on')); });
+  all('[data-for]').forEach(b => b.onclick = () => {
+    const f = FOR.find(x => x[0] == b.dataset.for); usePreset(f[2]); show();
     try { localStorage.setItem('epixo.exportFor', f[0]); } catch (e) {}
-    m.el.querySelectorAll('[data-for]').forEach(x => x.classList.toggle('on', x == b));
-    m.el.querySelectorAll('[data-o]').forEach(c => { if (c.disabled) return; c.checked = !!sel[c.dataset.o]; c.closest('.opt').classList.toggle('on', c.checked); });
+    all('[data-for]').forEach(x => x.classList.toggle('on', x == b));
   });
-  m.el.querySelector('#exZip').onclick = async () => { st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Building files'; try { const blob = await buildZip(sel, st); await saveFile((E.ident(P.name).toLowerCase() || 'epixo') + '-epixo.zip', blob, st); } catch (e) { st.textContent = 'Could not build the zip here (' + (e && e.message || e) + '). Use the Code panel to copy files.'; } };
-  m.el.querySelector('#exJson').onclick = () => saveFile((E.ident(P.name).toLowerCase() || 'epixo') + '.epixo.json', JSON.stringify(P, null, 2), st);
-  m.el.querySelector('#verRep').onclick = () => { m.close(); openVerify(); };
-  m.el.querySelector('#exOpen').onchange = e => openProjectFile(e.target.files[0], st, m);
+  find('#exLv').onchange = e => setLv(e.target.value);
+  find('#exZip').onclick = async () => {
+    st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Building files';
+    try { await saveFile(zipName() + '-epixo.zip', await buildZip(sel, st), st); } catch (e) { st.textContent = 'Could not build the files (' + (e && e.message || e) + '). You can still copy them from the code panel.'; }
+  };
+  find('#verRep').onclick = () => { m.close(); openVerify(); };
+  const ed = find('#exDoc'); if (ed) ed.onclick = () => { m.close(); setLeft('doctor'); };
 }
 function openProjectFile(f, st, m) {
   if (!f) return; const r = new FileReader();
@@ -1110,13 +1294,12 @@ function openProjectFile(f, st, m) {
 }
 
 function openVerify() {
-  const rows = [['C (LVGL 8.4)', '65 projects', 'Compiled -Werror, pixel-identical'], ['C (LVGL 9.2)', '65 projects', 'Compiled -Werror, pixel-identical'], ['C (LVGL 9.4)', '65 projects', 'Compiled -Werror, pixel-identical'], ['C (LVGL 9.6)', '65 projects', 'Compiled -Werror, pixel-identical'], ['LVGL XML (9.4)', '65 projects', 'Loaded by LVGL, pixel-identical (pictures stay in C)'], ['ESPHome YAML', '65 configs', 'esphome config 2026.10.0 passes'], ['MicroPython', '57 projects', 'Ran on lv_micropython 9.3 before pictures, rollers, text fields and keyboards were added · 56 pixel-identical, spinner shown as an arc'], ['Text measuring', '133 strings', 'Within 3.4% of LVGL, exact with engine']];
-  modal(`<div class="sheet md"><div class="sheet-h"><div style="flex:1"><h2>What Epixo verifies</h2><p>Every export format was tested against real LVGL, not just generated.</p></div>${xBtn}</div><div class="sheet-b"><div class="road">
-    <div class="road-i"><div class="ti">${ico(I.bolt)}</div><div><b>The editor canvas is LVGL</b><small>LVGL 9.2 compiled to WebAssembly draws the canvas, the thumbnails, the screenshots and the preview. The same runtime C code powers Live Mirror on your board.</small></div></div>
-    <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="ok">${r[2]}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">“Pixel-identical” means the exported code, built with the real LVGL library, produced the exact same frame as the editor, byte for byte, for 9 templates on 7 boards plus a test project with every widget and option.</p>
-    <div class="road-i"><div class="ti">${ico(I.chip)}</div><div><b>Still to test on hardware</b><small>Board pack and Live Mirror projects follow the official ESP32_Display_Panel and esp32-smartdisplay examples, but Epixo could not compile them for ESP32 in its build environment. Flash one board before you rely on them.</small></div><span class="tag plan">Next</span></div>
-    <div class="road-i"><div class="ti">${ico(I.screen)}</div><div><b>Boards</b><small>${E.BOARDS.filter(b => b.v == 'driver' || b.v == 'cyd').length} boards use resolutions from driver board files, ${E.BOARDS.filter(b => b.v == 'web').length} were checked against maker pages, and ${E.BOARDS.filter(b => b.v == 'spec').length} are listed specs marked for checking.</small></div></div>
+  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '65 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '65 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '65 projects', 'Accepted by ESPHome 2026.10.0'], ['MicroPython, 9.3', '57 projects', 'Same pixels on 56, spinner drawn as an arc. Pictures, rollers, text fields and keyboards were added later'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const n = v => E.BOARDS.filter(b => v.includes(b.v)).length;
+  modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
+    <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them for ESP32 yet.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Board sizes</b><small>${n(['driver', 'cyd'])} come from driver files, ${n(['web'])} were checked on the maker's page and ${n(['spec'])} are listed specs to confirm.</small></div></div>
   </div></div></div>`);
 }
 
@@ -1124,54 +1307,57 @@ function openVerify() {
 async function openProjects() {
   await capsReady;
   const cloud = CAP.db && CAP.uid;
-  const m = modal(`<div class="sheet sm"><div class="sheet-h"><div style="flex:1;min-width:0"><h2>Projects</h2><p>${cloud ? 'Saved privately to your account. Nobody else can see them.' : 'Cloud saving is not available in this view, so projects live in this browser.'}</p></div>${xBtn}</div>
-    <div class="sheet-b" style="padding:14px 18px 18px"><div class="rows" id="plist"><p class="hint">Loading…</p></div>
-    <div class="exbtns" style="margin-top:12px"><button class="primary" id="pNew">${ico(I.plus)}New project</button><label class="btn2" style="width:auto;margin:0;padding:0 14px;cursor:pointer">Open file<input type="file" id="pOpen" accept=".json,application/json" hidden></label>${cloud ? `<button class="btn2" id="pSave">${ico(I.cloud)}Save now</button>` : ''}</div><div class="status" id="pst"></div></div></div>`);
-  const list = m.el.querySelector('#plist'), st = m.el.querySelector('#pst');
+  const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Projects</h2></div>${xBtn}</div>
+    <div class="sheet-b"><div class="rows" id="plist"></div><div class="status" id="pst" role="status"></div></div>
+    <div class="sheet-f"><label class="btn2" title="Open a project file">${ico(I.folder)}Open<input type="file" id="pOpen" accept=".json,application/json" hidden></label><button class="btn2" id="pFile" title="Save as a project file">${ico(I.dl)}Save a copy</button><span class="grow"></span><button class="primary" id="pNew">${ico(I.plus)}New</button></div></div>`);
+  const list = m.el.querySelector('#plist'), st = m.el.querySelector('#pst'), when = t => t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
   const draw = async () => {
     let docs = [];
-    if (cloud) { try { const snap = await CAP.db.collection('data/users/' + CAP.uid).orderBy('updated', 'desc').limit(100).get(); docs = snap.docs.map(d => Object.assign({pid: d.id}, d.data())).filter(d => d.kind == 'epixo-project'); } catch (e) { st.textContent = 'Could not read your saved projects right now.'; } }
-    if (!docs.some(d => d.pid == S.p.pid)) docs.unshift({pid: S.p.pid, name: S.p.name, board: S.p.board.brand + ' ' + S.p.board.name, screens: S.p.screens.length, updated: S.p.updated, local: true});
-    list.innerHTML = docs.map(d => `<div class="row${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${d.pid}" style="height:auto;padding:8px 8px 8px 12px">${ico(I.screen)}<span class="nm" style="white-space:normal"><b style="display:block">${esc(d.name)}</b><small style="opacity:.75">${esc(d.board || '')} · ${d.screens || 0} screens · ${d.updated ? new Date(d.updated).toLocaleString() : ''}${d.local ? ' · this browser' : ''}</small></span>${d.pid != S.p.pid && cloud ? `<button class="rb lit" data-del="${d.pid}" title="Delete">${ico(I.trash)}</button>` : ''}</div>`).join('');
-    list.querySelectorAll('[data-pid]').forEach(r => r.addEventListener('click', async e => {
-      const delId = e.target.closest('[data-del]') && e.target.closest('[data-del]').dataset.del;
-      if (delId) { e.stopPropagation(); confirmSheet('Delete this project?', 'It is removed from your account and cannot be undone.', 'Delete', async () => { try { await projectRef(delId).delete(); draw(); } catch (x) { st.textContent = 'Could not delete it right now.'; } }); return; }
-      const pid = r.dataset.pid; if (pid == S.p.pid) { m.close(); return; }
-      try { const d = await projectRef(pid).get(); const p = migrate(JSON.parse(d.data().json)); if (!p) throw 0; await cloudSave(); const b = S.p.board; S.hist = []; S.fut = []; S.p = p; S.sel = null; fixSel(); boardChanged(b); if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; save(); renderAll(); fit(); m.close(); toast('Opened ' + p.name); } catch (x) { st.textContent = 'That project could not be opened.'; }
-    }));
+    if (cloud) { try { const snap = await CAP.db.collection('data/users/' + CAP.uid).orderBy('updated', 'desc').limit(100).get(); docs = snap.docs.map(d => Object.assign({pid: d.id}, d.data())).filter(d => d.kind == 'epixo-project'); } catch (e) { st.textContent = 'Your saved projects could not be read right now.'; } }
+    if (!docs.some(d => d.pid == S.p.pid)) docs.unshift({pid: S.p.pid, name: S.p.name, board: S.p.board.brand + ' ' + S.p.board.name, updated: S.p.updated});
+    list.innerHTML = docs.map(d => `<div class="row two${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${esc(d.pid)}" role="button" tabindex="0">${ico(I.screen)}<span class="nm"><b>${esc(d.name)}</b><small>${esc([d.board, when(d.updated)].filter(Boolean).join(' · '))}</small></span>${d.pid != S.p.pid && cloud ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(d.name)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
+    list.querySelectorAll('[data-pid]').forEach(r => {
+      const pid = r.dataset.pid;
+      const open = async () => {
+        if (pid == S.p.pid) { m.close(); return; }
+        try { const d = await projectRef(pid).get(); const p = migrate(JSON.parse(d.data().json)); if (!p) throw 0; await cloudSave(); const b = S.p.board; S.hist = []; S.fut = []; S.p = p; S.sel = null; fixSel(); boardChanged(b); if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; save(); renderAll(); fit(); m.close(); } catch (x) { st.textContent = 'That project could not be opened.'; }
+      };
+      r.addEventListener('click', e => { if (e.target.closest('[data-del]')) confirmSheet('Delete this project?', 'This cannot be undone.', 'Delete', async () => { try { await projectRef(pid).delete(); draw(); } catch (x) { st.textContent = 'It could not be deleted right now.'; } }); else open(); });
+      r.addEventListener('keydown', e => { if (e.target == r) onEnter(open)(e); });
+    });
   };
   draw();
-  m.el.querySelector('#pNew').onclick = async () => { if (cloud) await cloudSave(); m.close(); setTimeout(() => openWelcome(true), 240); };
+  m.el.querySelector('#pNew').onclick = async () => { if (cloud) await cloudSave(); m.close(); setTimeout(() => openWelcome(true), 180); };
   m.el.querySelector('#pOpen').onchange = e => openProjectFile(e.target.files[0], st, m);
-  const ps = m.el.querySelector('#pSave'); if (ps) ps.onclick = async () => { await cloudSave(); st.textContent = cloudOk === true ? 'Saved to your account.' : 'Cloud save did not work. Your project is still saved in this browser.'; draw(); };
+  m.el.querySelector('#pFile').onclick = () => saveFile(zipName() + '.epixo.json', JSON.stringify(S.p, null, 2), st);
 }
 
 function openPalette() {
+  const c = (i, n, run, k, more) => ({i: I[i], n, run, k, more: more || ''});
   const cmds = [
-    ...Object.entries(E.TYPES).map(([k, v]) => ({n: 'Add ' + v.n, g: 'Widget', run: () => addWidget(k)})),
-    ...S.p.screens.map(s => ({n: 'Go to ' + s.name, g: 'Screen', run: () => goScreen(s.id)})),
-    ...Object.entries(E.TPL).map(([k, v]) => ({n: 'Template: ' + v.n, g: 'Template', run: () => { const b = S.p.board; mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); }})),
-    ...E.THEMES.map(t => ({n: 'Theme: ' + t.n, g: 'Style', run: () => applyTheme(t)})),
-    {n: 'Choose board', g: 'Project', run: openBoards}, {n: 'Projects', g: 'Project', run: openProjects}, {n: 'Export', g: 'Project', run: () => openExport()},
-    {n: 'Ask AI to design a screen', g: 'AI', run: () => { AI.mode = 'new'; renderAskMode(); askIn.focus(); }}, {n: 'Build a screen from a sketch or photo', g: 'AI', run: () => openAI('sketch')}, {n: 'Ask AI to change this screen', g: 'AI', run: () => { AI.mode = 'edit'; renderAskMode(); askIn.focus(); }},
-    {n: 'Appearance: light', g: 'View', run: () => setTheme('light')}, {n: 'Appearance: dark', g: 'View', run: () => setTheme('dark')}, {n: 'Appearance: automatic', g: 'View', run: () => setTheme('auto')}, {n: 'Focus mode', g: 'View', run: toggleFocus},
-    {n: 'Start a new project', g: 'Project', run: () => openWelcome(true)}, {n: 'Show the welcome tour', g: 'Help', run: () => openWelcome(false)},
-    {n: 'Design Doctor', g: 'View', run: () => { S.right = 'doctor'; renderRight(); renderOverlay(); }}, {n: 'Fix all Doctor issues', g: 'Edit', run: () => { S.right = 'doctor'; renderRight(); const b = $('#fixAll'); if (b) b.click(); }},
-    {n: 'Live Mirror', g: 'Device', run: () => { S.right = 'device'; renderRight(); }},
-    {n: S.code ? 'Hide code' : 'Show code', g: 'View', run: toggleCode}, {n: S.mode == 'preview' ? 'Stop preview' : 'Preview on LVGL', g: 'View', run: () => setMode(S.mode == 'preview' ? 'design' : 'preview')},
-    {n: 'Fit to view', g: 'View', run: fit}, {n: 'Save screenshot', g: 'View', run: screenshot}, {n: 'New screen', g: 'Screen', run: () => mutate(() => { const s = E.mkScreen(S.p, 'Screen', cur().bg); S.p.cur = s.id; S.sel = null; })},
-    {n: 'Undo', g: 'Edit', run: undo}, {n: 'Redo', g: 'Edit', run: redo}, {n: 'What is verified', g: 'Help', run: openVerify}];
+    c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
+    c('chip', 'Change board', openBoards, '', 'display size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
+    c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'),
+    c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
+    c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
+    ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
+    ...Object.entries(E.TYPES).map(([k, v]) => ({i: v.i, n: 'Add ' + v.n, run: () => addWidget(k), more: 'widget ' + k})),
+    ...Object.entries(E.TPL).map(([k, v]) => c('tpl', v.n + ' template', () => useTemplate(k))),
+    ...E.THEMES.map(t => c('palette', t.n + ' theme', () => applyTheme(t), '', 'colour')),
+    c('light', 'Light appearance', () => setTheme('light')), c('dark', 'Dark appearance', () => setTheme('dark'), '', 'night'), c('auto', 'Automatic appearance', () => setTheme('auto')), c('keys', 'Shortcuts', openKeys, '?', 'help'), c('house', 'Welcome tour', () => openWelcome(false), '', 'help'), c('sealed', 'What is tested', openVerify, '', 'help verified')];
   let idx = 0, list = cmds;
-  const m = modal(`<div class="sheet pal"><label class="search">${ico(I.search)}<input id="pq" placeholder="Type a command, widget, screen or theme" autocomplete="off"></label><ul id="pl"></ul></div>`);
+  const m = modal(`<div class="sheet pal"><label class="search">${ico(I.search)}<input id="pq" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></label><ul id="pl"></ul></div>`);
   const inp = m.el.querySelector('#pq'), ul = m.el.querySelector('#pl');
-  const draw = () => { const q = inp.value.toLowerCase().trim(); list = cmds.filter(c => !q || q.split(/\s+/).every(p => (c.n + ' ' + c.g).toLowerCase().includes(p))); idx = clamp(idx, 0, Math.max(0, list.length - 1));
-    ul.innerHTML = list.map((c, i) => `<li class="${i == idx ? 'on' : ''}" data-i="${i}"><b>${esc(c.n)}</b><span>${c.g}</span></li>`).join('') || '<li><span>No matches</span></li>';
-    ul.querySelectorAll('[data-i]').forEach(li => li.onclick = () => { idx = +li.dataset.i; run(); }); const on = ul.querySelector('.on'); on && on.scrollIntoView({block: 'nearest'}); };
-  const run = () => { const c = list[idx]; if (!c) return; m.close(); setTimeout(c.run, 10); };
+  const run = () => { const x = list[idx]; if (!x) return; m.close(); setTimeout(x.run, 10); };
+  const draw = () => { const q = inp.value.toLowerCase().trim(); list = cmds.filter(x => !q || q.split(/\s+/).every(p => (x.n + ' ' + x.more).toLowerCase().includes(p))); idx = clamp(idx, 0, Math.max(0, list.length - 1));
+    ul.innerHTML = list.map((x, i) => `<li class="${i == idx ? 'on' : ''}" data-i="${i}">${ico(x.i)}<b>${esc(x.n)}</b>${x.k ? `<kbd>${keys(x.k)}</kbd>` : ''}</li>`).join('') || `<div class="empty">${ico(I.search)}Nothing found</div>`;
+    ul.querySelectorAll('[data-i]').forEach(li => li.onclick = () => { idx = +li.dataset.i; run(); }); const on = ul.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest'}); };
   inp.addEventListener('input', () => { idx = 0; draw(); });
   inp.addEventListener('keydown', e => { if (e.key == 'ArrowDown') { idx++; draw(); e.preventDefault(); } if (e.key == 'ArrowUp') { idx--; draw(); e.preventDefault(); } if (e.key == 'Enter') run(); });
-  draw(); setTimeout(() => inp.focus(), 30);
+  draw(); inp.focus();
 }
+const KEYS = [['Search everything', '⌘K'], ['Ask AI', '/'], ['Try it', 'P'], ['Code', '⌘/'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Copy, paste', '⌘C  ⌘V'], ['Duplicate', '⌘D'], ['Copy, paste style', '⌥⌘C  ⌥⌘V'], ['Edit text', 'Enter'], ['Select more', '⇧ click'], ['Select all', '⌘A'], ['Front, back', ']  ['], ['Move by 1 or 10', '←  ⇧←'], ['Move freely', '⌥ drag'], ['Grid', 'G'], ['Pan', 'Space drag'], ['Zoom', '⌘ scroll'], ['Fit to view', '⇧1'], ['Focus', '\\']];
+function openKeys() { modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Shortcuts</h2></div>${xBtn}</div><div class="sheet-b"><div class="keys">${KEYS.map(([n, k]) => `<div>${n}<span>${k.split('  ').map(x => `<kbd>${keys(x)}</kbd>`).join(' ')}</span></div>`).join('')}</div></div></div>`); }
 async function screenshot() {
   if (engineState != 'on') { toast('Screenshots need the LVGL engine.'); return; }
   const b = await renderPNG(cur()); if (!b) return;
@@ -1185,7 +1371,6 @@ function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove())
 const POPULAR = [['sunton-cyd-esp32-2432s028r', 'The Cheap Yellow Display. A great first board.'], ['waveshare-esp32-s3-touch-lcd-4-3', 'A roomy 4.3 inch touch panel.'], ['waveshare-esp32-s3-touch-amoled-1-75', 'A bright round AMOLED, like a watch.'], ['m5stack-core2', 'A finished device in a case.'], ['elecrow-crowpanel-7-0-hmi', 'A big 7 inch control panel.'], ['lilygo-t-display-s3', 'A small, tall stick display.']];
 const seenWelcome = () => { try { return !!localStorage.getItem('epixo.welcomed'); } catch (e) { return true; } };
 const markWelcome = () => { try { localStorage.setItem('epixo.welcomed', '1'); } catch (e) {} };
-function boardShape(b, k) { const s = (k || 40) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '5px'}"></i></span>`; }
 function openWelcome(newProject) {
   let step = 0, board = S.p.board;
   const m = modal(`<div class="sheet welcome"><div class="wh"></div><div class="wb sheet-b"></div><div class="wf"></div></div>`, () => { markWelcome(); });
@@ -1200,18 +1385,19 @@ function openWelcome(newProject) {
     else if (!newProject) setTimeout(() => coach(0), 700);
   };
   const draw = () => {
+    const dots = `<div class="stepdots"><i${step ? '' : ' class="on"'}></i><i${step ? ' class="on"' : ''}></i></div>`;
     if (step == 0) {
-      wh.innerHTML = `<img class="ico" src="assets/epixo-mark.webp" alt=""><h2>${newProject ? 'Start a new project' : 'Welcome to Epixo'}</h2><p>Design touch screens for ESP32 displays. What you see here is drawn by real LVGL, so it looks the same on your board. First, which display are you using?</p>`;
-      wb.innerHTML = `<div class="choices">${POPULAR.map(([id, d]) => { const b = E.BOARDS.find(x => x.id == id); return b ? `<button class="choice${board.id == id ? ' on' : ''}" data-b="${id}">${boardShape(b)}<b>${esc(b.name)}</b><small>${esc(b.brand)} · ${b.size} · ${d}</small></button>` : ''; }).join('')}</div>`;
-      wf.innerHTML = `<div class="stepdots"><i class="on"></i><i></i></div><button class="btn2" id="wOther" style="width:auto;margin:0">Find my board</button><button class="primary" id="wNext">Continue</button>`;
+      wh.innerHTML = `<img class="ico" src="assets/epixo-mark.webp" alt=""><h2>${newProject ? 'New project' : 'Welcome to Epixo'}</h2><p>Which display do you have?</p>`;
+      wb.innerHTML = `<div class="choices">${POPULAR.map(([id, d]) => { const b = E.BOARDS.find(x => x.id == id); return b ? `<button class="choice${board.id == id ? ' on' : ''}" data-b="${id}" title="${d}">${boardShape(b, 48)}<b>${esc(b.name)}</b><small>${esc(b.size)} · ${b.w} × ${b.h}</small></button>` : ''; }).join('')}</div>`;
+      wf.innerHTML = `${dots}<button class="btn2" id="wOther">All boards</button><button class="primary" id="wNext">Continue</button>`;
       wb.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { board = E.withRotation(E.BOARDS.find(b => b.id == x.dataset.b), 0); step = 1; draw(); });
       wf.querySelector('#wOther').onclick = () => { m.close(); openBoards(); };
       wf.querySelector('#wNext').onclick = () => { step = 1; draw(); };
     } else {
-      wh.innerHTML = `<h2>How would you like to start?</h2><p>Pick an idea to make your own, describe the screen to AI, or begin with a blank screen on your ${esc(board.name)}.</p>`;
-      wb.innerHTML = `<form class="ask" id="wAsk" style="width:100%;margin:0 0 14px;background:var(--fill);box-shadow:none"><span class="spark">${ico(I.spark)}</span><input id="wQ" placeholder="Describe your screen, like “a plant monitor with soil moisture”"><button class="send" aria-label="Build with AI">${ico(I.send)}</button></form>
-        <div class="choices"><button class="choice" data-k=""><div class="mini" style="aspect-ratio:16/10;display:grid;place-items:center;color:var(--ink3)">${ico(I.plus)}</div><b>Blank screen</b><small>Start from nothing</small></button>${Object.entries(E.TPL).map(([k, v]) => `<button class="choice" data-k="${k}"><div class="mini" data-w="${k}"></div><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>`;
-      wf.innerHTML = `<div class="stepdots"><i></i><i class="on"></i></div><button class="btn2" id="wBack" style="width:auto;margin:0">Back</button>`;
+      wh.innerHTML = `<h2>How do you want to start?</h2>`;
+      wb.innerHTML = `<form class="ask" id="wAsk"><span class="spark">${ico(I.spark)}</span><input id="wQ" placeholder="Describe your screen" aria-label="Describe your screen" autocomplete="off"><button class="send" aria-label="Build with AI">${ico(I.send)}</button></form>
+        <div class="choices"><button class="choice" data-k=""><div class="mini">${ico(I.plus)}</div><b>Blank</b></button>${Object.entries(E.TPL).map(([k, v]) => `<button class="choice" data-k="${k}" title="${v.d}"><div class="mini" data-w="${k}"></div><b>${v.n}</b></button>`).join('')}</div>`;
+      wf.innerHTML = `${dots}<button class="btn2" id="wBack">Back</button>`;
       const jobs = [];
       wb.querySelectorAll('[data-w]').forEach(el => { const prev = S.p.board; S.p.board = board; const [tmp, scr] = templatePreview(el.dataset.w, board); jobs.push([miniCanvas(el), tmp, scr]); S.p.board = prev; });
       const prev = S.p.board; S.p.board = board; paintThumbs(jobs).finally(() => { S.p.board = prev; }); S.p.board = prev;
@@ -1223,14 +1409,14 @@ function openWelcome(newProject) {
   draw();
 }
 const TIPS = [
-  ['#leftPanel', 'Add widgets', 'Drag a widget onto the screen, or tap it to drop it in the middle. Double-click any text to edit it.', 'right'],
-  ['#ask', 'Ask AI', 'Describe a change in plain words, like “make the buttons bigger”. AI edits the screen while you watch, and ⌘Z undoes it.', 'up'],
-  ['#playBtn', 'Try it', 'Tap through your screens on real LVGL, just like on the device. When you are happy, press Export.', 'down']
+  ['#leftPanel', 'Add', 'Drag a widget onto the screen, or tap it.', 'right'],
+  ['#ask', 'Ask', 'Say what to change, like “make the buttons bigger”.', 'up'],
+  ['#playBtn', 'Try', 'Tap through your screens, just like on the device.', 'down']
 ];
 function coach(i) {
   document.querySelectorAll('.tipcard').forEach(x => x.remove());
   const t = TIPS[i]; if (!t || innerWidth <= 900) return;
-  const target = $(t[0]).getBoundingClientRect(), el = h(`<div class="tipcard glass" role="dialog" aria-label="${esc(t[1])}"><b>${esc(t[1])}</b><p>${esc(t[2])}</p><div class="tf"><span>${i + 1} of ${TIPS.length}</span><button class="primary" style="height:32px">${i < TIPS.length - 1 ? 'Next' : 'Got it'}</button></div></div>`);
+  const target = $(t[0]).getBoundingClientRect(), el = h(`<div class="tipcard" role="dialog" aria-label="${esc(t[1])}"><b>${esc(t[1])}</b><p>${esc(t[2])}</p><div class="tf"><span>${i + 1} of ${TIPS.length}</span><button class="primary">${i < TIPS.length - 1 ? 'Next' : 'Got it'}</button></div></div>`);
   $('#app').appendChild(el);
   const r = el.getBoundingClientRect();
   const pos = t[3] == 'right' ? {left: target.right + 12, top: target.top + 40} : t[3] == 'up' ? {left: target.left + target.width / 2 - r.width / 2, top: target.top - r.height - 12} : {left: target.right - r.width, top: target.bottom + 12};
@@ -1269,69 +1455,70 @@ const endPan = e => { touches.delete(e.pointerId); if (pan && (!pan.pinch || tou
 vp.addEventListener('pointerup', endPan, true); vp.addEventListener('pointercancel', endPan, true);
 
 /* ---------------- appearance and focus ---------------- */
-const THEME_ICONS = {auto: '<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/>', light: '<path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>', dark: '<path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/>'};
 function themeMode() { try { return localStorage.getItem('epixo.theme') || 'auto'; } catch (e) { return 'auto'; } }
-function renderThemeBtn() { const m = themeMode(), b = $('#themeBtn'); b.innerHTML = ico(THEME_ICONS[m]); b.title = 'Appearance: ' + ({auto: 'automatic', light: 'light', dark: 'dark'})[m]; }
+function renderThemeBtn() { const m = themeMode(), b = $('#themeBtn'); b.innerHTML = ico(I[m]); b.title = 'Appearance: ' + ({auto: 'automatic', light: 'light', dark: 'dark'})[m]; }
 function setTheme(m) {
   try { m == 'auto' ? localStorage.removeItem('epixo.theme') : localStorage.setItem('epixo.theme', m); } catch (e) {}
   if (m == 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = m;
-  renderThemeBtn(); toast(({auto: 'Appearance follows your system', light: 'Light appearance', dark: 'Dark appearance'})[m]);
+  renderThemeBtn(); toast(({auto: 'Follows your system', light: 'Light', dark: 'Dark'})[m]);
 }
 $('#themeBtn').onclick = () => setTheme(({auto: 'light', light: 'dark', dark: 'auto'})[themeMode()]);
 function toggleFocus() {
   const on = $('#app').classList.toggle('focus');
   $('#focusBtn').classList.toggle('on', on);
   if (S.lastFit) fit(); else applyZoom();
-  if (on) toast('Focus mode. Press \\ to bring the panels back.');
 }
 
 /* ---------------- mobile ---------------- */
-function closeMob() { if (innerWidth > 900) return; S.mob = null; $('#leftPanel').classList.remove('open'); $('#rightPanel').classList.remove('open'); document.querySelectorAll('#mobilebar button').forEach(b => b.classList.remove('on')); }
+const markMob = m => { S.mob = m; document.querySelectorAll('#mobilebar button').forEach(b => b.classList.toggle('on', b.dataset.m == m)); };
+function closeMob() { if (!isMob()) return; markMob(null); $('#leftPanel').classList.remove('open'); $('#rightPanel').classList.remove('open'); }
+function openMob(m) {
+  const right = m == 'design'; markMob(m);
+  $('#rightPanel').classList.toggle('open', right); $('#leftPanel').classList.toggle('open', !right);
+  if (right) renderInspector(); else { S.left = m; renderLeft(); renderOverlay(); }
+}
 $('#mobilebar').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const m = b.dataset.m;
-  if (m == 'code') { closeMob(); toggleCode(); return; }
-  if (S.mob == m) { closeMob(); return; } S.mob = m;
-  document.querySelectorAll('#mobilebar button').forEach(x => x.classList.toggle('on', x == b));
-  if (m == 'design' || m == 'doctor') { S.right = m; $('#leftPanel').classList.remove('open'); $('#rightPanel').classList.add('open'); renderRight(); }
-  else { S.left = m; $('#rightPanel').classList.remove('open'); $('#leftPanel').classList.add('open'); renderLeft(); }
-  segThumb($('#leftTabs')); segThumb($('#rightTabs'));
+  const b = e.target.closest('button'), m = b && b.dataset.m; if (!m) return;
+  if (m == 'code') { closeMob(); toggleCode(); } else if (S.mob == m) closeMob(); else openMob(m);
 });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMob);
 
 /* ---------------- wiring ---------------- */
-$('#leftTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.left = b.dataset.t; renderLeft(); });
-$('#rightTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.right = b.dataset.t; if (S.right == 'doctor') DOC = E.doctor(S.p, measure); renderRight(); renderOverlay(); });
+$('#leftTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t == S.left && !$('#app').classList.contains('lclosed')) togglePanel(); else setLeft(b.dataset.t); });
 $('#pname').addEventListener('change', e => { push(); S.p.name = e.target.value.trim() || 'Untitled UI'; save(); renderHeader(); });
 $('#saveState').onclick = openProjects;
-$('#boardChip').onclick = openBoards; $('#aiBtn').onclick = () => openAI(); $('#exportBtn').onclick = () => openExport(); $('#palBtn').onclick = openPalette;
+$('#boardChip').onclick = openBoards; $('#aiBtn').onclick = openAI; $('#exportBtn').onclick = () => openExport(); $('#palBtn').onclick = openPalette; $('#keysBtn').onclick = openKeys; $('#gridBtn').onclick = toggleGrid;
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo; $('#codeBtn').onclick = toggleCode; $('#shotBtn').onclick = screenshot;
 $('#playBtn').onclick = () => setMode(S.mode == 'preview' ? 'design' : 'preview'); $('#exitPrev').onclick = () => setMode('design');
 $('#zoomIn').onclick = () => setZoom(S.zoom * 1.25); $('#zoomOut').onclick = () => setZoom(S.zoom / 1.25); $('#zoomV').onclick = fit; $('#focusBtn').onclick = toggleFocus;
 vp.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(S.zoom * Math.exp(-clamp(e.deltaY, -40, 40) * .012), {x: e.clientX, y: e.clientY}); } }, {passive: false});
-vp.addEventListener('pointerdown', e => { if (S.mode == 'design' && !e.target.closest('#frame') && S.sel) { S.sel = null; renderSel(); } });
+vp.addEventListener('pointerdown', e => { if (S.mode != 'design' || e.target.closest('#frame') || e.button) return; endTyping(); if (e.pointerType == 'touch') pick([]); else selectBox(e); });
 addEventListener('resize', () => { if (S.lastFit) fit(); });
 document.addEventListener('keydown', e => {
-  const tag = (e.target.tagName || '').toLowerCase(), typing = tag == 'input' || tag == 'textarea' || tag == 'select' || e.target.isContentEditable, mod = e.metaKey || e.ctrlKey;
-  if ($('#modalRoot').children.length) return;
-  if (mod && e.key.toLowerCase() == 'k') { e.preventDefault(); openPalette(); return; }
+  const typing = /^(input|textarea|select)$/i.test(e.target.tagName || '') || e.target.isContentEditable, mod = e.metaKey || e.ctrlKey, key = e.key.toLowerCase();
+  if ($('#modalRoot').children.length || closePop) return;
+  if (mod && key == 'k') { e.preventDefault(); openPalette(); return; }
   if (typing) return;
-  if (mod && e.key.toLowerCase() == 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-  if (mod && e.key.toLowerCase() == 'y') { e.preventDefault(); redo(); return; }
-  if (mod && e.key == '/') { e.preventDefault(); toggleCode(); return; }
-  if (mod && e.key.toLowerCase() == 'd') { e.preventDefault(); dup(); return; }
-  if (mod && e.key.toLowerCase() == 's') { e.preventDefault(); cloudSave().then(() => toast(cloudOk === true ? 'Saved to your account' : 'Saved in this browser')); return; }
-  if (mod && e.key.toLowerCase() == 'c' && selW()) { S.clip = JSON.parse(JSON.stringify(selW())); toast('Copied widget'); return; }
-  if (mod && e.key.toLowerCase() == 'v' && S.clip) { e.preventDefault(); mutate(() => { const n = Object.assign(JSON.parse(JSON.stringify(S.clip)), {id: 'w' + (++S.p.seq)}); S.p.counts[n.type] = (S.p.counts[n.type] || 0) + 1; n.name = E.uniqueWidgetName(cur(), E.TYPES[n.type].n.replace(/\W/g, '') + S.p.counts[n.type]); n.x = clamp(n.x + 12, 0, BW() - n.w); n.y = clamp(n.y + 12, 0, BH() - n.h); if (n.onTap && !S.p.screens.some(s => s.id == n.onTap.to)) n.onTap = null; cur().widgets.push(n); S.sel = n.id; }); return; }
-  if (mod && (e.key == '=' || e.key == '+')) { e.preventDefault(); setZoom(S.zoom * 1.25); return; } if (mod && e.key == '-') { e.preventDefault(); setZoom(S.zoom / 1.25); return; }
-  if (e.shiftKey && (e.key == '!' || e.code == 'Digit1')) { e.preventDefault(); fit(); return; }
-  if (e.key.toLowerCase() == 'p' && !mod) { setMode(S.mode == 'preview' ? 'design' : 'preview'); return; }
-  if (e.key == '\\' && !mod) { toggleFocus(); return; }
-  if (e.key == '/' && !mod) { e.preventDefault(); $('#askIn').focus(); return; }
-  if (e.key == 'Escape') { if (S.mode == 'preview') setMode('design'); else if (S.sel) { S.sel = null; renderSel(); } return; }
-  const w = selW(); if (!w) return;
-  if (e.key == 'Delete' || e.key == 'Backspace') { e.preventDefault(); del(); return; }
-  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
-  if (d && !w.locked) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; if (!e.repeat) push(); w.x = clamp(w.x + d[0] * k, -w.w + 4, BW() - 4); w.y = clamp(w.y + d[1] * k, -w.h + 4, BH() - 4); const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); renderOverlay(); liveInspector(); liveSync(); save(); queueCode(); }
+  const onButton = e.target.closest && e.target.closest('button,a,[role=button]');
+  const design = S.mode == 'design', run = fn => { e.preventDefault(); fn(); };
+  if (mod) {
+    if (e.altKey) { if (design && e.code == 'KeyC') run(copyStyle); else if (design && e.code == 'KeyV') run(pasteStyle); return; }
+    const act = {z: e.shiftKey ? redo : undo, y: redo, '/': toggleCode, '=': () => setZoom(S.zoom * 1.25), '+': () => setZoom(S.zoom * 1.25), '-': () => setZoom(S.zoom / 1.25), s: () => cloudSave().then(() => toast(cloudOk === true && CAP.uid != 'local' ? 'Saved to your account' : 'Saved in this browser'))}[key]
+      || (design && {d: S.sel && dup, c: S.sel && copy, x: S.sel && (() => { copy(); del(); }), v: S.clip && (() => paste()), a: selectAll}[key]);
+    if (act) run(act);
+    return;
+  }
+  if (e.shiftKey && (e.key == '!' || e.code == 'Digit1')) { run(fit); return; }
+  if (e.key == '?') { run(openKeys); return; }
+  if (e.key == 'Escape') { if (!design) setMode('design'); else if (S.sel) pick([]); return; }
+  const plain = {p: () => setMode(design ? 'preview' : 'design'), g: toggleGrid, '\\': toggleFocus, '/': () => askIn.focus()}[key];
+  if (plain) { run(plain); return; }
+  const ws = selWs(); if (!ws.length || !design) return;
+  if (key == 'enter' && !onButton && ws.length == 1 && 'text' in ws[0] && !ws[0].locked) { run(() => inlineEdit(ws[0])); return; }
+  if (key == 'delete' || key == 'backspace') { run(del); return; }
+  if (key == ']' || key == '[') { run(() => order(key == ']')); return; }
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key], free = ws.filter(w => !w.locked);
+  if (d && free.length) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; if (!e.repeat) push(); free.forEach(w => { w.x = clamp(w.x + d[0] * k, -w.w + 4, BW() - 4); w.y = clamp(w.y + d[1] * k, -w.h + 4, BH() - 4); }); redraw(free); renderOverlay(); liveInspector(); liveSync(); save(); queueCode(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); });
 
@@ -1361,8 +1548,10 @@ window.EpixoApp = {
 };
 S.p = load(); S.lv = S.p.lvgl || 9;
 DOC = E.doctor(S.p, measure);
+try { S.grid = !!localStorage.getItem('epixo.grid'); } catch (e) {}
+$('#gridBtn').classList.toggle('on', S.grid);
 renderThemeBtn(); renderAll();
-requestAnimationFrame(() => { fit(); segThumb($('#leftTabs')); segThumb($('#rightTabs')); });
+requestAnimationFrame(fit);
 startEngine();
 // First visit: a short welcome. Skipped when the page opens a project by link, when an AI app drives the editor,
 // and for signed-in makers who already have projects, even on a new device.

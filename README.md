@@ -42,13 +42,13 @@ A built-in reviewer checks every screen as you work. It finds text that won't fi
 
 ### Code you can read
 
-<img src=".github/assets/code.png" alt="Generated LVGL C code shown under a round thermostat design" width="100%">
+<img src=".github/assets/code.png" alt="Generated LVGL C code shown under a smart home design" width="100%">
 
 The code updates live as you design. It is plain, idiomatic LVGL with sensible names, so you can open it, understand it and keep building on it. Switch between C, MicroPython, LVGL XML, ESPHome and PlatformIO files at any time.
 
 ### Export for your stack
 
-<img src=".github/assets/export.png" alt="The export dialog listing C, MicroPython, LVGL XML, ESPHome and screen images" width="100%">
+<img src=".github/assets/export.png" alt="The export sheet with C, board pack, Live Mirror, MicroPython, LVGL XML, ESPHome, pictures and the project file" width="100%">
 
 Tell Epixo what you build with (Arduino IDE, PlatformIO, ESP-IDF, ESPHome or MicroPython) and one click gives you a zip with what that needs: C for LVGL 8.4 or 9.x, MicroPython, LVGL XML, ESPHome YAML, a ready-to-build PlatformIO project for supported boards, and screen images for your README.
 
@@ -74,7 +74,7 @@ Publish your screens with a single click. Anyone can open your project in the ed
 |---|---|
 | **Live Mirror** | See your design on a real board over USB while you edit. |
 | **AI design** | Describe a screen or upload a sketch and get an editable layout. |
-| **Feels native** | Floating glass panels, spring motion, light and dark mode across the editor and site, focus mode, pinch and pan, and a layout for phones. |
+| **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
 | **13 widgets, 42 icons** | Labels, buttons, switches, sliders, arcs, bars, charts, dropdowns, LEDs and more. |
 | **Themes** | Restyle a whole project in one tap, from Daylight to Midnight. |
 | **Keyboard first** | Command menu, Ask AI with `/`, nudging, duplicating and full undo history. |
