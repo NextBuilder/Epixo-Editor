@@ -54,7 +54,7 @@ Tell Epixo what you build with (Arduino IDE, PlatformIO, ESP-IDF, ESPHome or Mic
 
 ### Ready for real products
 
-Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.nextbuilderdiy.workers.dev/docs/firmware).
+Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Tabs, tables, pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.nextbuilderdiy.workers.dev/docs/firmware).
 
 ### Fonts with character
 
@@ -64,7 +64,7 @@ Pick from 17 fonts for your screens, from clean Inter and Poppins to a squared d
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
 
-Start from nine finished templates, from a smart home panel to a Wi-Fi setup screen with a keyboard. Each one rebuilds itself for the board you pick, so a dial stays round on a watch and a dashboard spreads out on a 7-inch panel.
+Start from ten finished templates, from a smart home panel to a Wi-Fi setup screen with a keyboard. Each one rebuilds itself for the board you pick, so a dial stays round on a watch and a dashboard spreads out on a 7-inch panel.
 
 ### A community of makers
 
@@ -79,7 +79,7 @@ Publish your screens with a single click. Anyone can open your project in the ed
 | **Live Mirror** | See your design on a real board over USB while you edit. |
 | **AI design** | Describe a screen or upload a sketch and get an editable layout. |
 | **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
-| **13 widgets, 42 icons** | Labels, buttons, switches, sliders, arcs, bars, charts, dropdowns, LEDs and more. |
+| **19 widgets, 42 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
 | **Themes** | Restyle a whole project in one tap, from Daylight to Midnight. |
 | **Keyboard first** | Command menu, Ask AI with `/`, nudging, duplicating and full undo history. |
 | **Accessible** | Touch-target and contrast checks, and full reduced-motion support. |
@@ -106,16 +106,16 @@ A blue tick means the size, chip, display and pins were checked against code fro
 
 ## Exports
 
-Every change to the code generators is tested against real toolchains. The suite builds 66 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
+Every change to the code generators is tested against real toolchains. The suite builds 75 projects, covering every template on seven different boards plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
 
 | Export | How it is checked | Result |
 |---|---|:-:|
-| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 66 / 66 identical |
-| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 66 / 66 identical† |
-| ESPHome YAML | Validated with `esphome config` | 66 / 66 valid |
-| MicroPython | Run on lv_micropython, rendered and compared | 65 / 66 identical* |
+| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 75 / 75 identical |
+| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 75 / 75 identical† |
+| ESPHome YAML | Validated with `esphome config` | 75 / 75 valid |
+| MicroPython | Run on lv_micropython, rendered and compared | 74 / 75 identical* |
 
-<sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out.</sub>
+<sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out. Tabs in an XML screen open on the first tab, except on your first screen.</sub>
 
 <br>
 
@@ -157,7 +157,8 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] Pictures, rollers, text fields and keyboards
 - [x] Actions that call your firmware code
 - [x] 16 device fonts in 19 sizes
-- [ ] Tabs, tables and your own font files
+- [x] Tabs and tables
+- [ ] Your own font files
 - [ ] Live data bindings from sensors
 - [ ] Team projects and shared libraries
 

@@ -106,6 +106,7 @@ const TYPES = {
   button:{n:'Button',g:'basic',lv:'lv_button',i:'<path d="M56,76a60,60,0,0,1,120,0,8,8,0,0,1-16,0,44,44,0,0,0-88,0,8,8,0,1,1-16,0Zm140,44a27.9,27.9,0,0,0-13.36,3.39A28,28,0,0,0,144,106.7V76a28,28,0,0,0-56,0v80l-3.82-6.13a28,28,0,0,0-48.41,28.17l29.32,50A8,8,0,1,0,78.89,220L49.6,170a12,12,0,1,1,20.78-12l.14.23,18.68,30A8,8,0,0,0,104,184V76a12,12,0,0,1,24,0v68a8,8,0,1,0,16,0V132a12,12,0,0,1,24,0v20a8,8,0,0,0,16,0v-4a12,12,0,0,1,24,0v36c0,21.61-7.1,36.3-7.16,36.42a8,8,0,0,0,3.58,10.73A7.9,7.9,0,0,0,208,232a8,8,0,0,0,7.16-4.42c.37-.73,8.85-18,8.85-43.58V148A28,28,0,0,0,196,120Z"/>',d:{w:150,h:50,text:'Continue',bg:C.acc,fg:'#FFFFFF',radius:14,font:16}},
   icon:{n:'Icon',g:'basic',lv:'lv_label',i:'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>',d:{w:44,h:44,icon:'home',fg:C.acc}},
   panel:{n:'Card',g:'basic',lv:'lv_obj',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200Z"/>',d:{w:240,h:150,bg:C.card,radius:22,shadow:true,border:0,borderColor:'#E4E6EB'}},
+  tabs:{n:'Tabs',g:'basic',lv:'lv_tabview',i:'<path d="M255.66,165.7h0v0a.24.24,0,0,0,0-.08L233.37,91.4A15.89,15.89,0,0,0,218.05,80H208a8,8,0,0,0,0,16h10.05l19.2,64H206L185.37,91.4A15.89,15.89,0,0,0,170.05,80H160a8,8,0,0,0,0,16h10.05l19.2,64H158L137.37,91.4A15.89,15.89,0,0,0,122.05,80H38A15.89,15.89,0,0,0,22.63,91.4L.37,165.6l0,.05v0s0,.05,0,.08A8.1,8.1,0,0,0,0,168a8,8,0,0,0,8,8H248a8,8,0,0,0,7.66-10.3ZM38,96h84.1l19.2,64H18.75Z"/>',d:{w:320,h:220,options:'Home\nRooms\nMore',value:0,valign:'top',thick:44,bg:C.card,fg:C.ink2,accent:C.acc,font:16}},
   switch:{n:'Switch',g:'ctl',lv:'lv_switch',i:'<path d="M176,56H80a72,72,0,0,0,0,144h96a72,72,0,0,0,0-144Zm0,128H80A56,56,0,0,1,80,72h96a56,56,0,0,1,0,112Zm0-96a40,40,0,1,0,40,40A40,40,0,0,0,176,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,176,152Z"/>',d:{w:60,h:34,accent:C.green,bg:C.track,checked:true}},
   slider:{n:'Slider',g:'ctl',lv:'lv_slider',i:'<path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>',d:{w:220,h:10,accent:C.acc,bg:C.track,value:60,min:0,max:100}},
   checkbox:{n:'Checkbox',g:'ctl',lv:'lv_checkbox',i:'<path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM208,208V48H48V208H208Z"/>',d:{w:180,h:30,text:'Auto mode',accent:C.acc,fg:C.ink,font:16,checked:true}},
@@ -113,6 +114,7 @@ const TYPES = {
   arc:{n:'Arc',g:'data',lv:'lv_arc',i:'<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>',d:{w:150,h:150,accent:C.acc,bg:C.track,value:70,min:0,max:100,thick:14,showValue:true,fg:C.ink,font:32}},
   bar:{n:'Progress',g:'data',lv:'lv_bar',i:'<path d="M224,96H184V56a8,8,0,0,0-8-8H56V40a8,8,0,0,0-16,0V216a8,8,0,0,0,16,0v-8h88a8,8,0,0,0,8-8V160h72a8,8,0,0,0,8-8V104A8,8,0,0,0,224,96ZM168,64V96H56V64ZM136,192H56V160h80Zm80-48H56V112H216Z"/>',d:{w:220,h:12,accent:C.green,bg:C.track,value:45,min:0,max:100,radius:6}},
   chart:{n:'Chart',g:'data',lv:'lv_chart',i:'<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"/>',d:{w:300,h:150,accent:C.acc,bg:C.card,data:'12,18,15,26,22,30,27,35',radius:16}},
+  table:{n:'Table',g:'data',lv:'lv_table',i:'<path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/>',d:{w:300,h:176,options:'Room | Temp | Fan\nBedroom | 21 C | Off\nKitchen | 24 C | On\nOffice | 22 C | Off',bg:C.card,fg:C.ink,borderColor:C.track,font:16,radius:16}},
   spinner:{n:'Spinner',g:'data',lv:'lv_spinner',i:'<path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/>',d:{w:56,h:56,accent:C.acc,bg:C.track,thick:6}},
   led:{n:'LED',g:'data',lv:'lv_led',i:'<path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/>',d:{w:26,h:26,accent:C.green,checked:true}},
   image:{n:'Image',g:'basic',lv:'lv_image',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',d:{w:120,h:120}},
@@ -122,9 +124,9 @@ const TYPES = {
 };
 const SQUARE = {arc:1, spinner:1, led:1, icon:1};
 const TAPPABLE = {button:1, panel:1, icon:1, label:1, image:1};
-const INTERACTIVE = {button:1, switch:1, slider:1, checkbox:1, dropdown:1, arc:0, roller:1, textarea:1};
+const INTERACTIVE = {button:1, switch:1, slider:1, checkbox:1, dropdown:1, arc:0, roller:1, textarea:1, tabs:1};
 // Widgets that can run your firmware code, and the LVGL event that runs it.
-const ACTION_EVENT = {button:'CLICKED', panel:'CLICKED', icon:'CLICKED', label:'CLICKED', image:'CLICKED', switch:'VALUE_CHANGED', checkbox:'VALUE_CHANGED', slider:'VALUE_CHANGED', dropdown:'VALUE_CHANGED', roller:'VALUE_CHANGED', textarea:'READY'};
+const ACTION_EVENT = {button:'CLICKED', panel:'CLICKED', icon:'CLICKED', label:'CLICKED', image:'CLICKED', switch:'VALUE_CHANGED', checkbox:'VALUE_CHANGED', slider:'VALUE_CHANGED', dropdown:'VALUE_CHANGED', roller:'VALUE_CHANGED', tabs:'VALUE_CHANGED', table:'VALUE_CHANGED', textarea:'READY'};
 const CLICKS = {label:1, icon:1, image:1};
 const actionName = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32).replace(/_+$/, '').replace(/^(\d)/, '_$1');
 const actionOf = w => (ACTION_EVENT[w.type] && actionName(w.action)) || null;
@@ -432,6 +434,20 @@ const TPL = {
     }
     A.push(['keyboard',{x:0,y:ky,w:W,h:kh,font:F(clamp(kh/11,12,24)),bg:'#D1D5DB',accent:'#FFFFFF',fg:C.ink,radius:R(Math.max(4,u*1.6))}]);
     return[{name:'WiFi',bg:C.bg,w:A}]}},
+  station:{n:'Sensor Station',d:'Readings, a table and controls on three tabs',build(W,H,rd){const b=box(W,H,rd),u=b.u,land=W>H*1.25,A=[],top=R(rd?b.y:header(A,b,'Greenhouse',null,{land})),bx=R(b.x)+1,bw=R(b.w)-2;
+    const bar=R(Math.max(u*(rd?15:12),34)),x0=rd?bx-1:0,w0=rd?bw+2:W,th=Math.floor(rd?b.y+b.h:H)-top,area=th-bar,g=R(u*3),low=R(top+area-g),on=(page,t,o)=>A.push([t,{...o,page}]);
+    A.push(['tabs',{x:x0,y:top,w:w0,h:th,options:'Now\nRooms\nControl',valign:'bottom',thick:bar,font:F(Math.min(u*4.4,w0*.05)),bg:rd?'transparent':C.card}]);
+    const cs=cells(bx,top,bw,low-top,2,land||rd?1:2,g);
+    [['Air','24',C.orange,0,40],['Humidity','58','#32ADE6',0,100],['Soil','41',C.green,0,100],['Light','72','#B45309',0,100]].slice(0,cs.length).forEach(([n,v,k,lo,hi],i)=>{const c=cs[i],lh=R(Math.min(u*7,c.h*.2)),z=R(Math.min(c.w-g*2,c.h-lh-g*2));
+      on(0,'panel',{...c,radius:R(u*4)});on(0,'arc',{x:R(c.x+(c.w-z)/2),y:R(c.y+(c.h-lh-z)/2),w:z,h:z,value:+v,min:lo,max:hi,accent:k,thick:R(Math.max(4,z*.09)),font:F(z*.24)});
+      on(0,'label',{x:c.x,y:R(c.y+c.h-lh-g*.6),w:c.w,h:lh,text:n,font:F(Math.min(lh*.7,u*4.4)),fg:C.ink2,align:'center'})});
+    let rows=['Room | Temp | Soil','North | 24 C | 41%','South | 26 C | 38%','Nursery | 28 C | 63%','Store | 19 C | -'].slice(0,area/5<u*7?4:5);
+    if(bw<220)rows=rows.map(r=>r.split(' | ').slice(0,2).join(' | '));
+    const tb={x:bx,y:top,w:bw,h:low-top,options:rows.join('\n'),radius:R(u*4)};tb.font=FONTS.filter(f=>f<=(low-top)/rows.length*.42).reverse().find(f=>!tableLayout({...tb,font:f}).scroll)||FONTS[0];on(1,'table',tb);
+    const rs=cells(bx,top,bw,low-top,1,rd?2:3,R(u*2.5));
+    [['Fan','fan',true],['Pump','pump',false],['Grow light','grow_light',true]].slice(0,rs.length).forEach(([n,act,ck],i)=>{const c=rs[i],pd=R(u*4),sh=R(Math.min(c.h*.55,u*(rd?11:9))),sw=R(sh*1.75);
+      on(2,'panel',{...c,radius:R(Math.min(c.h/2.8,u*4))});on(2,'label',{x:c.x+pd,y:c.y,w:R(c.w-pd*3-sw),h:c.h,text:n,font:F(Math.min(c.h*.34,u*5)),fg:C.ink});on(2,'switch',{x:c.x+c.w-pd-sw,y:R(c.y+(c.h-sh)/2),w:sw,h:sh,checked:ck,action:act})});
+    return[{name:'Greenhouse',w:A}]}},
   lock:{n:'Door Keypad',d:'PIN pad with status LED',build(W,H,rd){const b=box(W,H,rd),u=b.u,A=[];const land=W>H*1.25;
     const kw=land?R(b.w*.5):R(b.w),kx=land?R(b.x+b.w-kw):b.x;
     const lx=land?b.x:b.x,lw=land?R(b.w*.44):R(b.w);
@@ -718,18 +734,88 @@ const hasBg = w => w.bg && w.bg !== 'transparent';
 const alignIdx = a => a === 'center' ? 1 : a === 'right' ? 2 : 0;
 const optionList = w => String(w.options || '').split('\n');
 const rollerSel = w => clamp(R(+w.value || 0), 0, optionList(w).length - 1);
+// A widget sits on a page of the Tabs widget below it when it has a page number and its middle is inside the pages.
+// Positions stay in screen pixels, so moving a widget off the tabs is all it takes to free it.
+const MAX_TABS = 12;
+const tabNames = w => optionList(w).slice(0, MAX_TABS).map(n => n.trim());
+const tabSel = w => clamp(R(+w.value || 0), 0, tabNames(w).length - 1);
+const barOf = w => clamp(R(+w.thick || 44), 1, Math.max(1, w.h - 1));
+const tabArea = w => ({x: w.x, y: w.valign == 'bottom' ? w.y : w.y + barOf(w), w: w.w, h: w.h - barOf(w)});
+const PAGELESS = {tabs: 1, keyboard: 1};
+function tabsUnder(s, w) {
+  if (PAGELESS[w.type]) return null;
+  const cx = w.x + w.w / 2, cy = w.y + w.h / 2;
+  for (let i = s.widgets.indexOf(w) - 1; i >= 0; i--) { const o = s.widgets[i]; if (o.type != 'tabs') continue; const a = tabArea(o); if (cx >= a.x && cy >= a.y && cx < a.x + a.w && cy < a.y + a.h) return o; }
+  return null;
+}
+function tabOf(s, w) { const t = w.page == null ? null : tabsUnder(s, w); return t ? {tabs: t, page: clamp(R(+w.page || 0), 0, tabNames(t).length - 1)} : null; }
+// False for a hidden widget, and for one on a tab that is not open.
+function showing(s, w) { const t = tabOf(s, w); return !w.hidden && (!t || (!t.tabs.hidden && t.page == tabSel(t.tabs))); }
+const sameSurface = (s, a, b) => { const x = tabOf(s, a), y = tabOf(s, b); return !x || !y || x.tabs != y.tabs || x.page == y.page; };
+// Puts a widget on the open page of the tabs it was dropped on, or back on the screen.
+function settle(s, w) { const t = tabsUnder(s, w); if (t) w.page = tabSel(t); else delete w.page; }
+// The given widgets plus everything on their tabs, in drawing order.
+function withPages(s, ws) { return s.widgets.filter(w => { if (ws.includes(w)) return true; const t = tabOf(s, w); return !!t && ws.includes(t.tabs); }); }
+// Remembers where everything is. After a change, the function it returns moves what is on tabs along with them, and
+// gives a widget that was moved by itself its new place. It can run many times during one drag.
+function holdPages(s) {
+  const was = s.widgets.map(w => { const t = tabOf(s, w); return {w, tabs: t && t.tabs, area: t && tabArea(t.tabs), x: w.x, y: w.y, at: [w.x, w.y, w.w, w.h].join(), page: w.page}; });
+  return () => {
+    for (const o of was) {
+      const w = o.w, at = [w.x, w.y, w.w, w.h].join();
+      if (PAGELESS[w.type] || !s.widgets.includes(w)) continue;
+      if (at != o.at || o.own) {
+        o.own = true; o.at = at;
+        const t = tabsUnder(s, w); if (w.page === o.page && t != o.tabs) settle(s, w);
+        o.tabs = t; o.page = w.page;
+      } else if (o.tabs) {
+        const a = tabArea(o.tabs), mid = (v, at, size, len) => clamp(v, Math.ceil(at - size / 2), Math.floor(at + len - 1 - size / 2));
+        w.x = mid(o.x + a.x - o.area.x, a.x, w.w, a.w); w.y = mid(o.y + a.y - o.area.y, a.y, w.h, a.h); o.at = [w.x, w.y, w.w, w.h].join();
+      }
+    }
+  };
+}
+function keepPages(s, change) { const hold = holdPages(s), out = change(); hold(); return out; }
+// Dropping a widget well inside tabs that were drawn after it lifts it onto them.
+function dropIn(s, w) {
+  if (PAGELESS[w.type]) return;
+  const i = s.widgets.indexOf(w), t = s.widgets.slice(i + 1).reverse().find(o => { if (o.type != 'tabs') return false; const a = tabArea(o); return w.x >= a.x && w.y >= a.y && w.x + w.w <= a.x + a.w && w.y + w.h <= a.y + a.h; });
+  if (t) { s.widgets.splice(i, 1); s.widgets.splice(s.widgets.indexOf(t) + 1, 0, w); settle(s, w); }
+}
+function stack(s, ws, front) {
+  if (front) { const all = withPages(s, ws); s.widgets = [...s.widgets.filter(w => !all.includes(w)), ...all]; return; }
+  const inside = ws.map(w => [w, tabOf(s, w)]).filter(([w, t]) => t && !ws.includes(t.tabs)), rest = withPages(s, ws).filter(w => !inside.some(x => x[0] == w));
+  s.widgets = [...rest, ...s.widgets.filter(w => !rest.includes(w) && !inside.some(x => x[0] == w))];
+  inside.reverse().forEach(([w, t]) => s.widgets.splice(s.widgets.indexOf(t.tabs) + 1, 0, w));
+}
+
+// A table's options hold one row per line with | between the cells. Columns share the width by how long their text is,
+// rows share the height, and the last line hides under the edge. The table scrolls only when that does not fit.
+const CELL_PAD = 12;
+const tableCells = w => optionList(w).map(l => l.split('|').map(c => c.trim()));
+function tableLayout(w) {
+  const rows = tableCells(w), n = Math.max(...rows.map(r => r.length)), need = Array.from({length: n}, (_, i) => Math.ceil(Math.max(0, ...rows.map(r => measureText(w.font, r[i] || '', faceOf(w))))) + 2 * CELL_PAD + 2);
+  const sum = need.reduce((a, b) => a + b, 0), wraps = sum > w.w, cols = need.map(c => Math.max(1, Math.floor(wraps ? c * w.w / sum : c + (w.w - sum) / n)));
+  cols[n - 1] += Math.max(0, w.w - cols.reduce((a, b) => a + b, 0));
+  const spare = Math.ceil((w.h + 1) / rows.length) - lhOf(w), tight = spare < 6;
+  return {rows, cols, top: tight ? 4 : Math.floor(spare / 2), bottom: tight ? 4 : Math.ceil(spare / 2), wraps, tight, scroll: tight || wraps};
+}
 // Keyboards type into the first text field on their screen, and into any other field that gets focus.
 function keyboardPairs(s) { const kbs = s.widgets.filter(w => w.type == 'keyboard'), tas = s.widgets.filter(w => w.type == 'textarea'); return kbs.length && tas.length ? {kbs, tas} : null; }
 const picName = (s, w) => 'ui_img_' + ident(s.name) + '_' + ident(w.name);
 function tapOf(P, w) { const t = w.onTap && w.onTap.to && P.screens.find(x => x.id == w.onTap.to); return t && TAPPABLE[w.type] ? t : null; }
 
 function esc(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\t/g, '\\t').replace(/\n/g, '\\n').replace(/\r/g, ''); }
-function scriptWidget(P, w) {
-  const L = [['W', w.type, sid(w.id), w.x, w.y, w.w, w.h].join('\t')];
+function scriptWidget(P, s, w) {
+  const on = tabOf(s, w), at = on ? tabArea(on.tabs) : {x: 0, y: 0};
+  const L = [['W', w.type, sid(w.id), w.x - at.x, w.y - at.y, w.w, w.h].join('\t')];
   const p = (k, v) => L.push('P\t' + k + '\t' + v);
+  if (on) { p('tabs', sid(on.tabs.id)); p('page', on.page); }
   const t = w.type;
   if ('text' in w && (t == 'label' || t == 'button' || t == 'checkbox' || t == 'textarea')) p('text', esc(w.text));
   if (t == 'dropdown' || t == 'roller') p('options', esc(w.options));
+  if (t == 'tabs') { p('options', esc(tabNames(w).join('\n'))); if (w.valign == 'bottom') p('bottom', 1); }
+  if (t == 'table') { const l = tableLayout(w); p('options', esc(l.rows.map(r => r.join('|')).join('\n'))); p('data', l.cols.join(',')); p('pad', l.top); p('padb', l.bottom); if (l.scroll) p('scroll', 1); }
   if (t == 'textarea') { if (w.oneLine) p('oneLine', 1); if (w.password) p('password', 1); }
   if (t == 'image') { const pic = pictureOf(w); if (pic && !pic.error) { p('img', pic.w + ',' + pic.h + ',' + (pic.alpha ? 1 : 0)); const b = bytesb64(picBytes(pic)); for (let i = 0; i < b.length; i += 1536) p('imgd', b.slice(i, i + 1536)); } }
   if (t == 'chart') p('data', nums(w.data).join(','));
@@ -743,7 +829,7 @@ function scriptWidget(P, w) {
   if (t == 'label') p('align', alignIdx(w.align));
   const pad = padOf(w); if (pad) p('pad', pad);
   if (pad && t == 'textarea') p('padb', padBottom(w));
-  for (const k of ['radius', 'thick', 'border', 'value', 'min', 'max']) if (w[k] != null) p(k, k == 'value' && t == 'roller' ? rollerSel(w) : R(+w[k]));
+  for (const k of ['radius', 'thick', 'border', 'value', 'min', 'max']) if (w[k] != null) p(k, k == 'value' && t == 'roller' ? rollerSel(w) : t == 'tabs' && k == 'value' ? tabSel(w) : t == 'tabs' && k == 'thick' ? barOf(w) : R(+w[k]));
   for (const k of ['checked', 'showValue', 'shadow']) if (w[k] != null) p(k, w[k] ? 1 : 0);
   p('opacity', R(w.opacity == null ? 100 : w.opacity));
   if (w.hidden) p('hidden', 1);
@@ -752,7 +838,7 @@ function scriptWidget(P, w) {
   L.push('E');
   return L.join('\n');
 }
-function scriptScreen(P, s) { return ['S\t' + sid(s.id) + '\t' + hexv(s.bg), ...s.widgets.map(w => scriptWidget(P, w))].join('\n'); }
+function scriptScreen(P, s) { return ['S\t' + sid(s.id) + '\t' + hexv(s.bg), ...s.widgets.map(w => scriptWidget(P, s, w))].join('\n'); }
 function toScript(P, opts) {
   opts = opts || {};
   const L = [];
@@ -865,19 +951,45 @@ function vname(s, w) { return 'ui_' + ident(s.name) + '_' + ident(w.name); }
 function genC(P, opt) {
   opt = opt || {};
   const lv = opt.lvgl || P.lvgl || 9, v8 = lv === 8;
-  const API = v8 ? {btn:'lv_btn_create',rmflag:'lv_obj_clear_flag',load:'lv_scr_load',loadAnim:'lv_scr_load_anim',ofsY:'lv_obj_set_style_shadow_ofs_y',img:'lv_img_create',imgSrc:'lv_img_set_src'} : {btn:'lv_button_create',rmflag:'lv_obj_remove_flag',load:'lv_screen_load',loadAnim:'lv_screen_load_anim',ofsY:'lv_obj_set_style_shadow_offset_y',img:'lv_image_create',imgSrc:'lv_image_set_src'};
+  const API = v8 ? {btn:'lv_btn_create',rmflag:'lv_obj_clear_flag',load:'lv_scr_load',loadAnim:'lv_scr_load_anim',ofsY:'lv_obj_set_style_shadow_ofs_y',img:'lv_img_create',imgSrc:'lv_img_set_src',cols:'lv_table_set_col_cnt',rows:'lv_table_set_row_cnt',colW:'lv_table_set_col_width',tab:'lv_tabview_set_act'} : {btn:'lv_button_create',rmflag:'lv_obj_remove_flag',load:'lv_screen_load',loadAnim:'lv_screen_load_anim',ofsY:'lv_obj_set_style_shadow_offset_y',img:'lv_image_create',imgSrc:'lv_image_set_src',cols:'lv_table_set_column_count',rows:'lv_table_set_row_count',colW:'lv_table_set_column_width',tab:'lv_tabview_set_active'};
   const out = [], decl = [], evs = [];
   const anyArcLabel = P.screens.some(s => s.widgets.some(w => w.type == 'arc' && w.showValue));
   P.screens.forEach(s => { decl.push('lv_obj_t * ui_' + ident(s.name) + ';'); s.widgets.forEach(w => decl.push('lv_obj_t * ' + vname(s, w) + ';')); });
   if (anyArcLabel) evs.push('static void ui_arc_value_cb(lv_event_t * e)', '{', '    lv_obj_t * arc = (lv_obj_t *)lv_event_get_target(e);', '    lv_obj_t * label = (lv_obj_t *)lv_event_get_user_data(e);', '    lv_label_set_text_fmt(label, "%d", (int)lv_arc_get_value(arc));', '}', '');
+  if (P.screens.some(s => s.widgets.some(w => w.type == 'tabs'))) {
+    const on = v8 ? 'LV_PART_ITEMS | LV_STATE_CHECKED' : 'LV_STATE_CHECKED', off = v8 ? 'LV_PART_ITEMS' : '0', it = v8 ? 'bar' : 'tab', pre = v8 ? '    ' : '        ';
+    evs.push('static void ui_style_tabs(lv_obj_t * tabs, lv_border_side_t side, uint32_t text, uint32_t accent, const lv_font_t * font)', '{', '    lv_obj_t * bar = ' + (v8 ? 'lv_tabview_get_tab_btns' : 'lv_tabview_get_tab_bar') + '(tabs);',
+      ...(v8 ? [] : ['    for(uint32_t i = 0; i < lv_obj_get_child_count(bar); i++) {', '        lv_obj_t * tab = lv_obj_get_child(bar, (int32_t)i);', '        lv_obj_set_style_pad_top(tab, side == LV_BORDER_SIDE_BOTTOM ? 3 : 0, ' + on + ');', '        lv_obj_set_style_pad_bottom(tab, side == LV_BORDER_SIDE_BOTTOM ? 0 : 3, ' + on + ');']),
+      ...['text_color(' + it + ', lv_color_hex(text), ' + off, 'text_font(' + it + ', font, ' + off, 'bg_opa(' + it + ', LV_OPA_TRANSP, ' + on, 'text_color(' + it + ', lv_color_hex(accent), ' + on, 'border_color(' + it + ', lv_color_hex(accent), ' + on, 'border_width(' + it + ', 3, ' + on, 'border_side(' + it + ', side, ' + on].map(x => pre + 'lv_obj_set_style_' + x + ');'),
+      ...(v8 ? [] : ['    }']), '}', '');
+  }
   const font = w => '&' + fontOf(w);
   const fns = P.screens.map(s => {
-    const L = [], sv = 'ui_' + ident(s.name);
+    const L = [], scr = 'ui_' + ident(s.name), sv = scr;
     L.push('void ' + sv + '_create(void)', '{', '    ' + sv + ' = lv_obj_create(NULL);', '    ' + API.rmflag + '(' + sv + ', LV_OBJ_FLAG_SCROLLABLE);', '    lv_obj_set_style_bg_color(' + sv + ', lv_color_hex(' + hx(s.bg) + '), 0);', '    lv_obj_set_style_bg_opa(' + sv + ', LV_OPA_COVER, 0);');
     s.widgets.forEach(w => {
-      const v = vname(s, w), A = x => L.push('    ' + x);
+      const v = vname(s, w), A = x => L.push('    ' + x), on = tabOf(s, w), at = on ? tabArea(on.tabs) : {x: 0, y: 0}, sv = on ? vname(s, on.tabs) + '_page' + (on.page + 1) : scr;
       L.push('');
       switch (w.type) {
+        case 'tabs': {
+          const low = w.valign == 'bottom', bar = v + '_bar';
+          if (v8) A(v + ' = lv_tabview_create(' + sv + ', LV_DIR_' + (low ? 'BOTTOM' : 'TOP') + ', ' + barOf(w) + ');');
+          else { A(v + ' = lv_tabview_create(' + sv + ');'); A('lv_tabview_set_tab_bar_position(' + v + ', LV_DIR_' + (low ? 'BOTTOM' : 'TOP') + ');'); A('lv_tabview_set_tab_bar_size(' + v + ', ' + barOf(w) + ');'); }
+          tabNames(w).forEach((n, i) => { const pg = v + '_page' + (i + 1); A('lv_obj_t * ' + pg + ' = lv_tabview_add_tab(' + v + ', ' + cstr(n) + ');'); A(API.rmflag + '(' + pg + ', LV_OBJ_FLAG_SCROLLABLE);'); A('lv_obj_set_style_pad_all(' + pg + ', 0, 0);'); });
+          A('lv_obj_set_style_bg_opa(' + v + ', LV_OPA_TRANSP, 0);'); A('lv_obj_t * ' + bar + ' = ' + (v8 ? 'lv_tabview_get_tab_btns' : 'lv_tabview_get_tab_bar') + '(' + v + ');');
+          if (hasBg(w)) { A('lv_obj_set_style_bg_color(' + bar + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_bg_opa(' + bar + ', LV_OPA_COVER, 0);'); } else A('lv_obj_set_style_bg_opa(' + bar + ', LV_OPA_TRANSP, 0);');
+          A('ui_style_tabs(' + v + ', LV_BORDER_SIDE_' + (low ? 'TOP' : 'BOTTOM') + ', ' + hx(w.fg) + ', ' + hx(w.accent) + ', ' + font(w) + ');');
+          break;
+        }
+        case 'table': {
+          const l = tableLayout(w), items = (k, x) => A('lv_obj_set_style_' + k + '(' + v + ', ' + x + ', LV_PART_ITEMS);');
+          A(v + ' = lv_table_create(' + sv + ');'); A(API.cols + '(' + v + ', ' + l.cols.length + ');'); A(API.rows + '(' + v + ', ' + l.rows.length + ');'); l.cols.forEach((c, i) => A(API.colW + '(' + v + ', ' + i + ', ' + c + ');'));
+          l.rows.forEach((row, i) => row.forEach((c, j) => { if (c) A('lv_table_set_cell_value(' + v + ', ' + i + ', ' + j + ', ' + cstr(c) + ');'); }));
+          if (!l.scroll) A(API.rmflag + '(' + v + ', LV_OBJ_FLAG_SCROLLABLE);');
+          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_width(' + v + ', 0, 0);'); A('lv_obj_set_style_shadow_width(' + v + ', 0, 0);');
+          items('bg_opa', 'LV_OPA_TRANSP'); items('text_color', 'lv_color_hex(' + hx(w.fg) + ')'); items('text_font', font(w)); items('border_color', 'lv_color_hex(' + hx(w.borderColor) + ')'); items('border_width', 1); items('border_side', 'LV_BORDER_SIDE_BOTTOM'); items('pad_hor', CELL_PAD); items('pad_top', l.top); items('pad_bottom', l.bottom);
+          break;
+        }
         case 'label':
           A(v + ' = lv_label_create(' + sv + ');'); A('lv_label_set_text(' + v + ', ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', 0);');
           if (w.align == 'center' || w.align == 'right') A('lv_obj_set_style_text_align(' + v + ', LV_TEXT_ALIGN_' + w.align.toUpperCase() + ', 0);');
@@ -949,7 +1061,8 @@ function genC(P, opt) {
           break;
         }
       }
-      A('lv_obj_set_pos(' + v + ', ' + w.x + ', ' + w.y + ');'); A('lv_obj_set_size(' + v + ', ' + w.w + ', ' + w.h + ');');
+      A('lv_obj_set_pos(' + v + ', ' + (w.x - at.x) + ', ' + (w.y - at.y) + ');'); A('lv_obj_set_size(' + v + ', ' + w.w + ', ' + w.h + ');');
+      if (w.type == 'tabs') A(API.tab + '(' + v + ', ' + tabSel(w) + ', LV_ANIM_OFF);');
       if ((w.opacity == null ? 100 : w.opacity) < 100) A('lv_obj_set_style_opa(' + v + ', ' + opaOf(w) + ', 0);');
       if (w.hidden) A('lv_obj_add_flag(' + v + ', LV_OBJ_FLAG_HIDDEN);');
       const tg = tapOf(P, w);
@@ -1000,7 +1113,7 @@ function actionGuide(P) {
   set.push('lv_screen_load(ui_get_screen(' + Math.min(1, P.screens.length - 1) + '));  /* lv_scr_load on LVGL 8 */');
   const seen = new Map();
   all.forEach(({s, w}) => { const a = actionOf(w); if (a && !seen.has(a)) seen.set(a, {s, w}); });
-  const read = {switch: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Switched on */', '    } else {', '        /* Switched off */', '    }'], checkbox: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Ticked */', '    }'], slider: ['int32_t value = lv_slider_get_value(obj);', '    /* Use value here */'], dropdown: ['uint32_t choice = lv_dropdown_get_selected(obj);', '    /* 0 is the first option */']};
+  const read = {switch: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Switched on */', '    } else {', '        /* Switched off */', '    }'], checkbox: ['if (lv_obj_has_state(obj, LV_STATE_CHECKED)) {', '        /* Ticked */', '    }'], slider: ['int32_t value = lv_slider_get_value(obj);', '    /* Use value here */'], dropdown: ['uint32_t choice = lv_dropdown_get_selected(obj);', '    /* 0 is the first option */'], table: ['uint32_t row, col;', 'lv_table_get_selected_cell(obj, &row, &col);', '    /* Use row and col here */']};
   const starters = [...seen].map(([a, {s, w}]) => ['/* ' + w.name + ' on ' + s.name + ' */', 'void ui_action_' + a + '(lv_event_t * e)', '{',
     ...(read[w.type] ? ['    lv_obj_t * obj = (lv_obj_t *)lv_event_get_target(e);', '    ' + read[w.type].join('\n')] : ['    LV_UNUSED(e);', '    /* Your code here, like turning on a relay */']), '}'].join('\n'));
   const L = ['## Make it work with your code', '', 'Every widget is a global in `ui.h`, named `ui_<Screen>_<Widget>`. Change them from your firmware:', '', '```c', ...set, '```', '',
@@ -1029,10 +1142,27 @@ function genPy(P, opt) {
   const sn = s => 'scr_' + ident(s.name).toLowerCase();
   P.screens.forEach(s => L.push(sn(s) + ' = lv.obj()', sn(s) + '.remove_flag(lv.obj.FLAG.SCROLLABLE)', sn(s) + '.set_style_bg_color(' + c(s.bg) + ', 0)', sn(s) + '.set_style_bg_opa(lv.OPA.COVER, 0)', ''));
   P.screens.forEach(s => {
-    const sv = sn(s);
     s.widgets.forEach(w => {
-      const v = (ident(s.name) + '_' + ident(w.name)).toLowerCase(), A = x => L.push(x);
+      const v = (ident(s.name) + '_' + ident(w.name)).toLowerCase(), A = x => L.push(x), on = tabOf(s, w), at = on ? tabArea(on.tabs) : {x: 0, y: 0}, sv = on ? (ident(s.name) + '_' + ident(on.tabs.name)).toLowerCase() + '_pages[' + on.page + ']' : sn(s);
       switch (w.type) {
+        case 'tabs': {
+          const low = w.valign == 'bottom', st = (k, x) => A('    tab.set_style_' + k + '(' + x + ')'), ck = ', lv.STATE.CHECKED';
+          A(v + ' = lv.tabview(' + sv + ')'); A(v + '.set_tab_bar_position(lv.DIR.' + (low ? 'BOTTOM' : 'TOP') + ')'); A(v + '.set_tab_bar_size(' + barOf(w) + ')'); A(v + '_pages = [' + v + '.add_tab(name) for name in (' + tabNames(w).map(cstr).join(', ') + ',)]');
+          A('for page in ' + v + '_pages:'); A('    page.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A('    page.set_style_pad_all(0, 0)');
+          A(v + '.set_style_bg_opa(lv.OPA.TRANSP, 0)'); A(v + '_bar = ' + v + '.get_tab_bar()'); if (hasBg(w)) { A(v + '_bar.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '_bar.set_style_bg_opa(lv.OPA.COVER, 0)'); } else A(v + '_bar.set_style_bg_opa(lv.OPA.TRANSP, 0)');
+          A('for i in range(' + v + '_bar.get_child_count()):'); A('    tab = ' + v + '_bar.get_child(i)');
+          st('pad_top', (low ? 0 : 3) + ck); st('pad_bottom', (low ? 3 : 0) + ck); st('text_color', c(w.fg) + ', 0'); st('text_font', f(w) + ', 0'); st('bg_opa', 'lv.OPA.TRANSP' + ck); st('text_color', c(w.accent) + ck); st('border_color', c(w.accent) + ck); st('border_width', '3' + ck); st('border_side', 'lv.BORDER_SIDE.' + (low ? 'TOP' : 'BOTTOM') + ck);
+          break;
+        }
+        case 'table': {
+          const l = tableLayout(w), items = (k, x) => A(v + '.set_style_' + k + '(' + x + ', lv.PART.ITEMS)');
+          A(v + ' = lv.table(' + sv + ')'); A(v + '.set_column_count(' + l.cols.length + ')'); A(v + '.set_row_count(' + l.rows.length + ')'); A('for i, width in enumerate((' + l.cols.join(', ') + ',)):'); A('    ' + v + '.set_column_width(i, width)');
+          A('for r, row in enumerate(['); l.rows.forEach(row => A('    [' + row.map(cstr).join(', ') + '],')); A(']):'); A('    for i, text in enumerate(row):'); A('        ' + v + '.set_cell_value(r, i, text)');
+          if (!l.scroll) A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)');
+          A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_shadow_width(0, 0)');
+          items('bg_opa', 'lv.OPA.TRANSP'); items('text_color', c(w.fg)); items('text_font', f(w)); items('border_color', c(w.borderColor)); items('border_width', 1); items('border_side', 'lv.BORDER_SIDE.BOTTOM'); items('pad_hor', CELL_PAD); items('pad_top', l.top); items('pad_bottom', l.bottom);
+          break;
+        }
         case 'label': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); if (w.align == 'center' || w.align == 'right') A(v + '.set_style_text_align(lv.TEXT_ALIGN.' + w.align.toUpperCase() + ', 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); if (hasBg(w)) { A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_opa(lv.OPA.COVER, 0)'); A(v + '.set_style_radius(' + (w.radius || 0) + ', 0)'); A(v + '.set_style_pad_hor(8, 0)'); } break;
         case 'button': A(v + ' = lv.button(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_label = lv.label(' + v + ')'); A(v + '_label.set_text(' + cstr(w.text) + ')'); A(v + '_label.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_label.set_style_text_font(' + f(w) + ', 0)'); A(v + '_label.center()'); break;
         case 'panel': A(v + ' = lv.obj(' + sv + ')'); A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_pad_all(0, 0)'); A(v + '.set_style_border_width(' + (w.border || 0) + ', 0)'); if (w.border) A(v + '.set_style_border_color(' + c(w.borderColor) + ', 0)'); if (w.shadow) { A(v + '.set_style_shadow_width(24, 0)'); A(v + '.set_style_shadow_offset_y(6, 0)'); A(v + '.set_style_shadow_color(lv.color_hex(0x101828), 0)'); A(v + '.set_style_shadow_opa(20, 0)'); } else A(v + '.set_style_shadow_width(0, 0)'); break;
@@ -1057,7 +1187,8 @@ function genPy(P, opt) {
           break;
         }
       }
-      A(v + '.set_pos(' + w.x + ', ' + w.y + ')'); A(v + '.set_size(' + w.w + ', ' + w.h + ')');
+      A(v + '.set_pos(' + (w.x - at.x) + ', ' + (w.y - at.y) + ')'); A(v + '.set_size(' + w.w + ', ' + w.h + ')');
+      if (w.type == 'tabs') A(v + '.set_active(' + tabSel(w) + ', False)');
       if ((w.opacity == null ? 100 : w.opacity) < 100) A(v + '.set_style_opa(' + opaOf(w) + ', 0)');
       if (w.hidden) A(v + '.add_flag(lv.obj.FLAG.HIDDEN)');
       const tg = tapOf(P, w);
@@ -1076,20 +1207,36 @@ function genPy(P, opt) {
 function genXML(P) {
   const xa = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\n/g, '&#10;');
   const col = c => '0x' + hexv(c);
-  const skipped = [];
+  // LVGL 9.4's XML module always opens the first tab, so tabs that start on another one are listed in firstTab.
+  const skipped = [], firstTab = [];
   const files = P.screens.map(s => {
     const L = ['<screen>', '\t<view scrollable="false" style_bg_color="' + col(s.bg) + '" style_bg_opa="255">'];
-    s.widgets.forEach(w => {
+    const write = (w, at, tab) => {
       if (w.type == 'spinner' || w.type == 'led' || w.type == 'image') { skipped.push(s.name + '/' + w.name); return; }
-      const pos = 'name="' + ident(w.name).toLowerCase() + '" x="' + w.x + '" y="' + w.y + '" width="' + w.w + '" height="' + w.h + '"';
+      const pos = 'name="' + ident(w.name).toLowerCase() + '" x="' + (w.x - at.x) + '" y="' + (w.y - at.y) + '" width="' + w.w + '" height="' + w.h + '"';
       const tg = tapOf(P, w), act = actionOf(w);
       const extra = (w.hidden ? ' hidden="true"' : '') + ((w.opacity == null ? 100 : w.opacity) < 100 ? ' style_opa="' + opaOf(w) + '"' : '') + ((tg || act) && CLICKS[w.type] ? ' clickable="true"' : '');
       const pad = padOf(w) ? ' style_pad_top="' + padOf(w) + '"' : '';
       const kids = [];
       if (tg) kids.push('\t\t\t<screen_load_event trigger="clicked" screen="' + ident(tg.name).toLowerCase() + '" anim_type="' + ANIMS[animIndex(w.onTap.anim)][2].toLowerCase() + '" duration="300"/>');
       if (act) kids.push('\t\t\t<event_cb trigger="' + ACTION_EVENT[w.type].toLowerCase() + '" callback="ui_action_' + act + '"/>');
-      let open = '';
+      let open = '', pages = null;
       switch (w.type) {
+        case 'tabs': {
+          const low = w.valign == 'bottom', edge = low ? ['bottom', 'top'] : ['top', 'bottom'];
+          open = '<lv_tabview ' + pos + ' tab_bar_position="' + edge[0] + '" style_bg_opa="0"' + extra;
+          kids.push('\t\t\t<lv_tabview-tab_bar height="' + barOf(w) + '"' + (hasBg(w) ? ' style_bg_color="' + col(w.bg) + '" style_bg_opa="255"' : ' style_bg_opa="0"') + '/>');
+          pages = tabNames(w).map((n, i) => ({open: '\t\t\t<lv_tabview-tab text="' + xa(n) + '" scrollable="false" style_pad_all="0">', ws: s.widgets.filter(x => { const o = tabOf(s, x); return o && o.tabs == w && o.page == i; }),
+            button: '\t\t\t<lv_tabview-tab_button index="' + i + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_pad_' + edge[0] + ':checked="3" style_pad_' + edge[1] + ':checked="0" style_bg_opa:checked="0" style_text_color:checked="' + col(w.accent) + '" style_border_color:checked="' + col(w.accent) + '" style_border_width:checked="3" style_border_side:checked="' + edge[1] + '"/>'}));
+          if (tabSel(w)) firstTab.push(s.name + '/' + w.name);
+          break;
+        }
+        case 'table': {
+          const l = tableLayout(w);
+          open = '<lv_table ' + pos + ' column_count="' + l.cols.length + '" row_count="' + l.rows.length + '"' + (l.scroll ? '' : ' scrollable="false"') + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_border_width="0" style_shadow_width="0" style_bg_opa:items="0" style_text_color:items="' + col(w.fg) + '" style_text_font:items="' + fontOf(w) + '" style_border_color:items="' + col(w.borderColor) + '" style_border_width:items="1" style_border_side:items="bottom" style_pad_left:items="' + CELL_PAD + '" style_pad_right:items="' + CELL_PAD + '" style_pad_top:items="' + l.top + '" style_pad_bottom:items="' + l.bottom + '"' + extra;
+          kids.push(...l.cols.map((c, i) => '\t\t\t<lv_table-column column="' + i + '" width="' + c + '"/>'), ...l.rows.flatMap((row, i) => row.flatMap((c, j) => c ? ['\t\t\t<lv_table-cell row="' + i + '" column="' + j + '" value="' + xa(c) + '"/>'] : [])));
+          break;
+        }
         case 'label': open = '<lv_label ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"' + (w.align == 'center' || w.align == 'right' ? ' style_text_align="' + w.align + '"' : '') + pad + (hasBg(w) ? ' style_bg_color="' + col(w.bg) + '" style_bg_opa="255" style_radius="' + (w.radius || 0) + '" style_pad_left="8" style_pad_right="8"' : '') + extra; break;
         case 'button': open = '<lv_button ' + pos + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_shadow_width="0"' + extra; kids.unshift('\t\t\t<lv_label text="' + xa(w.text) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
         case 'panel': open = '<lv_obj ' + pos + ' scrollable="false" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_pad_all="0" style_border_width="' + (w.border || 0) + '"' + (w.border ? ' style_border_color="' + col(w.borderColor) + '"' : '') + (w.shadow ? ' style_shadow_width="24" style_shadow_offset_y="6" style_shadow_color="0x101828" style_shadow_opa="20"' : ' style_shadow_width="0"') + extra; break;
@@ -1106,12 +1253,17 @@ function genXML(P) {
         case 'chart': { const vs = nums(w.data); open = '<lv_chart ' + pos + ' type="line" point_count="' + vs.length + '" hor_div_line_count="3" ver_div_line_count="0" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_border_width="0"' + extra; kids.unshift('\t\t\t<lv_chart-axis axis="primary_y" min_value="' + Math.min(0, ...vs) + '" max_value="' + Math.max(1, ...vs) + '"/>', '\t\t\t<lv_chart-series color="0x' + hexv(w.accent) + '" axis="primary_y" values="' + vs.join(' ') + '"/>'); break; }
       }
       const tag = open.slice(1, open.indexOf(' '));
-      if (kids.length) L.push('\t\t' + open + '>', ...kids, '\t\t</' + tag + '>'); else L.push('\t\t' + open + '/>');
-    });
+      const put = (...x) => L.push(...x.map(y => tab + y));
+      if (!kids.length) { put('\t\t' + open + '/>'); return; }
+      put('\t\t' + open + '>');
+      if (pages) { put(kids.pop()); pages.forEach(g => { put(g.open); g.ws.forEach(x => write(x, tabArea(w), tab + '\t\t')); put('\t\t\t</lv_tabview-tab>'); }); put(...pages.map(g => g.button)); }
+      put(...kids, '\t\t</' + tag + '>');
+    };
+    s.widgets.filter(w => !tabOf(s, w)).forEach(w => write(w, {x: 0, y: 0}, ''));
     L.push('\t</view>', '</screen>');
     return {name: ident(s.name).toLowerCase(), xml: L.join('\n') + '\n'};
   });
-  files.skipped = skipped;
+  files.skipped = skipped; files.firstTab = firstTab;
   return files;
 }
 function genXMLLoader(P) {
@@ -1122,7 +1274,7 @@ function genXMLLoader(P) {
     'lv_obj_t * epixo_xml_init(void)', '{', ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
     ...acts.map(a => '    lv_xml_register_event_cb(NULL, "ui_action_' + a + '", ui_action_' + a + ');'),
     ...xs.map(x => '    lv_xml_register_component_from_data("' + x.name + '", epixo_xml_' + x.name + ');'),
-    '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', '    lv_screen_load(first);', '    return first;', '}', ''].join('\n');
+    '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', ...P.screens[0].widgets.filter(w => w.type == 'tabs' && tabSel(w)).map(w => '    lv_tabview_set_active(lv_obj_find_by_name(first, "' + ident(w.name).toLowerCase() + '"), ' + tabSel(w) + ', LV_ANIM_OFF);'), '    lv_screen_load(first);', '    return first;', '}', ''].join('\n');
 }
 // ESPHome draws fonts from Google Fonts itself and has no symbols behind them, so arrows and ticks name the built-in font,
 // and keyboards, which mix letters and symbols, keep it.
@@ -1131,18 +1283,30 @@ function yamlFonts(P) {
   const fs = usedFaces(P).filter(f => P.screens.some(s => s.widgets.some(w => w.font == f.size && faceOf(w) == f.face && w.type != 'keyboard')));
   return fs.length ? ['', '# Fonts, downloaded from Google Fonts when ESPHome builds.', 'font:', ...fs.flatMap(f => ['  - file: "gfonts://' + FACES[f.face].family + '@' + FACES[f.face].weight + '"', '    id: ' + f.name, '    size: ' + f.size, '    bpp: 4', '    glyphs: ' + JSON.stringify(Array.from({length: 95}, (_, i) => FACES[f.face].adv[i] ? String.fromCharCode(32 + i) : '').join('') + '\u00B0\u2022')])] : [];
 }
+// Words ESPHome will not accept as an id.
+const YAML_TAKEN = new Set('alarm and asm auto bool break case catch char class clock compl concept const continue default delete do double else enum explicit export extern false float for friend goto if inline int long mutable namespace new not operator or private protected public register requires return short signed sizeof static struct switch template text this throw true try typedef union unsigned using virtual void volatile while xor delay close pause sleep open setup loop'.split(' '));
 function genYAML(P) {
   const L = ['lvgl:', '  pages:'], q = s => JSON.stringify(String(s == null ? '' : s));
-  const pid = s => ident(s.name).toLowerCase();
+  const pid = s => ident(s.name).toLowerCase(), page = s => pid(s) + (YAML_TAKEN.has(pid(s)) ? '_screen' : '');
   const skipped = [], files = [], pics = [];
   P.screens.forEach(s => {
-    L.push('    - id: ' + pid(s), '      bg_color: ' + hx(s.bg), '      bg_opa: COVER', '      widgets:');
-    s.widgets.forEach(w => {
+    L.push('    - id: ' + page(s), '      bg_color: ' + hx(s.bg), '      bg_opa: COVER', '      widgets:');
+    const write = (w, at, tab) => {
       if (w.type == 'chart') { skipped.push(w.name); return; }
-      const blank = w.type == 'image' && !(pictureOf(w) && !pictureOf(w).error), T = blank ? 'obj' : {panel: 'obj', icon: 'label'}[w.type] || w.type, I = '            ', A = x => L.push(I + x);
-      L.push('        - ' + T + ':');
-      A('id: ' + pid(s) + '_' + ident(w.name).toLowerCase()); A('x: ' + w.x); A('y: ' + w.y); A('width: ' + w.w); A('height: ' + w.h);
+      const blank = w.type == 'image' && !(pictureOf(w) && !pictureOf(w).error), T = blank ? 'obj' : {panel: 'obj', icon: 'label'}[w.type] || w.type, I = tab + '            ', A = x => L.push(I + x);
+      L.push(tab + '        - ' + (T == 'tabs' ? 'tabview' : T) + ':');
+      A('id: ' + pid(s) + '_' + ident(w.name).toLowerCase()); A('x: ' + (w.x - at.x)); A('y: ' + (w.y - at.y)); A('width: ' + w.w); A('height: ' + w.h);
       switch (w.type) {
+        case 'tabs': {
+          const low = w.valign == 'bottom', id = pid(s) + '_' + ident(w.name).toLowerCase(), names = tabNames(w);
+          A('position: ' + (low ? 'BOTTOM' : 'TOP')); A('size: ' + barOf(w)); A('bg_opa: TRANSP'); A('tab_style:'); if (hasBg(w)) A('  bg_color: ' + hx(w.bg)); A('  bg_opa: ' + (hasBg(w) ? 'COVER' : 'TRANSP')); A('  items:'); A('    text_color: ' + hx(w.fg)); A('    text_font: ' + yf(w)); A('    checked:'); A('      pad_top: ' + (low ? 0 : 3)); A('      pad_bottom: ' + (low ? 3 : 0)); A('      bg_opa: TRANSP'); A('      text_color: ' + hx(w.accent)); A('      border_color: ' + hx(w.accent)); A('      border_width: 3'); A('      border_side: ' + (low ? 'TOP' : 'BOTTOM'));
+          if (tabSel(w)) { A('on_boot:'); A('  - lvgl.tabview.select:'); A('      id: ' + id); A('      index: ' + tabSel(w)); }
+          A('tabs:');
+          names.forEach((n, i) => { const ws = s.widgets.filter(x => { const o = tabOf(s, x); return o && o.tabs == w && o.page == i && x.type != 'chart'; }); A('  - name: ' + q(n)); A('    id: ' + id + '_page' + (i + 1)); A('    pad_all: 0'); A('    scrollable: false'); if (ws.length) { A('    widgets:'); ws.forEach(x => write(x, tabArea(w), tab + '          ')); } });
+          s.widgets.forEach(x => { const o = tabOf(s, x); if (o && o.tabs == w && x.type == 'chart') skipped.push(x.name); });
+          break;
+        }
+        case 'table': { const l = tableLayout(w); A('rows:'); l.rows.forEach(row => A('  - [' + row.map(q).join(', ') + ']')); A('columns:'); l.cols.forEach(c => A('  - width: ' + c)); if (!l.scroll) A('scrollable: false'); A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('border_width: 0'); A('shadow_width: 0'); A('items:'); A('  bg_opa: TRANSP'); A('  text_color: ' + hx(w.fg)); A('  text_font: ' + yf(w)); A('  border_color: ' + hx(w.borderColor)); A('  border_width: 1'); A('  border_side: BOTTOM'); A('  pad_left: ' + CELL_PAD); A('  pad_right: ' + CELL_PAD); A('  pad_top: ' + l.top); A('  pad_bottom: ' + l.bottom); break; }
         case 'label': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); if (w.align == 'center' || w.align == 'right') A('text_align: ' + w.align.toUpperCase()); if (padOf(w)) A('pad_top: ' + padOf(w)); if (hasBg(w)) { A('bg_color: ' + hx(w.bg)); A('bg_opa: COVER'); A('radius: ' + (w.radius || 0)); A('pad_left: 8'); A('pad_right: 8'); } break;
         case 'icon': A('text: "\\U0000' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + '"'); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + iconFont(w)); A('text_align: CENTER'); if (padOf(w)) A('pad_top: ' + padOf(w)); break;
         case 'button': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('shadow_width: 0'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: ' + q(w.text)); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); break;
@@ -1166,10 +1330,11 @@ function genYAML(P) {
       const tg = tapOf(P, w), act = actionOf(w), click = act && ACTION_EVENT[w.type] == 'CLICKED';
       if ((tg || click) && CLICKS[w.type]) A('clickable: true');
       if (tg || click) A('on_click:');
-      if (tg) { A('  - lvgl.page.show:'); A('      id: ' + pid(tg)); A('      animation: ' + ANIMS[animIndex(w.onTap.anim)][2]); A('      time: 300ms'); }
+      if (tg) { A('  - lvgl.page.show:'); A('      id: ' + page(tg)); A('      animation: ' + ANIMS[animIndex(w.onTap.anim)][2]); A('      time: 300ms'); }
       if (click) A('  - script.execute: action_' + act);
       if (act && !click) { A(ACTION_EVENT[w.type] == 'READY' ? 'on_ready:' : 'on_value:'); A('  - script.execute: action_' + act); }
-    });
+    };
+    s.widgets.filter(w => !tabOf(s, w)).forEach(w => write(w, {x: 0, y: 0}, ''));
   });
   const acts = actionsOf(P);
   if (acts.length) L.push('', '# Actions. Put what each widget should do inside its lambda, or replace the lambda with other ESPHome actions.', 'script:', ...acts.flatMap(a => ['  - id: action_' + a, '    then:', '      - lambda: |-', '          // ' + a + ': your code here, like id(relay).toggle();']));
@@ -1273,9 +1438,9 @@ function memoryReport(P) {
   const own = usedFaces(P), fonts = [...usedFonts(P), ...own.map(f => f.key)];
   const flashFonts = usedFonts(P).reduce((a, f) => a + (fontKB[f] || 40), 0) + own.reduce((a, f) => a + FACES[f.face].kb[FONTS.indexOf(f.size)], 0);
   const nW = P.screens.reduce((a, s) => a + s.widgets.length, 0);
-  const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, roller: 320, textarea: 420, keyboard: 950};
+  const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, roller: 320, textarea: 420, keyboard: 950, tabs: 900, table: 400};
   let ram = 0;
-  P.screens.forEach(s => { ram += 160; s.widgets.forEach(w => { ram += (objBytes[w.type] || 200) + 60 + (w.text ? String(w.text).length : 0); }); });
+  P.screens.forEach(s => { ram += 160; s.widgets.forEach(w => { ram += (objBytes[w.type] || 200) + 60 + (w.text ? String(w.text).length : 0) + (w.type == 'tabs' ? tabNames(w).length * 620 : w.type == 'table' ? tableCells(w).flat().length * 40 : 0); }); });
   const fb = px * 2;
   let pics = 0;
   P.screens.forEach(s => s.widgets.forEach(w => { const pic = w.type == 'image' && pictureOf(w); if (pic && !pic.error) pics += picBytes(pic).length; }));
@@ -1290,7 +1455,7 @@ function contrast(a, b) { const x = luminance(a), y = luminance(b); return (Math
 function inside(o, w) { return w.x >= o.x && w.y >= o.y && w.x + w.w <= o.x + o.w && w.y + w.h <= o.y + o.h; }
 function backdrop(s, w) {
   const i = s.widgets.indexOf(w);
-  for (let k = i - 1; k >= 0; k--) { const o = s.widgets[k]; if (!o.hidden && (o.type == 'panel' || o.type == 'button') && inside(o, w)) return o.bg; }
+  for (let k = i - 1; k >= 0; k--) { const o = s.widgets[k]; if (!o.hidden && (o.type == 'panel' || o.type == 'button') && inside(o, w) && sameSurface(s, o, w)) return o.bg; }
   return s.bg;
 }
 
@@ -1318,26 +1483,27 @@ function doctor(P, measure) {
     s.widgets.forEach(w => { const k = nameKey(w.name); if (keys.has(k)) add('error', s, w, 'dupname', '“' + w.name + '” has the same name as another widget on ' + s.name + ', so the code will not compile.', 'rename'); else keys.set(k, w); });
     const texts = s.widgets.filter(w => !w.hidden && TEXTY[w.type]).map(textBox);
     texts.forEach((a, i) => texts.slice(i + 1).forEach(c => {
-      if (Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 2 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 2) add('warn', s, c.w0, 'overlap', '“' + c.w0.name + '” overlaps “' + a.w0.name + '”, so their text will collide.', null);
+      if (sameSurface(s, a.w0, c.w0) && Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 2 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 2) add('warn', s, c.w0, 'overlap', '“' + c.w0.name + '” overlaps “' + a.w0.name + '”, so their text will collide.', null);
     }));
     s.widgets.forEach(w => {
       if (w.hidden) return;
       const nm = '“' + w.name + '”';
       if (w.x + w.w <= 0 || w.y + w.h <= 0 || w.x >= b.w || w.y >= b.h) add('error', s, w, 'offscreen', nm + ' is completely off the screen.', 'bringin');
       else if (w.x < 0 || w.y < 0 || w.x + w.w > b.w || w.y + w.h > b.h) add('warn', s, w, 'clipped', nm + ' runs past the screen edge.', 'bringin');
+      else { const on = tabOf(s, w), a = on && tabArea(on.tabs); if (a && (w.x < a.x || w.y < a.y || w.x + w.w > a.x + a.w || w.y + w.h > a.y + a.h)) add('warn', s, w, 'clipped', nm + ' runs past the edge of its tab.', 'bringin'); }
       if (b.round && w.type != 'panel') {
         const cx = b.w / 2, cy = b.h / 2, r = Math.min(b.w, b.h) / 2;
         const corners = [[w.x, w.y], [w.x + w.w, w.y], [w.x, w.y + w.h], [w.x + w.w, w.y + w.h]];
         if (corners.some(([x, y]) => Math.hypot(x - cx, y - cy) > r + 1)) add('warn', s, w, 'round', nm + ' pokes outside the round display.', 'shrinkround');
       }
       if (b.touch && (INTERACTIVE[w.type] || (w.onTap && w.onTap.to))) {
-        const hit = w.type == 'slider' ? Math.max(w.h * 3, 24) : w.type == 'switch' ? Math.sqrt(w.w * w.h) : Math.min(w.w, w.h);
+        const hit = w.type == 'slider' ? Math.max(w.h * 3, 24) : w.type == 'switch' ? Math.sqrt(w.w * w.h) : w.type == 'tabs' ? Math.min(barOf(w), w.w / tabNames(w).length) : Math.min(w.w, w.h);
         const need = minTouch * (w.type == 'slider' ? 0.6 : 0.85);
         if (hit < need) add(hit < need * 0.7 ? 'warn' : 'info', s, w, 'touch', nm + ' is about ' + Math.round(hit) + ' px. On this ' + (b.size || '') + ' screen a comfortable finger target is ' + minTouch + ' px.', 'grow');
       }
-      const fg = w.type == 'label' || w.type == 'checkbox' || w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' || (w.type == 'icon' && w.onTap && w.onTap.to) ? w.fg : null;
+      const fg = w.type == 'label' || w.type == 'checkbox' || w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' || w.type == 'tabs' || w.type == 'table' || (w.type == 'icon' && w.onTap && w.onTap.to) ? w.fg : null;
       if (fg) {
-        const bg = w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' ? w.bg : (hasBg(w) ? w.bg : backdrop(s, w));
+        const bg = w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' || w.type == 'table' ? w.bg : (hasBg(w) ? w.bg : backdrop(s, w));
         const ratio = contrast(fg, bg), need = w.type == 'icon' || (w.font || 16) >= 24 ? 3 : 4.5;
         if (ratio < need) add('warn', s, w, 'contrast', nm + ' text contrast is ' + ratio.toFixed(1) + ':1. Aim for ' + need + ':1 so it reads in sunlight.', 'contrast');
       }
@@ -1351,6 +1517,12 @@ function doctor(P, measure) {
       if (w.type == 'chart' && nums(w.data).length < 2) add('warn', s, w, 'chartdata', nm + ' needs at least two values.', null);
       if (w.type == 'image') { const pic = pictureOf(w); if (!pic) add('warn', s, w, 'nopicture', nm + ' has no picture yet. Choose one in the inspector.', null); else if (pic.error) add('error', s, w, 'badpicture', nm + ': ' + pic.error, null); }
       if (w.type == 'roller' && optionList(w).filter(o => o.trim()).length < 2) add('warn', s, w, 'choices', nm + ' needs at least two choices.', null);
+      if (w.type == 'tabs') {
+        const names = tabNames(w), wide = measure ? Math.max(...names.map(n => measure(w.font || 16, n, faceOf(w)))) : 0;
+        if (names.length < 2) add('warn', s, w, 'choices', nm + ' needs at least two tabs.', null);
+        else if (wide > w.w / names.length - 8) add('warn', s, w, 'tabnames', nm + ' has names too long for ' + names.length + ' tabs. Use shorter names or a smaller size.', null);
+      }
+      if (w.type == 'table') { const l = tableLayout(w); if (l.wraps) add('warn', s, w, 'tablewide', nm + ' is too narrow for its text, so the text wraps. Make it wider or use a smaller size.', null); else if (l.tight) add('info', s, w, 'tablerows', nm + ' has more rows than fit, so it scrolls.', null); }
       if (w.type == 'keyboard' && b.touch && (w.h - 16) / 4 < minTouch * .55) add('warn', s, w, 'keys', nm + ' keys are about ' + Math.max(0, R((w.h - 16) / 4)) + ' px tall. Make it taller so fingers land on the right key.', 'growkeys');
       if (w.type == 'textarea' && b.touch && !s.widgets.some(o => o.type == 'keyboard')) add('info', s, w, 'nokeyboard', nm + ' has no keyboard on this screen, so nobody can type into it.', 'addkeyboard');
       if ((w.type == 'slider' || w.type == 'bar' || w.type == 'arc') && (+w.min >= +w.max)) add('error', s, w, 'range', nm + ' has min ≥ max.', 'range');
@@ -1376,10 +1548,14 @@ function applyFix(P, issue, measure) {
       const h = clamp(R(b.h * .42), Math.min(b.h, R(touchTarget(b) * .55 * 4 + 16)), b.h), k = mkW(P, 'keyboard', {x: 0, y: b.h - h, w: b.w, h, font: F(clamp(touchTarget(b) * .4, 14, 24))});
       k.name = uniqueWidgetName(s, k.name, k); s.widgets.push(k); return true;
     }
-    case 'bringin': w.w = Math.min(w.w, b.w); w.h = Math.min(w.h, b.h); w.x = clamp(w.x, 0, b.w - w.w); w.y = clamp(w.y, 0, b.h - w.h); return true;
+    case 'bringin': {
+      const on = tabOf(s, w), a = on ? tabArea(on.tabs) : {x: 0, y: 0, w: b.w, h: b.h}, hold = holdPages(s);
+      w.w = Math.min(w.w, a.w); w.h = Math.min(w.h, a.h); w.x = clamp(w.x, a.x, a.x + a.w - w.w); w.y = clamp(w.y, a.y, a.y + a.h - w.h);
+      hold(); return true;
+    }
     case 'shrinkround': roundFit(w, b.w, b.h); if (w.type == 'label' && measure) fitWidget(w); return true;
-    case 'grow': { const t = touchTarget(b); if (w.type == 'slider') { const nh = Math.max(w.h, R(t * .25)); w.y -= R((nh - w.h) / 2); w.h = nh; } else { const cx = w.x + w.w / 2, cy = w.y + w.h / 2; if (w.type == 'switch') { w.h = Math.max(w.h, R(t * .8)); w.w = Math.max(w.w, R(w.h * 1.75)); } else { w.w = Math.max(w.w, t); w.h = Math.max(w.h, t); } w.x = R(cx - w.w / 2); w.y = R(cy - w.h / 2); } return true; }
-    case 'contrast': { const bg = w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' ? w.bg : (hasBg(w) ? w.bg : backdrop(s, w)); w.fg = luminance(bg) > .4 ? '#0E1525' : '#FFFFFF'; return true; }
+    case 'grow': { const t = touchTarget(b); if (w.type == 'tabs') { keepPages(s, () => { w.thick = Math.min(R(w.h / 2), Math.max(barOf(w), t)); }); return true; } if (w.type == 'slider') { const nh = Math.max(w.h, R(t * .25)); w.y -= R((nh - w.h) / 2); w.h = nh; } else { const cx = w.x + w.w / 2, cy = w.y + w.h / 2; if (w.type == 'switch') { w.h = Math.max(w.h, R(t * .8)); w.w = Math.max(w.w, R(w.h * 1.75)); } else { w.w = Math.max(w.w, t); w.h = Math.max(w.h, t); } w.x = R(cx - w.w / 2); w.y = R(cy - w.h / 2); } return true; }
+    case 'contrast': { const bg = w.type == 'button' || w.type == 'dropdown' || w.type == 'roller' || w.type == 'textarea' || w.type == 'table' ? w.bg : (hasBg(w) ? w.bg : backdrop(s, w)); w.fg = luminance(bg) > .4 ? '#0E1525' : '#FFFFFF'; return true; }
     case 'fittext': if (!measure) return false; { const lines = String(w.text).split('\n'); const room = w.type == 'button' ? w.w - 16 : w.type == 'checkbox' ? w.w - (w.font || 16) * 1.6 : w.w; let f = w.font; while (f > 12 && Math.max(...lines.map(l => measure(f, l, faceOf(w)))) > room) f = FONTS[FONTS.indexOf(f) - 1]; w.font = f; if (Math.max(...lines.map(l => measure(f, l, faceOf(w)))) > room) w.w = R(Math.max(...lines.map(l => measure(f, l, faceOf(w)))) + (w.type == 'button' ? 20 : 4)); return true; }
     case 'fitheight': w.h = lhOf(w) * String(w.text).split('\n').length + 2; return true;
     case 'range': w.max = +w.min + 100; return true;
@@ -1394,7 +1570,7 @@ function applyFix(P, issue, measure) {
    Each tool takes the project, changes it in place and returns plain JSON. */
 
 const HEX = v => /^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toUpperCase() : null;
-const TYPE_ALIAS = {card: 'panel', container: 'panel', obj: 'panel', progress: 'bar', text: 'label', toggle: 'switch', gauge: 'arc', dial: 'arc', select: 'dropdown', loader: 'spinner'};
+const TYPE_ALIAS = {card: 'panel', container: 'panel', obj: 'panel', progress: 'bar', tabview: 'tabs', grid: 'table', text: 'label', toggle: 'switch', gauge: 'arc', dial: 'arc', select: 'dropdown', loader: 'spinner'};
 
 // Turns loose input (from an AI or a file) into safe widget fields. With partial set, only the given fields come back.
 function cleanWidget(b, w, partial) {
@@ -1409,13 +1585,14 @@ function cleanWidget(b, w, partial) {
   if (!partial) { p.x = clamp(p.x, 0, b.w - p.w); p.y = clamp(p.y, 0, b.h - p.h); if (SQUARE[type]) p.w = p.h = Math.min(p.w, p.h); }
   for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (HEX(w[k])) p[k] = HEX(w[k]);
   if (w.bg === 'transparent' || w.bg === 'none') p.bg = 'transparent';
-  for (const k of ['text', 'options', 'data']) if (w[k] != null) p[k] = (Array.isArray(w[k]) ? w[k].join(k == 'options' ? '\n' : ',') : String(w[k])).replace(/[^\x20-\x7E\n]/g, '').slice(0, 160);
+  for (const k of ['text', 'options', 'data']) if (w[k] != null) p[k] = (Array.isArray(w[k]) ? w[k].join(k == 'options' ? '\n' : ',') : String(w[k])).replace(/[^\x20-\x7E\n]/g, '').slice(0, k == 'options' ? 600 : 160);
   if (w.font) p.font = F(+w.font);
   if (w.face != null) p.face = FACES[w.face] ? w.face : 'montserrat';
   if (w.radius != null) p.radius = clamp(R(+w.radius || 0), 0, 600);
   if (w.thick) p.thick = clamp(R(+w.thick), 1, 200);
   if (w.border != null) p.border = clamp(R(+w.border || 0), 0, 12);
   for (const k of ['value', 'min', 'max']) if (w[k] !== '' && w[k] != null && isFinite(+w[k])) p[k] = R(+w[k]);
+  if (w.page != null) p.page = +w.page >= 0 ? clamp(R(+w.page), 0, MAX_TABS - 1) : null;
   for (const k of ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password']) if (typeof w[k] == 'boolean') p[k] = w[k];
   if (w.image && typeof w.image.src == 'string' && PNG_URL.test(w.image.src) && w.image.src.length < 900000) p.image = {src: w.image.src};
   if (['left', 'center', 'right'].includes(w.align)) p.align = w.align;
@@ -1432,7 +1609,7 @@ function cleanWidget(b, w, partial) {
 const own = (o, k) => typeof k == 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const plain = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x08\x0B-\x1F\x7F\u2028\u2029]/g, '').slice(0, max);
 const words = (v, max) => plain(v, max).replace(/[\n\t<>`]|\*\//g, ' ').trim();
-const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9]};
+const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9], page: [0, MAX_TABS - 1]};
 const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password'];
 const COLOR = /^#[0-9a-f]{6}$/i;
 const fits = (re, v) => typeof v == 'string' && re.test(v);
@@ -1511,7 +1688,9 @@ function applyTheme(s, t) {
     if (T == 'panel' && any('card', w.bg)) w.bg = t.card;
     if (['label', 'icon', 'checkbox', 'arc'].includes(T)) { if (any('ink', w.fg)) w.fg = t.ink; else if (any('ink2', w.fg)) w.fg = t.ink2; }
     if (T == 'button') { if (any('card', w.bg)) { w.bg = t.card; if (any('ink', w.fg)) w.fg = t.ink; } else if (any('acc', w.bg)) w.bg = t.acc; }
-    if (T == 'dropdown' || T == 'chart') { if (any('card', w.bg)) w.bg = t.card; if (w.fg && any('ink', w.fg)) w.fg = t.ink; }
+    if (T == 'dropdown' || T == 'chart' || T == 'table') { if (any('card', w.bg)) w.bg = t.card; if (w.fg && any('ink', w.fg)) w.fg = t.ink; }
+    if (T == 'tabs') { if (any('card', w.bg)) w.bg = t.card; if (any('ink2', w.fg)) w.fg = t.ink2; else if (any('ink', w.fg)) w.fg = t.ink; }
+    if (T == 'table' && any('track', w.borderColor)) w.borderColor = t.track;
     if (['slider', 'bar', 'switch', 'spinner', 'arc'].includes(T) && any('track', w.bg)) w.bg = t.track;
     if (w.accent && any('acc', w.accent)) w.accent = t.acc;
   });
@@ -1524,7 +1703,7 @@ function layoutMap(P, s, cols) {
   const g = Array.from({length: rows}, () => Array(cols).fill('.'));
   if (b.round) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (Math.hypot((c + .5) * sx - b.w / 2, (r + .5) * sy - b.h / 2) > Math.min(b.w, b.h) / 2) g[r][c] = ' ';
   const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', legend = [];
-  s.widgets.filter(w => !w.hidden).forEach((w, i) => {
+  s.widgets.filter(w => showing(s, w)).forEach((w, i) => {
     const k = keys[i % keys.length]; legend.push(k + ' ' + w.name + ' (' + w.type + ')');
     const c0 = clamp(Math.floor(w.x / sx), 0, cols - 1), c1 = clamp(Math.ceil((w.x + w.w) / sx) - 1, 0, cols - 1);
     const r0 = clamp(Math.floor(w.y / sy), 0, rows - 1), r1 = clamp(Math.ceil((w.y + w.h) / sy) - 1, 0, rows - 1);
@@ -1546,7 +1725,7 @@ function findWidget(s, ref) {
   if (!w) throw new Error('No widget called "' + ref + '" on ' + s.name + '. Widgets: ' + (s.widgets.map(x => x.name).join(', ') || 'none'));
   return w;
 }
-const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password'];
+const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password', 'page'];
 function widgetBrief(P, w) {
   const o = {name: w.name, type: w.type};
   for (const k of FIELDS) if (w[k] != null && w[k] !== '' && !(k == 'opacity' && w[k] == 100) && !((k == 'hidden' || k == 'locked') && !w[k])) o[k] = w[k];
@@ -1565,6 +1744,7 @@ function placeWidgets(P, s, list) {
     if (w.type == 'label' && !w.valign) w.valign = 'center';
     w.name = uniqueWidgetName(s, w.name, w);
     s.widgets.push(w); made.push(w);
+    if (w.page == null) settle(s, w);
   }
   return made;
 }
@@ -1583,8 +1763,9 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
   face: {type: 'string', enum: ['montserrat', ...Object.keys(FACES)], description: 'Font for this widget. Leave out to use the project font.'},
   fg: {type: 'string', description: 'Text or icon colour, #RRGGBB.'}, bg: {type: 'string', description: 'Fill or track colour, #RRGGBB or "transparent".'}, accent: {type: 'string', description: 'Indicator colour for switch, slider, arc, bar, checkbox, chart, spinner, led.'},
   radius: {type: 'integer'}, value: {type: 'number'}, min: {type: 'number'}, max: {type: 'number'}, checked: {type: 'boolean'}, showValue: {type: 'boolean', description: 'arc: draw the number in the middle.'},
-  thick: {type: 'integer', description: 'arc and spinner line width.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
-  icon: {type: 'string', enum: Object.keys(ICONS)}, options: {type: 'string', description: 'dropdown and roller choices, one per line. A roller shows value as the selected index.'}, data: {type: 'string', description: 'chart values, comma separated.'},
+  page: {type: 'integer', description: 'The tab this widget is on: 0 for the first. Place the widget inside the area of a tabs widget added before it. Leave out for the open tab, -1 to take it off.'},
+  thick: {type: 'integer', description: 'arc and spinner line width, or the height of the bar of a tabs widget.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
+  icon: {type: 'string', enum: Object.keys(ICONS)}, options: {type: 'string', description: 'dropdown and roller choices, or tab names, one per line. A roller or tabs widget shows value as the selected index. For a table, one row per line with | between cells.'}, data: {type: 'string', description: 'chart values, comma separated.'},
   shadow: {type: 'boolean'}, border: {type: 'integer'}, borderColor: {type: 'string'}, opacity: {type: 'integer', description: '0 to 100.'}, hidden: {type: 'boolean'}, locked: {type: 'boolean'}, oneLine: {type: 'boolean', description: 'textarea: a single line, like a password or name field.'}, password: {type: 'boolean', description: 'textarea: show dots instead of letters.'},
   action: {type: 'string', description: 'Firmware hook, like "lights_toggle". Runs ui_action_<name>() in C when a button, card, icon or label is tapped, or when a switch, checkbox, slider or dropdown changes. "" removes it.'}}};
 const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the open screen.'};
@@ -1592,7 +1773,7 @@ const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the
 const DESIGN_RULES = 'Design rules for Epixo screens: they run on LVGL on small ESP32 touch displays. Keep every widget inside the screen (and inside the circle on round displays, about 16% margin). ' +
   'Use calm, premium, iOS-like layouts: generous spacing, rounded cards drawn first with widgets on top, one accent colour, large readable text (' + FONTS[0] + ' to ' + FONTS[FONTS.length - 1] + ' px), touch targets at least the size check_design asks for. ' +
   'Fonts: montserrat is built in and costs nothing extra. ' + Object.keys(FACES).map(k => k + ' (' + FACES[k].d + ')').join(', ') + '. Pick one that suits the design with set_font, and at most one more for titles or big numbers through the face field. ' +
-  'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. ' +
+  'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. Use tabs to fit several groups of widgets on one screen: add the tabs widget first, then put widgets inside it with page set, keeping clear of the bar (valign bottom moves the bar to the bottom). Use a table for rows of readings. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. ' +
   'Give a button, switch, slider or text field an action name (like "fan" or "save_wifi") when it should run firmware code. After building, always call check_design and fix what it reports. Use get_screen to see positions as a text map.';
 
 const AI_TOOLS = [
@@ -1612,21 +1793,22 @@ const AI_TOOLS = [
     run(P, a) { const s = findScreen(P, a.screen); return {ok: true, screen: s.name, added: placeWidgets(P, s, a.widgets).map(w => w.name)}; }},
   {name: 'update_widgets', description: 'Change fields of widgets found by name. Only the fields you pass change. Pass onTap as a screen name to make it open that screen, or "" to remove the link.', inputSchema: {type: 'object', properties: {screen: SCREEN_REF, changes: {type: 'array', items: {type: 'object', properties: Object.assign({target: {type: 'string', description: 'Name of the widget to change.'}, onTap: {type: 'string'}, animation: {type: 'string', enum: ANIMS.map(x => x[0])}}, WIDGET_SCHEMA.properties), required: ['target']}}}, required: ['changes']},
     run(P, a) {
-      const s = findScreen(P, a.screen), out = [];
+      const s = findScreen(P, a.screen), out = [], hold = holdPages(s);
       for (const c of [].concat(a.changes || [])) {
         const w = findWidget(s, c.target), f = cleanWidget(P.board, Object.assign({}, c, {type: w.type}), true);
         delete f.type; if (f.name) f.name = uniqueWidgetName(s, f.name, w);
         Object.assign(w, f); if (SQUARE[w.type] && (c.w != null || c.h != null)) w.w = w.h = Math.min(w.w, w.h);
         if (c.onTap !== undefined) linkTap(P, s, w, c.onTap, c.animation);
-        out.push(widgetBrief(P, w));
+        out.push(w);
       }
-      return {ok: true, widgets: out};
+      hold();
+      return {ok: true, widgets: out.map(w => widgetBrief(P, w))};
     }},
   {name: 'delete_widgets', description: 'Remove widgets by name.', inputSchema: {type: 'object', properties: {screen: SCREEN_REF, names: {type: 'array', items: {type: 'string'}}}, required: ['names']},
-    run(P, a) { const s = findScreen(P, a.screen), gone = [].concat(a.names || []).map(n => findWidget(s, n)); s.widgets = s.widgets.filter(w => !gone.includes(w)); return {ok: true, removed: gone.map(w => w.name)}; }},
+    run(P, a) { const s = findScreen(P, a.screen), gone = [].concat(a.names || []).map(n => findWidget(s, n)); const all = withPages(s, gone); s.widgets = s.widgets.filter(w => !all.includes(w)); return {ok: true, removed: gone.map(w => w.name)}; }},
   {name: 'arrange_widgets', description: 'Line widgets up precisely. align: left, center, right, top, middle or bottom (to the screen, or to each other with relative). distribute: horizontal or vertical spaces them evenly. order: front or back changes drawing order.', inputSchema: {type: 'object', properties: {screen: SCREEN_REF, names: {type: 'array', items: {type: 'string'}}, align: {type: 'string', enum: ['left', 'center', 'right', 'top', 'middle', 'bottom']}, relative: {type: 'boolean'}, distribute: {type: 'string', enum: ['horizontal', 'vertical']}, order: {type: 'string', enum: ['front', 'back']}}, required: ['names']},
     run(P, a) {
-      const s = findScreen(P, a.screen), ws = [].concat(a.names || []).map(n => findWidget(s, n)), b = P.board;
+      const s = findScreen(P, a.screen), ws = [].concat(a.names || []).map(n => findWidget(s, n)), b = P.board, hold = holdPages(s);
       if (!ws.length) throw new Error('Name at least one widget.');
       const L = Math.min(...ws.map(w => w.x)), T = Math.min(...ws.map(w => w.y)), Rt = Math.max(...ws.map(w => w.x + w.w)), Bt = Math.max(...ws.map(w => w.y + w.h));
       const box = a.relative && ws.length > 1 ? {x: L, y: T, w: Rt - L, h: Bt - T} : {x: 0, y: 0, w: b.w, h: b.h};
@@ -1639,7 +1821,8 @@ const AI_TOOLS = [
         const start = sorted[0][k], end = sorted[sorted.length - 1][k] + sorted[sorted.length - 1][d], gap = (end - start - sorted.reduce((t, w) => t + w[d], 0)) / (sorted.length - 1);
         let pos = start; sorted.forEach(w => { w[k] = R(pos); pos += w[d] + gap; });
       }
-      if (a.order) { s.widgets = s.widgets.filter(w => !ws.includes(w)); s.widgets = a.order == 'front' ? s.widgets.concat(ws) : ws.concat(s.widgets); }
+      hold();
+      if (a.order) stack(s, ws, a.order == 'front');
       return {ok: true, widgets: ws.map(w => widgetBrief(P, w))};
     }},
   {name: 'manage_screen', description: 'Add, rename, duplicate, delete or open a screen, or set its background colour.', inputSchema: {type: 'object', properties: {action: {type: 'string', enum: ['add', 'rename', 'duplicate', 'delete', 'open', 'background']}, screen: SCREEN_REF, name: {type: 'string', description: 'New name for add, rename or duplicate.'}, background: {type: 'string', description: '#RRGGBB'}}, required: ['action']},
@@ -1722,8 +1905,9 @@ function usedColors(P) {
 const API = {
   R, clamp, FONTS, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, setFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
-  nums, ident, hexv, iconFont, padOf, toScript, scriptScreen, sid,
+  nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
+  tabNames, tabSel, tabArea, tabOf, showing, settle, withPages, holdPages, keepPages, dropIn, stack, tableCells, tableLayout,
   memoryReport, doctor, applyFix, contrast, touchTarget,
   alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };

@@ -19,6 +19,7 @@ export const DOCS: Doc[] = [
         <ul>
           <li>Drag a widget from the left panel onto the canvas.</li>
           <li>Select it to change text, colours, size and behaviour on the right.</li>
+          <li>To fit more on one screen, add <strong>Tabs</strong> and drop widgets onto the open tab. Click a tab&apos;s name to open it and fill the next one.</li>
           <li>Set a button&apos;s On tap action to move to another screen. Press Try it to tap through it on real LVGL.</li>
         </ul>
         <p>To change the look of all your text at once, click an empty part of the canvas and pick a <strong>Font for all screens</strong>. You can also give one widget its own font, such as a bold one for a big number.</p>
@@ -231,6 +232,7 @@ ui.actions["fan"] = fan   # runs when the widget named fan changes`}</pre>
         <pre>{`// each XML file embedded as a C string, e.g. epixo_xml_home[]
 lv_obj_t * first = epixo_xml_init();   // registers fonts and screens, loads the first`}</pre>
         <p>Turn on <code>LV_USE_XML</code> in <code>lv_conf.h</code>, and embed each XML file as a C string named <code>epixo_xml_</code> plus the screen name, or load them from a file system. Every test project loads and renders pixel-identical in LVGL 9.4.</p>
+        <p>LVGL 9.4 opens every set of tabs from XML on the first tab. The loader sets the right tab on your first screen. On other screens, call <code>lv_tabview_set_active</code> after you create them.</p>
       </>
     ),
   },
@@ -260,12 +262,12 @@ K  <screen id>                 delete a screen`}</pre>
     summary: "What we test before every release, and what we have not tested yet.",
     body: (
       <>
-        <p>The test suite builds 66 projects: 9 templates on 7 boards, one project that uses every widget and option, one that uses every font, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
+        <p>The test suite builds 75 projects: 10 templates on 7 boards, one project that uses every other widget and option, one that uses every font, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
         <ul>
-          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 66 of 66 identical on each version.</li>
-          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module, rendered and compared. 66 of 66 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
-          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 66 of 66 valid, including actions, fonts and pictures.</li>
-          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 66 of 66 ran and 65 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
+          <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 75 of 75 identical on each version.</li>
+          <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module, rendered and compared. 75 of 75 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>
+          <li>ESPHome: <code>esphome config</code> with ESPHome 2026.12.2. 75 of 75 valid, including actions, fonts and pictures.</li>
+          <li>MicroPython: run on lv_micropython with LVGL 9.3, rendered and compared. 75 of 75 ran and 74 are identical; the spinner is drawn as an arc. The font project ran on a build with LVGL&apos;s font loader switched on.</li>
         </ul>
         <h2>Not yet tested</h2>
         <p>Board packs and Live Mirror firmware have not been compiled and flashed on every physical board. Try one board before you rely on them in a product.</p>

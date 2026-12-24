@@ -5,6 +5,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Tabs: put several pages of widgets on one screen, with the bar at the top or bottom. Drop a widget on the open tab and it stays there, moves with it, and is exported inside it to C, LVGL XML, ESPHome and MicroPython.
+- Tables: rows and columns that size themselves to your text and scroll when there are too many rows.
+- A Sensor Station template with readings, a table and controls on three tabs.
 - A blue tick on every board whose size, chip, display and pins were checked against code from its maker or a driver library that supports it: 111 of 113. Each board page and the editor's board panel list the pins with a link to the file, and the generic main file starts with the wiring.
 - Ticks beside names: green for makers an admin has verified, blue for admins. Only the server decides who has one, and tick symbols are removed from names.
 - 16 more fonts for your screens, each in 19 sizes: Montserrat Bold, Inter, Inter Bold, Poppins, Manrope, Outfit, Nunito, Space Grotesk, Barlow Condensed, Rajdhani, Oswald, Bebas Neue, Orbitron, JetBrains Mono, Fraunces and Instrument Serif. Choose one for all screens or for a single widget, and see every name in its own font. The canvas draws the same font data that goes into C, LVGL XML, MicroPython and Live Mirror, and ESPHome loads the same families from Google Fonts. Only the fonts and sizes you use go into the export.
@@ -53,6 +56,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- An ESPHome export now builds when a screen has a name ESPHome reserves, such as Open or Setup.
 - The CrowPanel 1.28 Rotary is listed with its ESP32-S3 chip, and displays on Quad SPI get the byte order they need.
 - Typing text directly on the canvas no longer stops after one letter when the mouse moves.
 - The runtime compiles with GCC 14 and newer on LVGL 9.4 and 9.6, where a missing declaration had become an error.
@@ -125,6 +129,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Every build is smoke-tested: CI starts the site and checks every page before anything ships.
 
 ### Fixed
+- An ESPHome export now builds when a screen has a name ESPHome reserves, such as Open or Setup.
 - The Activity Rings template overlapped its text on round displays, and the Energy template did on very narrow screens. Both now lay out cleanly on all 113 boards in both orientations.
 - Two widgets on one screen could get the same name (by renaming, pasting or AI), which broke the exported code. Names are now always kept unique.
 - Screen names that differ only by symbols or letter case ("Home-1" and "home 1") no longer clash in generated code.

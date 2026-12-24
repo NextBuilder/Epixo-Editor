@@ -188,6 +188,23 @@ await step("editor: select several widgets, line them up, and undo in one step",
   expect(await spots() === before, "one undo did not put both widgets back");
 });
 
+await step("editor: a widget added over tabs joins the open tab and hides with it", async () => {
+  const last = () => ed.evaluate(() => { const p = EpixoApp.project(), s = p.screens.find(x => x.id === p.cur); return s.widgets.slice(-2).map(w => ({ id: w.id, type: w.type, page: w.page, value: w.value })); });
+  await ed.click('#leftTabs [data-t="widgets"]');
+  await ed.click('#leftBody .tile[data-type="tabs"]');
+  await ed.click('#leftBody .tile[data-type="table"]');
+  const [tabs, table] = await last();
+  expect(tabs.type === "tabs" && table.page === 0, "the table did not join the first tab");
+  await ed.click('#leftTabs [data-t="layers"]');
+  await ed.click(`#leftBody .row[data-id="${tabs.id}"] .nm`);
+  await ed.selectOption('#rightBody select[data-k="value"]', "1");
+  expect(await ed.locator(`#screen [data-id="${table.id}"]`).evaluate(e => e.hidden), "the table still shows on the second tab");
+  await ed.click(`#leftBody .row[data-id="${tabs.id}"] .nm`);
+  await ed.keyboard.press("Delete");
+  expect(!(await last()).some(w => w.id === tabs.id || w.id === table.id), "deleting the tabs left something behind");
+  expect(!ed.errors.length, ed.errors.join("; "));
+});
+
 await step("editor: Try it says which firmware function a tap runs", async () => {
   await ed.click('#leftBody .row:has-text("TextField") .nm');
   const place = () => ed.evaluate(() => { const el = document.querySelector("#overlay .selbox"); const r = el.getBoundingClientRect(); return { x: r.x + 12, y: r.y + r.height / 2 }; });

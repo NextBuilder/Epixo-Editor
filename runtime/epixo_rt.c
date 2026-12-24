@@ -18,6 +18,11 @@ typedef lv_scr_load_anim_t lv_screen_load_anim_t;
 #define lv_malloc lv_mem_alloc
 #define lv_free lv_mem_free
 typedef lv_img_dsc_t lv_image_dsc_t;
+#define lv_table_set_column_count lv_table_set_col_cnt
+#define lv_table_set_row_count lv_table_set_row_cnt
+#define lv_table_set_column_width lv_table_set_col_width
+#define lv_tabview_set_active lv_tabview_set_act
+#define lv_tabview_get_tab_active lv_tabview_get_tab_act
 #else
 /* LVGL 9.4 and later no longer declare this in lvgl.h, and its header moved between versions. */
 void lv_image_cache_drop(const void * src);
@@ -41,7 +46,7 @@ typedef struct {
     char type[16];
     int id, x, y, w, h;
     char text[256];
-    char options[512];
+    char options[1024];
     char data[512];
     char icon[24];
     char face[24];
@@ -49,6 +54,7 @@ typedef struct {
     int has_fg, has_bg, has_accent, has_border_color;
     int font, align, pad, pad_bottom, radius, thick, border, value, min, max;
     int checked, show_value, shadow, opacity, hidden, tap_to, tap_anim, one_line, password;
+    int bottom, scroll, tabs, page;
     uint8_t * img;
     uint32_t img_len, img_cap;
     int img_w, img_h, img_alpha;
@@ -215,6 +221,7 @@ int epixo_rt_widget_value(int id)
         if(lv_obj_check_type(o, &lv_bar_class)) return lv_bar_get_value(o);
         if(lv_obj_check_type(o, &lv_dropdown_class)) return (int)lv_dropdown_get_selected(o);
         if(lv_obj_check_type(o, &lv_roller_class)) return (int)lv_roller_get_selected(o);
+        if(lv_obj_check_type(o, &lv_tabview_class)) return (int)lv_tabview_get_tab_active(o);
         return lv_obj_has_state(o, LV_STATE_CHECKED) ? 1 : 0;
     }
     return -1;
@@ -358,6 +365,107 @@ static void ep_ta_focus_cb(lv_event_t * e)
     }
 }
 
+/* The page of a tabs widget that the widget in P sits on, or the screen when it sits on none. */
+static lv_obj_t * ep_parent(void)
+{
+    for(int i = 0; P.tabs && i < widget_count; i++) {
+        if(widgets[i].id != P.tabs || lv_obj_get_screen(widgets[i].obj) != cur_screen) continue;
+        if(!lv_obj_check_type(widgets[i].obj, &lv_tabview_class)) break;
+        lv_obj_t * page = lv_obj_get_child(lv_tabview_get_content(widgets[i].obj), P.page);
+        if(page) return page;
+    }
+    return cur_screen;
+}
+
+static lv_obj_t * ep_tabs(lv_obj_t * parent)
+{
+    lv_dir_t dir = P.bottom ? LV_DIR_BOTTOM : LV_DIR_TOP;
+    lv_border_side_t side = P.bottom ? LV_BORDER_SIDE_TOP : LV_BORDER_SIDE_BOTTOM;
+#if LVGL_VERSION_MAJOR < 9
+    lv_obj_t * v = lv_tabview_create(parent, dir, P.thick);
+    lv_obj_t * bar = lv_tabview_get_tab_btns(v);
+    lv_style_selector_t on = LV_PART_ITEMS | LV_STATE_CHECKED;
+#else
+    lv_obj_t * v = lv_tabview_create(parent);
+    lv_tabview_set_tab_bar_position(v, dir);
+    lv_tabview_set_tab_bar_size(v, P.thick);
+    lv_obj_t * bar = lv_tabview_get_tab_bar(v);
+    lv_style_selector_t on = LV_STATE_CHECKED;
+#endif
+    char * p = P.options;
+    int more = 1;
+    while(more) {
+        char * end = strchr(p, '\n');
+        more = end != NULL;
+        if(end) *end = 0;
+        lv_obj_t * page = lv_tabview_add_tab(v, p);
+        lv_obj_remove_flag(page, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_set_style_pad_all(page, 0, 0);
+        if(end) p = end + 1;
+    }
+    lv_obj_set_style_bg_opa(v, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_color(bar, lv_color_hex(P.bg), 0);
+    lv_obj_set_style_bg_opa(bar, P.has_bg ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+#if LVGL_VERSION_MAJOR < 9
+    lv_obj_t * b = bar;
+    lv_obj_set_style_text_color(b, lv_color_hex(P.fg), LV_PART_ITEMS);
+    lv_obj_set_style_text_font(b, ep_font(), LV_PART_ITEMS);
+#else
+    for(uint32_t i = 0; i < lv_obj_get_child_count(bar); i++) {
+        lv_obj_t * b = lv_obj_get_child(bar, (int32_t)i);
+        lv_obj_set_style_pad_top(b, P.bottom ? 0 : 3, on);
+        lv_obj_set_style_pad_bottom(b, P.bottom ? 3 : 0, on);
+        lv_obj_set_style_text_color(b, lv_color_hex(P.fg), 0);
+        lv_obj_set_style_text_font(b, ep_font(), 0);
+#endif
+        lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, on);
+        lv_obj_set_style_text_color(b, lv_color_hex(P.accent), on);
+        lv_obj_set_style_border_color(b, lv_color_hex(P.accent), on);
+        lv_obj_set_style_border_width(b, 3, on);
+        lv_obj_set_style_border_side(b, side, on);
+#if LVGL_VERSION_MAJOR >= 9
+    }
+#endif
+    return v;
+}
+
+static lv_obj_t * ep_table(lv_obj_t * parent)
+{
+    lv_obj_t * v = lv_table_create(parent);
+    int cols = 0, row = 0, col = 0, more = 1;
+    for(const char * p = P.data; *p; ) {
+        lv_table_set_column_width(v, (uint16_t)cols++, ep_atoi(p));
+        while(*p && *p != ',') p++;
+        if(*p) p++;
+    }
+    lv_table_set_column_count(v, (uint16_t)cols);
+    for(char * p = P.options; more; ) {
+        size_t n = strcspn(p, "|\n");
+        char end = p[n];
+        p[n] = 0;
+        lv_table_set_cell_value(v, (uint16_t)row, (uint16_t)col, p);
+        if(end == '|') col++;
+        else { row++; col = 0; }
+        more = end != 0;
+        p += n + 1;
+    }
+    if(!P.scroll) lv_obj_remove_flag(v, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
+    lv_obj_set_style_radius(v, P.radius, 0);
+    lv_obj_set_style_border_width(v, 0, 0);
+    lv_obj_set_style_shadow_width(v, 0, 0);
+    lv_obj_set_style_bg_opa(v, LV_OPA_TRANSP, LV_PART_ITEMS);
+    lv_obj_set_style_text_color(v, lv_color_hex(P.fg), LV_PART_ITEMS);
+    lv_obj_set_style_text_font(v, ep_font(), LV_PART_ITEMS);
+    lv_obj_set_style_border_color(v, lv_color_hex(P.border_color), LV_PART_ITEMS);
+    lv_obj_set_style_border_width(v, 1, LV_PART_ITEMS);
+    lv_obj_set_style_border_side(v, LV_BORDER_SIDE_BOTTOM, LV_PART_ITEMS);
+    lv_obj_set_style_pad_hor(v, 12, LV_PART_ITEMS);
+    lv_obj_set_style_pad_top(v, P.pad, LV_PART_ITEMS);
+    lv_obj_set_style_pad_bottom(v, P.pad_bottom, LV_PART_ITEMS);
+    return v;
+}
+
 static void ep_props_default(void)
 {
     if(P.img) lv_free(P.img);
@@ -371,7 +479,7 @@ static void ep_props_default(void)
 
 static void ep_build(void)
 {
-    lv_obj_t * s = cur_screen;
+    lv_obj_t * s = cur_screen ? ep_parent() : NULL;
     lv_obj_t * v = NULL;
     const char * t = P.type;
     if(!s) return;
@@ -557,8 +665,8 @@ static void ep_build(void)
             lv_obj_set_style_pad_bottom(v, P.pad_bottom, 0);
         }
         lv_obj_add_event_cb(v, ep_ta_focus_cb, LV_EVENT_FOCUSED, NULL);
-        for(uint32_t i = 0; i < lv_obj_get_child_count(s); i++) {
-            lv_obj_t * c = lv_obj_get_child(s, (int32_t)i);
+        for(uint32_t i = 0; i < lv_obj_get_child_count(cur_screen); i++) {
+            lv_obj_t * c = lv_obj_get_child(cur_screen, (int32_t)i);
             if(lv_obj_check_type(c, &lv_keyboard_class) && !lv_keyboard_get_textarea(c)) lv_keyboard_set_textarea(c, v);
         }
     }
@@ -570,16 +678,18 @@ static void ep_build(void)
         lv_obj_set_style_text_color(v, lv_color_hex(P.fg), LV_PART_ITEMS);
         lv_obj_set_style_text_font(v, ep_font(), LV_PART_ITEMS);
         lv_obj_set_style_radius(v, P.radius, LV_PART_ITEMS);
-        for(uint32_t i = 0; i < lv_obj_get_child_count(s); i++) {
-            lv_obj_t * c = lv_obj_get_child(s, (int32_t)i);
-            if(lv_obj_check_type(c, &lv_textarea_class)) {
+        for(int i = 0; i < widget_count; i++) {
+            lv_obj_t * c = widgets[i].obj;
+            if(lv_obj_check_type(c, &lv_textarea_class) && lv_obj_get_screen(c) == cur_screen) {
                 lv_keyboard_set_textarea(v, c);
                 break;
             }
         }
     }
+    else if(strcmp(t, "tabs") == 0) v = ep_tabs(s);
+    else if(strcmp(t, "table") == 0) v = ep_table(s);
     else if(strcmp(t, "image") == 0) {
-        ep_image_t * im = (P.img && P.img_len == P.img_cap) ? ep_image_take(P.id, s) : NULL;
+        ep_image_t * im = (P.img && P.img_len == P.img_cap) ? ep_image_take(P.id, cur_screen) : NULL;
         if(im) {
             v = lv_image_create(s);
             lv_image_set_src(v, &im->dsc);
@@ -602,6 +712,7 @@ static void ep_build(void)
 
     lv_obj_set_pos(v, P.x, P.y);
     lv_obj_set_size(v, P.w, P.h);
+    if(strcmp(t, "tabs") == 0) lv_tabview_set_active(v, (uint32_t)(P.value < 0 ? 0 : P.value), LV_ANIM_OFF);
     if(P.opacity < 100) lv_obj_set_style_opa(v, (lv_opa_t)((255 * P.opacity + 50) / 100), 0);
     if(P.hidden) lv_obj_add_flag(v, LV_OBJ_FLAG_HIDDEN);
     if(P.tap_to >= 0) {
@@ -645,6 +756,10 @@ static void ep_prop(const char * k, const char * val)
     else if(!strcmp(k, "tapAnim")) P.tap_anim = ep_atoi(val);
     else if(!strcmp(k, "oneLine")) P.one_line = ep_atoi(val);
     else if(!strcmp(k, "password")) P.password = ep_atoi(val);
+    else if(!strcmp(k, "bottom")) P.bottom = ep_atoi(val);
+    else if(!strcmp(k, "scroll")) P.scroll = ep_atoi(val);
+    else if(!strcmp(k, "tabs")) P.tabs = ep_atoi(val);
+    else if(!strcmp(k, "page")) P.page = ep_atoi(val);
     else if(!strcmp(k, "img")) {
         const char * q = val;
         int w = ep_atoi(q);

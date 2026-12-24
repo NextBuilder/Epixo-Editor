@@ -416,3 +416,91 @@ test("text in a hostile project stays text in every export", () => {
   for (const k of ["c8", "c9", "c96", "py"]) assert.ok(!code[k].replace(/"(?:[^"\\\n]|\\.)*"/g, '""').includes("PWNED"), k);
   assert.ok(!/="[^"]*"\s*\); PWNED/.test(code.xml));
 });
+
+const blank = () => E.blank(E.BOARDS.find((b) => b.name === "ESP32-S3-Touch-LCD-4.3"));
+const withTabs = () => {
+  const p = blank(), s = p.screens[0] || E.mkScreen(p, "Main"), add = (type, pr) => { const w = E.mkW(p, type, pr); s.widgets.push(w); return w; };
+  const tabs = add("tabs", { x: 40, y: 40, w: 400, h: 300, thick: 50, options: "One\nTwo\nThree" });
+  return { p, s, add, tabs };
+};
+
+test("widgets on tabs follow the tabs, show with their page and leave with them", () => {
+  const { s, add, tabs } = withTabs();
+  const a = add("switch", { x: 60, y: 120, w: 60, h: 34, page: 0 }), b = add("button", { x: 60, y: 200, w: 120, h: 50, page: 1 }), out = add("label", { x: 500, y: 60, w: 100, h: 30 });
+  assert.equal(E.tabOf(s, a).page, 0);
+  assert.equal(E.tabOf(s, out), null);
+  assert.deepEqual([a, b, out].map((w) => E.showing(s, w)), [true, false, true]);
+  tabs.value = 1;
+  assert.deepEqual([a, b].map((w) => E.showing(s, w)), [false, true]);
+  E.keepPages(s, () => { tabs.x += 100; tabs.y += 20; });
+  assert.deepEqual([a.x, a.y, b.x, b.y, out.x], [160, 140, 160, 220, 500]);
+  E.keepPages(s, () => { tabs.valign = "bottom"; });
+  assert.equal(a.y, 90, "the bar moved below, so the page moved up");
+  E.keepPages(s, () => { tabs.w = 60; });
+  assert.ok(E.tabOf(s, a) && E.tabOf(s, b), "shrinking keeps everything on its page");
+  assert.deepEqual(E.withPages(s, [tabs]).map((w) => w.type), ["tabs", "switch", "button"]);
+});
+
+test("one drag can shrink and grow tabs without moving what is on them", () => {
+  const { s, add, tabs } = withTabs(), a = add("switch", { x: 360, y: 280, w: 60, h: 34, page: 0 }), hold = E.holdPages(s);
+  for (const w of [300, 80, 20, 400]) { tabs.w = w; hold(); }
+  assert.deepEqual([a.x, a.y], [360, 280]);
+});
+
+test("moving a widget on and off tabs joins and leaves the open page", () => {
+  const { s, add, tabs } = withTabs(), a = add("switch", { x: 600, y: 120, w: 60, h: 34 });
+  tabs.value = 2;
+  E.keepPages(s, () => { a.x = 100; });
+  assert.equal(a.page, 2);
+  E.keepPages(s, () => { a.x = 600; });
+  assert.equal(a.page, undefined);
+  const first = E.mkW({ seq: 90, counts: {}, screens: [] }, "led", { x: 100, y: 120, w: 20, h: 20 });
+  s.widgets.unshift(first); E.dropIn(s, first);
+  assert.equal(E.tabOf(s, first).tabs, tabs, "a widget drawn under the tabs is lifted onto them");
+  E.stack(s, [tabs], true);
+  assert.ok(E.tabOf(s, first), "bringing tabs forward brings their widgets");
+  E.stack(s, [first], false);
+  assert.ok(E.tabOf(s, first), "sending to the back stays on the tab");
+});
+
+test("every export nests widgets inside their tab with positions measured from the page", () => {
+  const { p, s, add, tabs } = withTabs();
+  add("button", { x: 60, y: 110, w: 120, h: 50, text: "Go", page: 1 }); tabs.value = 1;
+  const c = E.genC(p, { lvgl: 9 }), c8 = E.genC(p, { lvgl: 8 }), v = "ui_" + E.ident(s.name);
+  assert.match(c, new RegExp(`lv_button_create\\(${v}_Tabs1_page2\\)`));
+  assert.match(c, new RegExp(`lv_obj_set_pos\\(${v}_Button1, 20, 20\\)`));
+  assert.match(c, /lv_tabview_set_active\(\w+, 1, LV_ANIM_OFF\)/);
+  assert.match(c8, /lv_tabview_create\(\w+, LV_DIR_TOP, 50\)/);
+  assert.match(E.genPy(p), /_pages\[1\]\)/);
+  const xml = E.genXML(p), y = E.genYAML(p).yaml;
+  assert.match(xml[0].xml, /<lv_tabview-tab text="Two"[^>]*>\s*<lv_button [^>]*x="20" y="20"/);
+  assert.equal(xml.firstTab.length, 1);
+  assert.match(E.genXMLLoader(p), /lv_tabview_set_active\(lv_obj_find_by_name\(first, "tabs1"\), 1, LV_ANIM_OFF\)/);
+  assert.match(y, /- name: "Two"[\s\S]*?widgets:\s+- button:[\s\S]*?x: 20\s+y: 20/);
+  assert.match(E.toScript(p), /P\ttabs\t\d+\nP\tpage\t1/);
+});
+
+test("a table fills its width, fits its rows and says when it cannot", () => {
+  const { p, s, add } = withTabs(), t = add("table", { x: 460, y: 40, w: 300, h: 176 }), l = E.tableLayout(t);
+  assert.equal(l.cols.reduce((a, b) => a + b, 0), 300);
+  assert.deepEqual([l.rows.length, l.cols.length, l.scroll], [4, 3, false]);
+  t.options = Array.from({ length: 20 }, (_, i) => "Row " + i + " | 1").join("\n");
+  assert.equal(E.tableLayout(t).scroll, true);
+  assert.ok(E.doctor(p, E.measureText).some((i) => i.widget == t.id && i.code == "tablerows"), JSON.stringify(E.doctor(p, E.measureText)[0]));
+  t.options = "A really long name that cannot fit in one line of this table | 1\nB | 2";
+  assert.ok(E.doctor(p, E.measureText).some((i) => i.widget == t.id && i.code == "tablewide"));
+  assert.equal(E.tableLayout({ ...t, options: "" }).rows.length, 1);
+});
+
+test("tabs and tables survive cleaning, and bad pages do not", () => {
+  const { p, add } = withTabs(); add("led", { x: 60, y: 120, w: 20, h: 20, page: 2 }); add("led", { x: 90, y: 120, w: 20, h: 20, page: 1e9 }); add("led", { x: 90, y: 160, w: 20, h: 20, page: "<b>" });
+  const q = E.cleanProject(JSON.parse(JSON.stringify(p))), ws = q.screens[0].widgets;
+  assert.equal(ws[0].type, "tabs"); assert.equal(ws[1].page, 2);
+  for (const w of ws) assert.ok(w.page == null || (Number.isInteger(w.page) && w.page >= 0 && w.page < 12), String(w.page));
+});
+
+test("a screen named after a reserved ESPHome word still gets an id it accepts", () => {
+  const p = blank(); p.screens = []; E.mkScreen(p, "Open"); E.mkScreen(p, "Main");
+  assert.match(E.genYAML(p).yaml, /- id: open_screen\n/);
+  assert.match(E.genYAML(p).yaml, /- id: main\n/);
+});

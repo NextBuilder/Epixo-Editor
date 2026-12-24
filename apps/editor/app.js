@@ -168,7 +168,7 @@ function step(from, to) {
   to.push(now); const b = S.p.board; S.p = JSON.parse(from.pop()); fixSel(); boardChanged(b); save(); renderAll();
 }
 const undo = () => step(S.hist, S.fut), redo = () => step(S.fut, S.hist);
-function mutate(fn) { const b = S.p.board; push(); fn(); boardChanged(b); save(); renderAll(); }
+function mutate(fn) { const b = S.p.board, hold = E.holdPages(cur()); push(); fn(); if (S.p.board == b) hold(); boardChanged(b); save(); renderAll(); }
 function boardChanged(prev) { const b = S.p.board; if (ENG && (prev.w != b.w || prev.h != b.h)) { ENG.init(b.w, b.h); sizeCanvas(); } }
 
 /* ---------------- engine ---------------- */
@@ -240,7 +240,7 @@ function arcD(cx, cy, r, a0, a1) { const p = a => [cx + r * Math.cos(a * Math.PI
 const frac = w => clamp(((+w.value) - (+w.min)) / (((+w.max) - (+w.min)) || 1), 0, 1);
 function wEl(w) {
   const el = document.createElement('div'); el.className = 'w w-' + w.type; el.dataset.id = w.id;
-  const st = el.style; st.left = w.x + 'px'; st.top = w.y + 'px'; st.width = w.w + 'px'; st.height = w.h + 'px'; st.opacity = (w.opacity == null ? 100 : w.opacity) / 100; if (w.hidden) el.hidden = true;
+  const st = el.style; st.left = w.x + 'px'; st.top = w.y + 'px'; st.width = w.w + 'px'; st.height = w.h + 'px'; st.opacity = (w.opacity == null ? 100 : w.opacity) / 100; if (!E.showing(cur(), w)) el.hidden = true;
   if (engineState == 'on') return el;
   const t = w.type;
   if (t == 'label') { st.color = w.fg; st.fontSize = w.font + 'px'; st.paddingTop = E.padOf(w) + 'px'; st.justifyContent = {left: 'flex-start', center: 'center', right: 'flex-end'}[w.align] || 'flex-start'; st.textAlign = w.align; if (w.bg && w.bg != 'transparent') { st.background = w.bg; st.borderRadius = (w.radius || 0) + 'px'; st.paddingLeft = st.paddingRight = '8px'; } el.textContent = w.text; }
@@ -258,6 +258,8 @@ function wEl(w) {
   else if (t == 'led') { st.borderRadius = '50%'; st.background = w.checked ? w.accent : w.accent + '55'; }
   else if (t == 'image') { const pic = E.pictureOf(w); if (pic && !pic.error) el.innerHTML = `<img src="${esc(w.image.src)}" alt="" style="width:100%;height:100%;display:block">`; else { st.background = '#E4E6EB'; st.borderRadius = '12px'; el.innerHTML = `<span style="margin:auto;color:#8D93A1">${ico(I.img)}</span>`; st.display = 'flex'; } }
   else if (t == 'roller') { const o = String(w.options).split('\n'), sel = Math.max(0, Math.min(o.length - 1, R(w.value || 0))); st.background = w.bg; st.borderRadius = w.radius + 'px'; st.overflow = 'hidden'; st.display = 'flex'; st.flexDirection = 'column'; st.justifyContent = 'center'; st.fontSize = w.font + 'px'; st.color = w.fg; el.innerHTML = o.map((x, i) => Math.abs(i - sel) > 1 ? '' : `<div style="text-align:center;padding:4px 0;${i == sel ? 'background:' + w.accent + ';color:#fff' : 'opacity:.6'}">${esc(x)}</div>`).join(''); }
+  else if (t == 'tabs') { const a = E.tabArea(w), low = w.valign == 'bottom', sel = E.tabSel(w); el.innerHTML = `<div style="position:absolute;left:0;right:0;${low ? 'bottom' : 'top'}:0;height:${w.h - a.h}px;display:flex;background:${w.bg};font-size:${w.font}px">${E.tabNames(w).map((n, i) => `<span style="flex:1;display:grid;place-items:center;white-space:nowrap;overflow:hidden;color:${i == sel ? w.accent : w.fg};${i == sel ? `box-shadow:inset 0 ${low ? 3 : -3}px ${w.accent}` : ''}">${esc(n)}</span>`).join('')}</div>`; }
+  else if (t == 'table') { const l = E.tableLayout(w); st.background = w.bg; st.borderRadius = w.radius + 'px'; st.overflow = 'hidden'; el.innerHTML = l.rows.map(r => `<div style="display:flex;border-bottom:1px solid ${w.borderColor};color:${w.fg};font-size:${w.font}px;line-height:${E.lhOf(w)}px">${l.cols.map((c, i) => `<span style="box-sizing:border-box;width:${c}px;padding:${l.top}px 12px ${l.bottom}px">${esc(r[i] || '')}</span>`).join('')}</div>`).join(''); }
   else if (t == 'textarea') { st.background = w.bg; st.borderRadius = w.radius + 'px'; st.boxShadow = 'inset 0 0 0 2px #E4E6EB'; st.fontSize = w.font + 'px'; st.color = '#A0A6B1'; st.padding = '0 12px'; st.display = 'flex'; st.alignItems = w.oneLine ? 'center' : 'flex-start'; el.textContent = w.text; }
   else if (t == 'keyboard') { st.background = w.bg; st.display = 'grid'; st.gridTemplateColumns = 'repeat(10,1fr)'; st.gap = '4px'; st.padding = '6px'; el.innerHTML = 'qwertyuiopasdfghjkl zxcvbnm'.split('').map(k => `<span style="background:${w.accent};color:${w.fg};border-radius:${w.radius}px;display:grid;place-items:center;font-size:${w.font}px">${k == ' ' ? '' : k}</span>`).join(''); }
   return el;
@@ -331,7 +333,7 @@ function screenMenu(s, x, y) {
 function issueBoxes() {
   if (S.left != 'doctor' || S.mode != 'design' || $('#app').classList.contains('lclosed')) return '';
   const s = cur();
-  return DOC.filter(i => i.screen == s.id && i.widget).map(i => { const w = s.widgets.find(x => x.id == i.widget); return w ? `<div class="issuebox ${i.sev}" style="left:${w.x - 3}px;top:${w.y - 3}px;width:${w.w + 6}px;height:${w.h + 6}px"></div>` : ''; }).join('');
+  return DOC.filter(i => i.screen == s.id && i.widget).map(i => { const w = s.widgets.find(x => x.id == i.widget); return w && E.showing(s, w) ? `<div class="issuebox ${i.sev}" style="left:${w.x - 3}px;top:${w.y - 3}px;width:${w.w + 6}px;height:${w.h + 6}px"></div>` : ''; }).join('');
 }
 const HANDLES = {nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5]};
 const boxOf = ws => { const x = Math.min(...ws.map(w => w.x)), y = Math.min(...ws.map(w => w.y)); return {x, y, w: Math.max(...ws.map(w => w.x + w.w)) - x, h: Math.max(...ws.map(w => w.y + w.h)) - y}; };
@@ -339,9 +341,9 @@ function renderOverlay(guides) {
   if (ovl.querySelector('.inline-edit')) return;
   if (S.mode != 'design') { ovl.innerHTML = ''; return; }
   const at = (c, b) => `<div class="${c}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`;
-  const ws = selWs().filter(w => !w.hidden), one = ws.length == 1 ? ws[0] : null, hv = S.hover && !selIds().includes(S.hover) && cur().widgets.find(x => x.id == S.hover);
+  const ws = selWs().filter(w => E.showing(cur(), w)), one = ws.length == 1 ? ws[0] : null, hv = S.hover && !selIds().includes(S.hover) && cur().widgets.find(x => x.id == S.hover);
   let html = (S.grid ? '<div class="gridov"></div>' : '') + issueBoxes();
-  if (hv && !hv.hidden) html += at('hoverbox', hv);
+  if (hv && E.showing(cur(), hv)) html += at('hoverbox', hv);
   html += ws.map(w => at('selbox', w)).join('');
   if (one && !one.locked) for (const k in HANDLES) { if (E.SQUARE[one.type] && k.length == 1) continue; html += `<div class="hd" data-h="${k}" style="left:${one.x + one.w * HANDLES[k][0]}px;top:${one.y + one.h * HANDLES[k][1]}px"></div>`; }
   if (ws.length) { const b = boxOf(ws); if (!one) html += at('groupbox', b); html += `<div class="sizetag" style="left:${b.x + b.w / 2}px;top:${b.y + b.h}px;margin-top:calc(8px * var(--iz))">${b.w} × ${b.h}</div>`; }
@@ -360,7 +362,7 @@ function snapMove(w, nx, ny, others) {
 }
 let drag = null, liveQ = false;
 function liveSync() { if (liveQ) return; liveQ = true; requestAnimationFrame(() => { liveQ = false; if (engineState == 'on') syncCurrent(); }); }
-function hitAt(p) { const ws = cur().widgets; for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i]; if (!w.hidden && p.x >= w.x && p.y >= w.y && p.x <= w.x + w.w && p.y <= w.y + w.h) return w; } return null; }
+function hitAt(p) { const ws = cur().widgets; for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i]; if (p.x >= w.x && p.y >= w.y && p.x <= w.x + w.w && p.y <= w.y + w.h && E.showing(cur(), w)) return w; } return null; }
 function pick(ids) { S.sel = ids[0] || null; S.more = ids.slice(1); renderSel(); }
 function toggleSel(id) { const ids = selIds(); pick(ids.includes(id) ? ids.filter(x => x != id) : [...ids, id]); }
 const adding = e => e.shiftKey || (MAC ? e.metaKey : e.ctrlKey);
@@ -378,7 +380,7 @@ scrEl.addEventListener('pointerdown', e => {
   if (w.locked) return;
   e.preventDefault();
   const ws = selWs().filter(x => !x.locked);
-  drag = {kind: 'move', w, ws, from: ws.map(x => [x.x, x.y]), box: boxOf(ws), inGroup, sx: p.x, sy: p.y, moved: false, others: cur().widgets.filter(o => !ws.includes(o) && !o.hidden)};
+  drag = {kind: 'move', w, ws, from: ws.map(x => [x.x, x.y]), box: boxOf(ws), inGroup, sx: p.x, sy: p.y, moved: false, hold: E.holdPages(cur()), others: (all => cur().widgets.filter(o => !all.includes(o) && E.showing(cur(), o)))(E.withPages(cur(), ws))};
   scrEl.setPointerCapture(e.pointerId);
 });
 // Dragging over empty canvas selects what the box touches; cards only count when they are fully inside it.
@@ -390,7 +392,7 @@ function selectBox(e) {
     const l = Math.min(x0, ev.clientX), t = Math.min(y0, ev.clientY), w = Math.abs(ev.clientX - x0), hh = Math.abs(ev.clientY - y0);
     Object.assign(el.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: hh + 'px'});
     const a = pt({clientX: l, clientY: t}), b = pt({clientX: l + w, clientY: t + hh});
-    const hits = cur().widgets.filter(o => !o.hidden && !o.locked && (o.type == 'panel' ? o.x >= a.x && o.y >= a.y && o.x + o.w <= b.x && o.y + o.h <= b.y : o.x < b.x && o.y < b.y && o.x + o.w > a.x && o.y + o.h > a.y));
+    const hits = cur().widgets.filter(o => E.showing(cur(), o) && !o.locked && (o.type == 'panel' || o.type == 'tabs' ? o.x >= a.x && o.y >= a.y && o.x + o.w <= b.x && o.y + o.h <= b.y : o.x < b.x && o.y < b.y && o.x + o.w > a.x && o.y + o.h > a.y));
     const ids = [...new Set([...keep, ...hits.map(o => o.id)])]; if (ids.join() != selIds().join()) pick(ids);
   };
   const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (el) el.remove(); };
@@ -405,7 +407,7 @@ scrEl.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; re
 ovl.addEventListener('pointerdown', e => {
   const hd = e.target.closest('.hd'); if (!hd) return; const w = selW(); if (!w) return;
   e.preventDefault(); e.stopPropagation(); const p = pt(e);
-  drag = {kind: 'resize', h: hd.dataset.h, w, sx: p.x, sy: p.y, o: {x: w.x, y: w.y, w: w.w, h: w.h}, moved: false};
+  drag = {kind: 'resize', h: hd.dataset.h, w, sx: p.x, sy: p.y, o: {x: w.x, y: w.y, w: w.w, h: w.h}, moved: false, hold: E.holdPages(cur())};
   ovl.setPointerCapture(e.pointerId);
 });
 function onMove(e) {
@@ -422,10 +424,14 @@ function onMove(e) {
     if (E.SQUARE[w.type] || e.shiftKey) { const s = Math.max(ww, hgt * (o.w / o.h)); ww = s; hgt = s * (o.h / o.w); if (hh.includes('w')) x = o.x + o.w - ww; if (hh.includes('n')) y = o.y + o.h - hgt; }
     w.w = Math.max(6, R(ww)); w.h = Math.max(4, R(hgt)); w.x = R(Math.min(x, o.x + o.w - 6)); w.y = R(Math.min(y, o.y + o.h - 4));
   }
-  redraw(drag.ws || [w]); renderOverlay(g); liveInspector(); liveSync();
+  drag.hold(); redraw(drag.ws || [w]); renderOverlay(g); liveInspector(); liveSync();
 }
-function redraw(ws) { ws.forEach(w => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); }); }
-function onUp() { if (!drag) return; const d = drag; drag = null; if (d.moved) { save(); renderAll(); } else if (d.inGroup) pick([d.w.id]); else renderOverlay(); }
+// Changing tabs can move or show anything on them, so everything is drawn again.
+function redraw(ws) { if (ws.some(w => w.type == 'tabs')) scrEl.replaceChildren(...cur().widgets.map(wEl)); else ws.forEach(w => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); }); }
+function onUp() { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (d.kind == 'move') d.ws.forEach(w => E.dropIn(cur(), w)); save(); renderAll(); } else if (d.inGroup) pick([d.w.id]); else { const i = d.kind == 'move' ? tabAt(d.w, d) : -1; if (i >= 0 && i != E.tabSel(d.w)) mutate(() => { d.w.value = i; }); else renderOverlay(); } }
+function tabAt(w, p) { if (w.type != 'tabs') return -1; const a = E.tabArea(w), n = E.tabNames(w).length; return p.sy >= a.y && p.sy < a.y + a.h ? -1 : clamp(Math.floor((p.sx - w.x) / w.w * n), 0, n - 1); }
+// Opens the tab a widget is on, so choosing it in a list always shows it.
+function reveal(w) { const t = w && E.tabOf(cur(), w); if (!t || t.page == E.tabSel(t.tabs)) return false; t.tabs.value = t.page; save(); renderAll(); return true; }
 ovl.addEventListener('pointermove', onMove);
 scrEl.addEventListener('pointerup', e => { if (S.mode == 'preview') { previewPointer(e, false); return; } onUp(); });
 ovl.addEventListener('pointerup', onUp); scrEl.addEventListener('pointercancel', onUp); ovl.addEventListener('pointercancel', onUp);
@@ -450,7 +456,7 @@ function previewPointer(e, down) {
     const held = performance.now() - pdownAt, wait = Math.max(0, 70 - held);
     ENG.pointer(x, y, true);
     prelT = setTimeout(() => { ENG.pointer(x, y, false); }, wait);
-    const hit = [...cur().widgets].reverse().find(w => !w.hidden && x >= w.x && y >= w.y && x < w.x + w.w && y < w.y + w.h), act = hit && E.actionOf(hit);
+    const on = w => { const t = E.tabOf(cur(), w); return !w.hidden && (!t || (!t.tabs.hidden && ENG.value(E.sid(t.tabs.id)) == t.page)); }, hit = [...cur().widgets].reverse().find(w => on(w) && x >= w.x && y >= w.y && x < w.x + w.w && y < w.y + w.h), act = hit && E.actionOf(hit);
     if (act) toast('On your board, this runs ui_action_' + act + '()');
     return;
   }
@@ -488,7 +494,7 @@ async function setPicture(w, file) {
 async function addPicture(file, at) {
   try {
     const p = await loadPicture(file), b = S.p.board, [nw, nh] = fitPicture(p.w, p.h, b.w * .5, b.h * .5), c = at || {x: b.w / 2, y: b.h / 2};
-    mutate(() => { const w = E.mkW(S.p, 'image', {w: nw, h: nh, x: R(clamp(c.x - nw / 2, 0, b.w - nw)), y: R(clamp(c.y - nh / 2, 0, b.h - nh)), image: {src: p.src}}); w.name = E.uniqueWidgetName(cur(), (file.name || 'Picture').replace(/\.[a-z0-9]+$/i, '').replace(/[^A-Za-z0-9]/g, '') || 'Picture', w); cur().widgets.push(w); S.sel = w.id; });
+    mutate(() => { const w = E.mkW(S.p, 'image', {w: nw, h: nh, x: R(clamp(c.x - nw / 2, 0, b.w - nw)), y: R(clamp(c.y - nh / 2, 0, b.h - nh)), image: {src: p.src}}); w.name = E.uniqueWidgetName(cur(), (file.name || 'Picture').replace(/\.[a-z0-9]+$/i, '').replace(/[^A-Za-z0-9]/g, '') || 'Picture', w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id; });
     toast('Picture added');
   } catch (e) { toast(e.message || 'That picture could not be opened.'); }
 }
@@ -503,7 +509,9 @@ function addWidget(type, at) {
     const c = at || {x: b.w / 2, y: b.h / 2}; pr.x = R(clamp(c.x - pr.w / 2, 0, b.w - pr.w)); pr.y = R(clamp(c.y - pr.h / 2, 0, b.h - pr.h));
     if (type == 'label' || type == 'checkbox') { const tmp = Object.assign({type}, d, pr); E.fitWidget(tmp); pr.font = tmp.font; }
     if (type == 'keyboard') { pr.w = b.w; pr.h = R(clamp(b.h * .42, Math.min(b.h, 120), b.h)); pr.x = 0; pr.y = b.h - pr.h; pr.font = E.F(clamp(pr.h / 11, 12, 24)); }
-    const w = E.mkW(S.p, type, pr); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); S.sel = w.id;
+    const w = E.mkW(S.p, type, pr); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
+    const on = E.tabOf(cur(), w), a = on && E.tabArea(on.tabs);
+    if (a) { if (!E.SQUARE[type]) { w.w = Math.min(w.w, a.w); w.h = Math.min(w.h, a.h); } w.x = clamp(w.x, a.x, Math.max(a.x, a.x + a.w - w.w)); w.y = clamp(w.y, a.y, Math.max(a.y, a.y + a.h - w.h)); }
   });
   closeMob();
 }
@@ -587,14 +595,14 @@ function renderAdd(body) {
 function renderLayers(body) {
   const ws = [...cur().widgets].reverse(), ids = selIds();
   head('Layers', ws.length);
-  body.innerHTML = ws.length ? `<div class="rows">${ws.map(w => `<div class="row${ids.includes(w.id) ? ' sel' : ''}${w.hidden ? ' dim' : ''}" data-id="${w.id}" draggable="true">${ico(E.TYPES[w.type].i)}<span class="nm">${esc(w.name)}</span>
+  body.innerHTML = ws.length ? `<div class="rows">${ws.map(w => `<div class="row${E.tabOf(cur(), w) ? ' in' : ''}${ids.includes(w.id) ? ' sel' : ''}${w.hidden ? ' dim' : ''}" data-id="${w.id}" draggable="true">${ico(E.TYPES[w.type].i)}<span class="nm">${esc(w.name)}</span>
     <button class="rb${w.locked ? ' lit' : ''}" data-a="locked" title="${w.locked ? 'Unlock' : 'Lock'}" aria-label="${w.locked ? 'Unlock' : 'Lock'}">${ico(w.locked ? I.lock : I.unlock)}</button><button class="rb${w.hidden ? ' lit' : ''}" data-a="hidden" title="${w.hidden ? 'Show' : 'Hide'}" aria-label="${w.hidden ? 'Show' : 'Hide'}">${ico(w.hidden ? I.eyeoff : I.eye)}</button></div>`).join('')}</div>`
     : `<div class="empty">${ico(I.layers)}Nothing on this screen yet</div>`;
   const clear = () => body.querySelectorAll('.dt,.db').forEach(x => x.classList.remove('dt', 'db'));
   const above = (r, e) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; };
   body.querySelectorAll('.row').forEach(r => {
     const w = cur().widgets.find(x => x.id == r.dataset.id); let pressed = false;
-    const select = e => { if (adding(e)) toggleSel(w.id); else if (S.sel != w.id || S.more.length) { S.sel = w.id; renderSel(); } };
+    const select = e => { if (adding(e)) toggleSel(w.id); else if (S.sel != w.id || S.more.length) { S.sel = w.id; if (!reveal(w)) renderSel(); } };
     // With a mouse, rows select on press, so a list refresh between press and release cannot swallow the click. Touch keeps tap to select, so scrolling the list does not select.
     r.addEventListener('pointerdown', e => { if (e.pointerType != 'mouse' || e.button || e.target.closest('[data-a], input')) return; pressed = true; select(e); });
     r.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) mutate(() => { w[a.dataset.a] = !w[a.dataset.a]; }); else if (!pressed && !e.target.closest('input')) select(e); pressed = false; });
@@ -604,7 +612,7 @@ function renderLayers(body) {
     r.addEventListener('dblclick', e => { if (e.target.closest('[data-a],input')) return; r.draggable = false; renameIn(r.querySelector('.nm'), w.name, v => { if (v != w.name && v.replace(/[^A-Za-z0-9_]/g, '')) mutate(() => { w.name = E.uniqueWidgetName(cur(), v, w); }); else renderLeft(); }); });
     r.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo-layer', w.id); e.dataTransfer.effectAllowed = 'move'; });
     r.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('text/epixo-layer')) return; e.preventDefault(); clear(); r.classList.add(above(r, e) ? 'dt' : 'db'); });
-    r.addEventListener('drop', e => { const id = e.dataTransfer.getData('text/epixo-layer'), m = cur().widgets.find(x => x.id == id); clear(); if (!m || m == w) return; e.preventDefault(); const up = above(r, e); mutate(() => { const arr = cur().widgets; arr.splice(arr.indexOf(m), 1); arr.splice(arr.indexOf(w) + (up ? 1 : 0), 0, m); }); });
+    r.addEventListener('drop', e => { const id = e.dataTransfer.getData('text/epixo-layer'), m = cur().widgets.find(x => x.id == id); clear(); if (!m || m == w) return; e.preventDefault(); const up = above(r, e); mutate(() => { const s = cur(), all = E.withPages(s, [m]); if (all.includes(w)) return; const arr = s.widgets = s.widgets.filter(x => !all.includes(x)); arr.splice(arr.indexOf(w) + (up ? 1 : 0), 0, ...all); }); });
     r.addEventListener('dragend', clear);
   });
 }
@@ -630,15 +638,16 @@ function renderTemplates(body) {
 /* ---------------- right panel ---------------- */
 const FLD = {text:['Text','text'],options:['Options','area'],data:['Values','text'],fg:['Text','color'],bg:['Fill','color'],accent:['Accent','color'],borderColor:['Border','color'],
   face:['Font','face'],font:['Size','font'],align:['Align','align'],valign:['Position','valign'],radius:['Corners','range',0,240],thick:['Thickness','range',1,80],border:['Border size','range',0,12],
-  value:['Value','num'],min:['Minimum','num'],max:['Maximum','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
+  page:['Tab','pick'],value:['Value','num'],min:['Minimum','num'],max:['Maximum','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
   oneLine:['One line','toggle'],password:['Password','toggle'],picture:['Picture','picture'],opacity:['Opacity','range',0,100]};
 // What a widget says comes first in the inspector, how it looks second.
-const CONTENT = ['text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
+const CONTENT = ['page', 'text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
 // Field names that read better for a particular widget.
-const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
+const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, tabs: {options: 'Tabs', value: 'Open tab', valign: 'Bar', thick: 'Bar height', accent: 'Active'}, table: {options: 'Rows', borderColor: 'Lines'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
 const TF = {label:['text','fg','face','font','align','valign','bg','radius'],button:['text','bg','fg','face','font','radius'],switch:['checked','accent','bg'],slider:['value','min','max','accent','bg'],
   arc:['value','min','max','thick','showValue','accent','bg','fg','face','font'],bar:['value','min','max','accent','bg','radius'],checkbox:['text','checked','accent','fg','face','font'],
   panel:['bg','radius','shadow','border','borderColor'],icon:['icon','fg'],dropdown:['options','bg','fg','face','font','radius'],chart:['data','accent','bg','radius'],spinner:['accent','bg','thick'],led:['checked','accent'],
+  tabs:['options','value','valign','thick','bg','fg','accent','face','font'],table:['options','bg','fg','borderColor','face','font','radius'],
   image:['picture'],roller:['options','value','face','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','face','font','fg','bg','accent','radius'],keyboard:['face','font','fg','accent','bg','radius']};
 function colorF(k, v, none) { const empty = !v || v == 'transparent'; return `<div class="color"><button class="swatch${empty ? ' none' : ''}" style="${empty ? '' : 'background:' + v}" data-sw="${k}"${none ? ' data-none' : ''} aria-label="Choose a colour"></button><input class="fld" data-k="${k}" data-hex value="${empty ? 'None' : esc(v).toUpperCase()}" aria-label="Colour code" spellcheck="false"></div>`; }
 const SEG = {align: [['left', 'tl', 'Left'], ['center', 'tc', 'Centre'], ['right', 'tr', 'Right']], valign: [['top', 'vt', 'Top'], ['center', 'vm', 'Middle'], ['bottom', 'vb', 'Bottom']]};
@@ -677,14 +686,16 @@ function fieldHTML(w, k) {
   }
   if (kind == 'icon') return `<div class="iconpick">${Object.keys(E.ICONS).map(n => `<button data-set="icon" data-v="${n}" class="${v == n ? 'on' : ''}" title="${n[0].toUpperCase() + n.slice(1)}" aria-label="${n}"><svg class="i st" viewBox="0 0 24 24">${E.ICONS[n][0]}</svg></button>`).join('')}</div>`;
   if (kind == 'area') return `<div class="f col"><span class="lbl">${lab}</span><textarea class="fld" data-k="${k}" rows="3" aria-label="${lab}">${esc(v)}</textarea></div>`;
-  if (kind == 'text') ctl = `<input class="fld" data-k="${k}" value="${esc(v)}" aria-label="${lab}">`;
-  else if (kind == 'color') ctl = colorF(k, v, w.type == 'label' && k == 'bg');
+  const names = k == 'page' ? E.tabNames(E.tabOf(cur(), w).tabs) : k == 'value' && (w.type == 'tabs' || w.type == 'roller') ? String(w.options).split('\n').slice(0, w.type == 'tabs' ? 12 : 200) : null;
+  if (names) ctl = `<select class="fld" data-k="${k}" aria-label="${lab}">${names.map((n, i) => `<option value="${i}"${i == clamp(+v || 0, 0, names.length - 1) ? ' selected' : ''}>${esc(n.trim()) || i + 1}</option>`).join('')}</select>`;
+  else if (kind == 'text') ctl = `<input class="fld" data-k="${k}" value="${esc(v)}" aria-label="${lab}">`;
+  else if (kind == 'color') ctl = colorF(k, v, (w.type == 'label' || w.type == 'tabs') && k == 'bg');
   else if (kind == 'num') ctl = `<input class="fld" type="number" data-k="${k}" value="${v}" aria-label="${lab}">`;
   else if (kind == 'range') { const mx = k == 'radius' ? Math.max(4, R(Math.min(w.w, w.h) / 2), v || 0) : b; ctl = `<div class="rangef"><input type="range" min="${a}" max="${mx}" data-k="${k}" value="${v || 0}" style="--p:${((v || 0) - a) / (mx - a) * 100}%" aria-label="${lab}"><span>${v || 0}</span></div>`; }
   else if (kind == 'toggle') ctl = `<button class="toggle${v ? ' on' : ''}" data-tg="${k}" role="switch" aria-checked="${!!v}" aria-label="${lab}"></button>`;
   else if (kind == 'face') ctl = faceBtn(E.faceOf(w));
   else if (kind == 'font') ctl = `<select class="fld" data-k="${k}" aria-label="Text size">${E.FONTS.map(f => `<option value="${f}"${f == v ? ' selected' : ''}>${f} px</option>`).join('')}</select>`;
-  else ctl = `<div class="radio">${SEG[k].map(([x, i, n]) => `<button data-set="${k}" data-v="${x}" class="${(v || SEG[k][0][0]) == x ? 'on' : ''}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}</div>`;
+  else ctl = `<div class="radio">${SEG[k].filter(x => w.type != 'tabs' || x[0] != 'center').map(([x, i, n]) => `<button data-set="${k}" data-v="${x}" class="${(v || SEG[k][0][0]) == x ? 'on' : ''}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}</div>`;
   return `<div class="frow"><span class="lbl">${lab}</span>${ctl}</div>`;
 }
 // One undo step per edit: the state before typing or dragging is kept, and only stored once something changes.
@@ -700,7 +711,7 @@ function renderInspector() {
   before = null;
   if (!w) { renderScreenInfo(); return; }
   const many = ws.length > 1, t = E.TYPES[w.type], targets = S.p.screens.filter(s => s.id != S.p.cur);
-  const fields = many ? TF[w.type].filter(k => !CONTENT.includes(k) && ws.every(x => TF[x.type].includes(k))) : TF[w.type], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
+  const fields = many ? TF[w.type].filter(k => !CONTENT.includes(k) && ws.every(x => TF[x.type].includes(k))) : [...(E.tabOf(cur(), w) ? ['page'] : []), ...TF[w.type]], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
   const locked = ws.every(x => x.locked);
   rb.innerHTML = `<div class="insp-h">${ico(many ? I.all : t.i)}${many ? `<b>${ws.length} selected</b>` : `<input id="wName" value="${esc(w.name)}" aria-label="Name" title="${t.n}, ${t.lv} in LVGL" spellcheck="false">`}
     <button class="x${locked ? ' lit' : ''}" id="lockW" title="${locked ? 'Unlock' : 'Lock'}" aria-label="${locked ? 'Unlock' : 'Lock'}">${ico(locked ? I.lock : I.unlock)}</button><button class="x" id="moreW" title="More" aria-label="More">${ico(I.more)}</button></div>
@@ -710,18 +721,18 @@ function renderInspector() {
   ${!many && E.ACTION_EVENT[w.type] ? `<div class="sec"><h4>${E.TAPPABLE[w.type] ? 'On tap' : 'On change'}</h4>${E.TAPPABLE[w.type] ? `<div class="frow"><span class="lbl">Go to</span><select class="fld" id="tapTo" aria-label="Go to"><option value="">Nothing</option>${targets.map(s => `<option value="${s.id}"${w.onTap && w.onTap.to == s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
     ${w.onTap ? `<div class="frow"><span class="lbl">Transition</span><select class="fld" id="tapAnim" aria-label="Transition">${E.ANIMS.map(a => `<option value="${a[0]}"${w.onTap.anim == a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>` : ''}` : ''}
     <div class="frow"><span class="lbl">Run code</span><input class="fld mono" id="wAct" value="${esc(w.action || '')}" placeholder="lights_on" title="Name a function to write in your own firmware" aria-label="Run code" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="32"></div><p class="note" id="actNote">${actNote(w.action)}</p></div>` : ''}`;
-  const live = () => { redraw(ws); renderOverlay(); liveSync(); queueCode(); };
+  const hold = E.holdPages(cur()), live = () => { hold(); redraw(ws); renderOverlay(); liveSync(); queueCode(); };
   const set = (k, v) => ws.forEach(x => { x[k] = v; });
   const size = (k, v) => { if (E.SQUARE[w.type] && (k == 'w' || k == 'h')) w.w = w.h = v; else w[k] = v; };
   rb.querySelectorAll('[data-k]:not([data-hex])').forEach(inp => {
     const k = inp.dataset.k;
     inp.addEventListener('input', () => {
-      let v = inp.value; if (inp.type == 'number' || inp.type == 'range' || k == 'font') v = +v || 0;
+      let v = inp.value; if (inp.type == 'number' || inp.type == 'range' || inp.tagName == 'SELECT') v = +v || 0;
       if ('xywh'.includes(k)) size(k, k == 'w' || k == 'h' ? Math.max(4, v) : v); else set(k, v);
       if (inp.type == 'range') { inp.nextElementSibling.textContent = v; inp.style.setProperty('--p', (v - inp.min) / (inp.max - inp.min) * 100 + '%'); }
       live();
     });
-    inp.addEventListener('change', () => { save(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
+    inp.addEventListener('change', () => { if (inp.tagName == 'SELECT' && k != 'font') { save(); if (k != 'page' || !reveal(w)) renderAll(); return; } save(); if (k == 'options') renderInspector(); if (S.left == 'layers' || S.left == 'screens') renderLeft(); refreshDoc(); });
   });
   const fb = rb.querySelector('[data-face]'); if (fb) fb.onclick = () => facePop(fb, fb.dataset.face, k => mutate(() => ws.forEach(x => { if (k) x.face = k; else delete x.face; })));
   bindColor(rb, (k, v) => { set(k, v); live(); }, () => { save(); renderInspector(); refreshDoc(); });
@@ -850,7 +861,7 @@ function renderDoctor(body) {
     ${fixable.length ? `<button class="btn2 wide" id="fixAll">${ico(I.wand)}Fix ${fixable.length == 1 ? 'it' : 'all ' + fixable.length}</button>` : ''}
     ${list.length ? `<div class="issues">${list.map((i, n) => { const s = i.screen != S.p.cur && S.p.screens.find(x => x.id == i.screen); return `<div class="issue ${i.sev}" data-n="${n}" role="button" tabindex="0"><span class="sv"></span><p>${esc(i.msg)}</p>${i.fix ? `<button class="fix" data-fix="${n}">Fix</button>` : ''}${s ? `<small>${esc(s.name)}</small>` : ''}</div>`; }).join('')}</div>` : ''}
     <div class="sub"><div class="sech">Memory</div><div class="mem"><span>Fonts</span><b>${mem.flashFontsKB} KB</b>${mem.flashImagesKB ? `<span>Pictures</span><b>${mem.flashImagesKB} KB</b>` : ''}<span title="Set LV_MEM_SIZE to at least this. The export does it for you.">Widgets</span><b>${mem.lvMemKB} KB</b><span title="One full screen of pixels${mem.fullFrameKB > 320 ? ', which needs PSRAM' : ''}">Full frame</span><b>${mem.fullFrameKB} KB</b></div></div>`;
-  body.querySelectorAll('.issue').forEach(el => { const i = list[+el.dataset.n], go = () => { if (i.screen) S.p.cur = i.screen; S.sel = i.widget || null; renderAll(); }; el.addEventListener('click', e => { if (!e.target.closest('[data-fix]')) go(); }); el.addEventListener('keydown', e => { if (e.target == el) onEnter(go)(e); }); });
+  body.querySelectorAll('.issue').forEach(el => { const i = list[+el.dataset.n], go = () => { if (i.screen) S.p.cur = i.screen; S.sel = i.widget || null; if (!reveal(selW())) renderAll(); }; el.addEventListener('click', e => { if (!e.target.closest('[data-fix]')) go(); }); el.addEventListener('keydown', e => { if (e.target == el) onEnter(go)(e); }); });
   body.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => mutate(() => E.applyFix(S.p, list[+b.dataset.fix], measure)));
   const fa = $('#fixAll'); if (fa) fa.onclick = fixAll;
 }
@@ -906,7 +917,7 @@ async function codeFor(k) {
   if (k == 'h') return {src: E.genH(P), lang: 'c'};
   if (k == 'conf') { const t = await asset(confTemplatePath(lv)); return {src: E.genLvConf(t, P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)}), lang: 'c', note: 'Only the Montserrat sizes this project uses are switched on, which keeps firmware smaller.' + (E.usedFaces(P).length ? ' Other fonts come as their own files in the export.' : '')}; }
   if (k == 'py') return {src: E.genPy(P, {brief: true}), lang: 'py', note: 'For the LVGL MicroPython binding (lv_micropython, LVGL 9.x).'};
-  if (k == 'xml') { const xs = E.genXML(P); return {src: xs.map(x => '<!-- ' + x.name + '.xml -->\n' + x.xml).join('\n'), lang: 'xml', note: xs.skipped.length ? 'LVGL XML has no spinner or LED tag yet, so these are left out: ' + xs.skipped.join(', ') + '.' : 'Loads with the LVGL XML module (LVGL 9.4, LV_USE_XML). Fonts are registered by epixo_xml_init.c in the export.'}; }
+  if (k == 'xml') { const xs = E.genXML(P), late = xs.firstTab.filter(n => !n.startsWith(P.screens[0].name + '/')); return {src: xs.map(x => '<!-- ' + x.name + '.xml -->\n' + x.xml).join('\n'), lang: 'xml', note: (xs.skipped.length ? 'LVGL XML has no picture, spinner or LED tag, so these are left out: ' + xs.skipped.join(', ') + '.' : 'Loads with the LVGL XML module (LVGL 9.4, LV_USE_XML). Fonts are registered by epixo_xml_init.c in the export.') + (late.length ? ' These open on their first tab: ' + late.join(', ') + '.' : '')}; }
   if (k == 'yaml') { const y = E.genYAML(P); return {src: y.yaml, lang: 'yaml', note: y.skipped.length ? 'ESPHome has no chart widget, so these are left out: ' + y.skipped.join(', ') + '.' : 'Merge into your device YAML and set lvgl: displays to your display id.'}; }
   if (k == 'pio') return {src: E.boardPlatformio(P, pk), lang: 'ini', note: pk.kind == 'espanel' ? 'ESP32_Display_Panel ships its LVGL port for LVGL 8, so this project uses the LVGL 8.4 build of your UI.' : null};
   if (k == 'main') return {src: E.mainForPack(P, pk, 'ui'), lang: 'c'};
@@ -974,17 +985,25 @@ function addCopy(src, dx, dy) {
   S.p.counts[n.type] = (S.p.counts[n.type] || 0) + 1; n.name = E.uniqueWidgetName(cur(), E.TYPES[n.type].n.replace(/\W/g, '') + S.p.counts[n.type]);
   n.x = R(clamp(n.x + dx, 0, Math.max(0, BW() - n.w))); n.y = R(clamp(n.y + dy, 0, Math.max(0, BH() - n.h)));
   if (n.onTap && !S.p.screens.some(s => s.id == n.onTap.to)) n.onTap = null;
-  cur().widgets.push(n); return n.id;
+  cur().widgets.push(n); return n;
 }
-function addCopies(list, dx, dy) { mutate(() => { const ids = list.map(w => addCopy(w, dx, dy)); S.sel = ids[0]; S.more = ids.slice(1); }); }
-function dup() { const ws = selWs(); if (ws.length) addCopies(ws, 12, 12); }
-function copy() { const ws = selWs(); if (!ws.length) return; S.clip = JSON.parse(JSON.stringify(ws)); toast(ws.length > 1 ? 'Copied ' + ws.length : 'Copied'); }
+// Copied tabs bring what is on them. The copies move together, and only what is not on copied tabs ends up selected.
+function addCopies(list, dx, dy) {
+  const b = boxOf(list); dx = clamp(dx, -b.x, Math.max(-b.x, BW() - b.w - b.x)); dy = clamp(dy, -b.y, Math.max(-b.y, BH() - b.h - b.y));
+  mutate(() => {
+    const s = cur(), made = list.map(w => addCopy(w, dx, dy)), own = made.filter(w => { const t = E.tabOf(s, w); if (t && made.includes(t.tabs)) return false; E.settle(s, w); return true; });
+    S.sel = own[0].id; S.more = own.slice(1).map(w => w.id);
+  });
+}
+const selAll = () => E.withPages(cur(), selWs());
+function dup() { const ws = selAll(); if (ws.length) addCopies(ws, 12, 12); }
+function copy() { const ws = selAll(); if (!ws.length) return; S.clip = JSON.parse(JSON.stringify(ws)); toast(ws.length > 1 ? 'Copied ' + ws.length : 'Copied'); }
 function paste(at) { if (!S.clip) return; const b = boxOf(S.clip); addCopies(S.clip, at ? at.x - b.x : 12, at ? at.y - b.y : 12); }
-function del() { const ids = selIds(); if (ids.length) mutate(() => { cur().widgets = cur().widgets.filter(x => !ids.includes(x.id)); S.sel = null; }); }
-function order(front) { const ws = selWs(); if (ws.length) mutate(() => { const rest = cur().widgets.filter(w => !ws.includes(w)); cur().widgets = front ? [...rest, ...ws] : [...ws, ...rest]; }); }
+function del() { const ws = selAll(); if (ws.length) mutate(() => { cur().widgets = cur().widgets.filter(x => !ws.includes(x)); S.sel = null; }); }
+function order(front) { const ws = selWs(); if (ws.length) mutate(() => E.stack(cur(), ws, front)); }
 function copyStyle() { const w = selW(); if (w) { S.look = JSON.parse(JSON.stringify(w)); toast('Style copied'); } }
 function pasteStyle() { const ws = selWs(); if (S.look && ws.length) mutate(() => ws.forEach(w => E.copyLook(S.look, w))); }
-function selectAll() { pick(cur().widgets.filter(w => !w.hidden && !w.locked).map(w => w.id)); }
+function selectAll() { pick(cur().widgets.filter(w => E.showing(cur(), w) && !w.locked).map(w => w.id)); }
 function toggleGrid() { S.grid = !S.grid; try { localStorage.setItem('epixo.grid', S.grid ? '1' : ''); } catch (e) {} $('#gridBtn').classList.toggle('on', S.grid); renderOverlay(); }
 function setBoard(b) {
   const o = S.p.board; if (o.id == b.id && o.w == b.w && o.h == b.h) return;
@@ -1338,7 +1357,7 @@ function openProjectFile(f, st, m) {
 }
 
 function openVerify() {
-  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '65 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '65 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '65 projects', 'Accepted by ESPHome 2026.10.0'], ['MicroPython, 9.3', '57 projects', 'Same pixels on 56, spinner drawn as an arc. Pictures, rollers, text fields and keyboards were added later'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '75 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '75 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '75 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '75 projects', 'Same pixels on 74, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   const n = E.BOARDS.filter(b => b.verified).length;
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1563,7 +1582,7 @@ document.addEventListener('keydown', e => {
   if (key == 'delete' || key == 'backspace') { run(del); return; }
   if (key == ']' || key == '[') { run(() => order(key == ']')); return; }
   const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key], free = ws.filter(w => !w.locked);
-  if (d && free.length) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; if (!e.repeat) push(); free.forEach(w => { w.x = clamp(w.x + d[0] * k, -w.w + 4, BW() - 4); w.y = clamp(w.y + d[1] * k, -w.h + 4, BH() - 4); }); redraw(free); renderOverlay(); liveInspector(); liveSync(); save(); queueCode(); }
+  if (d && free.length) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; if (!e.repeat) push(); const hold = E.holdPages(cur()); free.forEach(w => { w.x = clamp(w.x + d[0] * k, -w.w + 4, BW() - 4); w.y = clamp(w.y + d[1] * k, -w.h + 4, BH() - 4); }); hold(); redraw(free); renderOverlay(); liveInspector(); liveSync(); save(); queueCode(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); });
 

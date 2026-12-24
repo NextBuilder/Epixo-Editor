@@ -83,6 +83,37 @@ for (const [bk, b0, rot] of boards) {
   inputs(p, s, b); p.cur = s.id;
   cases.push(['inputs_cyd', p]);
 }
+// Tabs at the top and bottom with widgets on every page, and tables that fit, scroll and wrap.
+{
+  const b = E.BOARDS.find(x => x.name == 'ESP32-S3-Touch-LCD-4.3'), p = E.blank(b); p.name = 'tabs';
+  const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  const s = E.mkScreen(p, 'Tabs', '#F2F3F7'), s2 = E.mkScreen(p, 'Low bar', '#101418'), s3 = E.mkScreen(p, 'Tables', '#FFFFFF');
+  add(s, 'tabs', {x: 0, y: 0, w: 480, h: 480, options: 'Now\nRooms & more\n"More"', thick: 52, font: 18, face: 'inter', action: 'tab_changed'});
+  add(s, 'panel', {x: 20, y: 70, w: 440, h: 200, page: 0});
+  add(s, 'label', {x: 40, y: 90, w: 300, h: 40, text: 'First page', page: 0, action: 'fan'});
+  add(s, 'textarea', {x: 40, y: 150, w: 300, h: 50, text: 'Name', page: 0});
+  add(s, 'image', {x: 360, y: 100, w: 80, h: 80, image: {src: dot}, page: 0});
+  add(s, 'button', {x: 40, y: 300, w: 200, h: 60, onTap: {to: s2.id, anim: 'fade'}, page: 0});
+  add(s, 'chart', {x: 40, y: 100, w: 380, h: 150, page: 1});
+  add(s, 'arc', {x: 40, y: 270, w: 150, h: 150, page: 1});
+  add(s, 'table', {x: 500, y: 20, w: 280, h: 160, options: 'Now | 21 C\nLater | "24" C\nNight', action: 'row'});
+  add(s, 'keyboard', {x: 500, y: 240, w: 300, h: 240, font: 14});
+  add(s2, 'tabs', {x: 20, y: 20, w: 760, h: 440, options: 'One\nTwo\nThree\nFour', valign: 'bottom', thick: 60, bg: '#1C1F26', fg: '#C5CAD3', accent: '#FF9F0A', opacity: 90});
+  add(s2, 'table', {x: 60, y: 60, w: 500, h: 250, options: 'Room | Temp\nNorth | 21 C\nSouth | 24 C', bg: '#1C1F26', fg: '#FFFFFF', borderColor: '#3A3F4B', page: 0});
+  add(s2, 'slider', {x: 60, y: 200, w: 300, h: 12, page: 2});
+  add(s2, 'spinner', {x: 600, y: 60, w: 80, h: 80, page: 3});
+  add(s3, 'table', {x: 10, y: 10, w: 380, h: 120, options: Array.from({length: 9}, (_, i) => 'Row ' + i + ' | ' + i * i).join('\n'), radius: 0, bg: '#EEF2F7'});
+  add(s3, 'table', {x: 10, y: 160, w: 200, h: 200, options: 'A long name that wraps | 1\nB | 2', font: 20});
+  add(s3, 'table', {x: 420, y: 10, w: 340, h: 300, options: 'Only one cell', face: 'inter', font: 24});
+  p.cur = s.id;
+  cases.push(['tabs', p]);
+  // LVGL's XML module always opens the first tab, so tabs that start on another one are their own case.
+  const q = E.blank(b); q.name = 'tabs open';
+  const o = E.mkScreen(q, 'Open', '#F2F3F7'), put = (t, pr) => o.widgets.push(E.mkW(q, t, pr));
+  put('tabs', {x: 40, y: 30, w: 700, h: 420, value: 2}); put('label', {x: 60, y: 100, w: 300, h: 40, text: 'Third page', page: 2}); put('switch', {x: 60, y: 160, w: 70, h: 40, page: 0});
+  q.cur = o.id;
+  cases.push(['tabs_open', q]);
+}
 // Every device font, its symbols and every size, on the widgets that draw text.
 {
   const b = E.BOARDS.find(x => x.name == 'Tab5'), p = E.blank(b); p.name = 'fonts';
@@ -122,7 +153,7 @@ for (const [name, p] of cases) {
   own.forEach(f => { fs.writeFileSync(d + '/fonts/' + f.name + '.c', E.genFontC(f, bytesOf(f.key))); fs.writeFileSync(d + '/fonts/' + f.key + '.bin', bytesOf(f.key)); });
   if (own.length) { fs.writeFileSync(d + '/epixo_fonts.c', E.genFontTable(p)); fs.writeFileSync(d + '/xml_fonts.inc', own.map(f => 'lv_xml_register_font(NULL, "' + f.name + '", &' + f.name + ');').join('\n') + '\n'); }
   fs.writeFileSync(d + '/ui.py', E.genPy(p));
-  const xs = E.genXML(p); fs.mkdirSync(d + '/xml', {recursive: true}); xs.forEach(x => fs.writeFileSync(d + '/xml/' + x.name + '.xml', x.xml)); fs.writeFileSync(d + '/xml/index.txt', xs.map(x => x.name).join('\n') + '\n'); fs.writeFileSync(d + '/xml/skipped.txt', xs.skipped.join('\n'));
+  const xs = E.genXML(p); fs.mkdirSync(d + '/xml', {recursive: true}); xs.forEach(x => fs.writeFileSync(d + '/xml/' + x.name + '.xml', x.xml)); fs.writeFileSync(d + '/xml/index.txt', xs.map(x => x.name).join('\n') + '\n'); fs.writeFileSync(d + '/xml/skipped.txt', [...xs.skipped, ...xs.firstTab].join('\n'));
   const y = E.genYAML(p); fs.writeFileSync(d + '/epixo.yaml', y.yaml);
   y.files.forEach(f => { fs.mkdirSync(path.dirname(d + '/' + f.name), {recursive: true}); fs.writeFileSync(d + '/' + f.name, f.bytes); });
   fs.writeFileSync(d + '/screens.txt', p.screens.map(s => E.ident(s.name).toLowerCase()).join('\n') + '\n');
