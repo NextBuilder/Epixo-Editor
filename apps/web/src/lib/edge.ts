@@ -5,6 +5,12 @@ const PROBE = /\/\.(?!well-known\/)|^\/(wp-|wordpress|phpmyadmin|cgi-bin|vendor\
 // Addresses only vulnerability scanners ask for, and the image resizer, which Epixo does not use.
 export const isProbe = (path: string) => PROBE.test(path) || path.startsWith("/_next/image") || path.startsWith("/cdn-cgi/image");
 
+// Vulnerability scanners, and crawlers that copy whole sites to sell the data or train AI. Search engines, link previews
+// and the AI apps people connect to Epixo are not here.
+export const COPY_BOTS = ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Amazonbot", "meta-externalagent", "Diffbot", "ImagesiftBot", "Omgilibot", "DataForSeoBot", "AhrefsBot", "SemrushBot", "MJ12bot", "BLEXBot"];
+const BAD_AGENT = new RegExp(`\\b(${COPY_BOTS.join("|")}|sqlmap|nikto|nuclei|wpscan|masscan|zgrab|nmap|dirbuster|gobuster|feroxbuster|acunetix|nessus|openvas|httrack|webcopier)\\b`, "i");
+export const isBadBot = (agent: string | null) => BAD_AGENT.test(agent ?? "");
+
 export const METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
 
 export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.test(path) ? 40_000_000 : 5_000_000);
@@ -13,7 +19,8 @@ export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.te
 export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
 
 const PRIVATE = /^\/(api|login|dashboard|settings|notifications|saved|connect|community\/.+)(\/|$)/;
-const FILTERED = /^\/(community|makers)\/?$/;
+// The only address options that change these pages. Anything else is dropped, so made-up ones cannot get past the shared copy.
+const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;
 
 // The address to store a page under when every signed-out visitor sees the same thing, or null when it must not be shared.
@@ -22,6 +29,10 @@ export function sharedPageKey(req: { method: string; url: string; headers: Heade
   if (req.method !== "GET" || SESSION.test(req.headers.get("cookie") ?? "")) return null;
   if (u.pathname.startsWith("/_next/") || PRIVATE.test(u.pathname) || /\.\w+$/.test(u.pathname)) return null;
   if (!(req.headers.get("accept") ?? "").includes("text/html") || req.headers.has("rsc") || u.searchParams.has("_rsc")) return null;
-  if (!FILTERED.test(u.pathname)) return u.origin + u.pathname;
-  return u.origin + u.pathname + u.search;
+  const path = u.pathname.replace(/(.)\/$/, "$1"), kept = new URLSearchParams();
+  for (const name of FILTERS[path] ?? []) {
+    const value = u.searchParams.get(name)?.trim().slice(0, 80);
+    if (value) kept.set(name, value);
+  }
+  return u.origin + (kept.size ? `${path}?${kept}` : FILTERS[path] ? path : u.pathname);
 }

@@ -6,6 +6,7 @@ Guidance for anyone changing this codebase.
 - `apps/editor/` has no build step and no framework. Keep it that way. Logic belongs in `core.js` with a test in `tests/unit/`.
 - Never edit a migration that has shipped. Add a new numbered file in `apps/web/migrations/`.
 - Never commit secrets or local settings files.
+- A project from anywhere outside the open editor goes through `cleanProject` in `core.js` before it is shown, exported or shared. A new widget field must be added there too.
 - Keep the security model intact: same-origin checks on every change, rate limits, Zod validation of every input, the Content Security Policy, hashed session tokens, and no test sign-in on HTTPS.
 - All animation goes through `apps/web/src/app/motion.css` and must respect reduced motion.
 - Interface text is plain, friendly English in sentence case, written for beginners.

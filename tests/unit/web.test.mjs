@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
+import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
 import { b64url, fromB64url } from "../../apps/web/src/lib/encoding.ts";
 
@@ -24,6 +24,19 @@ test("signed-out visitors share public pages", () => {
   assert.equal(visit("/boards/x?utm_source=a"), SITE + "/boards/x");
   assert.equal(visit("/community?sort=new"), SITE + "/community?sort=new");
   assert.equal(visit("/u/kishan", { cookie: "other=1" }), SITE + "/u/kishan");
+});
+
+test("made-up address options cannot get past the shared copy", () => {
+  assert.equal(visit("/community?x=1&sort=new&y=2"), SITE + "/community?sort=new");
+  assert.equal(visit("/community/?tag=a&brand=b"), visit("/community?brand=b&tag=a"));
+  assert.equal(visit("/community?q=&page="), SITE + "/community");
+  assert.equal(visit("/makers?skill=lvgl&utm=1"), SITE + "/makers?skill=lvgl");
+  assert.ok(visit("/community?q=" + "a".repeat(5000)).length < 200);
+});
+
+test("scanners and copying crawlers are refused, and everyone else is not", () => {
+  for (const a of [...COPY_BOTS.map(b => `Mozilla/5.0 (compatible; ${b}/1.0; +https://example.com)`), "sqlmap/1.8", "Mozilla/5.0 zgrab/0.x", "Nuclei - Open-source"]) assert.ok(isBadBot(a), a);
+  for (const a of ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36", "Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (compatible; bingbot/2.0)", "DuckDuckBot/1.1", "Claude-User/1.0", "ChatGPT-User/1.0", "OAI-SearchBot/1.0", "facebookexternalhit/1.1", "LinkedInBot/1.0", "node", "python-httpx/0.28", "", null]) assert.ok(!isBadBot(a), String(a));
 });
 
 test("personal, private and non-page requests are never shared", () => {

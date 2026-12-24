@@ -1,3 +1,4 @@
+import core from "@/data/epixo-core.cjs";
 import { fail, first, guard, json, newId, now, run } from "@/lib/server";
 import { cleanTags, readProject } from "@/lib/project";
 import { deleteMedia, putMedia } from "@/lib/media";
@@ -12,7 +13,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const user = g.user!;
   const project = await first<{ json: string; owner_id: string }>("SELECT json, owner_id FROM projects WHERE id = ?", id);
   if (!project || project.owner_id !== user.id) return fail("Save the project to your account first.", 404);
-  const meta = readProject(project.json);
+  // Other people open what is published, so only a cleaned copy goes out.
+  const safe = readProject(project.json) && core.cleanProject(JSON.parse(project.json));
+  const shared = safe ? JSON.stringify(safe) : "";
+  const meta = readProject(shared);
   if (!meta) return fail("This project could not be read.");
   const form = await req.formData().catch(() => null);
   if (!form) return fail("Bad upload");
@@ -42,11 +46,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (existing) {
     for (const k of JSON.parse(existing.images) as string[]) await deleteMedia(k);
     await run("UPDATE posts SET title = ?, description = ?, tags = ?, board_id = ?, board_label = ?, brand = ?, w = ?, h = ?, round = ?, images = ?, json = ?, updated_at = ? WHERE id = ?",
-      title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), project.json, t, postId);
+      title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, t, postId);
   } else {
     const origin = meta.remixOf ? await first<{ id: string; owner_id: string }>("SELECT id, owner_id FROM posts WHERE id = ? AND hidden = 0", meta.remixOf) : null;
     await run("INSERT INTO posts (id, project_id, owner_id, title, description, tags, board_id, board_label, brand, w, h, round, images, json, remix_of, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      postId, id, user.id, title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), project.json, origin?.id ?? null, t, t);
+      postId, id, user.id, title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, origin?.id ?? null, t, t);
     if (origin) {
       await run("UPDATE posts SET remixes = remixes + 1 WHERE id = ?", origin.id);
       await notify(origin.owner_id, user.id, "remix", postId, title);

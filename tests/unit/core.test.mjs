@@ -349,3 +349,54 @@ test("changing the project font keeps fonts picked by hand", () => {
   E.runTool(p, "set_font", { font: "fraunces" });
   assert.equal(p.face, "fraunces");
 });
+
+test("cleaning leaves every normal project exactly as it was", () => {
+  for (const board of [E.BOARDS[0], E.BOARDS.find(b => !b.round && b.w > b.h), E.BOARDS.find(b => b.w < b.h)]) for (const tpl of templates) {
+    const p = project(E.withRotation(board, 0), tpl);
+    p.pid = "p1abcdef";
+    const all = p.screens.flatMap(s => s.widgets);
+    all.forEach(w => { if (!w.onTap) delete w.onTap; });
+    const clean = E.cleanProject(JSON.parse(JSON.stringify(p)));
+    assert.deepEqual(clean, JSON.parse(JSON.stringify(p)), `${tpl} on ${board.id}`);
+    assert.deepEqual(exportsOf(clean), exportsOf(p));
+  }
+  const p = E.defaultProject(), s = p.screens[0];
+  for (const type of Object.keys(E.TYPES)) s.widgets.push(E.mkW(p, type, {}));
+  const w = s.widgets[0];
+  Object.assign(w, { name: "Größe_1".replace(/\W/g, ""), text: 'Room 5"\n21 °C', x: -20, face: "geist", action: "lights_on", locked: true });
+  p.name = 'Kitchen 5" panel';
+  p.lvgl = 96;
+  const same = E.cleanProject(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(exportsOf(same), exportsOf(p));
+  assert.equal(same.name, p.name);
+  assert.equal(same.screens[0].widgets[0].text, w.text);
+});
+
+test("a hostile project cannot put markup on the page or code in an export", () => {
+  const evil = `1); PWNED(); /* */ PWNED() "\'\n\u2028- PWNED: <img src=x onerror=PWNED()>`;
+  const strings = new Set(["text", "options"]);
+  for (const type of [...Object.keys(E.TYPES), "constructor", "__proto__"]) {
+    const base = E.defaultProject(), sample = E.TYPES[type] && Object.hasOwn(E.TYPES, type) ? E.mkW(base, type, {}) : { type };
+    const w = { type };
+    for (const k of new Set([...Object.keys(sample), "id", "name", "x", "y", "w", "h", "radius", "thick", "border", "opacity", "value", "min", "max", "fg", "bg", "accent", "borderColor", "face", "font", "align", "valign", "icon", "action", "data", "onTap", "image", "extra"])) if (k != "type" && !strings.has(k)) w[k] = evil;
+    w.onTap = { to: evil, anim: evil };
+    w.image = { src: evil };
+    const p = E.cleanProject({ name: evil, pid: evil, cur: evil, seq: evil, lvgl: evil, face: evil, remixOf: evil, counts: { [type]: evil }, extra: evil, board: { id: evil, brand: evil, name: evil, size: evil, w: evil, h: evil, panel: evil, chip: evil, lcd: evil, tp: evil, pack: "espanel:" + evil, bus: evil, src: "javascript:PWNED()", v: evil, rot: evil, nw: evil, nh: evil }, screens: [{ id: evil, name: evil, bg: evil, widgets: [w] }] });
+    assert.ok(p, type);
+    assert.ok(!/[<>`]|\*\//.test(JSON.stringify({ ...p, screens: p.screens.map(s => ({ ...s, widgets: s.widgets.map(x => ({ ...x, text: "", options: "" })) })) })), type);
+    for (const [k, v] of Object.entries({ ...exportsOf(p), main: E.genGenericMain(p) })) {
+      assert.ok(!/PWNED\s*\(\s*\)|^\s*- PWNED/m.test(v), `${type} reaches ${k}`);
+      assert.doesNotMatch(v, bad);
+    }
+    assert.deepEqual(E.cleanProject(JSON.parse(JSON.stringify(p))), p);
+  }
+  for (const junk of [null, 1, "x", [], {}, { board: {} }, { board: {}, screens: [] }, { board: {}, screens: [null, { widgets: 1 }] }]) assert.equal(E.cleanProject(junk), null);
+});
+
+test("text in a hostile project stays text in every export", () => {
+  const p = E.defaultProject();
+  p.screens[0].widgets = ["label", "button", "checkbox", "textarea", "dropdown", "roller"].map(t => E.mkW(p, t, { text: '"); PWNED(); ("', options: '"); PWNED(); ("' }));
+  const c = E.cleanProject(p), code = exportsOf(c);
+  for (const k of ["c8", "c9", "c96", "py"]) assert.ok(!code[k].replace(/"(?:[^"\\\n]|\\.)*"/g, '""').includes("PWNED"), k);
+  assert.ok(!/="[^"]*"\s*\); PWNED/.test(code.xml));
+});

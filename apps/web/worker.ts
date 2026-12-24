@@ -1,6 +1,6 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
-import { METHODS, isProbe, maxBody, sharedPageKey, withNonce } from "./src/lib/edge";
+import { METHODS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "./src/lib/edge";
 
 const FRESH = 60, STALE = 600, KEEP = 60;
 
@@ -24,6 +24,26 @@ async function render(request: Request, env: CloudflareEnv, ctx: ExecutionContex
   // Pages made at build time hold nothing from visitors, so their scripts get the code here.
   if (!res.headers.has("x-nextjs-prerender")) return page;
   return new HTMLRewriter().on("script", { element: el => void el.setAttribute("nonce", nonce) }).transform(page);
+}
+
+// Counts a body whose size was not given up front, and refuses it when it passes the limit.
+async function renderCapped(request: Request, max: number, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
+  if (!request.body || request.headers.has("content-length")) return render(request, env, ctx);
+  let size = 0;
+  const count = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, out) {
+      size += chunk.byteLength;
+      if (size > max) out.error(new Error("Body too large"));
+      else out.enqueue(chunk);
+    },
+  });
+  try {
+    const res = await render(new Request(request, { body: request.body.pipeThrough(count) }), env, ctx);
+    return size > max ? refuse(413, "That request is too large.") : res;
+  } catch (e) {
+    if (size > max) return refuse(413, "That request is too large.");
+    throw e;
+  }
 }
 
 type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; refreshing?: boolean };
@@ -87,9 +107,10 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url), site = new URL(env.SITE_URL);
-    if (url.host !== site.host) return new Response(null, { status: 308, headers: { location: site.origin + url.pathname + url.search } });
+    if (url.host !== site.host || (site.protocol === "https:" && url.protocol === "http:")) return new Response(null, { status: 308, headers: { location: site.origin + url.pathname + url.search } });
     if (!METHODS.has(request.method)) return refuse(405, "Method not allowed", { allow: [...METHODS].join(", ") });
     if (isProbe(url.pathname)) return refuse(404, "Not found");
+    if (url.pathname !== "/robots.txt" && isBadBot(request.headers.get("user-agent"))) return refuse(403, "Automated copying is not allowed.");
     if (Number(request.headers.get("content-length") ?? 0) > maxBody(url.pathname)) return refuse(413, "That request is too large.");
 
     const raw = request.headers.get("cf-connecting-ip") ?? "local";
@@ -99,7 +120,7 @@ export default {
     if (within.some(r => r && !r.success)) return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
 
     const key = sharedPageKey(request);
-    return key ? sharedPage(key, env, ctx) : render(request, env, ctx);
+    return key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(url.pathname), env, ctx);
   },
 
   async scheduled(_event, env) {

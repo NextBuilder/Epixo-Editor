@@ -1424,6 +1424,67 @@ function cleanWidget(b, w, partial) {
   return partial ? p : [type, p];
 }
 
+// A project can come from anyone: a shared link, a file or an AI. This keeps the fields Epixo knows, each of the right
+// kind, so nothing in a project can turn into markup on the page or code in an export. A normal project comes out the same.
+const own = (o, k) => typeof k == 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const plain = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x08\x0B-\x1F\x7F\u2028\u2029]/g, '').slice(0, max);
+const words = (v, max) => plain(v, max).replace(/[\n\t<>`]|\*\//g, ' ').trim();
+const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9]};
+const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password'];
+const COLOR = /^#[0-9a-f]{6}$/i;
+const fits = (re, v) => typeof v == 'string' && re.test(v);
+function safeNumber(v, lo, hi, or) { const n = typeof v == 'number' || (typeof v == 'string' && v.trim()) ? +v : NaN; return clamp(isFinite(n) ? n : or, lo, hi); }
+
+function safeWidget(w) {
+  if (!w || typeof w != 'object' || !own(TYPES, w.type)) return null;
+  const d = TYPES[w.type].d, o = {id: fits(/^w\d{1,9}$/, w.id) ? w.id : null, type: w.type, name: ident(plain(w.name, 60)).slice(0, 60).replace(/^_+$/, '') || TYPES[w.type].cn || TYPES[w.type].n.replace(/\W/g, '')};
+  for (const k in NUM_FIELDS) if (w[k] != null || 'xywh'.includes(k) || d[k] != null) o[k] = safeNumber(w[k], ...NUM_FIELDS[k], d[k] != null ? d[k] : k == 'opacity' ? 100 : 0);
+  for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (w[k] != null || d[k] != null) { const v = fits(COLOR, w[k]) || (k == 'bg' && w[k] === 'transparent') ? w[k] : d[k]; if (v) o[k] = v; }
+  for (const k of ['text', 'options', 'data']) if (w[k] != null || d[k] != null) o[k] = plain(w[k] == null ? d[k] : w[k], 4000);
+  if (o.data) o.data = o.data.replace(/[^\d.,eE+\s-]/g, '');
+  for (const k of FLAG_FIELDS) if (w[k] != null) o[k] = !!w[k];
+  if (w.font) o.font = F(safeNumber(w.font, 0, 999, d.font || 16)); else if (d.font) o.font = d.font;
+  if (own(FACES, w.face)) o.face = w.face;
+  if (['left', 'center', 'right'].includes(w.align)) o.align = w.align; else if (d.align) o.align = d.align;
+  if (['top', 'center', 'bottom'].includes(w.valign)) o.valign = w.valign;
+  if (w.type == 'icon') o.icon = own(ICONS, w.icon) ? w.icon : 'home';
+  if (w.image && typeof w.image.src == 'string' && w.image.src.length < 900000 && PNG_URL.test(w.image.src)) o.image = {src: w.image.src};
+  if (w.action) { const a = actionName(plain(w.action, 100)); if (a) o.action = a; }
+  if (w.onTap && typeof w.onTap == 'object' && fits(/^s\d{1,9}$/, w.onTap.to)) o.onTap = {to: w.onTap.to, anim: ANIMS[animIndex(w.onTap.anim)][0]};
+  return o;
+}
+
+function safeBoard(b) {
+  const rot = +b.rot === 90 ? 90 : 0, known = BOARDS.find(x => x.id === b.id);
+  if (known) return withRotation(known, rot);
+  const size = (v, or) => R(safeNumber(v, 16, 4096, or)), o = {id: words(b.id, 80).replace(/[^\w.-]/g, '-') || 'custom'};
+  for (const k of ['brand', 'name', 'size', 'panel', 'chip', 'lcd', 'tp']) o[k] = words(b[k], 60);
+  Object.assign(o, {w: size(b.w, 320), h: size(b.h, 240), round: !!b.round, touch: b.touch !== false, pack: null, bus: '', v: 'spec', src: '', rot});
+  return b.nw && b.nh ? Object.assign(o, {nw: size(b.nw, o.w), nh: size(b.nh, o.h)}) : o;
+}
+
+function cleanProject(p) {
+  if (!p || typeof p != 'object' || !p.board || typeof p.board != 'object' || !Array.isArray(p.screens)) return null;
+  const o = {v: 2, name: words(p.name, 80) || 'Untitled UI', board: safeBoard(p.board), cur: null, seq: 0, counts: {}, screens: [], lvgl: [8, 9, 96].includes(p.lvgl) ? p.lvgl : 9, updated: safeNumber(p.updated, 0, 1e14, Date.now())};
+  const used = new Set(), lost = [];
+  const keep = x => { if (x.id && !used.has(x.id)) { used.add(x.id); o.seq = Math.max(o.seq, sid(x.id)); } else lost.push(x); };
+  for (const s of p.screens.slice(0, 60)) {
+    if (!s || typeof s != 'object' || !Array.isArray(s.widgets)) continue;
+    const n = {id: fits(/^s\d{1,9}$/, s.id) ? s.id : null, name: words(s.name, 60) || 'Screen', bg: fits(COLOR, s.bg) ? s.bg : C.bg, widgets: s.widgets.slice(0, 400).map(safeWidget).filter(Boolean)};
+    keep(n); n.widgets.forEach(keep);
+    o.screens.push(n);
+  }
+  if (!o.screens.length) return null;
+  o.seq = Math.max(o.seq, R(safeNumber(p.seq, 0, 1e9, 0)));
+  lost.forEach(x => { x.id = (x.widgets ? 's' : 'w') + (++o.seq); });
+  for (const k in TYPES) if (p.counts && own(p.counts, k)) o.counts[k] = R(safeNumber(p.counts[k], 0, 1e6, 0));
+  o.cur = o.screens.some(s => s.id === p.cur) ? p.cur : o.screens[0].id;
+  if (own(FACES, p.face)) o.face = p.face;
+  if (fits(/^[a-z0-9]{6,40}$/i, p.pid)) o.pid = p.pid;
+  if (fits(/^[a-z0-9]{1,20}$/i, p.remixOf)) o.remixOf = p.remixOf;
+  return o;
+}
+
 // Moves and resizes every widget when the board changes, so a design survives a new screen size or shape.
 function adaptToBoard(P, b) {
   const o = P.board, toRound = b.round && !o.round, side = Math.min(b.w, b.h) * 0.72;
@@ -1661,7 +1722,7 @@ const API = {
   nums, ident, hexv, iconFont, padOf, toScript, scriptScreen, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
   memoryReport, doctor, applyFix, contrast, touchTarget,
-  alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
+  alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 root.EpixoCore = API;

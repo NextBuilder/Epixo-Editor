@@ -11,6 +11,7 @@ declare module "@/data/epixo-core.cjs" {
     toolSpecs(): ToolSpec[];
     toolNote(name: string, input: Record<string, unknown>): string;
     runTool(p: Project, name: string, input: Record<string, unknown>): unknown;
+    cleanProject(p: unknown): Project | null;
     blank(board: Board): Project;
     mkScreen(p: Project, name: string): { id: string };
     addTemplate(p: Project, key: string, w: number, h: number, round: boolean): { id: string }[];

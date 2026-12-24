@@ -50,7 +50,8 @@ async function loadProject(c: Connection): Promise<{ id: string; p: Project } | 
     ? await first<{ id: string; json: string }>("SELECT id, json FROM projects WHERE id = ? AND owner_id = ?", c.project_id, c.user_id)
     : await first<{ id: string; json: string }>("SELECT id, json FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1", c.user_id);
   if (!row) return null;
-  const p = JSON.parse(row.json) as Project;
+  const p = core.cleanProject(JSON.parse(row.json));
+  if (!p) throw new Error("This project could not be read.");
   p.pid = row.id;
   return { id: row.id, p };
 }

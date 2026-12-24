@@ -33,10 +33,8 @@ function listProjects() {
   }).sort((a, b) => b.updated - a.updated);
 }
 function load(file) {
-  const p = JSON.parse(fs.readFileSync(file, "utf8"));
-  if (!p || !p.board || !Array.isArray(p.screens) || !p.screens.length) throw new Error("That file is not an Epixo project.");
-  p.counts = p.counts || {}; p.seq = p.seq || 0; p.lvgl = p.lvgl || 9;
-  if (!p.screens.some(s => s.id == p.cur)) p.cur = p.screens[0].id;
+  const p = E.cleanProject(JSON.parse(fs.readFileSync(file, "utf8")));
+  if (!p) throw new Error("That file is not an Epixo project.");
   return p;
 }
 function persist() {
@@ -249,8 +247,8 @@ function serve() {
   srv.listen(PORT, "127.0.0.1", () => log(`live editor at ${URL_LIVE}, projects in ${DIR}`));
 }
 function load2(text) {
-  const p = JSON.parse(text);
-  if (!p || !p.board || !Array.isArray(p.screens) || !p.screens.length) throw new Error("bad project");
+  const p = E.cleanProject(JSON.parse(text));
+  if (!p) throw new Error("bad project");
   return p;
 }
 function openBrowser(url) {

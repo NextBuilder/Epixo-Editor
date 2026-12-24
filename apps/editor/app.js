@@ -115,13 +115,11 @@ const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('
 /* ---------------- persistence ---------------- */
 function newPid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function migrate(p) {
-  if (!p || !p.board || !Array.isArray(p.screens) || !p.screens.length) return null;
-  p.counts = p.counts || {}; p.pid = p.pid || newPid(); p.lvgl = p.lvgl || 9; if (!E.FACES[p.face]) delete p.face;
-  const fresh = E.BOARDS.find(b => b.id == p.board.id);
-  if (fresh) p.board = Object.assign(E.withRotation(fresh, p.board.rot || 0));
+  p = E.cleanProject(p);
+  if (!p) return null;
+  p.pid = p.pid || newPid();
   p.screens.forEach(s => s.widgets.forEach(w => {
     if (w.type == 'label' && !w.valign) w.valign = 'center';
-    if (w.font && !E.LH[w.font]) w.font = E.F(w.font);
     if (!E.faceOf(w)) delete w.face;
   }));
   return p;
