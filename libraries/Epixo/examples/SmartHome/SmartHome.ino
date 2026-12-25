@@ -52,8 +52,8 @@ epx::Row wifi(settings, 24, 60, 192, 44, "Wi-Fi", "Home", &epx::iconSolid::WifiH
 epx::Row sound(settings, 24, 105, 192, 44, "Sound", "On", &epx::iconSolid::SpeakerHigh);
 epx::Row about(settings, 24, 150, 192, 44, "Version", "1.0", &epx::iconSolid::Info);
 
-epx::Page bars(screen, true);  // stays above every page
-epx::TabBar tabs(bars, 0, 262, 240, 58, TABS);
+epx::Page footer(screen, true);  // stays above every page
+epx::TabBar tabs(footer, 0, 262, 240, 58, TABS);
 epx::Toast toast(screen);
 
 void setup() {

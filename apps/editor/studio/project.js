@@ -91,7 +91,7 @@ function genDisplay(P, theme) {
   } else if (d.kind == 'espanel') {
     inc.unshift('#include <esp_display_panel.hpp>'); inc.push('#include <epixo/bridges/ESP32_Display_Panel.h>');
     out.push('esp_panel::board::Board board;', `epx::OnDisplayPanel<esp_panel::board::Board> display(board, ${b.rot === 90 ? h + ', ' + w : w + ', ' + h});`, 'epx::DisplayPanelTouch<esp_panel::board::Board> touch(board);');
-    touch = 'touch'; begin.push('board.init();', 'board.begin();'); notes.push('Install the library "ESP32_Display_Panel" too. The file esp_panel_board_supported_conf.h names your board.');
+    touch = 'touch'; begin.push('board.init();', 'board.begin();'); notes.push('Install the library "ESP32_Display_Panel", version 2 or newer, too. The file esp_panel_board_supported_conf.h names your board.');
     if (b.rot === 90) begin.push('*turn');
   } else if (d.kind == 'native' || d.kind == 'paper') {
     const extra = START[b.id] || {}, p = {...d.pins, ...(extra.rst ? {rst: extra.rst} : {})}, no = d.ask, bare = d.kind == 'paper' || d.bare, up = WIDE.includes(d.chip) || d.chip == 'EPaper420' || d.chip == 'EPaper750' ? [Math.max(w, h), Math.min(w, h)] : [Math.min(w, h), Math.max(w, h)], pin = (k, use) => bare ? use : pinOf(p[k]);
@@ -296,14 +296,14 @@ function make(project, fileOf) {
 const FAMILY = {ESP32: 'esp32dev', 'ESP32-S2': 'esp32-s2-saola-1', 'ESP32-S3': 'esp32-s3-devkitc-1', 'ESP32-C3': 'esp32-c3-devkitm-1', 'ESP32-C5': 'esp32-c5-devkitc-1', 'ESP32-C6': 'esp32-c6-devkitc-1', 'ESP32-P4': 'esp32-p4-evboard'};
 const PACKAGES = {
   M5Unified: 'm5stack/M5Unified', LovyanGFX: 'lovyan03/LovyanGFX',
-  ESP32_Display_Panel: ['ESP32_Display_Panel.git#v1.0.5', 'ESP32_IO_Expander.git#v1.1.0', 'esp-lib-utils.git#v0.2.0'].map(x => 'https://github.com/esp-arduino-libs/' + x)
+  ESP32_Display_Panel: ['ESP32_Display_Panel.git#v2.0.0', 'ESP32_IO_Expander.git#v2.0.0', 'esp-lib-utils.git#v0.2.3'].map(x => 'https://github.com/esp-arduino-libs/' + x)
 };
 function platformio(b, needs, P) {
   const chip = String(b.chip || ''), pico = /^RP2/.test(chip), wio = b.id == 'seeed-studio-wio-terminal', any = /^Any|^Raspberry/.test(chip), esp = FAMILY[chip] || any;
   if (!esp && !pico && !wio) return '';
   const board = {'m5stack-core2': 'm5stack-core2', 'm5stack-cores3': 'm5stack-cores3'}[b.id] || (wio ? 'seeed_wio_terminal' : pico ? chip == 'RP2040' ? 'rpipico' : 'rpipico2' : FAMILY[chip] || 'esp32dev');
   return [`; ${say(P.name)} for ${boardName(b)}`, ...(any ? ['; Change "board" to the one you use.'] : []), '[platformio]', 'src_dir = .', '', '[env:display]',
-    'platform = ' + (wio ? 'atmelsam' : pico ? 'https://github.com/maxgerhardt/platform-raspberrypi.git' : 'https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip'), 'framework = arduino', 'board = ' + board,
+    'platform = ' + (wio ? 'atmelsam' : pico ? 'https://github.com/maxgerhardt/platform-raspberrypi.git' : 'https://github.com/pioarduino/platform-espressif32/releases/download/61.04.00/platform-espressif32.zip'), 'framework = arduino', 'board = ' + board,
     ...(esp ? ['board_build.partitions = huge_app.csv'] : pico ? ['board_build.core = earlephilhower'] : []), 'monitor_speed = 115200', 'lib_deps =', '    ' + LIBRARY + '/Epixo.zip', ...needs.flatMap(n => PACKAGES[n]).map(x => '    ' + x), ''].join('\n');
 }
 const isMono = b => Pixels.paletteFor(b) == 'mono' || /paper/i.test(b.panel || '') && /black and white$/i.test(b.colours || '');

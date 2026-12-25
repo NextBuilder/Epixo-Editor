@@ -17,6 +17,6 @@ failed=0
 for name in "$@"; do
   log=$OUT/$(basename "$name").log
   if arduino-cli compile -b "$board" --warnings more --libraries "$OUT/libraries" --build-path "$OUT/build" "$lib/examples/$name" > "$log" 2>&1 && ! grep -E "Epixo/.*warning:" "$log"; then echo "ok $name: $(grep -oE '(Sketch uses|Global variables use) [0-9]+ bytes' "$log" | grep -oE '[0-9]+' | paste -sd/ | sed 's|/| bytes of program, |') of memory"
-  else echo "FAIL $name"; grep -E "error|warning:" "$log" | head -20; tail -5 "$log"; failed=1; fi
+  else echo "FAIL $name"; grep -E "error|warning:|undefined reference|overflow|will not fit" "$log" | head -20; tail -5 "$log"; failed=1; fi
 done
 exit $failed

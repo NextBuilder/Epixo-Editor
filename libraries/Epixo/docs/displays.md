@@ -82,6 +82,8 @@ Keep the display settings you already have and add Epixo on top. There is an exa
 | U8g2 | `bridges/U8g2.h` | `epx::OnU8g2 display(u8g2, w, h);` |
 | GxEPD2 | `bridges/GxEPD2.h` | `epx::OnGxEPD2 display(paper);` |
 
+TFT_eSPI 2.5 does not compile with version 4 of the ESP32 core. Use version 3 of the core with it, or the library's own drivers.
+
 Anything else: take `epx::Display` and write one function, `push(const Rect& area, uint16_t* pixels)`.
 
 ## Touch
