@@ -38,6 +38,7 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | `Pill(page, x, y, w, h, "Optimal", colour)` | A word on a coloured lozenge | `set` `solid` |
 | `Card(page, x, y, w, h)` | A surface behind other components | `color` `corners` `shadow` `outline` `glow` |
 | `QrCode(page, x, y, size, "text")` | A code to scan | `wifi("name", "password")` |
+| `Led(page, x, y, size, colour)` | A small light | `set(true)` `color` |
 | `Backdrop(page, Backdrop::Aurora, a, b)` | Light behind a page: `Aurora`, `Streaks`, `Sparks`, `Rays`, `Grid`, `Waves` | `strength` `drift` |
 
 ## Things to press
@@ -51,6 +52,7 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | `Slider(page, x, y, w, h, from, to, value)` | Drag to choose. Taller than wide makes it stand up | `step` `colors` `bar(&icon)` for a thick bar |
 | `Stepper(page, x, y, w, h, from, to, value, step, "°")` | A number with minus and plus | `value` |
 | `Roller(page, x, y, w, h, names)` or `Roller(…, 0, 59)` | A wheel to roll through | `chosen` `number` |
+| `Dropdown(page, x, y, w, h, names)` | Shows one choice and opens a list of all | `chosen` `corners` |
 | `TextField(page, x, y, w, h, "hint")` and `Keyboard(page, x, y, w, h, field)` | A line to type in, and its keys | `secret` `digits` `text` |
 
 ## Values at a glance
@@ -79,9 +81,13 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | `Carousel(page, x, y, w, h, pages)` and `PageDots` | Pages to swipe. Place things from `left(i)` | `to` `page` |
 | `Row(list, x, y, w, h, "Wi-Fi", "Home", &icon)` | A line of a settings page | `arrow` `line` `tile` |
 | `TabBar(page, x, y, w, h, tabs)` | Buttons along the bottom | `chosen` |
+| `Tabs(page, x, y, w, h, names)` | Names with a line under the chosen one | `holds(0, group)` shows a group for each name, `low` |
+| `Table(page, x, y, w, h, cells, 2)` | Rows and columns of words. It scrolls when there are many | `set(row, column, text)` `head` `widths` `rowHeight` |
 | `Menu(page, x, y, w, h, items)` | A list for screens with buttons or a knob | `chosen` |
 | `Toast(screen)` | A message that comes and goes: `toast.say("Saved")` | `color` |
 | `Dialog(screen, "Erase?", "You cannot undo it.", "Erase", "Keep")` | A question over everything | `open([](bool yes) { … })` |
+
+A `Group(page, x, y, w, h)` holds components that move, hide and fade together.
 
 `Toast` and `Dialog` belong to the screen, so create them once for all pages. Create them after the pages.
 

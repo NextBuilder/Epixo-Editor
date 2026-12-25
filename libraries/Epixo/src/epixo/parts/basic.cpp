@@ -167,4 +167,14 @@ void Pill::draw(Canvas& c) {
   c.text(text_, Rect(0, 0, r_.w, r_.h), TextStyle(*t.strong, s, solid_ && !t.mono ? t.onAccent : color_, Align::Center));
 }
 
+void Led::draw(Canvas& c) {
+  const Theme& t = theme();
+  Fix r = Fix::raw(r_.w * 128L);
+  int k = within(at_.get().nearest(), 0, 255);
+  if (t.mono) { if (on_) c.circle(r, r, r, t.ink); else c.ring(r, r, r, 1, t.ink); return; }
+  if (k) c.glow(0, 0, r_.w, r_.h, r, least(r_.w / 3 + 2, 14), Paint(color_).fade(uint8_t(k * 130 / 255)));
+  c.circle(r, r, r, mix(color_, t.back.light() < 90 ? Color(0x000000) : Color(0x3A3A3C), uint8_t((255 - k) * 150 / 255)));
+  c.circle(r * Fix(0.72), r * Fix(0.66), r * Fix(0.34), Paint(0xFFFFFF).fade(uint8_t(30 + k * 70 / 255)));
+}
+
 }  // namespace epx

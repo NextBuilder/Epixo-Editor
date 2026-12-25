@@ -2,7 +2,7 @@
 
 | Part | From | Licence |
 |---|---|---|
-| Fonts in `src/epixo/fonts`, except the two below | 30 families, listed in `Fonts-OFL.txt` | SIL Open Font License 1.1 |
+| Fonts in `src/epixo/fonts`, except the two below | 33 families, listed in `Fonts-OFL.txt` | SIL Open Font License 1.1 |
 | Pixel fonts | X11 misc-fixed fonts by Markus Kuhn and others | Public domain |
 | Volt and Segment number faces | Made for this library | Epixo Library Licence |
 | Still icons | [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT, `Phosphor-Icons.txt` |

@@ -30,6 +30,9 @@ teko: Copyright 2023 The Teko Project Authors (https://www.github.com/googlefont
 noto-sans-hebrew: Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
 cairo: Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)
 noto-sans-thai: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+oswald: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+fraunces: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+instrument-serif: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

@@ -238,4 +238,100 @@ class Keyboard : public Widget {
   bool only_ = false;
 };
 
+// Names with a line under the chosen one. Give each name a group, and only the chosen group shows.
+class Tabs : public Widget {
+ public:
+  template <size_t N> Tabs(Group& in, int x, int y, int w, int h, const char* const (&names)[N], int chosen = 0) : Widget(in, x, y, w, h), names_(names), n_(uint8_t(N)), chosen_(uint8_t(chosen)), at_(chosen) { static_assert(N <= MANY, "Tabs holds up to eight names."); }
+  void set(int i);
+  int chosen() const { return chosen_; }
+  Tabs& holds(int i, Group& g) { if (i >= 0 && i < MANY) { groups_[i] = &g; g.show(i == chosen_); } return *this; }
+  // The line above the names, for tabs along the bottom.
+  Tabs& low(bool on = true) { low_ = on; dirty(); return *this; }
+  bool takes() const override { return true; }
+  bool turns() const override { return true; }
+  bool press(Press p) override;
+  bool touch(const Touch& t) override;
+  void tick(uint32_t t) override { if (at_.step(t)) dirty(); }
+  void draw(Canvas& c) override;
+  int corner() const override { return 0; }
+
+ private:
+  static const int MANY = 8;
+  const char* const* names_;
+  Group* groups_[MANY] = {};
+  uint8_t n_, chosen_;
+  Value at_;
+  bool low_ = false;
+};
+
+// Rows and columns of words. It scrolls when there are more rows than fit.
+class Table : public Widget {
+ public:
+  // The cells row after row, as in {"Room", "Now", "Kitchen", "21°"} with 2 columns.
+  template <size_t N> Table(Group& in, int x, int y, int w, int h, const char* (&cells)[N], int columns) : Widget(in, x, y, w, h), cells_(cells), rows_(uint8_t(N / size_t(columns))), columns_(uint8_t(columns)) {}
+  void set(int row, int column, const char* text) { if (row >= 0 && row < rows_ && column >= 0 && column < columns_) { cells_[row * columns_ + column] = text; dirty(); } }
+  // Pixels for each column. Without it they are all as wide.
+  template <size_t N> Table& widths(const int16_t (&w)[N]) { widths_ = w; dirty(); return *this; }
+  Table& rowHeight(int h) { tall_ = uint8_t(h); dirty(); return *this; }
+  // The first row as a heading that stays in place.
+  Table& head(bool on = true) { head_ = on; dirty(); return *this; }
+  Table& corners(int r) { round_ = int16_t(r); dirty(); return *this; }
+  bool takes() const override { return over() > 0 || Widget::takes(); }
+  bool drags(int dx, int dy) const override { return epx::size(dy) > epx::size(dx) && over() > 0; }
+  bool press(Press p) override;
+  bool touch(const Touch& t) override;
+  void draw(Canvas& c) override;
+
+ private:
+  int tall() const { return tall_ ? tall_ : most(theme().size * 9 / 5, r_.h / most<int>(rows_, 1)); }
+  int over() const { return most(0, rows_ * tall() - r_.h); }
+  const char** cells_;
+  const int16_t* widths_ = nullptr;
+  uint8_t rows_, columns_, tall_ = 0;
+  int16_t round_ = -1, top_ = 0, grip_ = 0;
+  bool head_ = false;
+};
+
+// Shows one choice and opens a list of all of them.
+class Dropdown : public Widget {
+ public:
+  template <size_t N> Dropdown(Group& in, int x, int y, int w, int h, const char* const (&names)[N], int chosen = 0) : Widget(in, x, y, w, h), names_(names), n_(uint8_t(N)), chosen_(uint8_t(chosen)), over_(*in.stage()), list_(over_.layer, *this) {}
+  void set(int i) { if (i != chosen_ && i >= 0 && i < n_) { chosen_ = uint8_t(i); dirty(); } }
+  int chosen() const { return chosen_; }
+  Dropdown& corners(int r) { round_ = int16_t(r); dirty(); return *this; }
+  bool takes() const override { return true; }
+  bool touch(const Touch& t) override { if (t.kind == Touch::Click) open(); return true; }
+  void draw(Canvas& c) override;
+  int corner() const override { return round_ < 0 ? least(r_.h / 3, 12) : round_; }
+  void open();
+
+ private:
+  class List : public Widget {
+   public:
+    List(Page& layer, Dropdown& of) : Widget(layer, 0, 0, 0, 0), of_(of), in_(0) { show(false); }
+    void open();
+    void close(int chosen);
+    bool takes() const override { return true; }
+    bool drags(int, int dy) const override { return dy != 0; }
+    bool press(Press p) override;
+    bool touch(const Touch& t) override;
+    void tick(uint32_t t) override;
+    void draw(Canvas& c) override;
+    int corner() const override { return 0; }
+
+   private:
+    Dropdown& of_;
+    Rect box_;
+    Value in_;
+    int16_t top_ = 0, grip_ = 0;
+    uint8_t at_ = 0;
+    bool going_ = false;
+  };
+  const char* const* names_;
+  uint8_t n_, chosen_;
+  int16_t round_ = -1;
+  Over over_;
+  List list_;
+};
+
 }  // namespace epx

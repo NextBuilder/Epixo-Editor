@@ -440,4 +440,150 @@ void Keyboard::draw(Canvas& c) {
   }
 }
 
+/* ---- names, tables and lists that open ---- */
+
+void Tabs::set(int i) {
+  if (i == chosen_ || i < 0 || i >= n_) return;
+  if (groups_[chosen_]) groups_[chosen_]->hide();
+  if (groups_[i]) groups_[i]->show();
+  chosen_ = uint8_t(i);
+  at_.to(i, 260);
+  dirty();
+}
+bool Tabs::press(Press p) { int was = chosen_; if (up(p)) set(chosen_ + 1); else if (down(p)) set(chosen_ - 1); else return false; if (was != chosen_) fire(); return true; }
+bool Tabs::touch(const Touch& t) {
+  if (t.kind == Touch::Click) { int was = chosen_; set(within(int(int32_t(t.x) * n_ / most<int>(r_.w, 1)), 0, n_ - 1)); if (was != chosen_) fire(); }
+  return true;
+}
+void Tabs::draw(Canvas& c) {
+  const Theme& t = theme();
+  Fix w = Fix(r_.w) / Fix(n_), thick = t.mono ? 1 : 3;
+  int z = least<int>(t.size, r_.h * 6 / 10);
+  c.rect(0, 0, r_.w, r_.h, 0, t.card);
+  for (int i = 0; i < n_; i++) {
+    int far = least<int>(size((at_ - Fix(i)).v), 255);
+    TextStyle s(*t.text, z, t.mono ? t.ink : mix(t.accent, t.soft, uint8_t(far)), Align::Center);
+    s.wrap(w.floor() - 4, 1);
+    c.text(names_[i], Rect((w * Fix(i)).nearest() + 2, 0, w.floor() - 4, r_.h), s);
+  }
+  c.rect(w * at_, low_ ? Fix(0) : Fix(r_.h) - thick, w, thick, 0, t.mono ? t.ink : t.accent);
+}
+
+bool Table::press(Press p) {
+  int was = top_, h = tall();
+  if (p == Press::Down || p == Press::Next) top_ = int16_t(least(top_ + h, over())); else if (p == Press::Up || p == Press::Back) top_ = int16_t(most(top_ - h, 0)); else return false;
+  if (top_ == was) return false;
+  dirty();
+  return true;
+}
+bool Table::touch(const Touch& t) {
+  if (t.kind == Touch::Down) grip_ = int16_t(top_ + t.dy);
+  else if (t.kind == Touch::Drag) { int y = within(grip_ - t.dy, 0, over()); if (y != top_) { top_ = int16_t(y); dirty(); } }
+  return false;
+}
+void Table::draw(Canvas& c) {
+  const Theme& t = theme();
+  int h = tall(), end = over(), in = t.mono ? 3 : 12, z = least<int>(t.size, h * 7 / 10);
+  Fix r = t.mono ? Fix(0) : Fix(least(round_ < 0 ? int(t.round) : int(round_), r_.h / 2));
+  c.rect(0, 0, r_.w, r_.h, r, t.card);
+  Canvas::State all = c.save();
+  // The heading is drawn last and keeps its place.
+  for (int k = 0; k < rows_; k++) {
+    int row = head_ ? (k + 1) % rows_ : k;
+    bool title = head_ && row == 0;
+    int y = title ? 0 : row * h - top_;
+    if (!c.sees(Rect(0, y, r_.w, h))) continue;
+    if (title) { c.rect(0, 0, r_.w, h, r, r, 0, 0, t.card); c.hline(0, h - 1, r_.w, t.line); } else c.clip(Rect(0, head_ ? h : 0, r_.w, r_.h - (head_ ? h : 0)));
+    int x = 0;
+    for (int i = 0; i < columns_; i++) {
+      int w = widths_ ? widths_[i] : r_.w * (i + 1) / columns_ - r_.w * i / columns_;
+      TextStyle s(title ? *t.strong : *t.text, z, t.ink);
+      s.wrap(w - 2 * in, 1);
+      if (const char* text = cells_[row * columns_ + i]) c.text(text, Rect(x + in, y, w - 2 * in, h), s);
+      x += w;
+    }
+    if (!title && row < rows_ - 1) c.hline(in, y + h - 1, r_.w - 2 * in, t.line);
+    c.restore(all);
+  }
+  if (end && !t.mono) { int bar = most(16, int(int32_t(r_.h) * r_.h / (r_.h + end))); c.rect(r_.w - 4, int32_t(r_.h - bar) * top_ / end, 3, bar, 1.5, Paint(t.ink).fade(70)); }
+}
+
+void Dropdown::draw(Canvas& c) {
+  const Theme& t = theme();
+  Fix r = corner();
+  int z = least<int>(t.size, r_.h * 6 / 10), in = t.mono ? 4 : least(r_.h * 3 / 8, 16);
+  c.rect(0, 0, r_.w, r_.h, r, t.card);
+  c.frame(0, 0, r_.w, r_.h, r, 1, t.line);
+  Fix u = Fix(z) * Fix(0.32), x = Fix(r_.w - in) - u - u, y = Fix::raw(r_.h * 128L) - u / Fix(2);
+  c.stroke([&](Pen& p) { p.move(x, y); p.line(x + u, y + u); p.line(x + u + u, y); }, t.mono ? 1 : most(Fix(z) * Fix(0.11), Fix(1.5)), t.mono ? t.ink : t.soft);
+  TextStyle s(*t.text, z, t.ink);
+  s.wrap(x.floor() - in - 6, 1);
+  c.text(names_[chosen_], Rect(in, 0, s.width, r_.h), s);
+}
+void Dropdown::open() { list_.open(); }
+void Dropdown::List::open() {
+  Stage& s = *stage();
+  Rect from = of_.onScreen();
+  theme(of_.theme());
+  r_ = s.area();
+  at_ = of_.chosen_;
+  int row = from.h, room = most<int>(r_.h - from.bottom(), from.y) - 8, h = least(of_.n_ * row, most(room, row));
+  bool below = r_.h - from.bottom() >= from.y || r_.h - from.bottom() - 8 >= of_.n_ * row;
+  box_ = Rect(from.x, below ? least(from.bottom() + 4, r_.h - h) : most(from.y - 4 - h, 0), from.w, h);
+  top_ = int16_t(within(at_ * row - (h - row) / 2, 0, of_.n_ * row - h));
+  going_ = false;
+  show();
+  in_.set(0);
+  in_.to(256, 200);
+  bool keys = s.focused() != nullptr;
+  s.ask(static_cast<Page*>(parent()));
+  s.focus(keys ? this : nullptr);
+  dirty();
+}
+void Dropdown::List::close(int chosen) {
+  if (going_) return;
+  going_ = true;
+  in_.to(0, 140);
+  if (chosen >= 0 && chosen != of_.chosen_) { of_.set(chosen); of_.fire(); }
+}
+bool Dropdown::List::press(Press p) {
+  int row = of_.r_.h, was = at_;
+  if (p == Press::Enter) { close(at_); return true; }
+  if (up(p)) at_ = uint8_t(least(at_ + 1, of_.n_ - 1)); else if (down(p)) at_ = uint8_t(most(at_ - 1, 0)); else return true;
+  if (at_ * row < top_) top_ = int16_t(at_ * row); else if ((at_ + 1) * row > top_ + box_.h) top_ = int16_t((at_ + 1) * row - box_.h);
+  if (at_ != was) dirty(box_);
+  return true;
+}
+bool Dropdown::List::touch(const Touch& t) {
+  int row = of_.r_.h;
+  if (t.kind == Touch::Down) grip_ = int16_t(top_ + t.dy);
+  else if (t.kind == Touch::Drag) { int y = within(grip_ - t.dy, 0, of_.n_ * row - box_.h); if (y != top_) { top_ = int16_t(y); dirty(box_); } }
+  else if (t.kind == Touch::Click) close(box_.has(t.x, t.y) ? within((t.y - box_.y + top_) / row, 0, of_.n_ - 1) : -1);
+  return true;
+}
+void Dropdown::List::tick(uint32_t t) {
+  if (in_.step(t)) dirty(box_.grown(24));
+  if (going_ && !in_.busy()) { going_ = false; Stage& s = *stage(); bool keys = s.focused() != nullptr; s.ask(nullptr); if (keys) s.focus(&of_); show(false); }
+}
+void Dropdown::List::draw(Canvas& c) {
+  const Theme& t = theme();
+  int row = of_.r_.h, z = least<int>(t.size, row * 6 / 10), in = t.mono ? 4 : least(row * 3 / 8, 16);
+  Fix r = t.mono ? Fix(2) : Fix(least(of_.corner(), row / 2));
+  if (!t.mono) { c.fade(uint8_t(within(in_.get().nearest(), 0, 255))); c.shadow(box_.x, box_.y + 5, box_.w, box_.h, r, 16, Paint(0x000000).fade(60)); }
+  c.rect(box_.x, box_.y, box_.w, box_.h, r, t.card);
+  Canvas::State s = c.save();
+  c.clip(box_.grown(-1));
+  for (int i = 0; i < of_.n_; i++) {
+    int y = box_.y + i * row - top_;
+    if (!c.sees(Rect(box_.x, y, box_.w, row))) continue;
+    bool on = i == at_;
+    if (on) c.rect(box_.x + 3, y + 3, box_.w - 6, row - 6, most(r - Fix(3), Fix(2)), t.mono ? Paint(t.ink) : Paint(t.accent).fade(40));
+    TextStyle style(on ? *t.strong : *t.text, z, on ? t.mono ? t.back : t.accent : t.ink);
+    style.wrap(box_.w - 2 * in, 1);
+    c.text(of_.names_[i], Rect(box_.x + in, y, box_.w - 2 * in, row), style);
+  }
+  c.restore(s);
+  c.frame(box_.x, box_.y, box_.w, box_.h, r, 1, t.line);
+}
+
 }  // namespace epx

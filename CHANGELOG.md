@@ -5,7 +5,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
-- The Epixo library: our own graphics library for Arduino, PlatformIO and ESP-IDF, in `libraries/Epixo`. It has 39 components, 1,431 icons in three styles, 77 icons that move, fonts for many languages, gradients, light, layers, springs, keyframes and page transitions. It draws on TFT, OLED, AMOLED and e-paper displays, on its own or on top of TFT_eSPI, LovyanGFX, Arduino_GFX, Adafruit GFX, U8g2 and GxEPD2, and runs on ESP32, ESP8266, Raspberry Pi Pico, STM32 and Arduino Mega.
+- The Epixo library: our own graphics library for Arduino, PlatformIO and ESP-IDF, in `libraries/Epixo`. It has 43 components, 1,431 icons in three styles, 77 icons that move, fonts for many languages, gradients, light, layers, springs, keyframes and page transitions. It draws on TFT, OLED, AMOLED and e-paper displays, on its own or on top of TFT_eSPI, LovyanGFX, Arduino_GFX, Adafruit GFX, U8g2 and GxEPD2, and runs on ESP32, ESP8266, Raspberry Pi Pico, STM32 and Arduino Mega.
 - Versions: Epixo keeps earlier versions of a project while you work. Look at one, restore it, or keep one under a name. Restoring never loses what it replaces.
 - Folders, search and sorting for your projects.
 - Private links: show a project to a client or a friend without publishing it, and turn the link off at any time.

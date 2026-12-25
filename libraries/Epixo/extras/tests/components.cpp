@@ -58,6 +58,7 @@ template <class W, class... A> static std::shared_ptr<W> make(Group& p, A&&... a
 static const Stop HEAT[] = {{0, 0x2BE38F}, {140, 0xFFD040}, {255, 0xFF5A4F}};
 static const Menu::Item ITEMS[] = {{"Brightness", &iconSolid::Sun}, {"Wi-Fi", nullptr}, {"Sound", nullptr}, {"About", nullptr}, {"Restart", nullptr}, {"Language", nullptr}};
 static const char* const NAMES[] = {"Day", "Evening", "Night"};
+static const char* CELLS[] = {"Room", "Now", "Bedroom", "21", "Kitchen", "24", "Office", "22", "Hall", "19"};
 static const TabBar::Tab TABS[] = {{&iconSolid::House, "Home"}, {&iconSolid::Lamp, "Lights"}, {&iconSolid::Gear, "Settings"}};
 static const Donut::Slice SLICES[] = {{40, 0x0A84FF}, {25, 0x30B85A}, {15, 0xFF9F0A}};
 static const uint8_t DOTS[] = {0xF0, 0x0F, 0x9A, 0xBC, 0x12, 0x34, 0x56, 0x78};
@@ -97,6 +98,10 @@ static void look() {
   twin("row", [](Stage&, Page& p) { auto a = make<Row>(p, 10, 20, 220, 44, "Wi-Fi", "Home", &iconSolid::WifiHigh); a->arrow().line(); return Drive([a](int i) { if (i == 3) a->set("Away"); }); }, 8);
   twin("port", [](Stage&, Page& p) { auto a = make<PortRow>(p, 10, 20, 110, 40, "C1"); return Drive([a](int i) { if (i == 3) a->set(65); if (i == 40) a->set(-20); if (i == 60) a->set(0); }); }, 80);
   twin("tab bar", [](Stage&, Page& p) { auto a = make<TabBar>(p, 0, 140, 240, 60, TABS); return Drive([a](int i) { if (i == 3) a->set(2); }); }, 30);
+  twin("tabs", [](Stage&, Page& p) { auto a = make<Tabs>(p, 0, 40, 240, 44, NAMES); return Drive([a](int i) { if (i == 3) a->set(2); if (i == 12) a->low(); }); }, 30);
+  twin("table", [](Stage&, Page& p) { auto a = make<Table>(p, 10, 60, 210, 90, CELLS, 2); return Drive([a](int i) { if (i == 2) a->head(); if (i == 4) a->press(Press::Down); if (i == 6) a->set(1, 1, "99"); }); }, 10);
+  twin("dropdown", [](Stage& s, Page& p) { auto a = make<Dropdown>(p, 20, 60, 180, 40, NAMES); return Drive([a, &s](int i) { if (i == 1) s.focus(a.get()); if (i == 2) a->open(); if (i == 8) s.press(Press::Down); if (i == 16) s.press(Press::Enter); }); }, 34);
+  twin("light", [](Stage&, Page& p) { auto a = make<Led>(p, 60, 60, 26, 0x30B85A); return Drive([a](int i) { if (i == 2) a->set(true); if (i == 14) a->set(false); }); }, 26);
   twin("menu", [](Stage& s, Page& p) { auto a = make<Menu>(p, 10, 10, 200, 120, ITEMS); return Drive([a, &s](int i) { if (i == 1) s.focus(a.get()); if (i % 8 == 3) s.press(Press::Down); }); });
   twin("toast", [](Stage& s, Page& p) { auto c = make<Card>(p, 0, 0, 240, 200); auto a = std::make_shared<Toast>(s); return Drive([a, c](int i) { if (i == 3) a->say("Saved", &iconSolid::CheckCircle, 600); }); });
   twin("dialog", [](Stage& s, Page& p) { auto c = make<Card>(p, 20, 20, 100, 100); auto a = std::make_shared<Dialog>(s, "Erase all data?", "You cannot undo it.", "Erase", "Keep"); return Drive([a, c](int i) { if (i == 3) a->open(); if (i == 30) a->close(); }); });
@@ -134,6 +139,9 @@ static void use() {
   { Scroll w(p, 0, 0, 240, 320); std::vector<std::unique_ptr<Row>> r; for (int i = 0; i < 12; i++) r.emplace_back(new Row(w, 0, i * 50, 240, 50, "Row")); drag(s, f, 120, 280, 120, 100); check("a list scrolls", w.at() > 100); w.to(100000); run(s, 1500); check("a list stops at its end", w.at() == 288); }
   { Carousel w(p, 0, 0, 240, 200, 3); drag(s, f, 200, 100, 40, 100); run(s, 600); check("a page is swiped", w.page() == 1); }
   { TabBar w(p, 0, 260, 240, 60, TABS); tap(s, f, 200, 290); check("a tab is chosen", w.chosen() == 2); }
+  { Group a(p, 0, 40, 240, 100), b(p, 0, 40, 240, 100), k(p, 0, 40, 240, 100); Tabs w(p, 0, 0, 240, 40, NAMES); w.holds(0, a).holds(1, b).holds(2, k); tap(s, f, 200, 20); check("a tab shows its group", w.chosen() == 2 && k.visible() && !a.visible() && !b.visible()); }
+  { Dropdown w(p, 20, 60, 160, 40, NAMES); count = 0; w.on([](Widget&) { count++; }); tap(s, f, 60, 80); run(s, 400); tap(s, f, 60, 170); run(s, 400); check("a choice from a list that opens", w.chosen() == 1 && count == 1); tap(s, f, 60, 80); run(s, 400); tap(s, f, 60, 300); run(s, 400); check("a tap beside the list closes it", w.chosen() == 1 && count == 1); }
+  { Table w(p, 0, 0, 200, 60, CELLS, 2); w.rowHeight(30); tap(s, f, 20, 20); check("a table without a use for touch changes nothing", true); }
   { Menu w(p, 0, 0, 240, 200, ITEMS); s.focus(&w); s.press(Press::Down); s.press(Press::Down); s.press(Press::Up); check("a menu follows the buttons", w.chosen() == 1); }
   { TextField w(p, 10, 10, 200, 40); Keyboard k(p, 0, 140, 240, 180, w); tap(s, f, 12, 162); check("a key types its letter", !strcmp(w.text(), "q")); w.rub(); check("a letter is rubbed out", !*w.text()); w.type("é"); w.rub(); check("a letter of two bytes goes whole", !*w.text()); }
   {

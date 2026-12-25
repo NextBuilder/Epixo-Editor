@@ -85,7 +85,7 @@ void Group::children(Canvas& c) {
       int a = w->mover_->alpha.get().nearest();
       if (a < 255) c.fade(uint8_t(within(a, 0, 255)));
     }
-    if (c.sees(w->spread())) {
+    if (c.sees(w->focused() ? w->spread().grown(5) : w->spread())) {
       if (!w->enabled()) c.fade(110);
       w->draw(c);
       if (w->focused() && w->corner() >= 0) {

@@ -213,6 +213,23 @@ class Pill : public Widget {
   bool solid_ = false;
 };
 
+// A small light that is on or off.
+class Led : public Widget {
+ public:
+  Led(Group& in, int x, int y, int size, Color c, bool on = false) : Widget(in, x, y, size, size), color_(c), at_(on ? 256 : 0), on_(on) {}
+  void set(bool on) { if (on == on_) return; on_ = on; at_.to(on ? 256 : 0, 160); dirty(); }
+  bool isOn() const { return on_; }
+  Led& color(Color c) { color_ = c; dirty(); return *this; }
+  void tick(uint32_t t) override { if (at_.step(t)) dirty(); }
+  void draw(Canvas& c) override;
+  Rect spread() const override { int k = r_.w / 2 + 1; return Rect(-k, -k, r_.w + 2 * k, r_.h + 2 * k); }
+
+ private:
+  Color color_;
+  Value at_;
+  bool on_;
+};
+
 // Draws whatever you like, with your own function.
 class Sketch : public Widget {
  public:

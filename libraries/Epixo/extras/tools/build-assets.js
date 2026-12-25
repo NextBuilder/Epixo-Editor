@@ -5,11 +5,12 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../..'), editor = path.join(root, '../../apps/editor'), E = require('./epixo.js'), C = require(path.join(editor, 'core.js'));
 const [from, only] = process.argv.slice(2), out = path.join(root, 'src/epixo');
 const FONTS = {
-  Inter: ['inter', [300, 400, 500, 600, 700, 800]], Roboto: ['roboto', [400, 500, 700]], RobotoCondensed: ['roboto-condensed', [400, 700]], Poppins: ['poppins', [400, 500, 600, 700]], Montserrat: ['montserrat', [400, 600, 700]],
-  Outfit: ['outfit', [300, 400, 600, 700]], Manrope: ['manrope', [400, 600, 800]], Rubik: ['rubik', [400, 500, 700]], Nunito: ['nunito', [400, 600, 800]], DMSans: ['dm-sans', [400, 500, 700]], SpaceGrotesk: ['space-grotesk', [400, 500, 700]],
+  Inter: ['inter', [300, 400, 500, 600, 700, 800]], Roboto: ['roboto', [400, 500, 700]], RobotoCondensed: ['roboto-condensed', [400, 700]], Poppins: ['poppins', [400, 500, 600, 700]], Montserrat: ['montserrat', [400, 500, 600, 700]],
+  Outfit: ['outfit', [300, 400, 500, 600, 700]], Manrope: ['manrope', [400, 600, 800]], Rubik: ['rubik', [400, 500, 700]], Nunito: ['nunito', [400, 600, 700, 800]], DMSans: ['dm-sans', [400, 500, 700]], SpaceGrotesk: ['space-grotesk', [400, 500, 700]],
   PlusJakartaSans: ['plus-jakarta-sans', [400, 600, 800]], Lexend: ['lexend', [300, 400, 600]], Figtree: ['figtree', [400, 600, 700]], Urbanist: ['urbanist', [400, 600, 700]], Sora: ['sora', [400, 600]], Barlow: ['barlow', [400, 500, 600]],
-  BarlowCondensed: ['barlow-condensed', [400, 600, 700]], JetBrainsMono: ['jetbrains-mono', [400, 700]], SpaceMono: ['space-mono', [400, 700]], Oxanium: ['oxanium', [400, 600, 700]], Orbitron: ['orbitron', [500, 700]], Exo2: ['exo-2', [400, 600, 700]],
-  Rajdhani: ['rajdhani', [500, 600, 700]], ChakraPetch: ['chakra-petch', [400, 600, 700]], BebasNeue: ['bebas-neue', [400]], Teko: ['teko', [400, 500, 600]]
+  BarlowCondensed: ['barlow-condensed', [400, 500, 600, 700]], JetBrainsMono: ['jetbrains-mono', [400, 500, 700]], SpaceMono: ['space-mono', [400, 700]], Oxanium: ['oxanium', [400, 600, 700]], Orbitron: ['orbitron', [500, 600, 700]], Exo2: ['exo-2', [400, 600, 700]],
+  Rajdhani: ['rajdhani', [500, 600, 700]], ChakraPetch: ['chakra-petch', [400, 600, 700]], BebasNeue: ['bebas-neue', [400]], Teko: ['teko', [400, 500, 600]],
+  Exo2Italic: ['exo-2-italic', [600]], Oswald: ['oswald', [400, 500, 700]], Fraunces: ['fraunces', [400, 600]], InstrumentSerif: ['instrument-serif', [400]]
 };
 // More scripts, in files of their own: [header, font file, weights, subset files, letters]
 const SCRIPTS = [

@@ -109,6 +109,7 @@ class Widget {
 class Group : public Widget {
  public:
   Group(Group& in, int x, int y, int w, int h) : Widget(in, x, y, w, h) {}
+  ~Group() { for (Widget* w = first_; w; w = w->next_) w->in_ = nullptr; }
   Widget* first() const { return first_; }
   void draw(Canvas& c) override { children(c); }
   void tick(uint32_t t) override;
@@ -116,7 +117,6 @@ class Group : public Widget {
 
  protected:
   Group() {}
-  ~Group() { for (Widget* w = first_; w; w = w->next_) w->in_ = nullptr; }
   void children(Canvas& c);
   int16_t ox_ = 0, oy_ = 0;  // how far the content is moved
   bool clips_ = false;

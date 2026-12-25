@@ -56,6 +56,7 @@ jobs:
           CORE: ${{ matrix.core }}
           LIBRARIES: ${{ matrix.libraries }}
         run: |
+          mkdir -p "$HOME/bin"
           curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/v1.5.0/install.sh | BINDIR="$HOME/bin" sh -s 1.5.0
           echo "$HOME/bin" >> "$GITHUB_PATH"
           "$HOME/bin/arduino-cli" core update-index

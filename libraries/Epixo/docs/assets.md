@@ -15,7 +15,9 @@ Fonts are stored as outlines, so one font draws at every size, also between whol
 | | |
 |---|---|
 | Everyday | Inter, Roboto, RobotoCondensed, Poppins, Montserrat, Outfit, Manrope, Rubik, Nunito, DMSans, SpaceGrotesk, PlusJakartaSans, Lexend, Figtree, Urbanist, Sora, Barlow, BarlowCondensed |
-| Technical | JetBrainsMono, SpaceMono, Oxanium, Orbitron, Exo2, Rajdhani, ChakraPetch, BebasNeue, Teko |
+| Technical | JetBrainsMono, SpaceMono, Oxanium, Orbitron, Exo2, Rajdhani, ChakraPetch, BebasNeue, Teko, Oswald |
+| With serifs | Fraunces, InstrumentSerif |
+| Slanted | Exo2Italic |
 | Numbers | `Numbers.h` with Volt in three weights and Segment. They hold digits and signs only |
 | Very small | `Pixel.h` with ten fonts made of dots, from 4 × 6 to 10 × 20 |
 

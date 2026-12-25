@@ -31,8 +31,8 @@ That is a complete sketch. The gauge and the number glide to every new value, an
 ## What is inside
 
 - **Drawing**: smooth shapes, arcs, curves and SVG paths, gradients with any number of colours, transparency, shadows, light, clipping, turning and layers.
-- **39 components**: buttons, sliders, dials, gauges, rings, charts, batteries, charging ports, menus, lists, tabs, dialogs, a keyboard, QR codes and more. See [components](docs/components.md).
-- **Fonts**: 27 families in up to six weights, two number faces and ten pixel fonts. Every font draws at every size. Latin, Greek, Cyrillic, Vietnamese, Hebrew, Arabic and Thai, with right-to-left text.
+- **43 components**: buttons, sliders, dials, gauges, rings, charts, batteries, charging ports, menus, lists, tabs, dialogs, a keyboard, QR codes and more. See [components](docs/components.md).
+- **Fonts**: 30 families in up to six weights, two number faces and ten pixel fonts. Every font draws at every size. Latin, Greek, Cyrillic, Vietnamese, Hebrew, Arabic and Thai, with right-to-left text.
 - **Icons**: 1,431 icons as thin lines, thick lines or solid, and 77 icons that were drawn to move.
 - **Movement**: easing, springs, keyframes, timelines, page transitions, and 20 movements that suit any icon.
 - **Input**: touch, buttons and rotary knobs. Every component works with all three.
