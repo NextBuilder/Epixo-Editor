@@ -55,7 +55,7 @@ typedef struct {
     int has_fg, has_bg, has_accent, has_border_color;
     int font, align, pad, pad_bottom, radius, thick, border, value, min, max;
     int checked, show_value, shadow, opacity, hidden, tap_to, tap_anim, one_line, password;
-    int bottom, scroll, tabs, page;
+    int bottom, scroll, tabs, page, grow;
     uint8_t * img;
     uint32_t img_len, img_cap;
     int img_w, img_h, img_alpha;
@@ -479,6 +479,37 @@ static lv_obj_t * ep_table(lv_obj_t * parent)
     return v;
 }
 
+/* A picture drawn larger than its display also needs the theme's own spacing and lines larger. */
+static void ep_grow(lv_obj_t * v, const char * t)
+{
+    #define EP_GROW(prop, part) lv_obj_set_style_##prop(v, lv_obj_get_style_##prop(v, part) * P.grow / 100, part)
+    if(strcmp(t, "roller") == 0) EP_GROW(text_line_space, 0);
+    else if(strcmp(t, "chart") == 0) {
+        EP_GROW(line_width, 0);
+        EP_GROW(line_width, LV_PART_ITEMS);
+        EP_GROW(width, LV_PART_INDICATOR);
+        EP_GROW(height, LV_PART_INDICATOR);
+    }
+    else if(strcmp(t, "textarea") == 0) {
+        EP_GROW(pad_left, 0);
+        EP_GROW(pad_right, 0);
+        EP_GROW(border_width, 0);
+    }
+    else if(strcmp(t, "slider") == 0) {
+        EP_GROW(pad_top, LV_PART_KNOB);
+        EP_GROW(pad_bottom, LV_PART_KNOB);
+        EP_GROW(pad_left, LV_PART_KNOB);
+        EP_GROW(pad_right, LV_PART_KNOB);
+    }
+    else if(strcmp(t, "led") == 0) EP_GROW(shadow_width, 0);
+    else if(strcmp(t, "table") == 0) {
+        EP_GROW(pad_left, LV_PART_ITEMS);
+        EP_GROW(pad_right, LV_PART_ITEMS);
+        EP_GROW(border_width, LV_PART_ITEMS);
+    }
+    #undef EP_GROW
+}
+
 static void ep_props_default(void)
 {
     if(P.img) lv_free(P.img);
@@ -775,6 +806,7 @@ static void ep_build(void)
 
     lv_obj_set_pos(v, P.x, P.y);
     lv_obj_set_size(v, P.w, P.h);
+    if(P.grow) ep_grow(v, t);
     if(strcmp(t, "tabs") == 0) lv_tabview_set_active(v, (uint32_t)(P.value < 0 ? 0 : P.value), LV_ANIM_OFF);
     if(P.opacity < 100) lv_obj_set_style_opa(v, (lv_opa_t)((255 * P.opacity + 50) / 100), 0);
     if(P.hidden) lv_obj_add_flag(v, LV_OBJ_FLAG_HIDDEN);
@@ -820,6 +852,7 @@ static void ep_prop(const char * k, const char * val)
     else if(!strcmp(k, "oneLine")) P.one_line = ep_atoi(val);
     else if(!strcmp(k, "password")) P.password = ep_atoi(val);
     else if(!strcmp(k, "bottom")) P.bottom = ep_atoi(val);
+    else if(!strcmp(k, "grow")) P.grow = ep_atoi(val);
     else if(!strcmp(k, "scroll")) P.scroll = ep_atoi(val);
     else if(!strcmp(k, "tabs")) P.tabs = ep_atoi(val);
     else if(!strcmp(k, "page")) P.page = ep_atoi(val);

@@ -107,7 +107,15 @@ test("every display has a type, and Waveshare's are all ready to use", () => {
 test("templates are in full colour on every display that has colour", () => {
   for (const b of E.BOARDS.filter(b => !b.look && Math.min(b.w, b.h) >= 128).filter((b, i, all) => all.findIndex(x => x.w === b.w && x.h === b.h && x.round === b.round) === i)) for (const t of ["home", "charger", "energy"]) {
     const used = new Set(project(b, t).screens.flatMap(s => s.widgets.flatMap(w => [w.accent, w.bg, w.fg])).filter(c => /^#/.test(c || "") && !/^#(..)\1\1$/.test(c)));
-    assert.ok([...used].some(c => /^#(2BDD66|0AA5FF|FF9F0A)$/i.test(c)), `${t} on ${b.id} has no colour`);
+    assert.ok([...used].some(c => /^#(2BDD66|0AA5FF|FF9F0A|12A150|0A6CFF|E86A00)$/i.test(c)), `${t} on ${b.id} has no colour`);
+  }
+});
+
+test("templates are light, and black only on displays that switch black pixels off", () => {
+  for (const b of E.BOARDS.filter(b => !b.look)) assert.equal(E.isDark(project(b, "energy").screens[0].bg), /OLED/.test(b.panel), b.id);
+  for (const id of ["waveshare-esp32-s3-touch-lcd-4-3", "waveshare-esp32-s3-touch-amoled-1-75"]) for (const t of Object.keys(E.TPL)) for (const s of project(E.BOARDS.find(b => b.id === id), t).screens) for (const w of s.widgets) {
+    if (w.type !== "label" || !w.bg || w.bg === "transparent") continue;
+    assert.ok(E.contrast(w.fg, w.bg) >= 3, `${t}: "${w.text}" is hard to read on ${w.bg}`);
   }
 });
 
@@ -748,4 +756,25 @@ test("a screen named after a reserved ESPHome word still gets an id it accepts",
   const p = blank(); p.screens = []; E.mkScreen(p, "Open"); E.mkScreen(p, "Main");
   assert.match(E.genYAML(p).yaml, /- id: open_screen\n/);
   assert.match(E.genYAML(p).yaml, /- id: main\n/);
+});
+
+test("pictures of small displays grow with their letters, and nothing else changes", () => {
+  for (const b of [{ w: 64, h: 32, panel: "OLED" }, { w: 128, h: 128, panel: "OLED" }, { w: 240, h: 240, round: true }, { w: 320, h: 480 }, { w: 800, h: 480 }]) {
+    for (const key of templates) {
+      const p = E.blank({ ...b }), s = E.addTemplate(p, key, b.w, b.h, !!b.round)[0], one = { ...p, screens: [s] }, before = JSON.stringify(one), big = E.enlarge(one, 3);
+      assert.equal(JSON.stringify(one), before);
+      const k = big.board.w / b.w;
+      if (k === 1) { assert.equal(big, one); continue; }
+      assert.ok(k > 1.1 && Math.abs(big.board.h / b.h - k) < 0.03, `${key} ${b.w}x${b.h} keeps its shape`);
+      big.screens[0].widgets.forEach((w, i) => {
+        const o = s.widgets[i];
+        assert.ok(Math.abs(w.x - o.x * k) <= 1 && Math.abs(w.w - o.w * k) <= 2, `${key} ${o.name}`);
+        if (o.font && (o.type !== "arc" || o.showValue)) assert.ok(w.font <= o.font * k + 0.1 && w.font > o.font * k * 0.8 && (E.sizesOf(w.face || "exo_italic").includes(w.font) || E.HUGE.includes(w.font)), `${key} ${o.name} ${o.font} -> ${w.font}`);
+      });
+      for (const [, size, face] of E.scriptScreen(big, big.screens[0]).matchAll(/^P\tfont\t(\d+)\n(?:P\tface\t(\w+))?/gm)) assert.ok(+size <= 48 || fs.existsSync(new URL(`../../apps/editor/fonts/${face}_${size}.bin`, import.meta.url)), `${face}_${size}`);
+      assert.ok(!E.cleanProject(JSON.parse(JSON.stringify(big))).screens[0].widgets.some(w => w.big));
+    }
+  }
+  const small = E.blank({ w: 64, h: 32, panel: "OLED" });
+  assert.ok(E.enlarge({ ...small, screens: [E.addTemplate(small, "home", 64, 32)[0]] }, 6).board.w >= 380);
 });

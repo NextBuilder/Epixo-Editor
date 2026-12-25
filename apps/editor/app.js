@@ -243,20 +243,47 @@ function step(from, to) {
 }
 const undo = () => step(S.hist, S.fut), redo = () => step(S.fut, S.hist);
 function mutate(fn) { const b = S.p.board, hold = E.holdPages(cur()); push(); fn(); if (S.p.board == b) hold(); boardChanged(b); save(); renderAll(); }
-function boardChanged(prev) { const b = S.p.board; if (ENG && (prev.w != b.w || prev.h != b.h)) { ENG.init(b.w, b.h); sizeCanvas(); } }
+function boardChanged(prev) { const b = S.p.board; if (ENG && (prev.w != b.w || prev.h != b.h)) drawn(); }
 
 /* ---------------- engine ---------------- */
 const ENGINE = 'epixo-lvgl.wasm';
 let ENG = null, TH = null, engineState = 'loading', engineErr = '';
-const canvas = $('#lvcanvas'), ctx = canvas.getContext('2d');
-function sizeCanvas() { canvas.width = BW(); canvas.height = BH(); if (ENG && ENG.img) ENG.img = null; }
+const canvas = $('#lvcanvas'), raw = document.createElement('canvas'), ctx = raw.getContext('2d');
+// The engine draws the screen as large as it is on the page, so text is sharp at any zoom. The design keeps the
+// display's own pixels, and "Show real pixels" draws exactly those, each as a clean square.
+let sharp = 1, grid = 1, dots = false, tuneT = 0;
+try { dots = !!localStorage.getItem('epixo.pixels'); } catch (e) {}
+function drawn() {
+  const q = dots ? S.p : E.enlarge(S.p, sharp), b = q.board;
+  if (ENG && (ENG.w != b.w || ENG.h != b.h)) { ENG.init(b.w, b.h); sizeCanvas(); }
+  return q;
+}
+function show() { const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(raw, 0, 0, canvas.width, canvas.height); }
+function sizeCanvas() { raw.width = ENG ? ENG.w : BW(); raw.height = ENG ? ENG.h : BH(); canvas.width = raw.width * grid; canvas.height = raw.height * grid; if (ENG) ENG.img = null; }
+// Follows the zoom once it settles. A screen someone is trying out is left alone, because drawing it again resets it.
+function tune() {
+  const b = S.p.board, want = S.zoom * devicePixelRatio, g = dots ? clamp(Math.ceil(want - .05), 1, Math.max(1, Math.floor(4096 / Math.max(b.w, b.h)))) : 1;
+  if (g != grid) { grid = g; canvas.width = raw.width * g; canvas.height = raw.height * g; show(); }
+  clearTimeout(tuneT);
+  if (!ENG || dots || S.mode == 'preview') return;
+  tuneT = setTimeout(async () => {
+    const to = Math.min(want, Math.sqrt(4e6 / b.w / b.h)), next = E.enlarge(S.p, to), id = tuneT;
+    if (next.board.w != ENG.w) { await ENG.ready(E.toScript(next)); if (id != tuneT || S.mode == 'preview') return; }
+    sharp = to; syncAll();
+  }, ENG.tuned ? 140 : 0);
+  ENG.tuned = true;
+}
+function toggleDots() {
+  dots = !dots; try { localStorage.setItem('epixo.pixels', dots ? '1' : ''); } catch (e) {}
+  if (ENG) { drawn(); ENG.synced.clear(); syncAll(); } tune();
+}
 async function startEngine() {
   try {
     ENG = await EpixoEngine.create(ENGINE, BW(), BH());
     ENG.onfonts = () => { ENG.synced.clear(); syncAll(); refreshDoc(); };
     sizeCanvas(); engineState = 'on';
     canvas.hidden = false; $('#screen').classList.add('engine');
-    syncAll(); renderEngChip(); renderLeft(); renderInspector();
+    syncAll(); tune(); renderEngChip(); renderLeft(); renderInspector();
     requestAnimationFrame(frame);
   } catch (e) {
     engineState = 'off'; engineErr = String(e && e.message || e);
@@ -273,25 +300,27 @@ function renderEngChip() {
   const c = $('#engChip'), on = engineState == 'on', off = engineState == 'off';
   c.className = 'engchip' + (on ? ' on' : off ? ' off' : '');
   c.querySelector('span').textContent = on ? 'LVGL 9.2' : off ? 'Quick preview' : 'Loading';
-  c.title = on ? 'Drawn by real LVGL, exactly like on your display' : off ? 'LVGL could not start here, so this is an approximate preview. ' + engineErr : '';
+  c.title = on ? 'Drawn by real LVGL, the same library your display runs' : off ? 'LVGL could not start here, so this is an approximate preview. ' + engineErr : '';
 }
-function syncScreen(s) {
-  if (!ENG) return;
-  const sc = E.scriptScreen(S.p, s);
-  if (ENG.synced.get(s.id) !== sc) { ENG.exec(sc); ENG.synced.set(s.id, sc); }
+function syncScreen(q, id) {
+  const sc = E.scriptScreen(q, q.screens.find(s => s.id == id));
+  if (ENG.synced.get(id) === sc) return;
+  ENG.exec(sc); ENG.synced.set(id, sc);
+  // Measuring needs the fonts in the sizes of the design too.
+  if (q != S.p) { const plain = E.scriptScreen(S.p, S.p.screens.find(s => s.id == id)), keys = EpixoEngine.fontsIn(plain); if (ENG.useFonts(keys).length) ENG.ready(plain).then(() => { ENG.useFonts(keys); refreshDoc(); }); }
 }
 function syncAll() {
   if (!ENG) return;
   const ids = new Set(S.p.screens.map(s => s.id));
   for (const id of [...ENG.synced.keys()]) if (!ids.has(id)) { ENG.exec('K\t' + E.sid(id)); ENG.synced.delete(id); }
-  S.p.screens.forEach(syncScreen);
+  const q = drawn(); S.p.screens.forEach(s => syncScreen(q, s.id));
   ENG.exec('L\t' + E.sid(cur().id));
 }
 function syncCurrent() {
   if (!ENG) return;
   const ids = new Set(S.p.screens.map(s => s.id));
   for (const id of [...ENG.synced.keys()]) if (!ids.has(id)) { ENG.exec('K\t' + E.sid(id)); ENG.synced.delete(id); }
-  syncScreen(cur());
+  syncScreen(drawn(), cur().id);
   ENG.exec('L\t' + E.sid(cur().id));
   mirrorPush();
 }
@@ -302,7 +331,7 @@ function frame(t) {
   const dt = last ? Math.min(100, t - last) : 16; last = t;
   if (ENG && !document.hidden) {
     if (riseAt) { const k = riseAt < 0 ? 1 : (t - riseAt) / 1100; ENG.exec(E.riseScript(cur(), Math.min(1, Math.max(0, k)))); if (k >= 1) riseAt = 0; }
-    if (ENG.tick(dt)) ENG.paint(ctx);
+    if (ENG.tick(dt)) { ENG.paint(ctx); show(); }
     if (S.mode == 'preview') {
       const a = ENG.active();
       if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; riseAt = calm.matches ? 0 : t; renderTabs(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
@@ -358,7 +387,7 @@ function applyZoom() {
   const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, z = S.zoom;
   $('#stage').style.transform = `scale(${z})`; $('#stagebox').style.width = fw * z + 'px'; $('#stagebox').style.height = fh * z + 'px';
   $('#stage').style.setProperty('--iz', 1 / z); $('#zoomV').textContent = R(z * 100) + '%';
-  canvas.style.imageRendering = z >= 2 ? 'pixelated' : 'auto';
+  tune();
 }
 // The visible canvas is the window minus the panels and bars. The same sizes drive .stagewrap's padding.
 function canvasArea() {
@@ -554,18 +583,18 @@ function renderLive(all) {
 }
 function previewPointer(e, down) {
   if (!ENG) return;
-  const p = pt(e), x = clamp(p.x, 0, BW() - 1), y = clamp(p.y, 0, BH() - 1);
-  if (down === true) { if (riseAt) riseAt = -1; clearTimeout(prelT); pdown = true; pdownAt = performance.now(); scrEl.setPointerCapture(e.pointerId); ENG.pointer(x, y, true); ENG.tick(1); return; }
+  const p = pt(e), x = clamp(p.x, 0, BW() - 1), y = clamp(p.y, 0, BH() - 1), touch = down => ENG.pointer(x * ENG.w / BW(), y * ENG.h / BH(), down);
+  if (down === true) { if (riseAt) riseAt = -1; clearTimeout(prelT); pdown = true; pdownAt = performance.now(); scrEl.setPointerCapture(e.pointerId); touch(true); ENG.tick(1); return; }
   if (down === false) {
     pdown = false;
     const held = performance.now() - pdownAt, wait = Math.max(0, 70 - held);
-    ENG.pointer(x, y, true);
-    prelT = setTimeout(() => { ENG.pointer(x, y, false); }, wait);
+    touch(true);
+    prelT = setTimeout(() => { touch(false); }, wait);
     const on = w => { const t = E.tabOf(cur(), w); return !w.hidden && (!t || (!t.tabs.hidden && ENG.value(E.sid(t.tabs.id)) == t.page)); }, hit = [...cur().widgets].reverse().find(w => on(w) && x >= w.x && y >= w.y && x < w.x + w.w && y < w.y + w.h), act = hit && E.actionOf(hit);
     if (act) toast('On your board, this runs ui_action_' + act + '()');
     return;
   }
-  if (pdown) ENG.pointer(x, y, true);
+  if (pdown) touch(true);
 }
 vp.addEventListener('dragover', e => { if ([...e.dataTransfer.types].some(t => t == 'text/epixo' || t == 'Files')) { e.preventDefault(); $('#frame').classList.add('drop-hint'); } });
 vp.addEventListener('dragleave', e => { if (e.target == vp) $('#frame').classList.remove('drop-hint'); });
@@ -642,15 +671,14 @@ const THUMBS = new Map();
 async function paintThumbs(list) {
   const job = ++thumbJob, todo = [];
   for (const [cv, proj, scr] of list) {
-    const b = proj.board, key = b.w + 'x' + b.h + '|' + E.scriptScreen(proj, scr), hit = THUMBS.get(key);
-    if (hit) { cv.width = b.w; cv.height = b.h; cv.getContext('2d').drawImage(hit, 0, 0); } else todo.push([cv, proj, scr, key]);
+    const big = E.enlarge({...proj, screens: [scr]}, (cv.clientWidth || 200) * Math.max(2, devicePixelRatio) / proj.board.w), b = big.board, script = 'X\n' + E.scriptScreen(big, big.screens[0]) + '\nL\t' + E.sid(scr.id) + '\n', key = b.w + 'x' + b.h + '|' + script, hit = THUMBS.get(key);
+    if (hit) { cv.width = b.w; cv.height = b.h; cv.getContext('2d').drawImage(hit, 0, 0); } else todo.push([cv, b, script, key]);
   }
   if (!todo.length) return;
   const th = await thumbEngine();
   if (!th || job != thumbJob) return;
-  for (const [cv, proj, scr, key] of todo) {
-    const b = proj.board; if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
-    const script = 'X\n' + E.scriptScreen(proj, scr) + '\nL\t' + E.sid(scr.id) + '\n';
+  for (const [cv, b, script, key] of todo) {
+    if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
     await th.ready(script);
     if (job != thumbJob) return;
     th.exec(script);
@@ -662,11 +690,11 @@ async function paintThumbs(list) {
 }
 const TPLS = new Map();
 function templatePreview(key, b) {
-  const k = key + '|' + b.w + 'x' + b.h + (b.round ? 'r' : '');
+  const k = [key, b.w, b.h, b.round, b.panel, b.look, b.colours].join('|');
   if (!TPLS.has(k)) { const tmp = E.blank(b); const ss = E.addTemplate(tmp, key, b.w, b.h, b.round); TPLS.set(k, [tmp, ss[0]]); }
   return TPLS.get(k);
 }
-function miniCanvas(host, of) { const b = of || S.p.board, cv = document.createElement('canvas'), r = b.w / b.h, wide = r >= 1.6; if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; cv.style.aspectRatio = r; cv.style.width = wide ? '86%' : 'auto'; cv.style.height = wide ? 'auto' : '86%'; host.replaceChildren(cv); return cv; }
+function miniCanvas(host, of) { const b = of || S.p.board, cv = document.createElement('canvas'); if (b.round) cv.className = 'round'; cv.width = b.w; cv.height = b.h; const k = .86 * Math.min((host.clientWidth || 134) / b.w, (host.clientHeight || 84) / b.h); cv.style.width = b.w * k + 'px'; cv.style.height = b.h * k + 'px'; host.replaceChildren(cv); return cv; }
 let shown = null;
 function head(title, count, btns) { $('#leftHead').innerHTML = `<b>${title}</b>${count != null ? `<span>${count}</span>` : ''}${btns || ''}`; }
 function setLeft(t) {
@@ -1026,7 +1054,7 @@ function bindColor(root, set, done) {
   }));
   root.querySelectorAll('[data-hex]').forEach(inp => inp.addEventListener('change', () => { let v = inp.value.trim(); if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) set(inp.dataset.k, v.toUpperCase()); done(); }));
 }
-const PALETTE = ['#FFFFFF', '#F2F3F7', '#D3D7DF', '#8D93A1', '#4A5160', '#1F2430', '#0E1525', '#000000', '#E5372C', '#FF8A1E', '#FFC21A', '#2FB457', '#12A594', '#0A6CFF', '#6E56CF', '#E6399B'];
+const PALETTE = ['#FFFFFF', '#EFF3F7', '#D3D7DF', '#8D93A1', '#4A5160', '#1F2430', '#0E1525', '#000000', '#E5372C', '#FF8A1E', '#FFC21A', '#2FB457', '#12A594', '#0A6CFF', '#6E56CF', '#E6399B'];
 function colorPop(anchor, value, none, set, done) {
   const start = snap(), used = E.usedColors(S.p).slice(0, 16), grid = list => `<div class="cg">${list.map(c => `<button data-c="${c}" style="background:${c}" class="${c == value.toUpperCase() ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`;
   let pushed = false; const apply = v => { if (!pushed) { push(start); pushed = true; } set(v); };
@@ -1327,7 +1355,7 @@ function openBoards() {
 function aiSpec() {
   const b = S.p.board;
   return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. ${b.look ? 'It shows ONE COLOUR: use only #000000 and #FFFFFF, with a ' + (b.look == 'dark' ? 'black' : 'white') + ' background. ' : ''}Coordinates are integers, origin top-left, every widget fully inside the screen.
-Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #F2F3F7, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
+Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #EFF3F7, or black #000000 on an OLED or AMOLED display, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
 Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}${Object.entries(S.p.fonts || {}).map(([k, f]) => ', ' + k + ' (the maker\'s own font "' + f.n + '", only in sizes ' + Object.keys(f.sizes).join(',') + ')').join('')}. Without face the text is ${faceName(S.p.face)}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
 Widget types and fields (all optional except type,x,y,w,h):
 label{text,fg,font,align:"left"|"center"|"right",valign:"top"|"center"|"bottom"}
@@ -1471,9 +1499,10 @@ async function runAgent(text) {
 }
 
 /* ---------------- export ---------------- */
-async function renderPNG(scr) {
+// A picture at the display's own size, or up to 'side' pixels long to stay sharp on the website.
+async function renderPNG(scr, side) {
   const th = await thumbEngine(); if (!th) return null;
-  const b = S.p.board, script = 'X\n' + E.scriptScreen(S.p, scr) + '\nL\t' + E.sid(scr.id) + '\n';
+  const o = S.p.board, big = side ? E.enlarge({...S.p, screens: [scr]}, side / Math.max(o.w, o.h)) : {...S.p, screens: [scr]}, b = big.board, script = 'X\n' + E.scriptScreen(big, big.screens[0]) + '\nL\t' + E.sid(scr.id) + '\n';
   await th.ready(script);
   if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
   th.exec(script);
@@ -1654,7 +1683,7 @@ function openPalette() {
     c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
     c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'),
     c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
-    c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
+    c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('eye', dots ? 'Hide real pixels' : 'Show real pixels', toggleDots, '', 'sharp blur display'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
     ...Object.entries(E.TYPES).map(([k, v]) => ({i: v.i, n: 'Add ' + v.n, run: () => addWidget(k), more: 'widget ' + k})),
     ...Object.entries(E.TPL).map(([k, v]) => c('tpl', v.n + ' template', () => useTemplate(k))),
@@ -1842,7 +1871,7 @@ window.EpixoApp = {
   E, project: () => S.p, watch: fn => watchers.push(fn), view: () => ({screen: S.p.cur, selected: S.sel}),
   applyRemote, openSaved, sync: () => sync, synced: (rev, dirty = false) => setSync({rev, dirty}), busy: () => !!drag || !!clash || !!ovl.querySelector('.inline-edit'),
   toast, modal, xBtn, esc, cloudSave, newPid, save: () => { setSync({...sync, dirty: true}); return cloudSave(); }, engineOn: () => engineState == 'on',
-  async png(scr) { for (let i = 0; i < 100 && engineState == 'loading'; i++) await new Promise(r => setTimeout(r, 100)); return engineState == 'on' ? renderPNG(scr) : null; },
+  async png(scr) { for (let i = 0; i < 100 && engineState == 'loading'; i++) await new Promise(r => setTimeout(r, 100)); return engineState == 'on' ? renderPNG(scr, 1280) : null; },
   async open(p, msg) {
     await capsReady; p = migrate(p); if (!p) return false;
     if (p.pid != S.p.pid) await cloudSave();

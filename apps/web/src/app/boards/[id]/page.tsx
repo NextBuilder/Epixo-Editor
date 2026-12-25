@@ -38,7 +38,7 @@ export default async function BoardPage({ params }: Props) {
   const pack = packName(b);
   const similar = BOARDS.filter(x => x.id !== b.id && x.w === b.w && x.h === b.h).slice(0, 6);
   const picks = b.round ? ["charger", "clock", "thermostat", "fitness"] : b.w >= b.h ? ["home", "charger", "energy", "weather"] : ["charger", "clock", "weather", "settings"];
-  const lv = { id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round, look: b.look, colours: b.colours, tint: b.tint };
+  const lv = { id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round, panel: b.panel, look: b.look, colours: b.colours, tint: b.tint };
   const thing = b.bare ? "display" : "board";
   const wide = b.w / b.h > 1.15;
 

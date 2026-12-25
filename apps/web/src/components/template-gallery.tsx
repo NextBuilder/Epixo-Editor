@@ -9,7 +9,7 @@ import { byMaker, pixels, type BoardRow as Row } from "@/lib/search";
 
 type T = { key: string; name: string; desc: string };
 
-const screenOf = (b: Row) => ({ id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round, look: b.look, colours: b.colours, tint: b.tint });
+const screenOf = (b: Row) => ({ id: b.id, name: b.name, brand: b.brand, w: b.w, h: b.h, round: b.round, panel: b.panel, look: b.look, colours: b.colours, tint: b.tint });
 const nameOf = (b: Row) => `${pixels(b)}${b.round ? " round" : ""}`;
 
 const FEW = 8;
@@ -36,7 +36,7 @@ function AllDisplays({ all, kinds, pick }: { all: Row[]; kinds: Kind[]; pick: (i
                 <li key={b.id}>
                   <button onClick={() => pick(b.id)} className="group block w-full text-left" aria-label={`Templates for ${b.brand} ${b.name}, ${nameOf(b)}`}>
                     <span className="press stage hover-device flex aspect-square items-center justify-center p-4">
-                      <TemplateStill board={screenOf(b)} template={b.round ? "charger" : "home"} width={b.round ? "78%" : `${Math.round(Math.min(92, (b.w / b.h) * 84))}%`} max={560} />
+                      <TemplateStill board={screenOf(b)} template={b.round ? "charger" : "home"} width={b.round ? "78%" : `${Math.round(Math.min(92, (b.w / b.h) * 84))}%`} />
                     </span>
                     <span className="mt-3 block px-1 text-[15px] font-medium leading-snug group-hover:text-signal"><Named kind={boardTick(b)}>{b.name}</Named></span>
                     <span className="mt-0.5 block px-1 text-[13px] tabular-nums text-mist">{nameOf(b)}</span>

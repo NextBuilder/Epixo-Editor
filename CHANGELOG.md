@@ -7,12 +7,14 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ### Added
 - Displays, not only boards: every Waveshare LCD, OLED, e-paper, Raspberry Pi and HDMI display, and the common displays without a brand under Generic. Each one was checked against its maker's page or an open source driver and links to it.
 - Ready to use: the blue tick and a section of its own on the displays page, for boards that export a project and for checked displays.
-- Every Waveshare board with a screen, from the 0.85 inch ESP32-C6 to the 13.3 inch E6 e-paper: ESP32, ESP32-S3, C3, C5, C6, P4 and S31, and RP2350.
+- Every Waveshare board with a screen, from the 0.85 inch ESP32-C6 to the 13.3 inch E6 e-paper: ESP32, ESP32-S3, C3, C5, C6, P4 and S31, and RP2350. The Pico displays, the Arduino touch shields and the Raspberry Pi panels are there too.
 - Types of display to choose from on the Templates and Displays pages and in the editor: ESP32, Pico and more, LCD, OLED, E-paper, E6 colour e-paper, Raspberry Pi, HDMI and USB-C, and Generic. E-paper splits further into black and white, 3-colour, 4-colour, E6 colour and 7-colour.
-- All templates have a new look: pure black, thin outlines, slanted readings and vivid colour. Colour displays show them in full colour, colour e-paper uses only the inks it has, and one-colour displays get black and white. A design you move to another display follows.
+- All templates have a new look: white cards on a soft grey, thin outlines, slanted readings and clear colour. OLED and AMOLED displays get the same design in black, because their black pixels are switched off. Colour e-paper uses only the inks it has, and one-colour displays get black and white. A design you move to another display follows.
+- Changing the theme now carries every colour with it: greens, oranges and reds turn brighter on dark screens and deeper on light ones, and text on a coloured card stays readable.
 - Two new templates: Power Bank and Clock.
 - Readings rise to their value when a screen opens in Try it, on the homepage, and when you point at a template. People who ask their device for less motion see them at once.
 - Exo 2 Italic, a slanted font for readings with sizes up to 96 px, and a Black theme.
+- Sharp pictures: small displays used to be stretched to fill their card, which made them blurry. They are now drawn larger with larger letters, on every page, on the editor's canvas and in published projects. To see the exact pixels your display will show, search for "Show real pixels" in the editor.
 - Previews of one-colour displays glow in their own colour, such as blue or yellow OLED.
 - Very small displays get a layout with one large reading.
 - Search finds displays by driver, by kind and by size either way round.

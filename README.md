@@ -69,7 +69,7 @@ Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away.
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
 
-Start from twelve finished templates, from a smart home panel to a power bank with live wattage. They are drawn on black, with thin outlines and bright readings that rise into place. Each one rebuilds itself for the display you pick, so a dial stays round on a watch, a dashboard spreads out on a 7-inch panel, and e-paper gets only the inks it can print.
+Start from twelve finished templates, from a smart home panel to a power bank with live wattage. They are light and clean, with thin outlines and large readings that rise into place, and turn black on OLED and AMOLED displays, where black pixels are off. Each one rebuilds itself for the display you pick, so a dial stays round on a watch, a dashboard spreads out on a 7-inch panel, and e-paper gets only the inks it can print.
 
 ### A community of makers
 

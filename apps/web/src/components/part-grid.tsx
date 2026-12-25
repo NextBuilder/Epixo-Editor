@@ -16,7 +16,7 @@ function PartPicture({ p }: { p: PartRow }) {
     })().catch(() => {});
     return () => { dead = true; };
   }, [p.id]);
-  return <canvas ref={cv} width={p.w} height={p.h} className="max-h-full max-w-full rounded-lg object-contain" style={{ aspectRatio: `${p.w} / ${p.h}` }} aria-hidden />;
+  return <canvas ref={cv} width={p.w} height={p.h} className="max-h-full max-w-full rounded-lg object-contain" style={{ width: p.w, aspectRatio: `${p.w} / ${p.h}` }} aria-hidden />;
 }
 
 export function PartGrid({ initial }: { initial: PartRow[] }) {

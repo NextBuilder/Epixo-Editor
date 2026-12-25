@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Device } from "./device";
 import { calm, createEngine, lvgl, rise, templateProject, type LvBoard } from "@/lib/lvgl";
 
+// The live screen is drawn a little larger than the display, so it stays sharp on a high-resolution monitor.
+const GROW = 1.5;
+
 // A template as a picture that becomes the real thing, running on LVGL, as soon as someone reaches for it.
 export function LiveDevice({ board, template, picture, width }: { board: LvBoard; template: string; picture: string; width: number | string }) {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -35,10 +38,12 @@ export function LiveDevice({ board, template, picture, width }: { board: LvBoard
       started = true;
       try {
         const { E } = await lvgl();
-        const p = await templateProject(template, board), script = E.toScript(p), e = await createEngine(board.w, board.h);
+        const p = E.enlarge(await templateProject(template, board), GROW), script = E.toScript(p), e = await createEngine(p.board.w, p.board.h);
         await e.ready(script);
         if (dead) return;
         eng = e;
+        el.width = p.board.w;
+        el.height = p.board.h;
         eng.exec(script);
         if (calm()) eng.renderTo(ctx, 300);
         else {
@@ -56,7 +61,7 @@ export function LiveDevice({ board, template, picture, width }: { board: LvBoard
     };
     const xy = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      return [((e.clientX - r.left) / r.width) * board.w, ((e.clientY - r.top) / r.height) * board.h];
+      return [((e.clientX - r.left) / r.width) * el.width, ((e.clientY - r.top) / r.height) * el.height];
     };
     const down = (e: PointerEvent) => {
       if (!eng) return;

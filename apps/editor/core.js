@@ -5,7 +5,11 @@ const R = Math.round, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FONTS = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48];
 // Larger sizes, for the big reading on a screen. Only fonts marked large have them.
 const SIZES = [...FONTS, 56, 64, 72, 80, 96], LARGE = ['exo_italic'];
-const LH = {12:15,14:16,16:18,18:21,20:22,22:24,24:27,26:29,28:30,30:33,32:35,34:38,36:40,38:41,40:44,42:46,44:49,46:50,48:52};
+// Montserrat in these sizes is only for pictures of small displays, which are drawn larger than the display.
+const BIG = SIZES.filter(f => !FONTS.includes(f));
+// The slanted readings also come in two sizes that hold numbers and units only.
+const HUGE = [144, 192], NUMBERS = ' %+,-./0123456789:ACFVWhkm\u00B0';
+const LH = {12:15,14:16,16:18,18:21,20:22,22:24,24:27,26:29,28:30,30:33,32:35,34:38,36:40,38:41,40:44,42:46,44:49,46:50,48:52,56:61,64:69,72:79,80:88,96:105};
 const ADV = {"12":[52,51,75,135,119,162,132,40,65,65,77,112,44,74,44,68,128,71,110,110,128,110,118,115,124,118,44,44,112,112,112,110,199,141,145,139,159,129,122,148,156,60,98,138,114,183,156,161,139,161,140,119,113,152,137,216,129,124,126,64,68,64,112,96,115,115,131,110,131,118,68,132,131,54,55,118,54,203,131,122,131,131,79,96,79,130,107,173,106,107,100,67,57,67,112],"14":[60,60,88,157,139,189,154,47,75,76,90,130,51,86,51,79,149,83,129,128,150,129,138,134,144,138,51,51,130,130,130,128,232,164,170,162,185,150,142,173,182,69,115,161,133,214,182,188,162,188,163,139,131,177,159,252,151,145,147,75,79,75,131,112,134,134,153,128,153,137,79,155,153,62,64,138,62,237,153,142,153,153,92,112,93,152,125,201,124,125,117,79,67,79,130],"16":[69,69,100,180,159,216,176,54,86,87,102,149,58,98,58,90,171,95,147,146,171,147,158,153,165,158,58,58,149,149,149,147,265,187,194,185,211,172,163,198,208,79,131,184,152,244,208,215,185,215,186,159,150,202,182,288,172,166,168,85,90,85,149,128,154,153,175,146,175,157,90,177,174,71,73,158,71,271,174,163,175,175,105,128,106,173,143,230,141,143,133,90,77,90,149],"18":[77,77,113,202,179,243,198,60,97,97,115,168,65,110,65,101,192,107,165,165,193,165,178,172,185,178,65,65,168,168,168,165,298,211,218,208,238,193,183,222,234,89,148,207,171,275,234,242,208,242,209,179,169,228,205,324,194,186,189,96,101,96,168,144,173,172,196,164,196,176,102,199,196,80,82,177,80,304,196,183,196,196,118,144,119,195,161,259,159,161,150,101,86,101,168],"20":[86,86,125,225,199,270,220,67,108,108,128,186,73,123,73,113,213,118,184,183,214,184,197,191,206,197,73,73,186,186,186,183,331,234,242,231,264,214,203,247,260,99,164,230,190,306,260,269,231,269,233,199,188,253,228,360,215,207,210,107,113,107,187,160,192,191,218,183,218,196,113,221,218,89,91,197,89,338,218,203,218,218,131,160,132,217,179,288,177,179,167,112,96,112,186],"22":[95,94,138,247,219,297,241,74,119,119,141,205,80,135,80,124,235,130,202,201,235,202,217,210,227,217,80,80,205,205,205,202,364,258,266,254,291,236,224,272,286,109,181,253,209,336,286,296,254,296,256,219,207,278,251,396,237,228,231,117,124,117,205,176,211,210,240,201,240,215,124,243,240,98,100,217,98,372,240,224,240,240,144,176,146,238,197,316,194,197,183,124,105,124,205],"24":[103,103,150,270,238,324,263,81,129,130,154,223,87,147,87,135,256,142,220,220,257,220,237,230,247,237,87,87,223,223,223,220,397,281,291,278,317,257,244,296,312,119,197,276,228,367,312,323,277,323,279,238,225,304,273,432,258,248,252,128,135,128,224,192,230,230,262,219,262,235,136,265,262,107,109,237,107,406,262,244,262,262,157,192,159,260,215,345,212,215,200,135,115,135,223],"26":[112,111,163,292,258,351,285,87,140,141,166,242,94,159,94,146,277,154,239,238,278,239,257,249,268,257,94,94,242,242,242,238,430,305,315,301,344,279,264,321,338,129,213,299,247,397,338,349,300,349,302,258,244,329,296,468,280,269,273,139,146,139,243,208,250,249,284,238,284,255,147,287,283,116,118,256,116,440,283,264,284,284,171,208,172,282,233,374,230,233,217,146,124,146,242],"28":[121,120,175,315,278,378,307,94,151,151,179,261,102,172,102,158,299,166,257,256,300,257,276,268,289,276,102,102,261,261,261,257,463,328,339,324,370,300,284,346,364,139,230,322,266,428,364,376,323,376,326,278,263,354,319,504,302,290,294,149,158,149,261,224,269,268,306,256,306,274,158,309,305,125,127,276,125,474,305,284,306,306,184,224,185,303,250,403,247,250,233,157,134,157,261],"30":[129,129,188,337,298,405,329,101,162,162,192,279,109,184,109,169,320,178,276,275,321,276,296,287,309,296,109,109,279,279,279,275,496,351,363,347,396,322,305,371,390,149,246,345,285,458,390,403,347,403,349,298,282,380,342,540,323,311,315,160,169,160,280,240,288,287,327,274,327,294,169,331,327,134,136,296,134,507,327,305,327,327,197,240,199,325,268,432,265,268,250,168,144,168,279],"32":[138,137,200,360,318,432,351,108,173,173,205,298,116,196,116,180,342,189,294,293,343,294,316,306,330,316,116,116,298,298,298,293,529,375,388,370,423,343,325,395,416,159,263,368,304,489,416,430,370,430,372,318,301,405,365,577,345,331,336,170,180,170,298,256,307,306,349,292,349,313,181,353,349,143,145,315,143,541,349,325,349,349,210,257,212,347,286,460,283,286,267,180,153,180,298],"34":[146,146,213,382,338,459,373,114,183,184,218,317,123,208,123,191,363,201,312,311,364,312,336,325,350,336,123,123,317,317,317,312,562,398,412,393,449,364,345,420,442,169,279,391,323,520,442,457,393,457,395,338,319,430,387,613,366,352,357,181,191,181,317,272,326,325,371,311,371,333,192,375,370,152,154,335,152,575,370,345,371,371,223,273,225,368,304,489,300,304,283,191,163,191,317],"36":[155,154,225,405,358,486,395,121,194,195,230,335,131,221,131,203,384,213,331,329,385,331,355,344,371,355,131,131,335,335,335,330,596,422,436,416,476,386,366,445,468,179,295,414,342,550,468,484,416,484,419,358,338,456,410,649,388,373,378,192,203,192,336,288,346,344,393,329,393,353,203,397,392,161,164,355,161,609,392,366,393,393,236,289,238,390,322,518,318,322,300,202,172,202,335],"38":[164,163,238,427,378,513,417,128,205,206,243,354,138,233,138,214,406,225,349,348,407,349,375,364,392,375,138,138,354,354,354,348,629,445,460,440,502,407,386,469,494,188,312,437,361,581,494,511,439,511,442,378,357,481,433,685,409,393,399,202,214,202,354,304,365,364,415,347,415,372,215,420,414,170,173,375,170,643,414,386,415,415,249,305,252,412,340,547,336,340,317,213,182,213,354],"40":[172,172,250,450,397,540,439,134,216,216,256,372,145,245,145,225,427,237,367,366,428,367,395,383,412,395,145,145,372,372,372,367,662,468,484,463,529,429,406,494,520,198,328,460,380,611,520,538,462,538,465,397,376,506,456,721,431,414,420,213,225,213,373,320,384,383,436,365,436,392,226,442,436,179,182,394,179,676,436,406,436,436,262,321,265,433,358,575,353,358,333,225,191,225,372],"42":[181,180,263,472,417,566,461,141,226,227,269,391,153,257,153,237,448,249,386,384,450,386,415,402,433,415,153,153,391,391,391,385,695,492,509,486,555,450,427,519,546,208,345,483,399,642,546,564,485,564,489,417,394,532,478,757,452,435,442,224,237,224,392,336,403,402,458,384,458,411,237,464,458,187,191,414,187,710,458,427,458,458,276,337,278,455,376,604,371,376,350,236,201,236,391],"44":[189,189,275,495,437,593,483,148,237,238,282,410,160,270,160,248,470,260,404,403,471,404,434,421,453,434,160,160,410,410,410,403,728,515,533,509,582,472,447,543,572,218,361,506,418,672,572,591,508,591,512,437,413,557,501,793,474,455,463,234,248,234,410,352,422,421,480,402,480,431,249,486,479,196,200,434,196,744,479,447,480,480,289,353,291,477,394,633,389,394,367,247,210,247,410],"46":[198,197,288,517,457,620,505,155,248,249,294,428,167,282,167,259,491,272,422,421,492,422,454,440,474,454,167,167,428,428,428,422,761,539,557,532,608,493,467,568,598,228,378,529,437,703,598,618,531,618,535,457,432,582,524,829,495,476,484,245,259,245,429,368,442,440,502,420,502,450,260,508,501,205,209,453,205,778,501,467,502,502,302,369,305,498,411,662,406,411,383,258,220,258,428],"48":[207,206,300,540,477,647,527,161,259,260,307,447,174,294,174,270,512,284,441,439,514,441,474,459,495,474,174,174,447,447,447,440,794,562,581,555,634,515,488,593,624,238,394,552,456,733,624,645,554,645,558,477,451,607,547,865,517,497,505,256,270,256,448,384,461,459,524,439,524,470,271,530,523,214,218,473,214,812,523,488,524,524,315,385,318,520,429,690,424,429,400,270,230,270,447]};
 // Device fonts besides the Montserrat that LVGL has built in. A widget names one in its face field.
 // lh is the line height for each size in sizesOf, adv the width of characters 32 to 126 in thousandths of the size.
@@ -52,7 +56,7 @@ const OWN = new Map();
 const faceInfo = k => Object.hasOwn(FACES, k) ? FACES[k] : OWN.get(k);
 const sizesOf = face => LARGE.includes(face) ? SIZES : FONTS;
 const faceOf = w => w.type != 'icon' && w.face && faceInfo(w.face) ? w.face : '';
-const lineHeight = (font, face) => face && faceInfo(face) ? faceInfo(face).lh[SIZES.indexOf(font)] : LH[font];
+const lineHeight = (font, face) => face && faceInfo(face) ? faceInfo(face).lh[SIZES.indexOf(font)] || R(font * faceInfo(face).lh[SIZES.indexOf(96)] / 96) : LH[font];
 const lhOf = w => lineHeight(w.font, faceOf(w));
 function measureText(font, str, face) {
   const own = face && faceInfo(face), a = own ? own.adv : ADV[font] || ADV[16];
@@ -62,7 +66,7 @@ function measureText(font, str, face) {
 }
 // The nearest size a font has.
 const F = (v, face) => sizesOf(face).reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
-const C = {bg:'#F2F3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#E4E6EB',green:'#30C15A',orange:'#FF9F0A',red:'#FF3B30',pink:'#FF2D55'};
+const C = {bg:'#EFF3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#DEE3EA',green:'#30C15A',orange:'#FF9F0A',red:'#FF3B30',pink:'#FF2D55'};
 
 const ICONS = {
   home:['<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>','HOME'],
@@ -195,7 +199,7 @@ const animIndex = a => Math.max(0, ANIMS.findIndex(x => x[0] === a));
 
 const THEMES = [
   {n:'Black',bg:'#000000',card:'#090B0E',ink:'#FFFFFF',ink2:'#98A0AE',acc:'#0AA5FF',track:'#2A3039'},
-  {n:'Daylight',bg:'#F2F3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#E4E6EB'},
+  {n:'Daylight',bg:'#EFF3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#DEE3EA'},
   {n:'Midnight',bg:'#0B0D12',card:'#1A1D24',ink:'#F4F5F8',ink2:'#8D93A1',acc:'#3D8BFF',track:'#2A2E37'},
   {n:'Graphite',bg:'#1C1C1E',card:'#2C2C2E',ink:'#FFFFFF',ink2:'#98989F',acc:'#FF9F0A',track:'#3A3A3C'},
   {n:'Mint',bg:'#EEF6F2',card:'#FFFFFF',ink:'#0F2A1D',ink2:'#5E7A6B',acc:'#12A36B',track:'#DDEAE3'},
@@ -223,24 +227,40 @@ function sourceUrl(from) {
 }
 
 const BOARDS = [
+  B('Waveshare', 'ESP32-C3-LCD-0.71', '0.71"', 160, 160, {c: 'ESP32-C3', r: 1, t: false, lcd: 'GC9D01'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-LCD-0.85', '0.85"', 128, 128, {t: false}, '', 'waveshare.com/esp32-s3-lcd-0.85.htm'),
   B('Waveshare', 'ESP32-C6-LCD-0.85', '0.85"', 128, 128, {c: 'ESP32-C6', t: false}, '', 'waveshare.com/esp32-c6-lcd-0.85.htm'),
   B('Waveshare', 'ESP32-C6-GEEK', '1.14"', 240, 135, {c: 'ESP32-C6', t: false}, '', 'waveshare.com/esp32-c6-geek.htm'),
+  B('Waveshare', 'ESP32-S3-GEEK', '1.14"', 240, 135, {t: false}, '', 'waveshare.com/esp32-s3-geek.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.28', '1.28"', 240, 240, {r: 1, lcd: 'GC9A01A', tp: 'CST816S'}, 'spi sclk:10 mosi:11 cs:9 dc:8 rst:14 bl:2 tsda:6 tscl:7 tint:5 trst:13', 'waveshareteam/ESP32-S3-Touch-LCD-1.28/examples/arduino/examples/ESP32-S3-Touch-LCD-1.28-Test/DEV_Config.h'),
   B('Waveshare', 'ESP32-C6-LCD-1.28', '1.28"', 240, 240, {c: 'ESP32-C6', r: 1, t: false}, '', 'waveshare.com/esp32-c6-lcd-1.28.htm'),
   B('Waveshare', 'ESP32-C6-Touch-LCD-1.28', '1.28"', 240, 240, {c: 'ESP32-C6', r: 1}, '', 'waveshare.com/esp32-c6-touch-lcd-1.28.htm'),
   B('Waveshare', 'ESP32-S3-DualEye-Touch-LCD-1.28', '1.28"', 240, 240, {r: 1}, '', 'waveshare.com/esp32-s3-dualeye-touch-lcd-1.28.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.28', '1.28"', 240, 240, {r: 1, t: false, lcd: 'GC9A01'}, '', 'waveshare.com/esp32-s3-lcd-1.28.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.28-B', '1.28"', 240, 240, {r: 1, t: false}, '', 'waveshare.com/esp32-s3-lcd-1.28-b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.28-B', '1.28"', 240, 240, {r: 1}, '', 'waveshare.com/esp32-s3-touch-lcd-1.28-b.htm'),
   B('Waveshare', 'ESP32-C6-LCD-1.3', '1.3"', 240, 240, {c: 'ESP32-C6', t: false}, '', 'waveshare.com/esp32-c6-lcd-1.3.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.3-C', '1.3"', 240, 240, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.3-B', '1.3"', 240, 240, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.3', '1.3"', 240, 240, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-LCD-1.3-M', '1.3"', 240, 240, {c: 'ESP32-C6', t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.32', '1.32"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST820'}, 'qspi sclk:11 d0:12 d1:13 d2:14 d3:15 cs:10 rst:8 tsda:47 tscl:48 tint:6 trst:7', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_32'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-1.32', '1.32"', 466, 466, {c: 'ESP32-C6', r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST820'}, 'qspi sclk:18 d0:19 d1:20 d2:10 d3:11 cs:22 rst:21 tsda:8 tscl:7', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_c6_touch_amoled_1_32'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.43', '1.43"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'SH8601', tp: 'FT3168'}, 'qspi sclk:10 d0:11 d1:12 d2:13 d3:14 cs:9 rst:21 tsda:47 tscl:48', 'waveshareteam/ESP32-S3-Touch-AMOLED-1.43/examples/arduino/examples/07_LVGL_Test/lcd_config.h'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.43C', '1.43"', 466, 466, {r: 1, p: 'AMOLED'}, '', 'waveshare.com/esp32-s3-touch-amoled-1.43c.htm'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-1.43', '1.43"', 466, 466, {c: 'ESP32-C6', r: 1, p: 'AMOLED'}, '', 'waveshare.com/esp32-c6-touch-amoled-1.43.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.43-B', '1.43"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'SH8601', tp: 'FT3168'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-Touch-AMOLED-1.43-B', '1.43"', 466, 466, {c: 'ESP32-C6', r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'FT6146'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.46', '1.46"', 412, 412, {r: 1, lcd: 'SPD2010', tp: 'SPD2010'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:11 tscl:10 tint:4', 'waveshareteam/ESP32-S3-Touch-LCD-1.46/examples/esp-idf/ESP32-S3-Touch-LCD-1.46-Test/main/LCD_Driver/Display_SPD2010.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.46B', '1.46"', 412, 412, {r: 1, lcd: 'SPD2010', tp: 'SPD2010'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.46C', '1.46"', 412, 412, {r: 1, lcd: 'SPD2010', tp: 'SPD2010'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-LCD-1.47', '1.47"', 172, 320, {t: false, lcd: 'ST7789'}, 'spi sclk:40 mosi:45 cs:42 dc:41 rst:39 bl:48', 'waveshareteam/ESP32-S3-LCD-1.47/examples/esp-idf/01_lcd_demo/main/LCD_Driver/ST7789.h'),
   B('Waveshare', 'ESP32-C6-LCD-1.47', '1.47"', 172, 320, {c: 'ESP32-C6', t: false, lcd: 'ST7789'}, 'spi sclk:7 mosi:6 cs:14 dc:15 rst:21 bl:22', 'waveshareteam/ESP32-C6-LCD-1.47/examples/esp-idf/ESP32-C6-LCD-1.47-Test/main/LCD_Driver/ST7789.h'),
   B('Waveshare', 'ESP32-C3-LCD-1.47', '1.47"', 172, 320, {c: 'ESP32-C3', t: false}, '', 'waveshare.com/esp32-c3-lcd-1.47.htm'),
   B('Waveshare', 'ESP32-C5-LCD-1.47', '1.47"', 172, 320, {c: 'ESP32-C5', t: false, lcd: 'ST7789'}, 'spi sclk:7 mosi:6 cs:23 dc:24 rst:26 bl:10', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_c5_lcd_1_47'),
+  B('Waveshare', 'ESP32-S3-LCD-1.47B', '1.47"', 172, 320, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.47', '1.47"', 172, 320, {lcd: 'JD9853', tp: 'AXS5106L'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-Touch-LCD-1.47', '1.47"', 172, 320, {c: 'ESP32-C6', lcd: 'JD9853', tp: 'AXS5106L'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-LCD-1.54', '1.54"', 240, 240, {t: false}, '', 'waveshare.com/esp32-s3-lcd-1.54.htm'),
   B('Waveshare', 'ESP32-C6-LCD-1.54', '1.54"', 240, 240, {c: 'ESP32-C6', t: false}, '', 'waveshare.com/esp32-c6-lcd-1.54.htm'),
   B('Waveshare', 'ESP32-C5-Touch-LCD-1.54', '1.54"', 240, 240, {c: 'ESP32-C5'}, '', 'waveshare.com/esp32-c5-touch-lcd-1.54.htm'),
@@ -248,6 +268,8 @@ const BOARDS = [
   B('Waveshare', 'ESP32-S3-ePaper-1.54', '1.54"', 200, 200, {t: false, p: 'E-paper', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-epaper-1.54.htm'),
   B('Waveshare', 'ESP32-C6-ePaper-1.54', '1.54"', 200, 200, {c: 'ESP32-C6', t: false, p: 'E-paper', colours: 'Black and white'}, '', 'waveshare.com/esp32-c6-epaper-1.54.htm'),
   B('Waveshare', 'ESP32-S3-ePaper-1.54G', '1.54"', 200, 200, {t: false, p: 'E-paper', colours: 'Black, white, red and yellow'}, '', 'waveshare.com/esp32-s3-epaper-1.54g.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.54', '1.54"', 240, 240, {lcd: 'ST7789', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-Touch-LCD-1.54', '1.54"', 240, 240, {c: 'ESP32-C6', lcd: 'ST7789', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.64', '1.64"', 280, 456, {p: 'AMOLED', lcd: 'CO5300', tp: 'FT3168'}, 'qspi sclk:10 d0:11 d1:12 d2:13 d3:14 cs:9 tsda:47 tscl:48', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_amoled_164/pins_arduino.h'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-1.64', '1.64"', 280, 456, {c: 'ESP32-C6', p: 'AMOLED'}, '', 'waveshare.com/esp32-c6-touch-amoled-1.64.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.69', '1.69"', 240, 280, {lcd: 'ST7789V2', tp: 'CST816'}, 'spi sclk:6 mosi:7 cs:5 dc:4 rst:8 bl:15 tsda:11 tscl:10 tint:14 trst:13', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_lcd_169/pins_arduino.h'),
@@ -259,42 +281,67 @@ const BOARDS = [
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.75', '1.75"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, 'qspi sclk:38 d0:4 d1:5 d2:6 d3:7 cs:12 rst:39 tsda:15 tscl:14 tint:11 trst:40', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_75'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.75C', '1.75"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, 'qspi sclk:38 d0:4 d1:5 d2:6 d3:7 cs:12 rst:1 tsda:15 tscl:14 tint:11 trst:2', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_75c'),
   B('Waveshare', 'ESP32-P4-Knob-Touch-AMOLED-1.75', '1.75"', 466, 466, {c: 'ESP32-P4', r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, '', 'waveshare.com/esp32-p4-knob-touch-amoled-1.75.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.75-B', '1.75"', 466, 466, {r: 1, p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.8', '1.8"', 368, 448, {p: 'AMOLED', lcd: 'SH8601', tp: 'FT3168'}, 'qspi sclk:11 d0:4 d1:5 d2:6 d3:7 cs:12 tsda:15 tscl:14 tint:21', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_1_8'),
   B('Waveshare', 'ESP32-C5-Touch-AMOLED-1.8', '1.8"', 368, 448, {c: 'ESP32-C5', p: 'AMOLED'}, '', 'waveshare.com/esp32-c5-touch-amoled-1.8.htm'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-1.8', '1.8"', 368, 448, {c: 'ESP32-C6', p: 'AMOLED', lcd: 'SH8601'}, 'qspi sclk:0 d0:1 d1:2 d2:3 d3:4 cs:5 tsda:8 tscl:7 tint:15', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_c6_touch_amoled_1_8'),
+  B('Waveshare', 'ESP32-S3-Knob-Touch-LCD-1.8', '1.8"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-knob-touch-lcd-1.8.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.83', '1.83"', 240, 284, {lcd: 'ST7789', tp: 'CST816S'}, 'spi sclk:6 mosi:7 cs:5 dc:4 rst:38 bl:40 tsda:15 tscl:14 tint:13 trst:39', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_1_83'),
   B('Waveshare', 'ESP32-C6-Touch-LCD-1.83', '1.83"', 240, 284, {c: 'ESP32-C6'}, '', 'waveshare.com/esp32-c6-touch-lcd-1.83.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.85', '1.85"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:1 tscl:3 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85.h'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.85C', '1.85"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85_C'}, 'qspi sclk:40 d0:46 d1:45 d2:42 d3:41 cs:21 bl:5 tsda:11 tscl:10 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_1_85_C.h'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-1.85B', '1.85"', 360, 360, {r: 1}, '', 'waveshare.com/esp32-s3-touch-lcd-1.85b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.85C-BOX', '1.85"', 360, 360, {r: 1, lcd: 'ST77916', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.85', '1.85"', 360, 360, {r: 1, t: false, lcd: 'ST77916'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-1.9', '1.9"', 170, 320, {lcd: 'ST7789', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-1.9', '1.9"', 170, 320, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-Touch-LCD-1.9', '1.9"', 170, 320, {c: 'ESP32-C6', lcd: 'ST7789', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C6-LCD-1.9', '1.9"', 170, 320, {c: 'ESP32-C6', t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-1.91', '1.91"', 240, 536, {p: 'AMOLED'}, 'qspi sclk:47 d0:18 d1:7 d2:48 d3:5 cs:6 rst:17 tsda:40 tscl:39', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_amoled_191/pins_arduino.h'),
+  B('Waveshare', 'ESP32-S3-AMOLED-1.91', '1.91"', 240, 536, {p: 'AMOLED', t: false}, '', 'waveshare.com/esp32-s3-amoled-1.91.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-2', '2"', 240, 320, {lcd: 'ST7789T3', tp: 'CST816'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-2', '2"', 240, 320, {t: false, lcd: 'ST7789T3'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-2.06', '2.06"', 410, 502, {p: 'AMOLED', lcd: 'CO5300', tp: 'FT3168'}, 'qspi sclk:11 d0:4 d1:5 d2:6 d3:7 cs:12 rst:8 tsda:15 tscl:14 tint:38 trst:9', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_2_06'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-2.06', '2.06"', 410, 502, {c: 'ESP32-C6', p: 'AMOLED', lcd: 'SH8601'}, 'qspi sclk:0 d0:1 d1:2 d2:3 d3:4 cs:5 rst:11 tsda:8 tscl:7 tint:15 trst:10', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_c6_touch_amoled_2_06'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-2.1', '2.1"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'CST816S', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_1'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 bl:6 tsda:15 tscl:7 tint:16', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_1.h'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-2.1B', '2.1"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'CST820'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-LR1121-ePaper-2.13', '2.13"', 250, 122, {t: false, p: 'E-paper', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-lr1121-epaper-2.13.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-2.16', '2.16"', 480, 480, {p: 'AMOLED', lcd: 'CO5300', tp: 'CST9217'}, 'qspi sclk:38 d0:4 d1:5 d2:6 d3:7 cs:12 rst:39 tsda:15 tscl:14 tint:11 trst:40', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_amoled_2_16'),
   B('Waveshare', 'ESP32-C6-Touch-AMOLED-2.16', '2.16"', 480, 480, {c: 'ESP32-C6', p: 'AMOLED'}, '', 'waveshare.com/esp32-c6-touch-amoled-2.16.htm'),
   B('Waveshare', 'ESP32-S3-Touch-AMOLED-2.41', '2.41"', 450, 600, {p: 'AMOLED'}, 'qspi sclk:10 d0:11 d1:12 d2:13 d3:14 cs:9 rst:21 tsda:47 tscl:48', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_amoled_241/pins_arduino.h'),
+  B('Waveshare', 'ESP32-S3-Touch-AMOLED-2.41-B', '2.41"', 450, 600, {p: 'AMOLED', lcd: 'RM690B0', tp: 'FT6336'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-C6-LCD-2.73', '2.73"', 320, 320, {c: 'ESP32-C6', t: false, lcd: 'ILI9488'}, '', 'waveshare.com/esp32-c6-lcd-2.73.htm'),
   B('Waveshare', 'ESP32-C5-LCD-2.73', '2.73"', 320, 320, {c: 'ESP32-C5', t: false}, '', 'waveshare.com/esp32-c5-lcd-2.73.htm'),
+  B('Waveshare', 'ESP32-C6-Touch-LCD-2.73', '2.73"', 320, 320, {c: 'ESP32-C6', lcd: 'ILI9488', tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C5-Touch-LCD-2.73', '2.73"', 320, 320, {c: 'ESP32-C5', lcd: 'ILI9488', tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-2.8', '2.8"', 240, 320, {lcd: 'ST7789', tp: 'CST328'}, 'spi sclk:40 mosi:45 cs:42 dc:41 rst:39 bl:5 tsda:1 tscl:3 tint:4 trst:2', 'rzeldent/platformio-espressif32-sunton/esp32-s3touchlcd2p8.json'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-2.8C', '2.8"', 480, 480, {r: 1, lcd: 'ST7701', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_8_C'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 bl:6 tsda:15 tscl:7 tint:16', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_2_8_C.h'),
   B('Waveshare', 'ESP32-C6-Touch-LCD-2.8', '2.8"', 240, 320, {c: 'ESP32-C6'}, '', 'waveshare.com/esp32-c6-touch-lcd-2.8.htm'),
   B('Waveshare', 'ESP32-C5-Touch-LCD-2.8', '2.8"', 240, 320, {c: 'ESP32-C5'}, '', 'waveshare.com/esp32-c5-touch-lcd-2.8.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-2.8B', '2.8"', 480, 640, {}, '', 'waveshare.com/esp32-s3-touch-lcd-2.8b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-2.8D', '2.8"', 480, 480, {lcd: 'ST7701', tp: 'GT911'}, 'rgb hsync:39 vsync:40 de:41 pclk:42 data:43,44,45,47,48,7,8,9,17,18,21,2,3,4,5,6 bl:46 tsda:15 tscl:16', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_2_8d'),
+  B('Waveshare', 'ESP32-S3-LCD-2.8C', '2.8"', 480, 480, {r: 1, t: false, lcd: 'ST7701'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-2.8B', '2.8"', 480, 640, {t: false, lcd: 'ST7701'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-2.8', '2.8"', 240, 320, {t: false, lcd: 'ST7789'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LR1121-ePaper-2.9', '2.9"', 296, 128, {t: false, p: 'E-paper', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-lr1121-epaper-2.9.htm'),
   B('Waveshare', 'ESP32-S3-LCD-3.16', '3.16"', 320, 820, {t: false}, '', 'waveshare.com/esp32-s3-lcd-3.16.htm'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-3.4C', '3.4"', 800, 800, {c: 'ESP32-P4', r: 1, lcd: 'JD9365', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_xc'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-3.49', '3.49"', 172, 640, {}, '', 'waveshare.com/esp32-s3-touch-lcd-3.49.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-3.49B', '3.49"', 172, 640, {lcd: 'AXS15231B', tp: 'AXS15231B'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-3.5', '3.5"', 320, 480, {lcd: 'ST7796', tp: 'FT6336'}, 'spi sclk:5 mosi:1 miso:2 dc:3 bl:6 tsda:8 tscl:7', 'waveshareteam/ESP32-S3-Touch-LCD-3.5/examples/arduino/examples/08_gfx_helloworld/08_gfx_helloworld.ino'),
   B('Waveshare', 'ESP32-Touch-LCD-3.5', '3.5"', 320, 480, {c: 'ESP32'}, '', 'waveshare.com/esp32-touch-lcd-3.5.htm'),
   B('Waveshare', 'ESP32-C5-Touch-LCD-3.5', '3.5"', 320, 480, {c: 'ESP32-C5'}, '', 'waveshare.com/esp32-c5-touch-lcd-3.5.htm'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-3.5', '3.5"', 320, 480, {c: 'ESP32-P4', lcd: 'ST7796', tp: 'FT5x06'}, 'spi sclk:21 mosi:20 cs:23 dc:26 rst:27 bl:28 tsda:7 tscl:8 tint:50 trst:29', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_3_5'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-3.5-C', '3.5"', 320, 480, {lcd: 'ST7796', tp: 'FT6336'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-3.5B-C', '3.5"', 320, 480, {lcd: 'AXS15231B', tp: 'AXS15231B'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-3.5B', '3.5"', 320, 480, {lcd: 'AXS15231B', tp: 'AXS15231B'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-C5-Touch-LCD-3.5-C', '3.5"', 320, 480, {c: 'ESP32-C5', lcd: 'ST7796', tp: 'FT6336'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-ePaper-3.97', '3.97"', 800, 480, {t: false, p: 'E-paper', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-epaper-3.97.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-4', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911'}, 'rgb hsync:38 vsync:39 de:40 pclk:41 data:5,45,48,47,21,14,13,12,11,10,9,46,3,8,18,17 tsda:15 tscl:7', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_4'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-4B', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:40,41,42,2,1,21,8,18,45,38,39,10,11,12,13,14 bl:4 tsda:47 tscl:48', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_4b'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-4C', '4"', 720, 720, {c: 'ESP32-P4', r: 1, lcd: 'JD9365', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_xc'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-4B', '4"', 720, 720, {c: 'ESP32-P4', lcd: 'ST7703', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_4b'),
+  B('Waveshare', 'ESP32-S3-LCD-4', '4"', 480, 480, {t: false, lcd: 'ST7701'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-RLCD-4.2', '4.2"', 300, 400, {t: false, p: 'Reflective LCD', look: 'light', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-rlcd-4.2.htm'),
   B('Waveshare', 'ESP32-S3-RLCD-4.2B', '4.2"', 300, 400, {p: 'Reflective LCD', look: 'light', colours: 'Black and white'}, '', 'waveshare.com/esp32-s3-rlcd-4.2b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-4.3', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_4_3.h'),
@@ -302,22 +349,44 @@ const BOARDS = [
   B('Waveshare', 'ESP32-S3-Touch-LCD-4.3C', '4.3"', 800, 480, {tp: 'GT911'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_s3_touch_lcd_4_3c'),
   B('Waveshare', 'ESP32-S31-Touch-LCD-4.3C', '4.3"', 800, 480, {c: 'ESP32-S31'}, '', 'waveshare.com/esp32-s31-touch-lcd-4.3c.htm'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-4.3', '4.3"', 480, 800, {c: 'ESP32-P4', lcd: 'ST7701', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_4_3'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-4.3B-BOX', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-4.3', '4.3"', 800, 480, {t: false, lcd: 'ST7262'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S31-Touch-LCD-4.3C-BOX', '4.3"', 800, 480, {c: 'ESP32-S31', tp: 'GT911'}, '', 'waveshare.com/esp32-s31-touch-lcd-4.3c.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-5', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5.h'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-5B', '5"', 1024, 600, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5_B'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_5_B.h'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-5', '5"', 720, 1280, {c: 'ESP32-P4', lcd: 'HX8394', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_5'),
+  B('Waveshare', 'ESP32-S3-LCD-5B', '5"', 1024, 600, {t: false}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-5', '5"', 800, 480, {t: false, lcd: 'ST7262'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-7', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_7'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9 tint:4', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_S3_TOUCH_LCD_7.h'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-7B', '7"', 1024, 600, {tp: 'GT911'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40 tsda:8 tscl:9', 'waveshareteam/ESP32-S3-Touch-LCD-7B/examples/Arduino/examples/06_LCD/rgb_lcd_port.h'),
   B('Waveshare', 'ESP32-S3-Touch-LCD-7C-BOX', '7"', 800, 480, {tp: 'GT911'}, 'rgb hsync:46 vsync:3 de:5 pclk:7 data:14,38,18,17,10,39,0,45,9,8,21,1,2,42,41,40 tsda:47 tscl:48 tint:4', 'espressif/arduino-esp32/variants/waveshare_esp32_s3_touch_lcd_7c/pins_arduino.h'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-7', '7"', 720, 1280, {c: 'ESP32-P4', lcd: 'ILI9881C', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_x'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-7B', '7"', 1024, 600, {c: 'ESP32-P4', lcd: 'EK79007', tp: 'GT911'}, 'dsi rst:33 bl:32 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_7b'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-7B-U', '7"', 1024, 600, {tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-7B', '7"', 1024, 600, {t: false}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-7-U', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-LCD-7', '7"', 800, 480, {t: false, lcd: 'ST7262'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
+  B('Waveshare', 'ESP32-S3-Touch-LCD-7C', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911'}, '', 'waveshare.com/esp32-s3-touch-lcd-1.46b.htm'),
   B('Waveshare', 'ESP32-S3-PhotoPainter', '7.3"', 800, 480, {t: false, p: 'E-paper', colours: 'Six colours'}, '', 'waveshare.com/esp32-s3-photopainter.htm'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-8', '8"', 800, 1280, {c: 'ESP32-P4', lcd: 'JD9365', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_x'),
   B('Waveshare', 'ESP32-P4-Nano + 10.1" DSI', '10.1"', 800, 1280, {c: 'ESP32-P4', lcd: 'JD9365', tp: 'GT911', pack: 'espanel:BOARD_WAVESHARE_ESP32_P4_NANO'}, 'dsi bl:26 tsda:7 tscl:8', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/waveshare/BOARD_WAVESHARE_ESP32_P4_NANO.h'),
   B('Waveshare', 'ESP32-P4-WIFI6-Touch-LCD-10.1', '10.1"', 800, 1280, {c: 'ESP32-P4', lcd: 'JD9365', tp: 'GT911'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'waveshareteam/Waveshare-ESP32-components/bsp/esp32_p4_wifi6_touch_lcd_x'),
   B('Waveshare', 'ESP32-S3-ePaper-13.3E6', '13.3"', 1600, 1200, {t: false, p: 'E-paper', colours: 'Six colours'}, '', 'waveshare.com/esp32-s3-epaper-13.3e6.htm'),
+  B('Waveshare', 'RP2350-LCD-0.96', '0.96"', 160, 80, {t: false, c: 'RP2350'}, '', 'waveshare.com/rp2350-lcd-0.96.htm'),
+  B('Waveshare', 'RP2350-GEEK', '1.14"', 240, 135, {t: false, c: 'RP2350'}, '', 'waveshare.com/rp2350-geek.htm'),
+  B('Waveshare', 'RP2350-LCD-1.28', '1.28"', 240, 240, {r: 1, t: false, c: 'RP2350'}, '', 'waveshare.com/rp2350-lcd-1.28.htm'),
+  B('Waveshare', 'RP2350-Touch-LCD-1.28', '1.28"', 240, 240, {r: 1, c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-lcd-1.28.htm'),
+  B('Waveshare', 'RP2350-Touch-AMOLED-1.43', '1.43"', 466, 466, {r: 1, p: 'AMOLED', c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-amoled-1.43.htm'),
+  B('Waveshare', 'RP2350-LCD-1.47-A', '1.47"', 172, 320, {t: false, c: 'RP2350'}, '', 'waveshare.com/rp2350-lcd-1.47-a.htm'),
+  B('Waveshare', 'RP2350-Touch-AMOLED-1.64', '1.64"', 280, 456, {p: 'AMOLED', c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-amoled-1.64-m.htm'),
+  B('Waveshare', 'RP2350-Touch-LCD-1.69', '1.69"', 240, 280, {c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-lcd-1.69.htm'),
+  B('Waveshare', 'RP2350-Touch-AMOLED-1.8', '1.8"', 368, 448, {p: 'AMOLED', c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-amoled-1.8.htm'),
   B('Waveshare', 'RP2350-Touch-LCD-1.85C', '1.85"', 360, 360, {c: 'RP2350', r: 1}, '', 'waveshare.com/rp2350-touch-lcd-1.85c.htm'),
+  B('Waveshare', 'Luckfox Lyra PLC', '1.9"', 170, 320, {c: 'RK3506B'}, '', 'waveshare.com/luckfox-lyra-plc.htm'),
+  B('Waveshare', 'RP2350-Touch-LCD-2', '2"', 240, 320, {c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-lcd-2.htm'),
   B('Waveshare', 'RP2350-Touch-AMOLED-2.41', '2.41"', 450, 600, {c: 'RP2350', p: 'AMOLED'}, '', 'waveshare.com/rp2350-touch-amoled-2.41.htm'),
   B('Waveshare', 'RP2350-Touch-LCD-2.8C', '2.8"', 480, 480, {c: 'RP2350', r: 1}, '', 'waveshare.com/rp2350-touch-lcd-2.8c.htm'),
+  B('Waveshare', 'RP2350-Touch-LCD-2.8', '2.8"', 240, 320, {c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-lcd-2.8.htm'),
   B('Waveshare', 'RP2350-Touch-LCD-3.49', '3.49"', 172, 640, {c: 'RP2350', lcd: 'AXS15231B', tp: 'AXS15231B'}, '', 'waveshare.com/rp2350-touch-lcd-3.49.htm'),
   B('Waveshare', 'RP2350-LCD-4', '4"', 480, 480, {c: 'RP2350', t: false}, '', 'waveshare.com/rp2350-lcd-4.htm'),
   B('Waveshare', 'RP2350-Touch-LCD-4.3B', '4.3"', 800, 480, {c: 'RP2350'}, '', 'waveshare.com/rp2350-touch-lcd-4.3b.htm'),
@@ -429,10 +498,14 @@ const BOARDS = [
   D('Waveshare', '0.85inch LCD Module', '0.85"', 128, 128, 'IPS', 'spi', {lcd: 'GC9107'}, 'waveshare.com/0.85inch-lcd-module.htm'),
   D('Waveshare', '0.85inch ScreenKey', '0.85"', 128, 128, 'IPS', 'spi', {}, 'waveshare.com/0.85inch-screenkey.htm'),
   D('Waveshare', '0.96inch LCD Module', '0.96"', 160, 80, 'IPS', 'spi', {lcd: 'ST7735S'}, 'waveshare.com/0.96inch-lcd-module.htm'),
+  D('Waveshare', 'Pico-LCD-0.96', '0.96"', 160, 80, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-0.96.htm'),
   D('Waveshare', '1.14inch LCD Module', '1.14"', 240, 135, 'IPS', 'spi', {lcd: 'ST7789'}, 'waveshare.com/1.14inch-lcd-module.htm'),
+  D('Waveshare', 'Pico-LCD-1.14', '1.14"', 240, 135, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-1.14.htm'),
   D('Waveshare', '1.28inch LCD Module', '1.28"', 240, 240, 'IPS', 'spi', {lcd: 'GC9A01', r: 1}, 'waveshare.com/1.28inch-lcd-module.htm'),
   D('Waveshare', '1.28inch Touch LCD', '1.28"', 240, 240, 'IPS', 'spi', {lcd: 'GC9A01', tp: 'CST816S', r: 1}, 'waveshare.com/1.28inch-touch-lcd.htm'),
   D('Waveshare', '1.3inch LCD Module', '1.3"', 240, 240, 'IPS', 'spi', {lcd: 'ST7789'}, 'waveshare.com/1.3inch-lcd-module.htm'),
+  D('Waveshare', 'Pico-LCD-1.3', '1.3"', 240, 240, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-1.3.htm'),
+  D('Waveshare', 'Pico-LCD-1.44', '1.44"', 128, 128, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-1.44.htm'),
   D('Waveshare', '1.46inch Touch LCD Module', '1.46"', 412, 412, 'IPS', 'qspi', {lcd: 'SPD2010', tp: 'Capacitive', r: 1}, 'waveshare.com/1.46inch-touch-lcd-module.htm'),
   D('Waveshare', '1.47inch Touch LCD', '1.47"', 172, 320, 'IPS', 'spi', {lcd: 'JD9853', tp: 'Capacitive'}, 'waveshare.com/1.47inch-touch-lcd.htm'),
   D('Waveshare', '1.47inch LCD Module', '1.47"', 172, 320, 'IPS', 'spi', {lcd: 'ST7789V3'}, 'waveshare.com/1.47inch-lcd-module.htm'),
@@ -443,6 +516,7 @@ const BOARDS = [
   D('Waveshare', '1.69inch Touch LCD Module', '1.69"', 240, 280, 'IPS', 'spi', {lcd: 'ST7789V2', tp: 'Capacitive'}, 'waveshare.com/1.69inch-touch-lcd-module.htm'),
   D('Waveshare', '1.8inch LCD Module', '1.8"', 128, 160, 'TFT', 'spi', {lcd: 'ST7735S'}, 'waveshare.com/1.8inch-lcd-module.htm'),
   D('Waveshare', '1.8inch LCD for micro:bit', '1.8"', 160, 128, 'TFT', 'spi', {}, 'waveshare.com/1.8inch-lcd-for-micro-bit.htm'),
+  D('Waveshare', 'Pico-LCD-1.8', '1.8"', 160, 128, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-1.8.htm'),
   D('Waveshare', '1.83inch LCD Module', '1.83"', 240, 284, 'IPS', 'spi', {lcd: 'ST7789B'}, 'waveshare.com/1.83inch-lcd-module.htm'),
   D('Waveshare', '1.83inch Touch LCD Module', '1.83"', 240, 284, 'IPS', 'spi', {lcd: 'ST7789P', tp: 'Capacitive'}, 'waveshare.com/1.83inch-touch-lcd-module.htm'),
   D('Waveshare', '1.85inch Touch LCD Module', '1.85"', 360, 360, 'IPS', 'qspi', {lcd: 'ST77916', tp: 'Capacitive', r: 1}, 'waveshare.com/1.85inch-touch-lcd-module.htm'),
@@ -450,14 +524,20 @@ const BOARDS = [
   D('Waveshare', '1.9inch Touch LCD', '1.9"', 170, 320, 'IPS', 'spi', {lcd: 'ST7789V2', tp: 'Capacitive'}, 'waveshare.com/1.9inch-touch-lcd.htm'),
   D('Waveshare', '2inch Capacitive Touch LCD', '2"', 240, 320, 'IPS', 'spi', {lcd: 'ST7789', tp: 'Capacitive'}, 'waveshare.com/2inch-capacitive-touch-lcd.htm'),
   D('Waveshare', '2inch LCD Module', '2"', 240, 320, 'IPS', 'spi', {lcd: 'ST7789VW'}, 'waveshare.com/2inch-lcd-module.htm'),
+  D('Waveshare', 'Pico-LCD-2', '2"', 320, 240, 'IPS', 'spi', {}, 'waveshare.com/pico-lcd-2.htm'),
   D('Waveshare', '2.4inch LCD Module', '2.4"', 240, 320, 'TFT', 'spi', {lcd: 'ILI9341'}, 'waveshare.com/2.4inch-lcd-module.htm'),
   D('Waveshare', '2.8inch Capacitive Touch LCD', '2.8"', 240, 320, 'TFT', 'spi', {lcd: 'ST7789', tp: 'Capacitive'}, 'waveshare.com/2.8inch-capacitive-touch-lcd.htm'),
   D('Waveshare', '2.8inch Resistive Touch LCD', '2.8"', 320, 240, 'TFT', '', {tp: 'Resistive'}, 'waveshare.com/2.8inch-resistive-touch-lcd.htm'),
+  D('Waveshare', 'Pico-ResTouch-LCD-2.8', '2.8"', 320, 240, 'IPS', 'spi', {tp: 'Resistive'}, 'waveshare.com/pico-restouch-lcd-2.8.htm'),
+  D('Waveshare', '2.8inch TFT Touch Shield', '2.8"', 320, 240, 'TFT', 'spi', {lcd: 'ST7789', tp: 'XPT2046'}, 'waveshare.com/2.8inch-tft-touch-shield.htm'),
   D('Waveshare', '3.2inch 320x240 Touch LCD (D)', '3.2"', 320, 240, 'TFT', '', {tp: 'Resistive'}, 'waveshare.com/3.2inch-320x240-touch-lcd-d.htm'),
   D('Waveshare', '3.5inch Capacitive Touch LCD', '3.5"', 320, 480, 'IPS', 'spi', {lcd: 'ST7796S', tp: 'Capacitive'}, 'waveshare.com/3.5inch-capacitive-touch-lcd.htm'),
+  D('Waveshare', 'Pico-ResTouch-LCD-3.5', '3.5"', 480, 320, 'IPS', 'spi', {tp: 'Resistive'}, 'waveshare.com/pico-restouch-lcd-3.5.htm'),
+  D('Waveshare', '3.5inch TFT Touch Shield', '3.5"', 480, 320, 'TFT', 'spi', {lcd: 'ILI9486', tp: 'XPT2046'}, 'waveshare.com/3.5inch-tft-touch-shield.htm'),
   D('Waveshare', 'LF40-480480-ARK', '4"', 480, 480, 'IPS', 'rgb', {tp: 'Capacitive'}, 'waveshare.com/lf40-480480-ark.htm'),
   D('Waveshare', 'LF40-720720-ARK', '4"', 720, 720, 'IPS', 'rgb', {tp: 'Capacitive'}, 'waveshare.com/lf40-720720-ark.htm'),
   D('Waveshare', '4inch Resistive Touch LCD', '4"', 480, 800, 'TFT', '', {tp: 'Resistive'}, 'waveshare.com/4inch-resistive-touch-lcd.htm'),
+  D('Waveshare', '4inch TFT Touch Shield', '4"', 480, 320, 'TFT', 'spi', {lcd: 'ILI9486', tp: 'XPT2046'}, 'waveshare.com/4inch-tft-touch-shield.htm'),
   D('Waveshare', '4.3inch Capacitive Touch LCD', '4.3"', 800, 480, 'TFT', '', {tp: 'Capacitive'}, 'waveshare.com/4.3inch-capacitive-touch-lcd.htm'),
   D('Waveshare', 'UNO-Q-DSI-TOUCH-10.1A', '10.1"', 800, 1280, 'IPS', 'dsi', {tp: 'Capacitive'}, 'waveshare.com/uno-q-dsi-touch-10.1a.htm'),
   D('Waveshare', '0.49inch OLED Module', '0.49"', 64, 32, 'OLED', 'i2c', {lcd: 'SSD1315', look: 'dark', colours: 'White'}, 'waveshare.com/0.49inch-oled-module.htm'),
@@ -506,18 +586,26 @@ const BOARDS = [
   D('Waveshare', '2.13inch e-Paper HAT (B)', '2.13"', 250, 122, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/2.13inch-e-paper-hat-b.htm'),
   D('Waveshare', '2.13inch e-Paper HAT (G)', '2.13"', 250, 122, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/2.13inch-e-paper-hat-g.htm'),
   D('Waveshare', '2.13inch Touch e-Paper HAT (with case)', '2.13"', 250, 122, 'E-paper', 'spi', {colours: 'Black and white', tp: 'Capacitive'}, 'waveshare.com/2.13inch-touch-e-paper-hat-with-case.htm'),
+  D('Waveshare', 'Pico-ePaper-2.13', '2.13"', 250, 122, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/pico-epaper-2.13.htm'),
+  D('Waveshare', 'Pico-ePaper-2.13-B', '2.13"', 250, 122, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/pico-epaper-2.13-b.htm'),
   D('Waveshare', '2.15inch e-Paper (B)', '2.15"', 296, 160, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/2.15inch-e-paper-hat-plus-b.htm'),
   D('Waveshare', '2.15inch e-Paper (G)', '2.15"', 296, 160, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/2.15inch-e-paper-hat-plus-g.htm'),
   D('Waveshare', '2.36inch e-Paper (G)', '2.36"', 296, 168, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/2.36inch-e-paper-g.htm'),
   D('Waveshare', '2.66inch e-Paper', '2.66"', 296, 152, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/2.66inch-e-paper.htm'),
   D('Waveshare', '2.66inch e-Paper (B)', '2.66"', 296, 152, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/2.66inch-e-paper-b.htm'),
   D('Waveshare', '2.66inch e-Paper (G)', '2.66"', 360, 184, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/2.66inch-e-paper-g.htm'),
+  D('Waveshare', 'Pico-ePaper-2.66', '2.66"', 296, 152, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/pico-epaper-2.66.htm'),
+  D('Waveshare', 'Pico-ePaper-2.66-B', '2.66"', 296, 152, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/pico-epaper-2.66-b.htm'),
   D('Waveshare', '2.7inch e-Paper', '2.7"', 264, 176, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/2.7inch-e-paper.htm'),
   D('Waveshare', '2.7inch e-Paper (B)', '2.7"', 264, 176, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/2.7inch-e-paper-b.htm'),
+  D('Waveshare', 'Pico-ePaper-2.7', '2.7"', 264, 176, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/pico-epaper-2.7.htm'),
   D('Waveshare', '2.9inch e-Paper', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/2.9inch-e-paper.htm'),
   D('Waveshare', '2.9inch e-Paper (B)', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/2.9inch-e-paper-b.htm'),
   D('Waveshare', '2.9inch e-Paper (G)', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/2.9inch-e-paper-module-g.htm'),
   D('Waveshare', '2.9inch e-Paper (D)', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/2.9inch-e-paper-d.htm'),
+  D('Waveshare', 'Pico-ePaper-2.9', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/pico-epaper-2.9.htm'),
+  D('Waveshare', 'Pico-ePaper-2.9-B', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/pico-epaper-2.9-b.htm'),
+  D('Waveshare', 'Pico-CapTouch-ePaper-2.9', '2.9"', 296, 128, 'E-paper', 'spi', {colours: 'Black and white', tp: 'Capacitive'}, 'waveshare.com/pico-captouch-epaper-2.9.htm'),
   D('Waveshare', '3inch e-Paper (G)', '3"', 400, 168, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/3inch-e-paper-g.htm'),
   D('Waveshare', '3.5inch e-Paper (G)', '3.5"', 384, 184, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/3.5inch-e-paper-module-g.htm'),
   D('Waveshare', '3.52inch e-Paper', '3.52"', 360, 240, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/3.52inch-e-paper.htm'),
@@ -551,6 +639,7 @@ const BOARDS = [
   D('Waveshare', '7.3inch e-Paper (E)', '7.3"', 800, 480, 'E-paper', 'spi', {colours: 'Six colours'}, 'waveshare.com/7.3inch-e-paper-hat-e.htm'),
   D('Waveshare', '7.3inch e-Paper (F)', '7.3"', 800, 480, 'E-paper', 'spi', {colours: 'Seven colours'}, 'waveshare.com/7.3inch-e-paper-f.htm'),
   D('Waveshare', '7.3inch e-Paper (G)', '7.3"', 800, 480, 'E-paper', 'spi', {colours: 'Black, white, red and yellow'}, 'waveshare.com/7.3inch-e-paper-g.htm'),
+  D('Waveshare', 'PhotoPainter (B)', '7.3"', 800, 480, 'E-paper', '', {colours: 'Six colours'}, 'waveshare.com/photopainter-b.htm'),
   D('Waveshare', '7.5inch e-Paper', '7.5"', 800, 480, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/7.5inch-e-paper.htm'),
   D('Waveshare', '7.5inch HD e-Paper', '7.5"', 880, 528, 'E-paper', 'spi', {colours: 'Black and white'}, 'waveshare.com/7.5inch-hd-e-paper.htm'),
   D('Waveshare', '7.5inch e-Paper (B)', '7.5"', 800, 480, 'E-paper', 'spi', {colours: 'Black, white and red'}, 'waveshare.com/7.5inch-e-paper-b.htm'),
@@ -581,6 +670,7 @@ const BOARDS = [
   D('Waveshare', '13.3inch e-Paper HAT', '13.3"', 1600, 1200, 'E-paper', '', {colours: 'Black and white'}, 'waveshare.com/13.3inch-e-paper-hat.htm'),
   D('Waveshare', '1.3inch LCD HAT', '1.3"', 240, 240, 'IPS', 'spi', {pi: 1}, 'waveshare.com/1.3inch-lcd-hat.htm'),
   D('Waveshare', '1.44inch LCD HAT', '1.44"', 128, 128, 'TFT', 'spi', {pi: 1}, 'waveshare.com/1.44inch-lcd-hat.htm'),
+  D('Waveshare', 'OLED/LCD HAT (A)', '2"', 240, 320, 'IPS', 'spi', {pi: 1}, 'waveshare.com/oled-lcd-hat-a.htm'),
   D('Waveshare', '2.4inch RPi LCD', '2.4"', 222, 480, 'IPS', 'spi', {pi: 1}, 'waveshare.com/2.4inch-rpi-lcd.htm'),
   D('Waveshare', '2.8inch RPi LCD (A)', '2.8"', 320, 240, 'TFT', 'spi', {tp: 'Resistive', pi: 1}, 'waveshare.com/2.8inch-rpi-lcd-a.htm'),
   D('Waveshare', '2.8inch DPI LCD', '2.8"', 480, 640, 'IPS', 'rgb', {tp: 'Capacitive', pi: 1}, 'waveshare.com/2.8inch-dpi-lcd.htm'),
@@ -638,6 +728,7 @@ const BOARDS = [
   D('Waveshare', '8inch DSI LCD', '8"', 800, 480, 'TFT', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/8inch-dsi-lcd.htm'),
   D('Waveshare', '8inch DSI LCD (C)', '8"', 1280, 800, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/8inch-dsi-lcd-c.htm'),
   D('Waveshare', 'RPi-HMI-8A-ACCE', '8"', 800, 1280, 'IPS', '', {tp: 'Capacitive', pi: 1}, 'waveshare.com/rpi-hmi-8a-acce.htm'),
+  D('Waveshare', 'PI5-HMI-080D', '8"', 1280, 800, 'IPS', '', {tp: 'Capacitive', pi: 1}, 'waveshare.com/pi5-hmi-080d.htm'),
   D('Waveshare', '8.8inch DSI LCD', '8.8"', 480, 1920, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/8.8inch-dsi-lcd.htm'),
   D('Waveshare', '8.8-DSI-TOUCH-A', '8.8"', 480, 1920, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/8.8-dsi-touch-a.htm'),
   D('Waveshare', '9-DSI-TOUCH-B', '9"', 720, 1280, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/9-dsi-touch-b.htm'),
@@ -648,6 +739,7 @@ const BOARDS = [
   D('Waveshare', '10.1inch DSI LCD (E)', '10.1"', 1920, 1200, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/10.1inch-dsi-lcd-e.htm'),
   D('Waveshare', '10.1inch Raspberry Pi Touch Display 2', '10.1"', 1200, 1920, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/10.1inch-raspberry-pi-touch-display-2.htm'),
   D('Waveshare', 'RPi-HMI-10.1A-ACCE', '10.1"', 800, 1280, 'IPS', '', {tp: 'Capacitive', pi: 1}, 'waveshare.com/rpi-hmi-8a-acce.htm'),
+  D('Waveshare', 'PI5-HMI-101D', '10.1"', 1280, 800, 'IPS', '', {tp: 'Capacitive', pi: 1}, 'waveshare.com/pi5-hmi-080d.htm'),
   D('Waveshare', '11.9inch DSI LCD', '11.9"', 320, 1480, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/11.9inch-dsi-lcd.htm'),
   D('Waveshare', '12.3-DSI-TOUCH-A', '12.3"', 720, 1920, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/12.3-dsi-touch-a.htm'),
   D('Waveshare', '13.3inch DSI LCD', '13.3"', 1920, 1080, 'IPS', 'dsi', {tp: 'Capacitive', pi: 1}, 'waveshare.com/13.3inch-dsi-lcd.htm'),
@@ -889,7 +981,7 @@ function inkFor(c, inks, thin) {
 }
 function oneColour(w, look, inks = []) {
   const k = ONE_COLOUR[look], ink = (c, thin) => inkFor(c, inks, thin), disc = w.radius && w.radius * 2 >= Math.min(w.w, w.h) - 1;
-  const solid = w.type == 'panel' ? (disc ? [C.ink, K.ink].some(c => hexv(c) == hexv(w.bg)) : hueOf(w.bg) != null) : w.type == 'button' || w.type == 'keyboard';
+  const solid = w.type == 'panel' ? (disc ? [C.ink, DARK.ink].some(c => hexv(c) == hexv(w.bg)) : hueOf(w.bg) != null) : w.type == 'button' || w.type == 'keyboard';
   const fill = w.type == 'panel' || w.type == 'label' || w.type == 'button' ? ink(w.bg) : null;
   if (w.fg) w.fg = fill ? (contrast('#FFFFFF', fill) >= 3 ? '#FFFFFF' : '#000000') : solid ? k.off : ink(w.fg, true) || k.on;
   if (hasBg(w)) w.bg = fill || (solid || w.type == 'slider' || w.type == 'bar' ? k.on : ['switch', 'arc', 'spinner'].includes(w.type) ? k.track : k.off);
@@ -916,12 +1008,20 @@ const tintOf = b => b && b.look && TINTS[b.colours] || '';
 
 /* ---------------- templates ----------------
    A template lays itself out for the screen it lands on. u is one percent of the short side, and text never goes below
-   12 px, so every piece is measured first and placed second. The look is black glass with thin outlines, white readings
-   in one number font, and colour only where it means something. */
-const K = {...THEMES.find(t => t.n == 'Black'), green: '#2BDD66', orange: '#FF9F0A', red: '#FF453A', pink: '#FF375F', cyan: '#32D3FF'};
+   12 px, so every piece is measured first and placed second. The look is smooth cards with thin outlines, readings in one
+   number font, and colour only where it means something. It is light, except on OLED and AMOLED displays: their black
+   pixels are switched off, so the same design in black looks best there. */
+const DARK = {...THEMES.find(t => t.n == 'Black'), dark: true, pick: '#2A3039', green: '#2BDD66', orange: '#FF9F0A', red: '#FF453A', pink: '#FF375F', cyan: '#32D3FF',
+  sun: ['#3D2200', '#8A4B00', '#FF9F0A'], art: ['#04284A', '#0A4C8C', '#0A7BE0', '#32D3FF'], rings: ['#FF2D55', '#8FE82A', '#1EDCE8']};
+const LIGHT = {...THEMES.find(t => t.n == 'Daylight'), dark: false, pick: '#0A6CFF', green: '#12A150', orange: '#E86A00', red: '#E5352B', pink: '#E8284F', cyan: '#0A93C2',
+  sun: ['#FFEFD2', '#FFD48A', '#FF9F0A'], art: ['#E3F0FF', '#A9D2FF', '#4B9DFF', '#0A6CFF'], rings: ['#F0224B', '#3C9A00', '#0095AD']};
+const MEANING = k => [k.green, k.orange, k.red, k.pink, k.cyan, ...k.sun.slice(0, 2), ...k.art.slice(0, 3), ...k.rings].map(hexv);
+const likesDark = b => !!b && (b.look ? b.look == 'dark' : /OLED/.test(b.panel));
+let K = LIGHT; // The colours of the template being laid out.
 const DIGITS = 'exo_italic';
-// The unlit part of a dial is a dark shade of its colour.
-const dim = c => '#' + rgbOf(c).map(v => R(v * .2 + 8).toString(16).padStart(2, '0')).join('').toUpperCase();
+// The unlit part of a dial is a faint shade of its colour.
+const dim = (c, dark = K.dark) => '#' + rgbOf(c).map(v => R(dark ? v * .2 + 8 : v * .16 + 214).toString(16).padStart(2, '0')).join('').toUpperCase();
+const onFill = (c, k = K) => k.dark ? k.bg : contrast('#FFFFFF', c) >= 3 ? '#FFFFFF' : k.ink;
 function box(W, H, round) {
   const u = Math.min(W, H) / 100;
   if (round) { const m = Math.min(W, H) * .16; return {x: m, y: m, w: W - 2 * m, h: H - 2 * m, u}; }
@@ -998,9 +1098,9 @@ function rowParts(c, u, it, icon) {
 function row(A, c, u, it, icon = true, two = false) {
   const o = rowParts(c, u, it, icon), y = R(c.y + (c.h - o.name.h - (two ? o.sub.h : 0)) / 2);
   card(A, c, u, {onTap: it.tap || null});
-  if (o.icon) A.push(['icon', {x: o.at, y: c.y + (c.h - o.icon) / 2, w: o.icon, h: o.icon, icon: it.icon, fg: it.color || K.acc}]);
+  if (o.icon) A.push(['icon', {x: o.at, y: c.y + (c.h - o.icon) / 2, w: o.icon, h: o.icon, icon: it.icon, fg: K[it.color] || it.color || K.acc}]);
   if (o.sw) A.push(['switch', {x: o.swx, y: c.y + (c.h - o.sh) / 2, w: o.sw, h: o.sh, checked: it.on, ...(it.action && {action: it.action})}]);
-  if (o.value && o.tile) A.push(['label', {x: o.vx - o.tile, y: R(c.y + (c.h - o.th) / 2), w: o.value.w + o.tile * 2, h: o.th, text: o.value.text, font: o.value.font, ...(o.value.face && {face: o.value.face}), bg: it.tile, fg: K.bg, radius: R(o.th * .22), align: 'center'}]);
+  if (o.value && o.tile) A.push(['label', {x: o.vx - o.tile, y: R(c.y + (c.h - o.th) / 2), w: o.value.w + o.tile * 2, h: o.th, text: o.value.text, font: o.value.font, ...(o.value.face && {face: o.value.face}), bg: it.tile, fg: onFill(it.tile), radius: R(o.th * .22), align: 'center'}]);
   else if (o.value) put(A, o.value, o.vx, R(c.y + (c.h - o.value.h) / 2), o.value.w, it.fg || it.tile || K.ink, 'right');
   put(A, o.name, o.x, y, o.end - o.x, it.value ? K.ink2 : K.ink);
   if (two) put(A, o.sub, o.x, y + o.name.h, o.end - o.x, K.ink2);
@@ -1047,11 +1147,11 @@ const twoUp = (W, H) => W >= 300 && (long(W, H) || W > H * 1.25 && H < 200);
 
 const SETTINGS = [
   {name: 'Wi-Fi', sub: 'Home 5G', icon: 'wifi', on: true},
-  {name: 'Bluetooth', sub: 'Connected', icon: 'bluetooth', on: true, color: K.cyan},
-  {name: ['Notifications', 'Alerts'], sub: 'Muted', icon: 'bell', on: false, color: K.red},
-  {name: ['Auto brightness', 'Brightness', 'Display'], sub: 'Follows the room', icon: 'eye', on: true, color: K.orange},
-  {name: 'Sounds', sub: 'Off', icon: 'volume', on: false, color: K.pink},
-  {name: 'Location', sub: 'On', icon: 'gps', on: true, color: K.green}
+  {name: 'Bluetooth', sub: 'Connected', icon: 'bluetooth', on: true, color: 'cyan'},
+  {name: ['Notifications', 'Alerts'], sub: 'Muted', icon: 'bell', on: false, color: 'red'},
+  {name: ['Auto brightness', 'Brightness', 'Display'], sub: 'Follows the room', icon: 'eye', on: true, color: 'orange'},
+  {name: 'Sounds', sub: 'Off', icon: 'volume', on: false, color: 'pink'},
+  {name: 'Location', sub: 'On', icon: 'gps', on: true, color: 'green'}
 ];
 
 const HOME = [
@@ -1184,7 +1284,7 @@ const TPL = {
       const head = t.h + s.h, heat = fitText(w * .7, u * 4.2, 'Battery temperature', 'Temperature', 'Temp'), hh = heat.h + 4 + Math.max(4, R(u * 2.2)), warm = b.h - head - hh - u * 8 >= Math.max(30, u * 13) * (cols > 1 ? 2 : 4), room = b.h - head - u * 4 - (warm ? hh + u * 4 : 0);
       put(A, t, x, b.y, w, K.ink); put(A, s, x, b.y + t.h, w, K.ink2);
       list(A, x, b.y + head + u * 4, w, room, u, ports, cols, 11);
-      if (warm) { const y = R(b.y + b.h - hh); put(A, heat, x, y, R(w * .7), K.ink2); put(A, fitNumber(w * .28, Math.min(u * 4.2, 45), '28 C'), R(x + w * .72), y, R(w * .28), K.ink, 'right'); A.push(['bar', {x, y: y + heat.h + 4, w, h: hh - heat.h - 4, value: 46, accent: K.green, bg: K.ink, radius: (hh - heat.h - 4) / 2}]); }
+      if (warm) { const y = R(b.y + b.h - hh); put(A, heat, x, y, R(w * .7), K.ink2); put(A, fitNumber(w * .28, Math.min(u * 4.2, 45), '28 C'), R(x + w * .72), y, R(w * .28), K.ink, 'right'); A.push(['bar', {x, y: y + heat.h + 4, w, h: hh - heat.h - 4, value: 46, accent: K.green, radius: (hh - heat.h - 4) / 2}]); }
       return [{name: 'Power', w: A}];
     }
     const t = fitText(b.w, u * 5.4, 'Power bank', 'Power'), tall = H > W * 1.25, cols = tall || b.w < 180 ? 1 : 2, least = Math.max(28, u * 13), z = R(Math.min(b.w, (b.h - (rd ? 0 : t.h) - least * (tall ? 2.4 : 1) - u * 4) / .9)), left = b.h - (rd ? 0 : t.h) - z * .9 - u * 6, n = clamp(Math.floor(left / least), 1, 4 / cols), lh = clamp(left, least, n * u * (H > W * 3 ? 40 : 20));
@@ -1226,7 +1326,7 @@ const TPL = {
     const wet = b.h - th - hh - gap * 2 >= (side ? 0 : low), y0 = side ? R(b.y + (b.h - th - (wet ? hh + gap : 0)) / 2) : b.y;
     put(A, t, b.x, y0, R(w * .6), K.ink2); put(A, v, b.x, y0 + t.h, R(w * .6), K.ink); put(A, s, b.x, y0 + t.h + v.h, w, K.ink2);
     const sun = R(Math.min((t.h + v.h) * .92, w * .3));
-    orb(A, b.x + w - sun - (rd ? 4 : 0), y0, sun, ['#3D2200', '#8A4B00', K.orange]);
+    orb(A, b.x + w - sun - (rd ? 4 : 0), y0, sun, K.sun);
     const hy = side ? R(y0 + th + gap) : R(end - hh);
     if (wet) { put(A, hum, b.x, hy, w, K.ink2); A.push(['bar', {x: b.x, y: hy + hum.h + 4, w, h: bar, value: 62, accent: K.acc, radius: bar / 2}]); }
     const x = side ? b.x + w + gap * 2 : b.x, top = side ? b.y : y0 + th + gap, fw = b.x + b.w - x, fh = (side || !wet ? end : hy - gap) - top;
@@ -1236,7 +1336,7 @@ const TPL = {
       card(A, c, u);
       put(A, d, c.x, ys[0], c.w, K.ink2, 'center'); put(A, hi, c.x, ys[art ? 2 : 1], c.w, K.ink, 'center');
       if (art && i == 2) A.push(['icon', {x, y: ys[1], w: z, h: z, icon: 'tint', fg: K.acc}]);
-      else if (art) orb(A, x, ys[1], z, ['#4A2A00', K.orange]);
+      else if (art) orb(A, x, ys[1], z, [K.sun[1], K.sun[2]]);
     });
     return [{name: 'Weather', w: A}];
   }},
@@ -1256,7 +1356,7 @@ const TPL = {
     if (n) parts.push(lh);
     const ys = column(b.y, b.h, parts, u * 14), at = land ? 0 : 1, ay = land ? R(b.y + (b.h - z) / 2) : ys[0], ax = land ? b.x : R(b.x + (b.w - z) / 2);
     card(A, {x: ax, y: ay, w: z, h: z}, u, {radius: z * .1});
-    orb(A, R(ax + z * .12), R(ay + z * .12), R(z * .76), ['#04284A', '#0A4C8C', '#0A7BE0', K.cyan]);
+    orb(A, R(ax + z * .12), R(ay + z * .12), R(z * .76), K.art);
     put(A, t, x, ys[at], w, K.ink, align);
     if (who) put(A, s, x, ys[at] + t.h, w, K.ink2, align);
     slider(A, x, ys[at + 1], w, u, 35, K.acc);
@@ -1270,7 +1370,7 @@ const TPL = {
     return [{name: 'Player', w: A}];
   }},
   fitness: {n: 'Activity Rings', d: 'Three concentric rings with goals', build(W, H, rd) {
-    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], goals = [['Move', '430 / 600 CAL', '#FF2D55', 72, '#3A0A16'], ['Exercise', '16 / 30 MIN', '#8FE82A', 54, '#22340B'], ['Stand', '7 / 8 HRS', '#1EDCE8', 88, '#0A3637']];
+    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], goals = [['Move', '430 / 600 CAL', 72], ['Exercise', '16 / 30 MIN', 54], ['Stand', '7 / 8 HRS', 88]].map(([name, text, value], i) => [name, text, K.rings[i], value]);
     const cols = long(W, H) && H < 220 && b.w - b.h > 420 ? 3 : 1, fit = land ? R(Math.min(b.h, b.w * .54)) : 0, x = land ? b.x + fit + u * 8 : b.x, w = R((b.x + b.w - x - (cols - 1) * u * 6) / cols), align = land ? 'left' : 'center';
     const vals = goals.map(g => fitNumber(w, u * 7, g[1])), v = {...vals[0], font: Math.min(...vals.map(t => t.font))}, small = fitText(w, u * 4.2, 'Exercise');
     v.h = lineHeight(v.font, v.face);
@@ -1278,8 +1378,8 @@ const TPL = {
     // On an upright screen the rings take what the three goals leave.
     const s = land ? fit : R(Math.min(b.w * (rd ? .78 : 1), b.h - block * 3 - u * (rd ? 4 : 8))), bars = named && b.h - (land ? 0 : s) - block * 3 > (cols > 1 ? 0 : 3 * (u * 9 + 10)), one = block + (bars ? Math.max(4, u * 2) + 6 : 0);
     const ys = land ? column(b.y, b.h, cols > 1 ? [one] : [one, one, one], u * 14) : column(b.y, b.h, [s, one, one, one], rd ? u * 1.5 : u * 24 * airy(W, H)), ox = land ? b.x : R(b.x + (b.w - s) / 2), oy = land ? R(b.y + (b.h - s) / 2 + s * .05) : ys.shift();
-    [1, .74, .48].forEach((f, i) => { const z = R(s * f); A.push(['arc', {x: R(ox + (s - z) / 2), y: R(oy + (s - z) / 2), w: z, h: z, value: goals[i][3], accent: goals[i][2], bg: goals[i][4], thick: R(s * .1), showValue: false}]); });
-    goals.forEach(([name, text, fg, value, bg], i) => {
+    [1, .74, .48].forEach((f, i) => { const z = R(s * f); A.push(['arc', {x: R(ox + (s - z) / 2), y: R(oy + (s - z) / 2), w: z, h: z, value: goals[i][3], accent: goals[i][2], bg: dim(goals[i][2]), thick: R(s * .1), showValue: false}]); });
+    goals.forEach(([name, text, fg, value], i) => {
       const gx = cols > 1 ? R(x + i * (w + u * 6)) : x, y = cols > 1 ? ys[0] : ys[i];
       if (named) put(A, {...small, text: name}, gx, y, w, K.ink2, align);
       put(A, {...v, text}, gx, y + (named ? small.h : 0), w, fg, align);
@@ -1300,7 +1400,7 @@ const TPL = {
       cells(b.x, top, b.w, sh, stats.length, 1, g).forEach((c, i) => {
         const ys = column(c.y, c.h, [t.h, v.h], u);
         card(A, c, u, {bg: stats[i][2], border: 0});
-        put(A, {...t, text: stats[i][0]}, R(c.x + p), ys[0], R(c.w - p * 2), K.bg); put(A, {...v, text: stats[i][1][0]}, R(c.x + p), ys[1], R(c.w - p * 2), K.bg);
+        put(A, {...t, text: stats[i][0]}, R(c.x + p), ys[0], R(c.w - p * 2), onFill(stats[i][2])); put(A, {...v, text: stats[i][1][0]}, R(c.x + p), ys[1], R(c.w - p * 2), onFill(stats[i][2]));
       });
       y = top + sh + g;
     }
@@ -1316,7 +1416,7 @@ const TPL = {
     return [{name: 'Settings', w: A}];
   }},
   wifi: {n: 'Wi-Fi Setup', d: 'Pick a network, type the password, join', build(W, H, rd) {
-    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], nets = 'Guest\nHome 5G\nOffice\nWorkshop', ink = {bg: K.card, fg: K.ink, accent: K.acc}, pickInk = {...ink, accent: K.track};
+    const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], nets = 'Guest\nHome 5G\nOffice\nWorkshop', ink = {bg: K.card, fg: K.ink, accent: K.acc}, pickInk = {...ink, accent: K.pick};
     const pick = (x, y, w, h) => A.push(['roller', {x, y, w, h, options: nets, value: 1, font: F(clamp(h / 5, 12, u * 5)), ...pickInk, radius: u * 3.5, action: 'pick_network'}]);
     const join = (x, y, w, h) => A.push(['button', {x, y, w, h, text: 'Join', font: F(Math.min(u * 5, h * .45)), bg: K.acc, fg: '#FFFFFF', radius: h / 2, action: 'join_wifi'}]);
     const secret = (x, y, w, h) => A.push(['textarea', {x, y, w, h, text: 'Password', oneLine: true, password: true, font: F(Math.min(u * 4.5, h * .42)), ...ink, radius: u * 3, action: 'join_wifi'}]);
@@ -1372,7 +1472,7 @@ const TPL = {
     if (!tiny) for (let i = 0; i < 4; i++) A.push(['panel', {x: R(x0 + i * d * 1.9), y: dy, w: d, h: d, radius: d / 2, shadow: false, bg: i < 2 ? K.ink : K.track}]);
     A.push(['led', {x: R(x0 + dots + d * 1.6), y: dy, w: d, h: d, accent: K.red, checked: true}]);
     const keys = side ? ['1', '2', '3', '4', '5', 'C', '6', '7', '8', '9', '0', 'OK'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
-    cells(tiny ? kx - 3 : kx, ky, tiny ? kw + 6 : kw, kh, cols, rows, g).forEach((c, i) => { const k = keys[i]; A.push(['button', {...c, text: k, radius: Math.min(c.w, c.h) * .3, bg: k == 'OK' ? K.green : k == 'C' ? K.card : K.track, fg: k == 'OK' ? K.bg : K.ink, ...keyFont(Math.min(c.h * .48, c.w * .4, u * 9))}]); });
+    cells(tiny ? kx - 3 : kx, ky, tiny ? kw + 6 : kw, kh, cols, rows, g).forEach((c, i) => { const k = keys[i]; A.push(['button', {...c, text: k, radius: Math.min(c.w, c.h) * .3, bg: k == 'OK' ? K.green : k == 'C' ? K.card : K.track, fg: k == 'OK' ? onFill(K.green) : K.ink, ...keyFont(Math.min(c.h * .48, c.w * .4, u * 9))}]); });
     return [{name: 'Keypad', w: A}];
   }}
 };
@@ -1416,7 +1516,7 @@ function setFace(P, face) {
   P.screens.forEach(s => s.widgets.forEach(w => { if (w.font && w.type != 'icon' && faceOf(w) == was) setWidgetFace(w, now); }));
 }
 function mkScreen(p, name, bg) {
-  const s = {id: 's' + (++p.seq), name: uniqueName(p, name || 'Screen'), bg: bg || (p.board && p.board.look ? ONE_COLOUR[p.board.look].off : C.bg), widgets: []};
+  const s = {id: 's' + (++p.seq), name: uniqueName(p, name || 'Screen'), bg: bg || (p.board && p.board.look ? ONE_COLOUR[p.board.look].off : likesDark(p.board) ? DARK.bg : C.bg), widgets: []};
   p.screens.push(s);
   return s;
 }
@@ -1443,6 +1543,7 @@ function roundFit(w, W, H) {
   return false;
 }
 function addTemplate(p, key, W, H, rd) {
+  K = p.board && p.board.look || likesDark(p.board) ? DARK : LIGHT;
   const out = isMini(W, H) ? mini(key, W, H) : TPL[key].build(W, H, rd), look = p.board && p.board.look;
   const made = out.map(o => ({o, s: mkScreen(p, o.name, K.bg)}));
   const map = {};
@@ -1648,7 +1749,7 @@ const rgbOf = c => [0, 2, 4].map(i => parseInt(hexv(c).slice(i, i + 2), 16));
 const isDark = c => { const [r, g, b] = rgbOf(c); return r * 2 + g * 5 + b < 1024; };
 const shade = c => '#' + rgbOf(c).map(v => (v + ((255 - v) * 28 >> 8)).toString(16).padStart(2, '0')).join('').toUpperCase();
 const cstr = s => JSON.stringify(String(s == null ? '' : s));
-function iconFont(w) { const m = Math.min(w.w, w.h); let f = 12; for (const s of FONTS) if (LH[s] <= m) f = s; return f; }
+function iconFont(w) { const m = Math.min(w.w, w.h); let f = 12; for (const s of w.big ? SIZES : FONTS) if (LH[s] <= m) f = s; return f; }
 // A one-line text field centres its text. The bottom padding takes the odd pixel so the padding, the line and the
 // 2 px border add up to the field's height, which is also the height LVGL's XML loader gives a one-line field.
 const padBottom = w => Math.max(0, w.h - lhOf(w) - 4 - padOf(w));
@@ -1749,8 +1850,9 @@ function scriptWidget(P, s, w) {
   if (t == 'textarea') { if (w.oneLine) p('oneLine', 1); if (w.password) p('password', 1); }
   if (t == 'image') { const pic = pictureOf(w); if (pic && !pic.error) { p('img', pic.w + ',' + pic.h + ',' + (pic.alpha ? 1 : 0)); const b = bytesb64(picBytes(pic)); for (let i = 0; i < b.length; i += 1536) p('imgd', b.slice(i, i + 1536)); } }
   if (t == 'chart') p('data', nums(w.data).join(','));
-  if (t == 'icon') { p('icon', w.icon); p('font', iconFont(w)); }
-  else if (w.font) { p('font', w.font); if (faceOf(w)) p('face', w.face); }
+  const size = t == 'icon' ? iconFont(w) : w.font;
+  if (t == 'icon') p('icon', w.icon);
+  if (size) { p('font', size); if (t != 'icon' && faceOf(w)) p('face', w.face); else if (size > 48) p('face', 'montserrat'); }
   if (w.fg) p('fg', hexv(w.fg));
   if (t == 'label') { if (hasBg(w)) p('bg', hexv(w.bg)); }
   else if (w.bg && w.bg !== 'transparent') p('bg', hexv(w.bg));
@@ -1761,6 +1863,7 @@ function scriptWidget(P, s, w) {
   if (pad && t == 'textarea') p('padb', padBottom(w));
   for (const k of ['radius', 'thick', 'border', 'value', 'min', 'max']) if (w[k] != null) p(k, k == 'value' && t == 'roller' ? rollerSel(w) : t == 'tabs' && k == 'value' ? tabSel(w) : t == 'tabs' && k == 'thick' ? barOf(w) : R(+w[k]));
   for (const k of ['checked', 'showValue', 'shadow']) if (w[k] != null) p(k, w[k] ? 1 : 0);
+  if (w.big) p('grow', R(w.big * 100));
   p('opacity', R(w.opacity == null ? 100 : w.opacity));
   if (w.hidden) p('hidden', 1);
   const tg = tapOf(P, w);
@@ -1769,6 +1872,24 @@ function scriptWidget(P, s, w) {
   return L.join('\n');
 }
 function scriptScreen(P, s) { return ['S\t' + sid(s.id) + '\t' + hexv(s.bg), ...s.widgets.map(w => scriptWidget(P, s, w))].join('\n'); }
+// The project as a larger display would show it, for a sharp picture of a small one: bigger letters and shapes, not
+// stretched pixels. It grows up to about 'want' times, as far as the fonts go. Never save or export the result.
+function enlarge(P, want) {
+  const all = P.screens.flatMap(s => s.widgets), size = w => w.type == 'icon' ? iconFont(w) : w.font && (w.type != 'arc' || w.showValue) ? w.font : 0;
+  const text = w => String(w.type == 'arc' ? 0 : w.text), sizes = w => !faceOf(w) ? SIZES : w.face == 'exo_italic' && [...text(w)].every(c => NUMBERS.includes(c)) ? [...SIZES, ...HUGE] : sizesOf(w.face);
+  const top = w => w.type == 'icon' ? 96 : faceOf(w) && w.face.startsWith('own_') ? w.font : sizes(w).slice(-1)[0];
+  const words = all.filter(size), most = Math.min(8, ...words.map(w => top(w) / size(w))), big = Math.max(0, ...words.map(size));
+  const steps = (big ? [...SIZES, ...HUGE].map(s => s / big) : [1.5, 2, 3, 4]).filter(k => k > 1.1 && k <= most + .001);
+  const k = want < 1.1 ? 1 : steps.find(k => k >= want) || steps[steps.length - 1] || 1;
+  if (k == 1) return P;
+  const at = v => R(v * k), grow = w => {
+    const o = {...w, big: k, x: at(w.x), y: at(w.y), w: at(w.x + w.w) - at(w.x), h: at(w.y + w.h) - at(w.y)};
+    for (const f of ['radius', 'thick', 'border']) if (w[f]) o[f] = at(w[f]);
+    if (w.font && size(w)) o.font = sizes(w).filter(s => s <= w.font * k + .01).pop() || w.font;
+    return o;
+  };
+  return {...P, board: {...P.board, w: at(P.board.w), h: at(P.board.h)}, screens: P.screens.map(s => ({...s, widgets: s.widgets.map(grow)}))};
+}
 function toScript(P, opts) {
   opts = opts || {};
   const L = [];
@@ -2847,11 +2968,19 @@ function adaptToBoard(P, b) {
 function applyTheme(s, t) {
   const now = THEMES.find(x => hexv(x.bg) == hexv(s.bg));
   s.bg = t.bg;
-  s.widgets.forEach(w => themeWidget(w, t, now ? [now] : [...THEMES, C]));
+  s.widgets.forEach((w, i) => {
+    themeWidget(w, t, now ? [now] : [...THEMES, C]);
+    const under = !hasBg(w) && (w.type == 'label' || w.type == 'icon') && s.widgets.slice(0, i).reverse().find(o => o.type == 'panel' && hasBg(o) && w.x >= o.x && w.y >= o.y && w.x + w.w <= o.x + o.w && w.y + w.h <= o.y + o.h);
+    if (under && hueOf(under.bg) != null && contrast(w.fg, under.bg) < 4.5) w.fg = onFill(under.bg, {...(isDark(t.bg) ? DARK : LIGHT), ...t});
+  });
 }
 function themeWidget(w, t, from) {
+  // The colours with a meaning have a bright and a deep version, for dark and light screens.
+  const old = w.bg, dark = isDark(t.bg), now = dark ? DARK : LIGHT, was = dark ? LIGHT : DARK, faint = w.type == 'arc' && w.accent && [true, false].some(d => hexv(dim(w.accent, d)) == hexv(w.bg));
+  for (const f of ['fg', 'bg', 'accent']) if (w[f]) { const i = MEANING(was).indexOf(hexv(w[f])); if (i >= 0) w[f] = '#' + MEANING(now)[i]; }
   const T = w.type, any = (k, v) => v && from.some(x => hexv(x[k]) == hexv(v)), to = (field, ...keys) => { const k = keys.find(k => any(k, w[field])); if (k) w[field] = t[k]; };
-  if (T == 'panel') { to('bg', 'card', 'ink'); to('borderColor', 'track'); }
+  if (T == 'panel') { to('bg', 'card', 'ink', 'acc', 'track'); to('borderColor', 'track'); }
+  if (T == 'label' && hasBg(w)) to('bg', 'card', 'track', 'acc');
   if (T == 'arc' || ['label', 'icon', 'checkbox', 'tabs'].includes(T) && !hasBg(w)) to('fg', 'ink', 'ink2', 'acc', 'bg');
   if (T == 'button') { const quiet = any('card', w.bg) || any('track', w.bg); to('bg', 'card', 'track', 'acc'); if (quiet) to('fg', 'ink'); }
   if (['dropdown', 'chart', 'table', 'tabs', 'roller', 'textarea', 'keyboard'].includes(T)) { to('bg', 'card'); to('fg', 'ink', 'ink2'); }
@@ -2862,6 +2991,8 @@ function themeWidget(w, t, from) {
   // The chosen row of a roller has white text, so it takes the accent colour on a light theme.
   if (T == 'roller' && (any('acc', w.accent) || any('track', w.accent))) w.accent = isDark(t.card) ? t.track : t.acc;
   else to('accent', 'acc', 'track');
+  if (faint) w.bg = dim(w.accent, dark);
+  if (T == 'label' && hasBg(w) && w.bg != old) w.fg = onFill(w.bg, {...now, ...t});
 }
 // A new widget on a dark screen starts in the dark theme. Colours it was given stay.
 function dress(s, w, given) {
@@ -3108,12 +3239,12 @@ function partWidgets(P, part) {
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 600000;
 const API = {PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
-  R, clamp, FONTS, SIZES, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
+  R, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
-  nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, sid,
+  nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, LIVE, liveOf, numberIn, liveValues, liveText, liveScript, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
   tabNames, tabSel, tabArea, tabOf, showing, settle, withPages, holdPages, keepPages, dropIn, stack, tableCells, tableLayout,
-  memoryReport, doctor, applyFix, contrast, touchTarget,
+  memoryReport, doctor, applyFix, isDark, contrast, touchTarget,
   alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };
 // Everything that measures or exports a whole project first learns that project's own fonts.

@@ -52,8 +52,18 @@ patch("node_modules/opentype.js/dist/opentype.js", "function parseLookup9() { re
 patch("node_modules/opentype.js/dist/opentype.js", "return this.getLookupTables(script, language, 'kern', 2);",
   "return this.getLookupTables(script, language, 'kern', 2).concat(this.getLookupTables(script, language, 'kern', 9));");
 
-fs.rmSync(out, { recursive: true, force: true });
+if (!process.argv.includes("--big")) fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
+
+// Montserrat with LVGL's own symbols, larger than LVGL has it. Only pictures of small displays use these sizes.
+const lvFonts = path.resolve(here, "../vendor/lvgl-v9.2.2/scripts/built_in_font");
+await Promise.all(E.BIG.map(size => promisify(execFile)(process.execPath, [path.join(work, "node_modules/lv_font_conv/lv_font_conv.js"),
+  "--font", path.join(lvFonts, "Montserrat-Medium.ttf"), "-r", "0x20-0x7E,0xB0,0x2022", "--font", path.join(lvFonts, "FontAwesome5-Solid+Brands+Regular.woff"), "-r", Object.values(E.SYMBOL_HEX).map(h => "0x" + h).join(","),
+  "--size", size, "--bpp", 4, "--format", "bin", "--no-compress", "-o", path.join(out, `montserrat_${size}.bin`)])));
+const slanted = FONTS.exo_italic;
+await Promise.all(E.HUGE.map(size => promisify(execFile)(process.execPath, [path.join(work, "node_modules/lv_font_conv/lv_font_conv.js"), "--font", path.join(work, "node_modules/@fontsource", slanted[3], "files", `${slanted[3]}-latin-${slanted[2]}-${slanted[6]}.woff`),
+  "--symbols", E.NUMBERS + "|()[]{}gjpqy$@", "--size", size, "--bpp", 4, "--format", "bin", "--no-compress", "-o", path.join(out, `exo_italic_${size}.bin`)])));
+if (process.argv.includes("--big")) process.exit();
 
 let free = os.cpus().length;
 const waiting = [];

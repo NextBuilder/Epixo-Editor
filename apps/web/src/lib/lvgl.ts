@@ -3,7 +3,7 @@
 import editor from "@/data/editor.json";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export type LvBoard = { id?: string; w: number; h: number; round?: boolean; look?: string | null; colours?: string; tint?: string; name?: string; brand?: string };
+export type LvBoard = { id?: string; w: number; h: number; round?: boolean; panel?: string; look?: string | null; colours?: string; tint?: string; name?: string; brand?: string };
 
 const WASM = editor.base + "epixo-lvgl.wasm";
 let ready: Promise<{ E: any; Engine: any }> | null = null;
@@ -82,15 +82,21 @@ let queue: Promise<unknown> = Promise.resolve();
 // Finished renders, keyed by the exact screen script, so a screen seen once draws instantly after.
 const done = new Map<string, HTMLCanvasElement>();
 
-// The picture is kept no larger than max on its long side, so a page can show many large displays.
-export function renderStill(canvas: HTMLCanvasElement, project: any, screenIndex = 0, max = 1280) {
+// The screen at the size its canvas has on the page. A small display is drawn larger instead of stretched, and the
+// picture of a large one is only as big as it is shown, so a page can hold many.
+function shown(E: any, canvas: HTMLCanvasElement, project: any, s: any) {
+  const want = ((canvas.clientWidth || 320) * Math.min(3, Math.max(2, devicePixelRatio || 1))) / project.board.w;
+  const p = E.enlarge({ ...project, screens: [s] }, want), b = p.board, small = Math.min(1, (want * project.board.w) / b.w);
+  return { b, script: "X\n" + E.scriptScreen(p, p.screens[0]) + "\nL\t" + E.sid(s.id) + "\n", w: Math.round(b.w * small), h: Math.round(b.h * small) };
+}
+
+export function renderStill(canvas: HTMLCanvasElement, project: any, screenIndex = 0) {
   const job = queue.then(async () => {
     const { E } = await lvgl();
-    const b = project.board;
-    const s = project.screens[Math.min(screenIndex, project.screens.length - 1)];
-    const script = "X\n" + E.scriptScreen(project, s) + "\nL\t" + E.sid(s.id) + "\n", small = Math.min(1, max / Math.max(b.w, b.h)), key = b.w + "x" + b.h + "@" + small + "|" + script;
-    canvas.width = Math.round(b.w * small);
-    canvas.height = Math.round(b.h * small);
+    const { b, script, w, h } = shown(E, canvas, project, project.screens[Math.min(screenIndex, project.screens.length - 1)]);
+    const key = b.w + "x" + b.h + "@" + w + "|" + script;
+    canvas.width = w;
+    canvas.height = h;
     const hit = done.get(key);
     if (hit) return void canvas.getContext("2d")!.drawImage(hit, 0, 0);
     shared ??= await createEngine(b.w, b.h);
@@ -99,7 +105,7 @@ export function renderStill(canvas: HTMLCanvasElement, project: any, screenIndex
     shared.exec(script);
     shared.img = null;
     const cx = canvas.getContext("2d")!;
-    if (small < 1) {
+    if (w !== b.w) {
       const full = document.createElement("canvas");
       full.width = b.w;
       full.height = b.h;
@@ -122,12 +128,12 @@ export function renderStill(canvas: HTMLCanvasElement, project: any, screenIndex
 
 // Plays a finished picture once: its readings start low and rise. It stops early when wanted() says no.
 export function playStill(canvas: HTMLCanvasElement, project: any, screenIndex: number, wanted: () => boolean) {
-  const b = project.board, s = project.screens[Math.min(screenIndex, project.screens.length - 1)];
-  if (calm() || b.w * b.h > 1.1e6) return;
+  const s = project.screens[Math.min(screenIndex, project.screens.length - 1)];
+  if (calm() || project.board.w * project.board.h > 1.1e6) return;
   const job = queue.then(async () => {
     if (!wanted()) return;
     const { E } = await lvgl();
-    const script = "X\n" + E.scriptScreen(project, s) + "\nL\t" + E.sid(s.id) + "\n", cx = canvas.getContext("2d")!;
+    const { b, script } = shown(E, canvas, project, s), cx = canvas.getContext("2d")!;
     shared ??= await createEngine(b.w, b.h);
     await shared.ready(script);
     if (shared.w !== b.w || shared.h !== b.h) shared.init(b.w, b.h);
