@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { all, badgeOf, currentUser, env, fail, first, guard, isAdmin, json, run } from "@/lib/server";
+import { all, badgeOf, currentUser, env, fail, first, guard, json, now, run, settings, staffOf } from "@/lib/server";
 import { unseen } from "@/lib/notify";
-import { deleteMedia } from "@/lib/media";
-import { leaveAllTeams } from "@/lib/teams";
+import { deleteAccount } from "@/lib/account";
 import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanName, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
 
 export async function GET() {
   const user = await currentUser();
   const e = await env();
-  if (!user) return json({ user: null, ai: { enabled: false } });
+  const notice = await first<{ id: string; body: string; link: string; link_label: string }>("SELECT id, body, link, link_label FROM announcements WHERE live = 1 AND (ends_at IS NULL OR ends_at > ?) ORDER BY created_at DESC LIMIT 1", now()).catch(() => null);
+  if (!user) return json({ user: null, notice, ai: { enabled: false } });
   const [inbox, invites, offers, unread] = await Promise.all([
     first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null),
     first<{ n: number }>("SELECT COUNT(*) AS n FROM team_members WHERE user_id = ? AND joined_at IS NULL", user.id).catch(() => null),
@@ -25,7 +25,9 @@ export async function GET() {
     invites: invites?.n ?? 0,
     offers: offers?.n ?? 0,
     unread,
-    ai: { enabled: !!e.ANTHROPIC_API_KEY, credits: user.ai_credits },
+    notice,
+    staff: !!(await staffOf(user)),
+    ai: { enabled: !!e.ANTHROPIC_API_KEY && (await settings()).ai, credits: user.ai_credits },
   });
 }
 
@@ -54,7 +56,7 @@ export async function PATCH(req: Request) {
   }
   const u = g.user!, d = p.data;
   if (d.handle && d.handle !== u.handle) {
-    if (RESERVED_HANDLES.has(d.handle) && !(await isAdmin(u))) return fail("That handle is reserved.");
+    if (RESERVED_HANDLES.has(d.handle) && !(await staffOf(u))) return fail("That handle is reserved.");
     if (await first("SELECT 1 FROM users WHERE handle = ?", d.handle)) return fail("That handle is taken.");
   }
   let socials = u.socials;
@@ -90,13 +92,9 @@ export async function DELETE(req: Request) {
   const g = await guard(req, { auth: true, rate: ["delete-account", 3, 3600] });
   if (g.error) return g.error;
   const u = g.user!;
+  if ((await staffOf(u))?.owner) return fail("The owner account cannot be deleted.", 403);
   const b = Remove.safeParse(await req.json().catch(() => null));
   if (!b.success || b.data.confirm.trim().toLowerCase() !== u.handle) return fail("Type your handle to confirm.");
-  await leaveAllTeams(u.id);
-  const posts = await all<{ images: string }>("SELECT images FROM posts WHERE owner_id = ?", u.id);
-  for (const p of posts) for (const k of JSON.parse(p.images) as string[]) await deleteMedia(k).catch(() => {});
-  if (u.avatar?.startsWith("/api/media/avatars/")) await deleteMedia(u.avatar.slice("/api/media/".length)).catch(() => {});
-  await run("DELETE FROM ai_usage WHERE user_id = ?", u.id).catch(() => {});
-  await run("DELETE FROM users WHERE id = ?", u.id);
+  await deleteAccount(u);
   return json({ ok: true });
 }

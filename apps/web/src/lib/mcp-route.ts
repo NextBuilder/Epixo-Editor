@@ -1,11 +1,15 @@
 import { connectionFor, handleRpc } from "./mcp";
-import { fail, limit, now, run, sameOrigin } from "./server";
+import { PAUSED } from "./settings";
+import { clientIp, fail, limit, now, run, sameOrigin, settings, warn } from "./server";
 
 // Shared by /api/mcp (token in an Authorization header) and /api/mcp/<token> (token in the link, for apps that only take a URL).
 export async function serveMcp(req: Request, token: string) {
   const origin = req.headers.get("origin");
   if (origin && !(await sameOrigin(req))) return fail("Cross-site request blocked", 403);
+  const s = await settings();
+  if (s.read_only || !s.connections) return fail(PAUSED.connections, 503);
   const c = await connectionFor(token);
+  if (!c && (await limit(`mcp-refused:${clientIp(req)}`, 3, 3600))) await warn("bad-key", req, "", "AI connection");
   if (!c) return fail("This link is not valid any more. Make a new one at /connect.", 401);
   const raw = await req.text();
   if (raw.length > 1_000_000) return fail("That request is too large.", 413);

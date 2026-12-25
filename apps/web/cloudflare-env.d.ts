@@ -20,6 +20,7 @@ interface CloudflareEnv {
   APPLE_PRIVATE_KEY?: string;
   ANTHROPIC_API_KEY?: string;
   AI_DAILY_LIMIT?: string;
-  ADMIN_GITHUB_IDS?: string;
+  OWNER_GITHUB_ID?: string;
+  DATA_KEY?: string;
   SIGN_IN?: string;
 }

@@ -239,8 +239,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .html-m [data-reveal] { opacity: 1; transform: none; filter: none; transition: none }
-  .stagger > *, .settle, .page-enter, .sheet-in, .scrim-in, .grow-x, .menu-in > *, .rise { animation: none }
+  .stagger > *, .settle, .page-enter, .sheet-in, .scrim-in, .grow-x, .menu-in > *, .rise, .notice-in, .bar-in { animation: none }
   .img-fade { opacity: 1; transform: none }
   .shimmer, .shimmer-dark { animation: none }
   .lift:hover, .group:hover .hover-device > * { transform: none }
 }
+
+@keyframes m-notice { from { opacity: 0; transform: translateY(-100%) } }
+.notice-in { animation: m-notice 0.5s var(--ease-out) both }
+@keyframes m-grow-y { from { transform: scaleY(0) } }
+.bar-in { transform-origin: bottom; animation: m-grow-y 0.7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 12ms) }

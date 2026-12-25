@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
 import { configured, safeNext, type Provider } from "@/lib/auth";
 import { isProduction, signInOpen } from "@/lib/access";
-import { env } from "@/lib/server";
+import { env, settings } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
@@ -11,6 +11,7 @@ const ERR: Record<string, string> = {
   "not-configured": "That way to sign in is not set up on this site yet.",
   cancelled: "Sign-in was cancelled. Try again when you are ready.",
   failed: "Sign-in did not finish. Try again.",
+  suspended: "This account is suspended. If you think this is a mistake, contact us.",
   closed: "New accounts are not open yet. You can still design, export and open any project.",
 };
 
@@ -38,7 +39,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const next = encodeURIComponent(safeNext(sp.next ?? null));
   const e = await env();
-  const on = configured(e), ready = ORDER.filter(p => on.includes(p)), open = signInOpen(e);
+  const { sign_in } = await settings(), on = configured(e, sign_in), ready = ORDER.filter(p => on.includes(p)), open = signInOpen(e, sign_in);
   return (
     <div className="mx-auto flex max-w-[400px] flex-col items-center px-5 pt-16 text-center sm:pt-24">
       <span className="scale-in rounded-[22px] shadow-[0_14px_34px_-12px_rgb(0_113_227/0.55)]"><Logo size={64} markOnly /></span>

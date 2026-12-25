@@ -9,13 +9,15 @@ import { Empty } from "@/components/empty";
 import { ShareButton } from "@/components/post-actions";
 import { FollowButton } from "@/components/profile/follow-button";
 import { HireButton } from "@/components/profile/hire-sheet";
-import { VerifyMaker } from "@/components/profile/verify-maker";
+import { allows } from "@/lib/access";
+import { MakerBadge } from "@/components/maker-badge";
+import type { BadgeLook } from "@/lib/badges";
 import { BrandMark } from "@/components/brand";
 import { SocialLinks } from "@/components/profile/social-links";
 import { shortCount } from "@/lib/format";
 import { getMaker } from "@/lib/makers";
 import { listPosts } from "@/lib/posts";
-import { currentUser, first, isAdmin } from "@/lib/server";
+import { all, currentUser, first, staffOf } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +34,8 @@ export default async function ProfilePage({ params }: Props) {
   const m = await getMaker((await params).handle);
   if (!m) notFound();
   const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 60 }), currentUser().catch(() => null)]);
-  const isMe = me?.id === m.id;
+  const isMe = me?.id === m.id, staff = await staffOf(me);
+  const badges = await all<BadgeLook>("SELECT b.id, b.name, b.icon, b.color, b.note FROM user_badges x JOIN badges b ON b.id = x.badge_id WHERE x.user_id = ? ORDER BY x.created_at, b.name", m.id).catch(() => []);
   const following = me && !isMe ? !!(await first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, m.id).catch(() => null)) : false;
   const pinned = posts.find(p => p.id === m.pinned_post) ?? null;
   const rest = posts.filter(p => p.id !== pinned?.id);
@@ -63,6 +66,7 @@ export default async function ProfilePage({ params }: Props) {
               {m.location && <span className="flex items-center gap-1"><MapPin size={14} />{m.location}</span>}
             </p>
             {m.headline && <p className="mx-auto mt-3 max-w-lg text-[17px] text-graphite">{m.headline}</p>}
+            {badges.length > 0 && <div className="mt-4 flex flex-wrap justify-center gap-2">{badges.map(b => <MakerBadge key={b.id} badge={b} />)}</div>}
             {stats.length > 0 && (
               <dl className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-[15px]">
                 {stats.map(([k, n]) => (
@@ -84,7 +88,7 @@ export default async function ProfilePage({ params }: Props) {
                   {m.hire_open && <HireButton handle={m.handle} name={m.name} types={m.hire_types} signedIn={!!me} />}
                   <FollowButton handle={m.handle} following={following} followers={m.followers} signedIn={!!me} small />
                   <ShareButton title={`${m.name} on Epixo`} className="btn-sm" />
-                  {m.badge !== "admin" && (await isAdmin(me)) && <VerifyMaker handle={m.handle} verified={m.badge === "verified"} />}
+                  {(allows(staff, "badges") || allows(staff, "people")) && <Link href={`/admin/people?q=${m.handle}`} className="btn btn-quiet btn-sm">Manage</Link>}
                 </>
               )}
             </div>

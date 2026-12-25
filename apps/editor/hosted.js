@@ -274,7 +274,7 @@ function openPublish(A) {
       ['title', 'description', 'tags'].forEach(k => fd.append(k, f.get(k) || ''));
       blobs.forEach((b, i) => fd.append('images', b, 'screen-' + (i + 1) + '.png'));
       const j = await (await api('/api/projects/' + P.pid + '/publish', {method: 'POST', body: fd})).json();
-      st.innerHTML = 'Published. <a href="' + esc(j.url) + '" target="_blank" >View it</a>';
+      st.innerHTML = (j.waiting ? 'Sent for approval. <a' : 'Published. <a') + ' href="' + esc(j.url) + '" target="_blank" >View it</a>';
       go.textContent = 'Update post'; go.disabled = false;
     } catch (er) {
       st.textContent = er && er.message ? er.message : 'Could not publish. Try again.'; go.disabled = false;

@@ -49,7 +49,10 @@ npx wrangler secret put APPLE_TEAM_ID          # ten characters, top right of th
 npx wrangler secret put APPLE_KEY_ID           # shown next to the key
 npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXXXXXXXX.p8
 npx wrangler secret put ANTHROPIC_API_KEY      # optional: turns on AI design
+npx wrangler secret put DATA_KEY               # optional: a long random text that locks two-factor and backups
 ```
+
+Without `DATA_KEY`, two-factor and backups are locked with `GITHUB_CLIENT_SECRET`. When the key changes, older backups cannot be opened and two-factor is set up again, so pick one before you start and keep a copy of it.
 
 ## 5. Publish
 
@@ -63,9 +66,9 @@ Or let Cloudflare publish every push to `main`. In the dashboard, open **Workers
 
 - Root directory: `apps/web`
 - Build command: `npm run cf:build`
-- Deploy command: `npx opennextjs-cloudflare deploy`
+- Deploy command: `npm run deploy`
 
-This does not update the database. When a push adds a file to `apps/web/migrations/`, run `npx wrangler d1 migrations apply DB --remote` in `apps/web` before you push.
+This also updates the database when a push adds a file to `apps/web/migrations/`.
 
 Then check the live site:
 
@@ -93,5 +96,25 @@ These are in `vars` in `wrangler.jsonc`.
 |---|---|
 | `FREE_AI_CREDITS` | AI requests each new account gets |
 | `AI_DAILY_LIMIT` | AI requests the whole site may make in a day, which caps your bill |
-| `ADMIN_GITHUB_IDS` | GitHub account numbers that can hide posts and delete comments |
-| `SIGN_IN` | `admins` lets only the accounts above sign in. Change it to `open` when anyone may join |
+| `OWNER_GITHUB_ID` | The GitHub account number of the one owner. Nothing in the dashboard or the database can change who that is |
+| `SIGN_IN` | `admins` lets only the owner and the admins sign in, and `open` lets anyone join. The switch in the dashboard comes first |
+
+## The owner dashboard
+
+Sign in and open **Admin** from your picture, or go to `/admin`. The first time, it asks you to sign in once more and scan a code with an authenticator app. Save the recovery codes it gives you.
+
+Only the owner can appoint admins, choose what each may do, change settings, see the audit log, delete accounts and download backups. Everyone else gets "not found". Every permission is checked on the server for every page and every change.
+
+**Lost your phone and your recovery codes?** Remove the two-factor row from the database, which takes access to the Cloudflare account, then set it up again:
+
+```sh
+npx wrangler d1 execute DB --remote --command "DELETE FROM two_factor WHERE user_id = (SELECT id FROM users WHERE github_id = 'YOUR_GITHUB_NUMBER')"
+```
+
+**Restoring a backup.** A downloaded backup puts back whatever is missing and leaves everything else as it is:
+
+```sh
+npx wrangler d1 execute DB --remote --file epixo-2026-12-25.sql
+```
+
+To undo a bad change instead, use Cloudflare's own copies, which go back at least 7 days: `npx wrangler d1 time-travel restore DB --timestamp 2026-12-25T10:00:00Z`.

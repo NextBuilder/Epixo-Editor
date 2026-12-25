@@ -12,7 +12,7 @@ export async function GET(req: Request) {
 const Body = z.object({ label: z.string().trim().min(1).max(40) });
 
 export async function POST(req: Request) {
-  const g = await guard(req, { auth: true, rate: ["connect", 10, 3600] });
+  const g = await guard(req, { auth: true, feature: "connections", rate: ["connect", 10, 3600] });
   if (g.error) return g.error;
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return fail("Give the connection a short name.");

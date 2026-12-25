@@ -13,7 +13,7 @@ const memberOf = (team: string, handle: string) =>
 // Invites someone by their Epixo handle. They see nothing until they accept.
 export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const g = await guard(req, { auth: true, rate: ["team-invite", 20, 3600], daily: 60 });
+  const g = await guard(req, { auth: true, feature: "teams", rate: ["team-invite", 20, 3600], daily: 60 });
   if (g.error) return g.error;
   if ((await teamRole(id, g.user!.id)) !== "owner") return fail("Only an owner can invite people.", 403);
   const b = Person.safeParse(await req.json().catch(() => null));

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Roll } from "./motion/motion";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { Heart, Link2, Flag, Trash2, EyeOff, Eye, Check, Bookmark } from "@/components/icons";
 
@@ -87,7 +88,7 @@ export function ShareButton({ title, className = "" }: { title: string; classNam
   );
 }
 
-export function OwnerTools({ id, isOwner, isAdmin, hidden }: { id: string; isOwner: boolean; isAdmin: boolean; hidden: boolean }) {
+export function OwnerTools({ id, isOwner, isAdmin }: { id: string; isOwner: boolean; isAdmin: boolean }) {
   const router = useRouter();
   const [err, setErr] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -96,23 +97,8 @@ export function OwnerTools({ id, isOwner, isAdmin, hidden }: { id: string; isOwn
     <div className="card mt-6 p-4">
       <p className="t-label">{isOwner ? "Your project" : "Moderation"}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {isAdmin && (
-          <button
-            className="btn btn-quiet btn-sm"
-            onClick={async () => {
-              try {
-                await call(`/api/posts/${id}`, { method: "PATCH", body: JSON.stringify({ hidden: !hidden }) });
-                router.refresh();
-              } catch (e) {
-                setErr((e as Error).message);
-              }
-            }}
-          >
-            {hidden ? <Eye size={15} /> : <EyeOff size={15} />}
-            {hidden ? "Show in community" : "Hide from community"}
-          </button>
-        )}
-        {confirm ? (
+        {isAdmin && <Link href={`/admin/projects?q=${id}`} className="btn btn-quiet btn-sm">Manage</Link>}
+        {isOwner && (confirm ? (
           <>
             <button
               className="btn btn-sm bg-danger text-white hover:opacity-90"
@@ -135,7 +121,7 @@ export function OwnerTools({ id, isOwner, isAdmin, hidden }: { id: string; isOwn
             <Trash2 size={15} />
             Unpublish
           </button>
-        )}
+        ))}
       </div>
       {confirm && <p className="mt-2 text-sm text-graphite">This removes the post, its images, likes and comments. The project stays in your dashboard.</p>}
       {err && <p className="mt-2 text-sm text-danger">{err}</p>}

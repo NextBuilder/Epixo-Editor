@@ -2,13 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "../../apps/web/src/lib/edge.ts";
-import { maySignIn } from "../../apps/web/src/lib/access.ts";
+import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
+import * as access from "../../apps/web/src/lib/access.ts";
+import * as announcement from "../../apps/web/src/lib/announcement.ts";
+import * as backup from "../../apps/web/src/lib/backup-sql.ts";
+import * as settings from "../../apps/web/src/lib/settings.ts";
+import * as twoFactor from "../../apps/web/src/lib/two-factor.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
 import { b64url, fromB64url } from "../../apps/web/src/lib/encoding.ts";
 import { cleanName } from "../../apps/web/src/lib/profile.ts";
 
-const SITE = "https://epixo.example";
+const SITE = "https://epixo.example", { maySignIn } = access;
 const visit = (path, headers = {}, method = "GET") => sharedPageKey({ url: SITE + path, method, headers: new Headers({ accept: "text/html", ...headers }) });
 
 test("scanner addresses are refused and real ones are not", () => {
@@ -91,14 +95,99 @@ test("a name cannot carry its own tick", () => {
   assert.equal(cleanName("  \u0915\u094D\u200D\u0937  "), "\u0915\u094D\u200D\u0937");
 });
 
-test("only admins can sign in until sign-in is open", () => {
-  const live = { SITE_URL: "https://epixo.example", ADMIN_GITHUB_IDS: "158418132" };
+test("only the owner and admins can sign in until sign-in is open", () => {
+  const live = { SITE_URL: "https://epixo.example", OWNER_GITHUB_ID: "158418132" };
   for (const SIGN_IN of [undefined, "admins", "", "yes"]) {
     const e = { ...live, SIGN_IN };
     assert.equal(maySignIn(e, "158418132"), true);
     for (const id of ["1584181320", "1", "", null, undefined]) assert.equal(maySignIn(e, id), false);
   }
+  assert.equal(maySignIn(live, "1", { admin: true }), true);
   assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, null), true);
+  assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, "1", { choice: "admins" }), false, "the dashboard's choice comes first");
+  assert.equal(maySignIn({ ...live, SIGN_IN: "admins" }, "1", { choice: "open" }), true);
   assert.equal(maySignIn({ ...live, DEV_LOGIN: "1" }, "1"), false, "the test sign-in never opens a live site");
   assert.equal(maySignIn({ ...live, SITE_URL: "http://localhost:8787", DEV_LOGIN: "1" }, "1"), true);
+});
+
+test("nobody but the owner in the settings is ever the owner", () => {
+  const e = { SITE_URL: "https://epixo.example", OWNER_GITHUB_ID: "158418132" };
+  assert.equal(access.isOwnerId(e, "158418132"), true);
+  for (const id of ["1584181320", "15841813", "", null, undefined, "158418132 "]) assert.equal(access.isOwnerId(e, id), false);
+  for (const bad of [undefined, "", "x", "1,158418132"]) assert.equal(access.isOwnerId({ ...e, OWNER_GITHUB_ID: bad }, bad), false);
+});
+
+test("admins can do what they were given and nothing else", () => {
+  const { allows, mayManage, readPermissions } = access, owner = { owner: true, permissions: [] }, mod = { owner: false, permissions: ["projects"] };
+  for (const need of ["owner", "monitor", "projects", "people", "badges", "announcements"]) {
+    assert.equal(allows(owner, need), true);
+    assert.equal(allows(mod, need), need === "projects");
+    assert.equal(allows(null, need), false);
+  }
+  // Text in the database that looks like more power means nothing.
+  assert.deepEqual(readPermissions("owner,projects,root,*"), ["projects"]);
+  assert.equal(mayManage(owner, { owner: true, admin: false }), false);
+  assert.equal(mayManage(owner, { owner: false, admin: true }), true);
+  assert.equal(mayManage(mod, { owner: false, admin: true }), false);
+  assert.equal(mayManage(mod, { owner: true, admin: false }), false);
+  assert.equal(mayManage(mod, { owner: false, admin: false }), true);
+  assert.equal(mayManage(null, { owner: false, admin: false }), false);
+});
+
+test("two-factor codes match the published examples and work once", async () => {
+  // RFC 6238, appendix B, shortened to six digits.
+  const secret = twoFactor.base32(new TextEncoder().encode("12345678901234567890"));
+  assert.equal(secret, "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+  for (const [t, code] of [[59, "287082"], [1111111109, "081804"], [1111111111, "050471"], [1234567890, "005924"], [2000000000, "279037"], [20000000000, "353130"]]) assert.equal(await twoFactor.codeAt(secret, Math.floor(t / 30)), code);
+  const step = await twoFactor.checkCode(secret, "005924", 1234567890);
+  assert.equal(step, 41152263);
+  assert.equal(await twoFactor.checkCode(secret, "005924", 1234567890 + 29), step);
+  assert.equal(await twoFactor.checkCode(secret, "005924", 1234567890 + 90), null);
+  assert.equal(await twoFactor.checkCode(secret, "005924", 1234567890, step), null, "a used code is refused");
+  assert.deepEqual(twoFactor.fromBase32(twoFactor.newSecret()).length, 20);
+});
+
+test("sealed data opens only with its own key and purpose", async () => {
+  const data = new TextEncoder().encode("secret"), box = await twoFactor.seal(data, "key-one", "two-factor a");
+  assert.deepEqual(await twoFactor.unseal(box, "key-one", "two-factor a"), data);
+  assert.equal(await twoFactor.unseal(box, "key-two", "two-factor a"), null);
+  assert.equal(await twoFactor.unseal(box, "key-one", "two-factor b"), null);
+  box[20] ^= 1;
+  assert.equal(await twoFactor.unseal(box, "key-one", "two-factor a"), null);
+});
+
+test("a backup puts back long text and quotes exactly, even when run twice", async () => {
+  const { DatabaseSync } = await import("node:sqlite"), db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE projects (id TEXT PRIMARY KEY, name TEXT, json TEXT, n INTEGER, gone TEXT)");
+  const row = { id: "p'1", name: "It's; DROP TABLE projects; --", json: "\u{1F525}'\n".repeat(25_000), n: 3, gone: null }, sql = backup.rowSql("projects", row);
+  assert.ok(sql.split(/;\n(?=UPDATE|INSERT)/).every(s => Buffer.byteLength(s) < 100_000), "every statement fits the database limit");
+  for (let i = 0; i < 2; i++) {
+    db.exec(sql);
+    assert.deepEqual({ ...db.prepare("SELECT * FROM projects").get() }, row);
+  }
+});
+
+test("site settings fall back safely and refuse anything odd", () => {
+  const s = settings.readSettings([{ key: "approve", value: "true" }, { key: "comments", value: "\"no\"" }, { key: "ai_daily", value: "-5" }, { key: "owner", value: "\"me\"" }, { key: "sign_in", value: "{broken" }]);
+  assert.equal(s.approve, true);
+  assert.equal(s.comments, true);
+  assert.equal(s.ai_daily, null);
+  assert.equal(s.sign_in, "");
+  assert.ok(!("owner" in s));
+  assert.ok(!settings.SettingsPatch.safeParse({ owner: "me" }).success);
+  assert.ok(!settings.SettingsPatch.safeParse({ sign_in: "everyone" }).success);
+});
+
+test("an announcement can only link to this site or a safe address", () => {
+  const ok = link => announcement.AnnouncementBody.safeParse({ body: "Hello there", link }).success;
+  for (const l of ["", "/templates", "https://example.com/a?b=1"]) assert.ok(ok(l), l);
+  for (const l of ["javascript:alert(1)", "//evil.example", "/\\evil.example", "http://example.com", "https://a\"onmouseover=x", "data:text/html,x"]) assert.ok(!ok(l), l);
+});
+
+test("activity is counted without saying who did it", () => {
+  assert.deepEqual(tallies("GET", "/community", 200, "text/html; charset=utf-8"), ["request", "visit"]);
+  assert.deepEqual(tallies("GET", "/admin/people", 200, "text/html"), ["request"]);
+  assert.deepEqual(tallies("GET", "/api/me", 200, "application/json", "https://epixo.example/editor/?open=1"), ["request", "editor"]);
+  assert.deepEqual(tallies("POST", "/api/projects/x/publish", 200, "application/json"), ["request", "published"]);
+  assert.deepEqual(tallies("POST", "/api/ai", 500, "application/json"), ["request", "error"]);
 });

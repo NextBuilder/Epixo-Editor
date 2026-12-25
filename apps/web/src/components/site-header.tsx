@@ -3,9 +3,10 @@
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bell, Bookmark, Inbox, LayoutGrid, LogOut, Menu, Moon, Settings, Sparkles, Sun, SunMoon, User, Users, X } from "@/components/icons";
+import { Bell, Bookmark, Shield, Inbox, LayoutGrid, LogOut, Menu, Moon, Settings, Sparkles, Sun, SunMoon, User, Users, X } from "@/components/icons";
 import { Logo } from "./logo";
 import { Named } from "@/components/tick";
+import { Announcement } from "./announcement";
 import { Avatar } from "./avatar";
 import { signOut, useMe } from "./use-me";
 
@@ -66,6 +67,8 @@ export function SiteHeader() {
   const user = me?.user;
 
   return (
+    <>
+    <Announcement notice={me?.notice} />
     <header data-scrolled={scrolled} className="header-shell glass sticky top-0 z-40">
       <div className="wrap flex h-[52px] items-center gap-4">
         <Link href="/" className="shrink-0 rounded-lg" aria-label="Epixo home">
@@ -112,6 +115,7 @@ export function SiteHeader() {
                     [`/u/${user.handle}`, "Profile", User, 0],
                     ["/connect", "AI connections", Sparkles, 0],
                     ["/settings", "Settings", Settings, 0],
+                    ...(me?.staff ? [["/admin", "Admin", Shield, 0]] : []),
                   ].map(([href, label, Icon, n]) => {
                     const I = Icon as typeof User;
                     return (
@@ -158,5 +162,6 @@ export function SiteHeader() {
         </nav>
       )}
     </header>
+    </>
   );
 }

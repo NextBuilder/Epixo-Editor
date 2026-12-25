@@ -1,6 +1,7 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
-import { METHODS, isBadBot, isProbe, maxBody, sharedPageKey, withNonce } from "./src/lib/edge";
+import { dailyBackup } from "./src/lib/backup";
+import { METHODS, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
 
 const FRESH = 60, STALE = 600, KEEP = 60;
 
@@ -104,23 +105,50 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
   return out;
 }
 
+// Totals wait here for a few seconds, so a busy moment is one write to the database and nobody waits for it.
+let counted = new Map<string, number>(), writing = false;
+function add(names: string[], env: CloudflareEnv, ctx: ExecutionContext, ms?: number) {
+  for (const n of names) counted.set(n, (counted.get(n) ?? 0) + 1);
+  if (ms !== undefined) {
+    counted.set("ms", (counted.get("ms") ?? 0) + ms);
+    counted.set("timed", (counted.get("timed") ?? 0) + 1);
+  }
+  if (writing) return;
+  writing = true;
+  ctx.waitUntil((async () => {
+    await new Promise(r => setTimeout(r, 5000));
+    const list = counted, day = new Date().toISOString().slice(0, 10);
+    counted = new Map();
+    writing = false;
+    await env.DB.batch([...list].map(([name, n]) => env.DB.prepare("INSERT INTO counts (day, name, n) VALUES (?1, ?2, ?3) ON CONFLICT(day, name) DO UPDATE SET n = n + ?3").bind(day, name, n)));
+  })().catch(() => { writing = false; }));
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url), site = new URL(env.SITE_URL);
     if (url.host !== site.host || (site.protocol === "https:" && url.protocol === "http:")) return new Response(null, { status: 308, headers: { location: site.origin + url.pathname + url.search } });
     if (!METHODS.has(request.method)) return refuse(405, "Method not allowed", { allow: [...METHODS].join(", ") });
-    if (isProbe(url.pathname)) return refuse(404, "Not found");
-    if (url.pathname !== "/robots.txt" && isBadBot(request.headers.get("user-agent"))) return refuse(403, "Automated copying is not allowed.");
+    const blocked = isProbe(url.pathname), robot = url.pathname !== "/robots.txt" && isBadBot(request.headers.get("user-agent"));
+    if (blocked || robot) {
+      add(["blocked"], env, ctx);
+      return blocked ? refuse(404, "Not found") : refuse(403, "Automated copying is not allowed.");
+    }
     if (Number(request.headers.get("content-length") ?? 0) > maxBody(url.pathname)) return refuse(413, "That request is too large.");
 
     const raw = request.headers.get("cf-connecting-ip") ?? "local";
     const ip = raw.includes(":") ? raw.split(":").slice(0, 4).join(":") : raw;
     const writes = request.method !== "GET" && request.method !== "HEAD";
     const within = await Promise.all([env.EDGE_LIMIT?.limit({ key: ip }), writes ? env.WRITE_LIMIT?.limit({ key: ip }) : undefined]);
-    if (within.some(r => r && !r.success)) return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
+    if (within.some(r => r && !r.success)) {
+      add(["limited"], env, ctx);
+      return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
+    }
 
     const key = sharedPageKey(request);
-    return key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(url.pathname), env, ctx);
+    const from = Date.now(), res = await (key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(url.pathname), env, ctx));
+    if (!url.pathname.startsWith("/_next/")) add(tallies(request.method, url.pathname, res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
+    return res;
   },
 
   async scheduled(_event, env) {
@@ -130,6 +158,10 @@ export default {
       env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(t),
       // An invitation nobody answered in 30 days.
       env.DB.prepare("DELETE FROM team_members WHERE joined_at IS NULL AND created_at <= ?").bind(t - 30 * 86400),
+      env.DB.prepare("DELETE FROM security_events WHERE at <= ?").bind(t - 90 * 86400),
+      env.DB.prepare("DELETE FROM active_days WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
+      env.DB.prepare("DELETE FROM counts WHERE day < date(?, 'unixepoch')").bind(t - 400 * 86400),
     ]);
+    await dailyBackup(env);
   },
 } satisfies ExportedHandler<CloudflareEnv>;

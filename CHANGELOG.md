@@ -5,6 +5,12 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- An owner dashboard at `/admin`. One person owns the site, named by GitHub account number in the published settings, so nobody can claim it from the site or the database. It covers people, projects, badges, admins, announcements, settings, security, the audit log and backups.
+- Admins with only the permissions the owner gives them, checked on the server for every page and every change. Two-factor codes protect the dashboard, with recovery codes, and the most powerful changes ask for a fresh one.
+- An audit log of every admin change that the database itself refuses to edit or delete, and a list of security events such as refused sign-ins and wrong codes.
+- Badges for makers, featured projects, approval before publishing, suspended accounts, announcements, and switches that pause any feature or the whole site.
+- Daily encrypted backups, kept for 30 days, that the owner can download and restore.
+- Totals for visits, active people, sign-ups, features used, answer time and errors, without recording who did what.
 - Moving icons: 77 icons drawn for Epixo as one family, with even line weight, soft tone and one accent colour each. They run on every display Epixo exports for, and each has its own colours, speed, smoothness and number of repeats. Every one of them can also be used as a still icon.
 - An icon library: more than 1,400 still icons in three styles with search. Add one as it is, or give it a motion such as Pulse, Swing or Fill up.
 - Shapes: stars, hearts, arrows, speech bubbles, rings, lines and more, with colour, outline and turn.

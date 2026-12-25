@@ -8,6 +8,9 @@ export function timeAgo(t: number) {
   return new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: s > 86400 * 300 ? "numeric" : undefined });
 }
 
+// The same, for the middle of a sentence.
+export const ago = (t: number) => timeAgo(t).replace(/^(Just|Yesterday)/, w => w.toLowerCase());
+
 export const SOCIAL = {
   youtube: "https://youtube.com/@NextBuilderIO",
   instagram: "https://instagram.com/next_builder",

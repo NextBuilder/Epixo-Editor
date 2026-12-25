@@ -15,10 +15,27 @@ export const METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]
 
 export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.test(path) ? 40_000_000 : 5_000_000);
 
+// What a finished request adds to today's totals on the owner's dashboard: how often something happened, never who did it.
+export function tallies(method: string, path: string, status: number, type: string | null, from?: string | null): string[] {
+  const out = ["request"], ok = status < 400;
+  // 503 is a feature the owner paused, not a fault.
+  if (status >= 500 && status !== 503) out.push("error");
+  if (!ok) return out;
+  if (method === "GET" && type?.startsWith("text/html") && !/^\/(api|admin)(\/|$)/.test(path)) out.push("visit");
+  // The editor is a plain file served without running this code, so it is counted when it asks who is signed in.
+  if (method === "GET" && path === "/api/me" && /^https?:\/\/[^/]+\/editor(\/|\?|$)/.test(from ?? "")) out.push("editor");
+  if (method === "PUT" && /^\/api\/projects\/[^/]+$/.test(path)) out.push("saved");
+  if (method === "POST" && /^\/api\/projects\/[^/]+\/publish$/.test(path)) out.push("published");
+  if (method === "GET" && /^\/api\/posts\/[^/]+\/project$/.test(path)) out.push("opened");
+  if (method === "POST" && path === "/api/ai") out.push("ai");
+  if (method === "POST" && /^\/api\/mcp(\/|$)/.test(path)) out.push("ai-apps");
+  return out;
+}
+
 // Adds a one-time code to the script rule of a Content Security Policy.
 export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
 
-const PRIVATE = /^\/(api|login|dashboard|settings|notifications|saved|connect|teams|community\/.+)(\/|$)/;
+const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|connect|teams|community\/.+)(\/|$)/;
 // The only address options that change these pages. Anything else is dropped, so made-up ones cannot get past the shared copy.
 const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;

@@ -8,7 +8,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const g = await guard(req, { auth: true, rate: ["team-new", 10, 3600] });
+  const g = await guard(req, { auth: true, feature: "teams", rate: ["team-new", 10, 3600] });
   if (g.error) return g.error;
   const b = TeamName.safeParse(await req.json().catch(() => null));
   if (!b.success) return fail("Give the team a name of 2 to 40 characters.");

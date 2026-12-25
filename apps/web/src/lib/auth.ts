@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { adminIds, isProduction, maySignIn, signInOpen } from "./access";
+import { isOwnerId, isProduction, maySignIn, signInOpen } from "./access";
 import { appleClientSecret, appleClaims } from "./apple";
 import { b64url } from "./encoding";
 import { RESERVED_HANDLES, cleanName } from "./profile";
-import { env, first, newId, now, run, startSession } from "./server";
+import { env, first, newId, now, run, settings, startSession, warn } from "./server";
 
 export const PROVIDERS = ["github", "google", "apple"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -15,13 +15,13 @@ type Profile = { provider: Provider; providerId: string; name: string; login: st
 const COLUMN: Record<Provider, string> = { github: "github_id", google: "google_id", apple: "apple_id" };
 
 // A provider is offered only when every secret it needs is set, and while accounts are the admins' alone, only GitHub.
-export function configured(e: CloudflareEnv): Provider[] {
+export function configured(e: CloudflareEnv, choice: string): Provider[] {
   const ready: Record<Provider, boolean> = {
     github: !!(e.GITHUB_CLIENT_ID && e.GITHUB_CLIENT_SECRET),
     google: !!(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
     apple: !!(e.APPLE_CLIENT_ID && e.APPLE_TEAM_ID && e.APPLE_KEY_ID && e.APPLE_PRIVATE_KEY),
   };
-  return PROVIDERS.filter(p => ready[p] && (p === "github" || signInOpen(e)));
+  return PROVIDERS.filter(p => ready[p] && (p === "github" || signInOpen(e, choice)));
 }
 
 const oauthCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_oauth" : "epx_oauth");
@@ -36,7 +36,7 @@ const callbackUrl = (e: CloudflareEnv, p: Provider) => `${e.SITE_URL}/api/auth/$
 
 export async function beginOAuth(provider: Provider, next: string) {
   const e = await env();
-  if (!configured(e).includes(provider)) return null;
+  if (!configured(e, (await settings()).sign_in).includes(provider)) return null;
   const state = newId(32), nonce = newId(32), verifier = newId(64);
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   // Apple answers with a form post from its own site, and browsers only send "none" cookies along with that.
@@ -101,7 +101,7 @@ async function appleProfile(e: CloudflareEnv, code: string, nonce: string, userF
 
 export async function finishOAuth(provider: Provider, code: string, state: string, userField: string | null) {
   const e = await env();
-  if (!configured(e).includes(provider)) return null;
+  if (!configured(e, (await settings()).sign_in).includes(provider)) return null;
   const c = await cookies();
   const raw = c.get(oauthCookie(e))?.value;
   c.set(oauthCookie(e), "", { httpOnly: true, secure: isProduction(e), path: "/", maxAge: 0 });
@@ -113,8 +113,14 @@ export async function finishOAuth(provider: Provider, code: string, state: strin
     : provider === "google" ? await googleProfile(e, code, saved.verifier)
     : await appleProfile(e, code, saved.nonce, userField);
   if (!profile) return null;
-  if (!maySignIn(e, provider === "github" ? profile.providerId : null)) return "/login?error=closed";
+  const known = await first<{ handle: string; suspended_at: number | null; admin: number }>(`SELECT u.handle, u.suspended_at, EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin FROM users u WHERE u.${COLUMN[provider]} = ?`, profile.providerId);
+  if (!maySignIn(e, provider === "github" ? profile.providerId : null, { choice: (await settings()).sign_in, admin: !!known?.admin })) return "/login?error=closed";
+  if (known?.suspended_at) {
+    await warn("suspended", null, known.handle);
+    return "/login?error=suspended";
+  }
   await startSession(await upsertUser(profile));
+  if (known?.admin || isOwnerId(e, provider === "github" ? profile.providerId : null)) await warn("admin-sign-in", null, known?.handle ?? profile.login);
   return safeNext(saved.next);
 }
 
@@ -134,10 +140,10 @@ export async function upsertUser(p: Profile) {
   }
   const e = await env();
   const id = newId(14);
-  const owner = p.provider === "github" && adminIds(e).includes(p.providerId);
+  const owner = p.provider === "github" && isOwnerId(e, p.providerId), free = (await settings()).ai_free ?? Number(e.FREE_AI_CREDITS || 0);
   await run(
     `INSERT INTO users (id, handle, name, avatar, ${col}, ai_credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    id, await uniqueHandle(p.login, owner), cleanName(p.name).slice(0, 60) || "Maker", p.avatar, p.providerId, Number(e.FREE_AI_CREDITS || 0), now(),
+    id, await uniqueHandle(p.login, owner), cleanName(p.name).slice(0, 60) || "Maker", p.avatar, p.providerId, free, now(),
   );
   return id;
 }
@@ -153,6 +159,7 @@ const TESTERS: Record<string, [id: string, name: string, login: string]> = {
 };
 
 export async function devLogin(as: string) {
-  const [providerId, name, login] = TESTERS[as] ?? TESTERS.maker;
+  // "boss" is the owner of this local copy.
+  const [providerId, name, login] = as === "boss" ? [(await env()).OWNER_GITHUB_ID ?? "1", "Olive Owner", "devboss"] : (TESTERS[as] ?? TESTERS.maker);
   await startSession(await upsertUser({ provider: "github", providerId, name, login, avatar: null }));
 }

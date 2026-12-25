@@ -1,7 +1,9 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Badge } from "@/components/tick";
-import { adminIds, isProduction, maySignIn } from "./access";
+import { CHECKED_FOR, FRESH_FOR, allows, isOwnerId, isProduction, maySignIn, readPermissions, type Need, type Staff } from "./access";
+import { newId } from "./id";
+import { PAUSED, readSettings, type Feature, type Settings } from "./settings";
 
 export async function env(): Promise<CloudflareEnv> {
   return (await getCloudflareContext({ async: true })).env as CloudflareEnv;
@@ -9,11 +11,7 @@ export async function env(): Promise<CloudflareEnv> {
 
 export const now = () => Math.floor(Date.now() / 1000);
 
-export function newId(len = 12) {
-  const a = "abcdefghijkmnpqrstuvwxyz23456789";
-  const b = crypto.getRandomValues(new Uint8Array(len));
-  return Array.from(b, x => a[x % a.length]).join("");
-}
+export { newId };
 
 export async function sha256(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -62,27 +60,60 @@ export type User = {
   hire_note: string;
   pinned_post: string | null;
   verified: number;
+  // Filled in for the signed-in person only.
+  permissions: string | null;
+  session: string;
+  checked_at: number;
+  signed_in_at: number;
 };
 
 const sessionCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_session" : "epx_session");
+
+// The site's settings, remembered for a few seconds so ordinary pages do not wait for them.
+let known: { at: number; value: Settings } | null = null;
+export async function settings(fresh = false): Promise<Settings> {
+  if (!fresh && known && Date.now() - known.at < 10_000) return known.value;
+  known = { at: Date.now(), value: readSettings(await all<{ key: string; value: string }>("SELECT key, value FROM settings").catch(() => [])) };
+  return known.value;
+}
+
+export const today = () => new Date().toISOString().slice(0, 10);
+
+// Something worth a look on the security page. Kept for 90 days, with only part of the address.
+export async function warn(kind: string, req: Request | null, who = "", detail = "") {
+  await run("INSERT INTO security_events (at, kind, who, place, detail) VALUES (?, ?, ?, ?, ?)", now(), kind, who.slice(0, 60), req ? placeOf(req) : "", detail.slice(0, 200)).catch(() => {});
+}
+
+// The country and the first part of the address: enough to notice a stranger, not enough to find a person.
+export function placeOf(req: { headers: Headers }) {
+  const ip = req.headers.get("cf-connecting-ip") ?? "", part = ip.includes(":") ? ip.split(":").slice(0, 3).join(":") + ":…" : ip.split(".").slice(0, 2).join(".") + (ip ? ".…" : "");
+  return [req.headers.get("cf-ipcountry"), part].filter(Boolean).join(" ").slice(0, 60);
+}
 
 export async function currentUser(): Promise<User | null> {
   const c = await cookies();
   const token = c.get(sessionCookie(await env()))?.value;
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
-  const user = await first<User>(
-    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?",
+  const user = await first<User & { seen_at: number }>(
+    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified, a.permissions, s.id AS session, s.checked_at, s.created_at AS signed_in_at, s.seen_at FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN admins a ON a.user_id = u.id WHERE s.id = ? AND s.expires_at > ? AND u.suspended_at IS NULL",
     sid,
     now(),
   );
-  return user && maySignIn(await env(), user.github_id) ? user : null;
+  if (!user || !maySignIn(await env(), user.github_id, { choice: (await settings()).sign_in, admin: user.permissions !== null })) return null;
+  if (now() - user.seen_at > 3600) {
+    await batch([
+      ["UPDATE sessions SET seen_at = ? WHERE id = ?", now(), sid],
+      ["INSERT OR IGNORE INTO active_days (day, user_id) VALUES (?, ?)", today(), user.id],
+    ]).catch(() => {});
+  }
+  return user;
 }
 
-export async function startSession(userId: string) {
+export async function startSession(userId: string, checked = false) {
   await run("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?", userId, now()).catch(() => {});
-  const token = newId(40);
-  await run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)", await sha256(token), userId, now() + 60 * 60 * 24 * 30);
+  const token = newId(40), t = now(), h = await headers();
+  await run("INSERT INTO sessions (id, user_id, expires_at, created_at, agent, place, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?)", await sha256(token), userId, t + 60 * 60 * 24 * 30, t, (h.get("user-agent") ?? "").slice(0, 200), placeOf({ headers: h }), checked ? t : 0);
   const e = await env();
   const c = await cookies();
   c.set(sessionCookie(e), token, { httpOnly: true, secure: isProduction(e), sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
@@ -133,30 +164,62 @@ export async function limit(key: string, max: number, windowSec: number, cost = 
   return (row?.count ?? 0) <= max;
 }
 
-export async function guard(req: Request, opts: { auth?: boolean; rate?: [name: string, max: number, windowSec: number]; daily?: number } = {}) {
-  if (req.method !== "GET" && !(await sameOrigin(req))) return { error: fail("Cross-site request blocked", 403) };
+export async function guard(req: Request, opts: { auth?: boolean; feature?: Feature; rate?: [name: string, max: number, windowSec: number]; daily?: number } = {}) {
+  if (req.method !== "GET" && !(await sameOrigin(req))) {
+    if (await limit("cross-site", 60, 3600)) await warn("cross-site", req, "", `${req.headers.get("origin")} to ${new URL(req.url).pathname}`);
+    return { error: fail("Cross-site request blocked", 403) };
+  }
   const user = await currentUser();
   if (opts.auth && !user) return { error: fail("Please sign in", 401) };
+  if (req.method !== "GET" && !(await staffOf(user))) {
+    const s = await settings();
+    if (s.read_only) return { error: fail("Epixo is being looked after for a moment. Changes will save again soon.", 503) };
+    if (opts.feature && !s[opts.feature]) return { error: fail(PAUSED[opts.feature], 503) };
+  }
   if (opts.rate) {
     const [name, max, win] = opts.rate;
     const who = user?.id ?? clientIp(req);
-    if (!(await limit(`${name}:${who}`, max, win))) return { error: fail("Too many requests. Try again in a minute.", 429) };
+    if (!(await limit(`${name}:${who}`, max, win))) {
+      if (await limit(`warned:${name}:${who}`, 1, 3600)) await warn("too-many", req, user?.handle ?? "", name);
+      return { error: fail("Too many requests. Try again in a minute.", 429) };
+    }
     if (opts.daily && !(await limit(`${name}-day:${who}`, opts.daily, 86400))) return { error: fail("You have reached today's limit for this. Try again tomorrow.", 429) };
   }
   return { user };
 }
 
-// Moderators are named by GitHub account number, which nobody else can take, unlike a handle.
-export async function isAdmin(u: User | null) {
-  if (!u) return false;
-  if (u.role === "admin") return true;
-  return !!u.github_id && adminIds(await env()).includes(u.github_id);
+// What someone may do in the dashboard, or null for everyone who does not help run the site.
+export async function staffOf(u: Pick<User, "github_id" | "permissions"> | null): Promise<Staff | null> {
+  if (!u) return null;
+  const owner = isOwnerId(await env(), u.github_id);
+  return owner || u.permissions !== null ? { owner, permissions: readPermissions(u.permissions) } : null;
 }
 
-// The tick beside a name: blue for admins, green for makers an admin has verified. For queries where users is "u".
+// The one way into every dashboard address. People without access get the same answer as for an address that does not exist.
+export async function adminGuard(req: Request, need: Need | "any", o: { fresh?: boolean; unchecked?: boolean } = {}) {
+  const g = await guard(req, { rate: ["admin", 240, 60] });
+  if (g.error) return { error: g.error };
+  const user = g.user, staff = await staffOf(user);
+  if (!user || !staff || (need !== "any" && !allows(staff, need))) {
+    if (await limit(`admin-refused:${user?.id ?? clientIp(req)}`, 5, 3600)) await warn("refused", req, user?.handle ?? "", new URL(req.url).pathname);
+    return { error: fail("Not found", 404) };
+  }
+  if (!o.unchecked) {
+    const age = now() - user.checked_at;
+    if (age > (o.fresh ? FRESH_FOR : CHECKED_FOR)) return { error: json({ error: "Enter a code from your authenticator app.", code: "two-factor" }, 401) };
+  }
+  return { user, staff };
+}
+
+// Makes changes and writes them in the audit log together, so nothing happens without a line about it.
+export async function audited(by: User, action: string, target: string, detail: string, steps: [sql: string, ...args: unknown[]][]) {
+  return batch([...steps, ["INSERT INTO audit (at, actor_id, actor, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)", now(), by.id, by.handle, action, target.slice(0, 120), detail.slice(0, 500)]]);
+}
+
+// The tick beside a name: blue for the owner and admins, green for makers an admin has verified. For queries where users is "u".
 export async function badgeSql() {
-  const ids = adminIds(await env()).map(id => `'${id}'`).join(",");
-  return `CASE WHEN u.role = 'admin'${ids ? ` OR u.github_id IN (${ids})` : ""} THEN 'admin' WHEN u.verified = 1 THEN 'verified' END AS badge`;
+  const id = (await env()).OWNER_GITHUB_ID ?? "";
+  return `CASE WHEN ${/^\d+$/.test(id) ? `u.github_id = '${id}' OR ` : ""}EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) THEN 'admin' WHEN u.verified = 1 THEN 'verified' END AS badge`;
 }
 
-export const badgeOf = async (u: User): Promise<Badge> => ((await isAdmin(u)) ? "admin" : u.verified ? "verified" : null);
+export const badgeOf = async (u: User): Promise<Badge> => ((await staffOf(u)) ? "admin" : u.verified ? "verified" : null);

@@ -20,6 +20,8 @@ export type PostRow = {
   comments: number;
   remix_of: string | null;
   hidden: number;
+  featured_at: number | null;
+  suspended_at: number | null;
   created_at: number;
   updated_at: number;
   owner_id: string;
@@ -31,14 +33,14 @@ export type PostRow = {
   headline?: string;
 };
 
-const COLS = "p.id, p.project_id, p.title, p.description, p.tags, p.board_id, p.board_label, p.brand, p.w, p.h, p.round, p.images, p.likes, p.remixes, p.views, p.comments, p.remix_of, p.hidden, p.created_at, p.updated_at, p.owner_id, u.handle, u.name, u.avatar, u.hire_open, u.headline";
+const COLS = "p.id, p.project_id, p.title, p.description, p.tags, p.board_id, p.board_label, p.brand, p.w, p.h, p.round, p.images, p.likes, p.remixes, p.views, p.comments, p.remix_of, p.hidden, p.featured_at, u.suspended_at, p.created_at, p.updated_at, p.owner_id, u.handle, u.name, u.avatar, u.hire_open, u.headline";
 
 export type Sort = "trending" | "new" | "top";
 
 export async function listPosts(o: { q?: string; brand?: string; board?: string; tag?: string; owner?: string; following?: string; saved?: string; sort?: Sort; limit?: number; offset?: number; includeHidden?: boolean }) {
   const where: string[] = [];
   const args: unknown[] = [];
-  if (!o.includeHidden) where.push("p.hidden = 0");
+  if (!o.includeHidden) where.push("p.hidden = 0 AND u.suspended_at IS NULL");
   if (o.owner) where.push("p.owner_id = ?"), args.push(o.owner);
   if (o.following) where.push("p.owner_id IN (SELECT followee_id FROM follows WHERE follower_id = ?)"), args.push(o.following);
   if (o.saved) where.push("p.id IN (SELECT post_id FROM saves WHERE user_id = ?)"), args.push(o.saved);
@@ -55,7 +57,7 @@ export async function listPosts(o: { q?: string; brand?: string; board?: string;
       ? "p.created_at DESC"
       : o.sort === "top"
         ? "(p.likes * 3 + p.remixes * 5) DESC, p.created_at DESC"
-        : "((p.likes * 3 + p.remixes * 5 + p.comments * 2 + p.views * 0.05 + 1) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2)) DESC";
+        : "p.featured_at IS NULL, p.featured_at DESC, ((p.likes * 3 + p.remixes * 5 + p.comments * 2 + p.views * 0.05 + 1) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2)) DESC";
   const sql = `SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT ? OFFSET ?`;
   args.push(Math.min(o.limit ?? 24, 60), o.offset ?? 0);
   try {

@@ -40,12 +40,12 @@ const shape = (r: Row): Maker => ({ ...r, socials: parseSocials(r.socials), skil
 
 export async function getMaker(handle: string) {
   if (!/^[a-z0-9_-]{2,24}$/i.test(handle)) return null;
-  const r = await first<Row>(`${await select()} WHERE u.handle = ?`, handle.toLowerCase()).catch(() => null);
+  const r = await first<Row>(`${await select()} WHERE u.handle = ? AND u.suspended_at IS NULL`, handle.toLowerCase()).catch(() => null);
   return r ? shape(r) : null;
 }
 
 export async function listMakers(o: { q?: string; skill?: string; type?: string; hireOnly?: boolean; limit?: number }) {
-  const where = ["EXISTS (SELECT 1 FROM posts p WHERE p.owner_id = u.id AND p.hidden = 0) OR u.hire_open = 1"];
+  const where = ["u.suspended_at IS NULL", "EXISTS (SELECT 1 FROM posts p WHERE p.owner_id = u.id AND p.hidden = 0) OR u.hire_open = 1"];
   const args: unknown[] = [];
   if (o.hireOnly) where.push("u.hire_open = 1");
   if (o.skill) where.push("(',' || LOWER(u.skills) || ',') LIKE ?"), args.push(`%,${o.skill.toLowerCase()},%`);

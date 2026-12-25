@@ -16,6 +16,9 @@ export default function Privacy() {
           <li>The email address you give us for the Pro waiting list, used only to tell you when Pro opens.</li>
           <li>A count of AI requests and their size, to manage credits.</li>
           <li>Your network address for up to a day, to stop spam and attacks. It is not linked to what you make.</li>
+          <li>For each browser you sign in with: its type, your country and the first part of your network address, so a stranger using your account can be noticed. It goes when you sign out.</li>
+          <li>The days you used your account, for 90 days, and daily totals such as page visits that say nothing about who.</li>
+          <li>Encrypted backups of accounts and projects, kept for 30 days.</li>
         </ul>
         <h2>What we do not do</h2>
         <ul>

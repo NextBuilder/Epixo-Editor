@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     all<{ json: string }>("SELECT id, name, json, created_at FROM parts WHERE owner_id = ?", u.id),
     all("SELECT t.name, m.role, m.joined_at FROM team_members m JOIN teams t ON t.id = m.team_id WHERE m.user_id = ?", u.id),
   ]);
-  const { id: _id, ...profile } = u;
+  const { id: _id, session: _session, checked_at: _checked, signed_in_at: _signedIn, permissions: _permissions, ...profile } = u;
   const data = {
     exported_at: new Date().toISOString(),
     profile,

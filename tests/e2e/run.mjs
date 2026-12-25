@@ -67,8 +67,8 @@ await step("every page opens without errors", async () => {
 await step("ticks: nobody can verify themselves, and boards show their pins", async () => {
   const headers = { origin: BASE }, account = async () => (await (await client.request.get(BASE + "/api/me")).json()).user;
   await client.request.patch(BASE + "/api/me", { headers, data: { verified: true, role: "admin", badge: "admin" } });
-  const r = await client.request.post(`${BASE}/api/users/${(await account()).handle}/verify`, { headers, data: { verified: true } });
-  expect(r.status() === 403, `verify answered ${r.status()} for someone who is not an admin`);
+  const r = await client.request.patch(`${BASE}/api/admin/people/${(await account()).id}`, { headers, data: { verified: true } });
+  expect(r.status() === 404, `the dashboard answered ${r.status()} to someone who is not an admin`);
   expect((await account()).badge === null, "a maker gave themselves a tick");
   await go(maker, "/boards/lilygo-t-deck");
   expect(await maker.isVisible('h1 svg[aria-label="Verified"]'), "the board has no tick");

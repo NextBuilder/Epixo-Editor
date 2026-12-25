@@ -28,8 +28,9 @@
     "AI_MODEL": "claude-sonnet-5-5",
     "FREE_AI_CREDITS": "30",
     "AI_DAILY_LIMIT": "500",
-    "ADMIN_GITHUB_IDS": "158418132",
-    // "admins" lets only the accounts above sign in. "open" lets anyone join.
+    // The GitHub account number of the one owner. Nobody else can become owner, not even from the dashboard or the database.
+    "OWNER_GITHUB_ID": "158418132",
+    // "admins" lets only the owner and the admins sign in. "open" lets anyone join. The dashboard setting comes first.
     "SIGN_IN": "admins"
   }
 }

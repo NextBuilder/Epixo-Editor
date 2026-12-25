@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const rows = await all(
-    `SELECT c.id, c.body, c.created_at, u.handle, u.name, u.avatar, ${await badgeSql()}, u.id AS user_id FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.created_at ASC LIMIT 300`,
+    `SELECT c.id, c.body, c.created_at, u.handle, u.name, u.avatar, ${await badgeSql()}, u.id AS user_id FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 AND u.suspended_at IS NULL ORDER BY c.created_at ASC LIMIT 300`,
     id,
   );
   return json({ comments: rows });
@@ -17,7 +17,7 @@ export async function GET(req: Request, ctx: Ctx) {
 
 export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const g = await guard(req, { auth: true, rate: ["comment", 10, 60], daily: 150 });
+  const g = await guard(req, { auth: true, feature: "comments", rate: ["comment", 10, 60], daily: 150 });
   if (g.error) return g.error;
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail("Comments are 2 to 1,000 characters.");

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { env, fail, first, guard, json, limit, newId, now, run } from "@/lib/server";
+import { env, fail, first, guard, json, limit, newId, now, run, settings } from "@/lib/server";
 
 const Image = z.object({ type: z.literal("image"), source: z.object({ type: z.literal("base64"), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]), data: z.string() }) });
 const Text = z.object({ type: z.literal("text"), text: z.string() });
@@ -21,7 +21,7 @@ const Body = z.object({
 type Answer = { content?: unknown; stop_reason?: string; usage?: { input_tokens: number; output_tokens: number } };
 
 export async function POST(req: Request) {
-  const g = await guard(req, { auth: true, rate: ["ai", 40, 60] });
+  const g = await guard(req, { auth: true, feature: "ai", rate: ["ai", 40, 60] });
   if (g.error) return g.error;
   const e = await env();
   if (!e.ANTHROPIC_API_KEY) return fail("AI is not switched on for this site yet.", 503);
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!take.meta.changes) return fail("You have used all your AI credits.", 402);
   const refund = () => run("UPDATE users SET ai_credits = ai_credits + 1 WHERE id = ?", id);
   // Caps the bill for the whole site, however many accounts someone makes.
-  if (!(await limit("ai:site", Number(e.AI_DAILY_LIMIT) || 500, 86400))) {
+  if (!(await limit("ai:site", (await settings()).ai_daily ?? (Number(e.AI_DAILY_LIMIT) || 500), 86400))) {
     await refund();
     return fail("AI is busy today. Try again tomorrow.", 429);
   }

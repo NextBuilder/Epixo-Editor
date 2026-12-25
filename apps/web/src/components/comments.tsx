@@ -9,7 +9,7 @@ import { timeAgo } from "@/lib/format";
 
 type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; badge: Badge; user_id: string };
 
-export function Comments({ postId, me, ownerId, admin }: { postId: string; me: { id: string; name: string; avatar: string | null } | null; ownerId: string; admin: boolean }) {
+export function Comments({ postId, me, ownerId }: { postId: string; me: { id: string; name: string; avatar: string | null } | null; ownerId: string }) {
   const [list, setList] = useState<C[] | null>(null);
   const [body, setBody] = useState("");
   const [err, setErr] = useState("");
@@ -66,7 +66,7 @@ export function Comments({ postId, me, ownerId, admin }: { postId: string; me: {
               </div>
               <p className="mt-1 flex gap-3 px-2 text-[12px] text-mist">
                 {timeAgo(c.created_at)}
-                {me && (me.id === c.user_id || me.id === ownerId || admin) && (
+                {me && (me.id === c.user_id || me.id === ownerId) && (
                   <button className="opacity-0 transition-opacity hover:text-danger focus:opacity-100 group-hover:opacity-100" onClick={() => remove(c.id)}>Delete</button>
                 )}
               </p>

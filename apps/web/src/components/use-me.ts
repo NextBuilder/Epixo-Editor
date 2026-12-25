@@ -3,7 +3,7 @@
 import type { Badge } from "@/components/tick";
 import { useEffect, useState } from "react";
 
-export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; invites?: number; offers?: number; unread?: number; ai: { enabled: boolean; credits?: number } };
+export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; invites?: number; offers?: number; unread?: number; staff?: boolean; notice?: { id: string; body: string; link: string; link_label: string } | null; ai: { enabled: boolean; credits?: number } };
 
 let cache: Promise<Me> | null = null;
 
