@@ -87,6 +87,8 @@ Publish your screens with a single click. Anyone can open your project in the ed
 
 Start a team, invite people by their handle and share projects with them. Changes appear for everyone within seconds, and if two people edit at the same moment Epixo asks instead of overwriting. Save your best widgets to a library and drop them into any project on any board.
 
+Sort projects into folders, go back to an earlier version at any time, and show a project to a client with a private link you can turn off.
+
 ### And more
 
 | Feature | What it does |

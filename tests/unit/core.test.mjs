@@ -833,6 +833,17 @@ test("shapes and animations from outside are cleaned", () => {
   for (const shape of Object.keys(E.SHAPES)) { const px = E.drawShape(E.mkW(E.blank(ROUND), "shape", { shape, motion: "sun", w: 40, h: 40 })); assert.ok(px.some(v => v > 0), shape); }
 });
 
+test("groups and guide lines survive cleaning, and bad ones do not", () => {
+  const b = E.BOARDS.find(x => x.w === 320 && x.h === 240), p = E.blank(b), s = E.mkScreen(p, "Home");
+  s.widgets.push(E.mkW(p, "label", { bunch: "g7" }), E.mkW(p, "label", { bunch: "<b>" }));
+  s.guides = { v: [10, 10, 9999, "x"], h: "no", z: 1 };
+  p.cur = s.id;
+  const c = E.cleanProject(p), t = c.screens[0];
+  assert.deepEqual(t.widgets.map(w => w.bunch), ["g7", undefined]);
+  assert.deepEqual(t.guides, { v: [10, b.w, 0], h: [] });
+  E.adaptToBoard(c, { ...b, w: 640 });
+  assert.equal(t.guides.v[0], 20);
+});
 test("pictures with fewer colours pack smaller and keep their look", () => {
   const px = new Uint8Array(32 * 32 * 4); for (let i = 0; i < 1024; i++) px.set([i & 255, i >> 2, 128, i % 32 < 4 ? 0 : 255], i * 4);
   let last = Infinity;

@@ -2,15 +2,17 @@
 
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Eye, ExternalLink, MoreHorizontal, Plus, Transfer, Trash2, Users, X } from "@/components/icons";
+import { Copy, Eye, ExternalLink, Folder, Link2, MoreHorizontal, Plus, Search, Transfer, Trash2, Users, X } from "@/components/icons";
 import { Device, deviceWidth } from "./device";
 import { openedProject, renderStill } from "@/lib/lvgl";
 import { canEdit, type Role } from "@/lib/roles";
 import { newProjectId, timeAgo } from "@/lib/format";
+import { FolderSheet } from "./folder-sheet";
+import { LinkSheet } from "./link-sheet";
 import { TransferSheet } from "./transfer";
 
 type Proj = { name: string; pid?: string; cur?: string; board?: { round?: boolean }; screens: { id: string }[] };
-export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number; to: string | null };
+export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number; to: string | null; folder: string; link: string | null };
 type TeamRef = { id: string; name: string; role: Role };
 
 // Draws the project's first screen with LVGL once the card scrolls into view.
@@ -54,6 +56,16 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
   const [ask, setAsk] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [give, setGive] = useState<ProjectRow | null>(null);
+  const [link, setLink] = useState<ProjectRow | null>(null);
+  const [move, setMove] = useState<ProjectRow | null>(null);
+  const [q, setQ] = useState("");
+  const [folder, setFolder] = useState("");
+  const [sort, setSort] = useState<"new" | "name">("new");
+  const change = (id: string, to: Partial<ProjectRow>) => setList(l => l.map(x => (x.id === id ? { ...x, ...to } : x)));
+  const folders = [...new Set(list.map(p => p.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b)), inside = folders.includes(folder) ? folder : "";
+  const word = q.trim().toLowerCase();
+  const shown = list.filter(p => (word ? `${p.name} ${p.board_label ?? ""} ${p.folder} ${p.team ?? ""}`.toLowerCase().includes(word) : !inside || p.folder === inside));
+  if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name));
   const homes = teams.filter(t => canEdit(t.role));
   const share = async (p: ProjectRow, to: TeamRef | null) => {
     setMenu(null);
@@ -78,13 +90,22 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
   return (
     <>
     {give && <TransferSheet project={give} onClose={() => setGive(null)} onSent={to => { setList(l => l.map(x => (x.id === give.id ? { ...x, to } : x))); setGive(null); }} />}
+    {link && <LinkSheet project={link} onClose={() => setLink(null)} onChange={to => { change(link.id, { link: to }); setLink({ ...link, link: to }); }} />}
+    {move && <FolderSheet project={move} folders={folders} onClose={() => setMove(null)} onMoved={to => { change(move.id, { folder: to }); setMove(null); }} />}
+    {(list.length > 5 || folders.length > 0) && (
+      <div className="mb-7 flex flex-wrap items-center gap-2.5">
+        <label className="search flex h-10 min-w-0 flex-1 basis-56 items-center gap-2.5 rounded-xl bg-fill px-3.5 text-mist sm:max-w-[300px]"><Search size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search your projects" className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mist" /></label>
+        {folders.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="Folders">{["", ...folders].map(f => <button key={f} className="chip" data-on={inside === f} aria-pressed={inside === f} onClick={() => setFolder(f)}>{f ? <Folder size={15} /> : null}{f || "All"}</button>)}</div>}
+        <button className="chip ml-auto" onClick={() => setSort(s => (s === "new" ? "name" : "new"))}>{sort === "new" ? "Newest first" : "A to Z"}</button>
+      </div>
+    )}
     {err && <p className="mb-5 text-[15px] text-danger" role="alert">{err}</p>}
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-      {!team && <a href="/editor?new=1" className="press stage flex aspect-[4/3] flex-col items-center justify-center gap-3 text-graphite transition-colors hover:text-signal">
+      {!team && !word && <a href="/editor?new=1" className="press stage flex aspect-[4/3] flex-col items-center justify-center gap-3 text-graphite transition-colors hover:text-signal">
         <span className="grid size-14 place-items-center rounded-full bg-card shadow-[var(--shadow-card)]"><Plus size={26} strokeWidth={2} /></span>
         <span className="text-[15px] font-medium">New project</span>
       </a>}
-      {list.map(p => (
+      {shown.map(p => (
         <div key={p.id} className="group relative">
           <a href={`/editor?open=${p.id}`} className="press stage hover-device flex aspect-[4/3] items-center justify-center overflow-hidden" aria-label={`Open ${p.name}`}>
             <Thumb p={p} />
@@ -92,7 +113,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
           <div className="mt-3 flex items-start gap-2 px-1">
             <a href={`/editor?open=${p.id}`} className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold tracking-[-0.01em] hover:text-signal">{p.name}</p>
-              <p className="truncate text-[13px] text-mist">{p.to ? `Waiting for @${p.to}` : p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}</p>
+              <p className="truncate text-[13px] text-mist">{p.to ? `Waiting for @${p.to}` : p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}{p.link ? " · Private link" : ""}</p>
             </a>
             <div className="relative" onPointerDown={e => e.stopPropagation()}>
               <button className="btn-icon grid place-items-center" onClick={() => { setMenu(m => (m === p.id ? null : p.id)); setAsk(null); }} aria-label={`More for ${p.name}`} aria-expanded={menu === p.id}>
@@ -109,9 +130,11 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
                     proj.pid = id;
                     const r = await fetch(`/api/projects/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(proj) });
                     if (r.ok && team) location.href = "/dashboard";
-                    else if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, team_id: null, team: null, to: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
+                    else if (r.ok) setList(l => [{ ...p, id, name: proj.name, post_id: null, team_id: null, team: null, to: null, link: null, updated_at: Math.floor(Date.now() / 1000) }, ...l]);
                     setMenu(null);
                   }}><Copy size={16} className="text-graphite" />{team ? "Copy to your projects" : "Duplicate"}</button>
+                  {!team && p.mine ? <button className={item} role="menuitem" onClick={() => { setMenu(null); setMove(p); }}><Folder size={16} className="text-graphite" />Move to folder</button> : null}
+                  {!team && p.mine ? <button className={item} role="menuitem" onClick={() => { setMenu(null); setLink(p); }}><Link2 size={16} className="text-graphite" />Private link</button> : null}
                   {!team && !p.team_id && homes.length > 0 && (
                     <>
                       <div className="divider mx-2.5 my-1" />
@@ -141,6 +164,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
           </div>
         </div>
       ))}
+      {word && !shown.length ? <p className="col-span-full py-10 text-center text-[15px] text-mist">Nothing found for “{q.trim()}”.</p> : null}
     </div>
     </>
   );

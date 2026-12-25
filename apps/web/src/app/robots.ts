@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: ["/", "/api/media/"], disallow: ["/api/", "/admin", "/dashboard", "/settings", "/notifications", "/saved", "/teams", "/login"] },
+      { userAgent: "*", allow: ["/", "/api/media/"], disallow: ["/api/", "/admin", "/dashboard", "/settings", "/notifications", "/saved", "/teams", "/s/", "/login"] },
       { userAgent: [...COPY_BOTS, "Google-Extended", "Applebot-Extended"], disallow: "/" },
     ],
     sitemap: `${SITE}/sitemap.xml`,

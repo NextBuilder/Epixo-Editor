@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { fail, first, guard, json, now, run } from "@/lib/server";
+import { batch, fail, first, guard, json, now, run } from "@/lib/server";
+import { cleanName } from "@/lib/profile";
 import { readProject } from "@/lib/project";
+import { keepBefore, makeRoom } from "@/lib/versions";
 import { LIMITS, canEdit, projectAccess, teamRole } from "@/lib/teams";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -37,23 +39,30 @@ export async function PUT(req: Request, ctx: Ctx) {
   }
   if (!p.role) return fail("This project belongs to someone else.", 403);
   if (!canEdit(p.role)) return fail("You can view this project, but not change it.", 403);
-  const saved = await first<{ rev: number }>("UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = '', update_note = '', saved_by = ?, save_key = ?, rev = rev + 1 WHERE id = ? AND (rev = ? OR (save_key != '' AND save_key = ?)) RETURNING rev", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, u.id, key, id, known, last);
+  const steps = await batch([keepBefore(id, known, t, req.headers.get("x-keep") === "1"), ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = '', update_note = '', saved_by = ?, save_key = ?, rev = rev + 1 WHERE id = ? AND (rev = ? OR (save_key != '' AND save_key = ?)) RETURNING rev", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, u.id, key, id, known, last], makeRoom(id)]);
+  const saved = steps[1].results[0] as { rev: number } | undefined;
   if (!saved) return fail("This project was changed somewhere else.", 409);
   return json({ ok: true, updated_at: t, rev: saved.rev });
 }
 
-const Share = z.object({ team: z.string().max(40).nullable() });
+const Folder = z.string().max(80).transform(cleanName).pipe(z.string().max(40));
+const Change = z.union([z.object({ folder: Folder }).strict(), z.object({ team: z.string().max(40).nullable() }).strict()]);
 
-// Shares a project with a team, or stops sharing it.
+// Moves a project to a folder, shares it with a team, or stops sharing it.
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const g = await guard(req, { auth: true, rate: ["share", 60, 60] });
   if (g.error) return g.error;
-  const b = Share.safeParse(await req.json().catch(() => null));
-  if (!b.success) return fail("Choose a team.");
+  const b = Change.safeParse(await req.json().catch(() => null));
+  if (!b.success) return fail("Choose a team, or a folder name of up to 40 letters.");
   const u = g.user!, p = await projectAccess(id, u.id);
   if (!p?.role) return fail("Project not found", 404);
   const mine = p.owner_id === u.id;
+  if ("folder" in b.data) {
+    if (!mine) return fail("Only the person who made this project can move it to a folder.", 403);
+    await run("UPDATE projects SET folder = ? WHERE id = ?", b.data.folder, id);
+    return json({ ok: true, folder: b.data.folder });
+  }
   if (b.data.team === null) {
     if (!mine && p.role !== "owner") return fail("Only the person who made it, or a team owner, can stop sharing it.", 403);
   } else {

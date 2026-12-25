@@ -108,3 +108,4 @@ export const Ban = /* @__PURE__ */ make(shapes.Prohibit);
 export const Sliders = /* @__PURE__ */ make(shapes.SlidersHorizontal);
 export const Handshake = /* @__PURE__ */ make(shapes.Handshake);
 export const Bug = /* @__PURE__ */ make(shapes.Bug);
+export const Folder = /* @__PURE__ */ make(shapes.FolderSimple);

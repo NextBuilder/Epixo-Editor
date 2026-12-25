@@ -23,7 +23,7 @@ const writeLocal = o => {
   try { localStorage.setItem(LOCAL, JSON.stringify(o)); } catch (e) { throw {code: 'too_big'}; }
 };
 
-const put = (json, from) => ({method: 'PUT', headers: {'content-type': 'application/json', 'x-rev': String((from && from.rev) || 0), 'x-save-key': (from && from.key) || '', 'x-last-key': (from && from.last) || ''}, body: json});
+const put = (json, from) => ({method: 'PUT', headers: {'content-type': 'application/json', 'x-rev': String((from && from.rev) || 0), 'x-save-key': (from && from.key) || '', 'x-last-key': (from && from.last) || '', 'x-keep': from && from.keep ? '1' : ''}, body: json});
 const putProject = async (pid, json, from) => (await api('/api/projects/' + pid, put(json, from))).json();
 async function getProject(pid) {
   const r = await api('/api/projects/' + encodeURIComponent(pid), {cache: 'no-store'}), json = await r.text();
@@ -122,6 +122,14 @@ const library = {
   remove: id => api('/api/parts/' + id, {method: 'DELETE'})
 };
 
+/* ---- earlier versions of a project ---- */
+const versions = {
+  list: async pid => (await (await api('/api/projects/' + pid + '/versions', {cache: 'no-store'})).json()).versions,
+  get: async (pid, id) => (await api('/api/projects/' + pid + '/versions/' + id)).json(),
+  add: (pid, name) => api('/api/projects/' + pid + '/versions', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({name})}),
+  remove: (pid, id) => api('/api/projects/' + pid + '/versions/' + id, {method: 'DELETE'})
+};
+
 window.epixoHost = {use: async name => {
   const me = await meP, signedIn = !!(me && me.user);
   if (name == 'downloads') return downloads;
@@ -129,6 +137,7 @@ window.epixoHost = {use: async name => {
   if (name == 'user') return {id: async () => signedIn ? me.user.id : 'local'};
   if (name == 'sample') return sample;
   if (name == 'library') return signedIn ? library : null;
+  if (name == 'versions') return signedIn ? versions : null;
   return null;
 }};
 
@@ -203,6 +212,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const id = qs.get('remix'), p = JSON.parse(await (await api('/api/posts/' + encodeURIComponent(id) + '/project')).text());
       p.pid = A.newPid(); p.remixOf = id;
       await A.open(p, 'Opened a copy of ' + (p.name || 'the project') + '. Publish it and the original gets credit.');
+    } else if (qs.get('link')) {
+      const p = await (await api('/api/links/' + encodeURIComponent(qs.get('link')))).json();
+      p.pid = A.newPid(); p.name = (p.name + ' copy').slice(0, 80);
+      await A.open(p, 'Opened your own copy.');
     } else if (qs.get('template') || qs.get('board') || qs.get('new')) {
       const cur = A.project(), fresh = qs.get('board') && E.BOARDS.find(b => b.id == qs.get('board'));
       const board = fresh ? E.withRotation(fresh, 0) : cur.board, key = qs.get('template');

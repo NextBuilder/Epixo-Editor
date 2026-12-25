@@ -5,6 +5,10 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Versions: Epixo keeps earlier versions of a project while you work. Look at one, restore it, or keep one under a name. Restoring never loses what it replaces.
+- Folders, search and sorting for your projects.
+- Private links: show a project to a client or a friend without publishing it, and turn the link off at any time.
+- Groups and guide lines in the editor.
 - A studio for drawing and animating, inside the editor. Pencil, eraser, fill with patterns, line, rectangle, oval, polygon, text and icons, with mirror drawing, a selection you can move, turn, resize and copy, and up to 24 layers with their own opacity.
 - Animations frame by frame: a timeline you can reorder, copies, a faint view of the frames around, a time for each frame or for all, frames per second, repeats and playback while you draw.
 - Import a GIF, a video, several pictures, a sheet of frames or a picture written in code. Choose the part, the length, the size, the frames per second and the colours before it comes in. Everything happens on your own device.

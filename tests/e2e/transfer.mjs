@@ -76,6 +76,9 @@ check("declining leaves it with its owner", (await list(ann)).some(p => p.id ===
 
 const team = (await ann.call("POST", "/api/teams", { name: `Lab ${run}` })).data.id;
 await ann.call("PATCH", `/api/projects/${one.id}`, { team });
+await ann.call("PATCH", `/api/projects/${one.id}`, { folder: "Mine" });
+await ann.call("POST", `/api/projects/${one.id}/versions`, { name: "Early idea" });
+const key = (await ann.call("POST", `/api/projects/${one.id}/link`)).data.link;
 await ann.call("POST", url, { handle: ben.handle });
 await ben.page.goto(BASE + "/dashboard");
 await ben.page.waitForLoadState("networkidle");
@@ -83,6 +86,7 @@ await ben.page.getByRole("button", { name: "Accept" }).click();
 await ben.page.getByRole("button", { name: new RegExp(`One ${run}`) }).waitFor();
 const got = (await list(ben)).find(p => p.id === one.id);
 check("accepting makes it theirs, outside any team", got?.mine === 1 && !got.team_id && !got.to, got);
+check("its folder, link and earlier versions do not come along", got.folder === "" && got.link === null && !(await ben.call("GET", `/api/projects/${one.id}/versions`)).data.versions.length && st(await cat.call("GET", `/api/links/${key}`)) === 404, got);
 check("it leaves the old owner completely", !(await list(ann)).some(p => p.id === one.id) && st(await ann.call("GET", `/api/projects/${one.id}`)) === 404 && st(await ann.call("DELETE", `/api/projects/${one.id}`)) !== 200);
 check("nothing about the transfer is kept", !JSON.stringify([(await ben.call("GET", "/api/me/export")).data, (await ben.call("GET", `/api/projects/${one.id}/rev`)).data]).includes(ann.handle) && (await ben.call("GET", "/api/me")).data.unread === 0);
 check("it cannot be accepted twice", st(await ben.call("PUT", url)) === 404);

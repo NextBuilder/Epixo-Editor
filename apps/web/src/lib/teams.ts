@@ -76,7 +76,7 @@ export async function removeMember(teamId: string, userId: string, keepCopies = 
     ] as [string, ...unknown[]][] : []),
     ...(heir ? [
       [`UPDATE posts SET project_id = NULL WHERE project_id IN (${shared})`, teamId, userId],
-      [`UPDATE projects SET owner_id = ?3, to_user = NULL WHERE ${mine}`, teamId, userId, heir.user_id],
+      [`UPDATE projects SET owner_id = ?3, to_user = NULL, folder = '', link = NULL WHERE ${mine}`, teamId, userId, heir.user_id],
       [`UPDATE parts SET owner_id = ?3 WHERE ${mine}`, teamId, userId, heir.user_id],
     ] as [string, ...unknown[]][] : []),
     ["DELETE FROM team_members WHERE team_id = ? AND user_id = ?", teamId, userId],
@@ -94,7 +94,7 @@ export async function leaveAllTeams(userId: string) {
   }
 }
 
-export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number; to: string | null };
+export type ProjectRow = { id: string; name: string; board_label: string | null; w: number; h: number; screens: number; updated_at: number; post_id: string | null; team_id: string | null; team: string | null; by: string; role: Role; mine: number; to: string | null; folder: string; link: string | null };
 export type Offer = { id: string; name: string; board_label: string | null; w: number; h: number; by: string; handle: string };
 
 // Projects other people want to hand over. Nothing changes until this person accepts.
@@ -106,9 +106,9 @@ export function myOffers(userId: string) {
 export function listProjects(userId: string, which: "mine" | "all" | { team: string }) {
   const where = which === "mine" ? "p.owner_id = ?1" : which === "all" ? "(p.owner_id = ?1 OR m.role IS NOT NULL)" : "p.team_id = ?2 AND m.role IS NOT NULL";
   return all<ProjectRow>(
-    `SELECT p.id, p.name, p.board_label, p.w, p.h, p.screens, p.updated_at, po.id AS post_id, p.team_id, t.name AS team, u.name AS by, CASE WHEN p.owner_id = ?1 THEN 'owner' ELSE m.role END AS role, p.owner_id = ?1 AS mine, CASE WHEN p.owner_id = ?1 THEN (SELECT handle FROM users WHERE id = p.to_user) END AS "to"
+    `SELECT p.id, p.name, p.board_label, p.w, p.h, p.screens, p.updated_at, po.id AS post_id, p.team_id, t.name AS team, u.name AS by, CASE WHEN p.owner_id = ?1 THEN 'owner' ELSE m.role END AS role, p.owner_id = ?1 AS mine, CASE WHEN p.owner_id = ?1 THEN (SELECT handle FROM users WHERE id = p.to_user) END AS "to", CASE WHEN p.owner_id = ?1 THEN p.folder ELSE '' END AS folder, CASE WHEN p.owner_id = ?1 THEN p.link END AS link
      FROM projects p JOIN users u ON u.id = p.owner_id LEFT JOIN posts po ON po.project_id = p.id LEFT JOIN teams t ON t.id = p.team_id LEFT JOIN team_members m ON m.team_id = p.team_id AND m.user_id = ?1 AND m.joined_at IS NOT NULL
-     WHERE ${where} ORDER BY p.updated_at DESC LIMIT 200`,
+     WHERE ${where} ORDER BY p.updated_at DESC LIMIT 500`,
     ...(typeof which === "string" ? [userId] : [userId, which.team]),
   );
 }

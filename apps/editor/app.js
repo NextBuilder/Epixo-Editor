@@ -112,9 +112,9 @@ const LIBRARY = {
   add: async ({name, part, w, h}) => localStorage.setItem('epixo.library', JSON.stringify([{id: newPid(), name, w, h, json: part}, ...partsHere()])),
   remove: async id => localStorage.setItem('epixo.library', JSON.stringify(partsHere().filter(p => p.id != id)))
 };
-const CAP = {sample: null, downloads: null, db: null, user: null, uid: null, library: LIBRARY};
-const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('user'), use('library')]).then(async ([sa, dl, db, us, li]) => {
-  CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY;
+const CAP = {sample: null, downloads: null, db: null, user: null, uid: null, library: LIBRARY, versions: null};
+const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('user'), use('library'), use('versions')]).then(async ([sa, dl, db, us, li, ve]) => {
+  CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY; CAP.versions = ve;
   if (us && db) { try { CAP.uid = await us.id(); } catch (e) { CAP.uid = null; } }
   renderSaveState();
   if (S.left == 'device') renderLeft();
@@ -165,7 +165,7 @@ async function saveNow() {
   try {
     if (json.length > E.PROJECT_LIMIT) throw {code: 'too_big'};
     setSync({...sync, key});
-    const rev = await projectRef(pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: at || Date.now(), json}, {rev: sync.rev, key, last});
+    const rev = await projectRef(pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: at || Date.now(), json}, {rev: sync.rev, key, last, keep: sync.keep});
     cloudOk = true;
     if (S.p.pid == pid) setSync({rev, dirty: S.p.updated != at});
   } catch (e) {
@@ -454,6 +454,7 @@ function renderOverlay(guides) {
   html += ws.map(w => at('selbox', w)).join('');
   if (one && !one.locked) for (const k in HANDLES) { if (E.SQUARE[one.type] && k.length == 1) continue; html += `<div class="hd" data-h="${k}" style="left:${one.x + one.w * HANDLES[k][0]}px;top:${one.y + one.h * HANDLES[k][1]}px"></div>`; }
   if (ws.length) { const b = boxOf(ws); if (!one) html += at('groupbox', b); html += `<div class="sizetag" style="left:${b.x + b.w / 2}px;top:${b.y + b.h}px;margin-top:calc(8px * var(--iz))">${b.w} × ${b.h}</div>`; }
+  const own = cur().guides; if (own) html += own.v.map((v, i) => `<div class="gline v" data-g="v${i}" style="left:${v}px"></div>`).join('') + own.h.map((v, i) => `<div class="gline h" data-g="h${i}" style="top:${v}px"></div>`).join('');
   for (const g of guides || []) html += g.v != null ? `<div class="guide v" style="left:${g.v}px"></div>` : `<div class="guide h" style="top:${g.h}px"></div>`;
   ovl.innerHTML = html;
 }
@@ -461,6 +462,7 @@ function pt(e) { const r = scrEl.getBoundingClientRect(); return {x: (e.clientX 
 function snapMove(w, nx, ny, others) {
   const T = 6 / S.zoom, b = S.p.board, g = [], tx = [0, b.w / 2, b.w], ty = [0, b.h / 2, b.h];
   for (const o of others) { tx.push(o.x, o.x + o.w / 2, o.x + o.w); ty.push(o.y, o.y + o.h / 2, o.y + o.h); }
+  if (cur().guides) { tx.push(...cur().guides.v); ty.push(...cur().guides.h); }
   let bx = null, bdx = T; for (const off of [0, w.w / 2, w.w]) for (const t of tx) { const d = Math.abs(nx + off - t); if (d < bdx) { bdx = d; bx = [t - off, t]; } }
   let by = null, bdy = T; for (const off of [0, w.h / 2, w.h]) for (const t of ty) { const d = Math.abs(ny + off - t); if (d < bdy) { bdy = d; by = [t - off, t]; } }
   if (bx) { nx = bx[0]; g.push({v: bx[1]}); } else if (S.grid) nx = R(nx / 8) * 8;
@@ -480,6 +482,11 @@ function liveSync(moved) {
   });
 }
 function hitAt(p) { const ws = cur().widgets; for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i]; if (p.x >= w.x && p.y >= w.y && p.x <= w.x + w.w && p.y <= w.y + w.h && E.showing(cur(), w)) return w; } return null; }
+// Widgets grouped together are selected and moved as one. Opening a group with a double click reaches a single one.
+const bunchIds = w => w.bunch ? cur().widgets.filter(o => o.bunch == w.bunch).map(o => o.id) : [w.id];
+const withBunch = ids => [...new Set(ids.flatMap(id => { const w = cur().widgets.find(x => x.id == id); return w ? bunchIds(w) : []; }))];
+function bunch() { const ws = selWs(); if (ws.length > 1) mutate(() => { const g = 'g' + (++S.p.seq); ws.forEach(w => { w.bunch = g; }); }); }
+function unbunch() { const ws = selWs().filter(w => w.bunch); if (ws.length) mutate(() => ws.forEach(w => { delete w.bunch; })); }
 function pick(ids) { S.sel = ids[0] || null; S.more = ids.slice(1); renderSel(); }
 function toggleSel(id) { const ids = selIds(); pick(ids.includes(id) ? ids.filter(x => x != id) : [...ids, id]); }
 const adding = e => e.shiftKey || (MAC ? e.metaKey : e.ctrlKey);
@@ -491,9 +498,9 @@ scrEl.addEventListener('pointerdown', e => {
   endTyping();
   const p = pt(e), w = hitAt(p);
   if (!w) { if (e.pointerType == 'touch') pick([]); else selectBox(e); return; }
-  if (adding(e)) { toggleSel(w.id); return; }
+  if (adding(e)) { const b = bunchIds(w), ids = selIds(); if (b.length > 1) pick(b.every(id => ids.includes(id)) ? ids.filter(id => !b.includes(id)) : [...new Set([...ids, ...b])]); else toggleSel(w.id); return; }
   const inGroup = S.more.length && selIds().includes(w.id);
-  if (!inGroup && S.sel != w.id) { S.sel = w.id; renderSel(); }
+  if (!inGroup && S.sel != w.id) pick(cur().widgets.some(o => o.id == S.sel && o.bunch && o.bunch == w.bunch && !S.more.length) ? [w.id] : [w.id, ...bunchIds(w).filter(id => id != w.id)]);
   if (w.locked) return;
   e.preventDefault();
   const ws = selWs().filter(x => !x.locked);
@@ -510,7 +517,7 @@ function selectBox(e) {
     Object.assign(el.style, {left: l + 'px', top: t + 'px', width: w + 'px', height: hh + 'px'});
     const a = pt({clientX: l, clientY: t}), b = pt({clientX: l + w, clientY: t + hh});
     const hits = cur().widgets.filter(o => E.showing(cur(), o) && !o.locked && (o.type == 'panel' || o.type == 'tabs' ? o.x >= a.x && o.y >= a.y && o.x + o.w <= b.x && o.y + o.h <= b.y : o.x < b.x && o.y < b.y && o.x + o.w > a.x && o.y + o.h > a.y));
-    const ids = [...new Set([...keep, ...hits.map(o => o.id)])]; if (ids.join() != selIds().join()) pick(ids);
+    const ids = withBunch([...keep, ...hits.map(o => o.id)]); if (ids.join() != selIds().join()) pick(ids);
   };
   const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (el) el.remove(); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -521,6 +528,18 @@ scrEl.addEventListener('pointermove', e => {
   onMove(e);
 });
 scrEl.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; renderOverlay(); } });
+// Guide lines: drag one to move it, and off the screen to remove it.
+function addGuide(side, at) { mutate(() => { const s = cur(), g = s.guides = s.guides || {v: [], h: []}; if (g[side].length < 20) g[side].push(R(clamp(at, 0, side == 'v' ? BW() : BH()))); }); }
+function clearGuides() { mutate(() => { delete cur().guides; }); }
+ovl.addEventListener('pointerdown', e => {
+  const l = e.target.closest('.gline'); if (!l) return;
+  e.preventDefault(); e.stopPropagation(); push();
+  const side = l.dataset.g[0], i = +l.dataset.g.slice(1), max = side == 'v' ? BW() : BH(), g = cur().guides;
+  ovl.setPointerCapture(e.pointerId);
+  const move = ev => { const p = pt(ev); g[side][i] = R(clamp(side == 'v' ? p.x : p.y, -20, max + 20)); renderOverlay(); };
+  const up = () => { ovl.removeEventListener('pointermove', move); ovl.removeEventListener('pointerup', up); ovl.removeEventListener('pointercancel', up); if (g[side][i] < 0 || g[side][i] > max) g[side].splice(i, 1); if (!g.v.length && !g.h.length) delete cur().guides; save(); renderAll(); };
+  ovl.addEventListener('pointermove', move); ovl.addEventListener('pointerup', up); ovl.addEventListener('pointercancel', up);
+}, true);
 ovl.addEventListener('pointerdown', e => {
   const hd = e.target.closest('.hd'); if (!hd) return; const w = selW(); if (!w) return;
   e.preventDefault(); e.stopPropagation(); const p = pt(e);
@@ -545,14 +564,14 @@ function onMove(e) {
 }
 // Changing tabs can move or show anything on them, so everything is drawn again.
 function redraw(ws) { if (ws.some(w => w.type == 'tabs')) scrEl.replaceChildren(...cur().widgets.map(wEl)); else ws.forEach(w => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); }); }
-function onUp() { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (d.kind == 'move') d.ws.forEach(w => E.dropIn(cur(), w)); save(); renderAll(); } else if (d.inGroup) pick([d.w.id]); else { const i = d.kind == 'move' ? tabAt(d.w, d) : -1; if (i >= 0 && i != E.tabSel(d.w)) mutate(() => { d.w.value = i; }); else renderOverlay(); } }
+function onUp() { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (d.kind == 'move') d.ws.forEach(w => E.dropIn(cur(), w)); save(); renderAll(); } else if (d.inGroup) pick([d.w.id, ...bunchIds(d.w).filter(id => id != d.w.id)]); else { const i = d.kind == 'move' ? tabAt(d.w, d) : -1; if (i >= 0 && i != E.tabSel(d.w)) mutate(() => { d.w.value = i; }); else renderOverlay(); } }
 function tabAt(w, p) { if (w.type != 'tabs') return -1; const a = E.tabArea(w), n = E.tabNames(w).length; return p.sy >= a.y && p.sy < a.y + a.h ? -1 : clamp(Math.floor((p.sx - w.x) / w.w * n), 0, n - 1); }
 // Opens the tab a widget is on, so choosing it in a list always shows it.
 function reveal(w) { const t = w && E.tabOf(cur(), w); if (!t || t.page == E.tabSel(t.tabs)) return false; t.tabs.value = t.page; save(); renderAll(); return true; }
 ovl.addEventListener('pointermove', onMove);
 scrEl.addEventListener('pointerup', e => { if (S.mode == 'preview') { previewPointer(e, false); return; } onUp(); });
 ovl.addEventListener('pointerup', onUp); scrEl.addEventListener('pointercancel', onUp); ovl.addEventListener('pointercancel', onUp);
-scrEl.addEventListener('dblclick', e => { if (S.mode != 'design') return; const w = hitAt(pt(e)); if (w && 'text' in w && !w.locked) inlineEdit(w); else if (w && drawable(w) && w.type != 'shape') openStudio(w); });
+scrEl.addEventListener('dblclick', e => { if (S.mode != 'design') return; const w = hitAt(pt(e)); if (w && w.bunch && S.more.length) { pick([w.id]); return; } if (w && 'text' in w && !w.locked) inlineEdit(w); else if (w && drawable(w) && w.type != 'shape') openStudio(w); });
 function inlineEdit(w) {
   renderOverlay();
   const inp = document.createElement('input'); inp.className = 'inline-edit'; inp.value = w.text;
@@ -868,7 +887,7 @@ function renderLayers(body) {
     r.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) mutate(() => { w[a.dataset.a] = !w[a.dataset.a]; }); else if (!pressed && !e.target.closest('input')) select(e); pressed = false; });
     r.addEventListener('mouseenter', () => { S.hover = w.id; renderOverlay(); });
     r.addEventListener('mouseleave', () => { S.hover = null; renderOverlay(); });
-    r.addEventListener('contextmenu', e => { e.preventDefault(); if (!selIds().includes(w.id)) pick([w.id]); widgetMenu(e.clientX, e.clientY); });
+    r.addEventListener('contextmenu', e => { e.preventDefault(); if (!selIds().includes(w.id)) pick(bunchIds(w)); widgetMenu(e.clientX, e.clientY); });
     r.addEventListener('dblclick', e => { if (e.target.closest('[data-a],input')) return; r.draggable = false; renameIn(r.querySelector('.nm'), w.name, v => { if (v != w.name && v.replace(/[^A-Za-z0-9_]/g, '')) mutate(() => { w.name = E.uniqueWidgetName(cur(), v, w); }); else renderLeft(); }); });
     r.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo-layer', w.id); e.dataTransfer.effectAllowed = 'move'; });
     r.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('text/epixo-layer')) return; e.preventDefault(); clear(); r.classList.add(above(r, e) ? 'dt' : 'db'); });
@@ -1256,6 +1275,7 @@ function widgetMenu(x, y) {
   const ws = selWs(), one = ws.length == 1 ? ws[0] : null, locked = ws.every(w => w.locked), hidden = ws.every(w => w.hidden);
   menu(x, y, [...(one && drawable(one) ? [{i: 'pencil', n: one.image ? 'Edit in the studio' : 'Turn into a drawing', run: () => openStudio(one)}, '-'] : []), {i: 'dup', n: 'Duplicate', k: '⌘D', run: dup}, {i: 'copy', n: 'Copy', k: '⌘C', run: copy}, {i: 'paste', n: 'Paste', k: '⌘V', off: !S.clip, run: () => paste()}, '-',
     {i: 'brush', n: 'Copy style', k: '⌥⌘C', off: !one, run: copyStyle}, {i: 'palette', n: 'Paste style', k: '⌥⌘V', off: !S.look, run: pasteStyle}, '-', {i: 'tpl', n: 'Save to library', run: saveToLibrary}, '-',
+    ...(ws.length > 1 && !(ws[0].bunch && ws.every(w => w.bunch == ws[0].bunch)) ? [{i: 'all', n: 'Group', k: '⌘G', run: bunch}] : []), ...(ws.some(w => w.bunch) ? [{i: 'all', n: 'Ungroup', k: '⇧⌘G', run: unbunch}] : []),
     {i: 'front', n: 'Bring to front', k: ']', run: () => order(1)}, {i: 'back', n: 'Send to back', k: '[', run: () => order(0)}, '-',
     {i: locked ? 'unlock' : 'lock', n: locked ? 'Unlock' : 'Lock', run: () => mutate(() => ws.forEach(w => { w.locked = !locked; }))}, {i: hidden ? 'eye' : 'eyeoff', n: hidden ? 'Show' : 'Hide', run: () => mutate(() => ws.forEach(w => { w.hidden = !hidden; }))}, '-',
     {i: 'trash', n: 'Delete', k: '⌫', bad: 1, run: del}]);
@@ -1266,7 +1286,7 @@ vp.addEventListener('contextmenu', e => {
   const p = pt(e), w = e.target.closest('#frame') ? hitAt(p) : null;
   if (w) { if (!selIds().includes(w.id)) pick([w.id]); widgetMenu(e.clientX, e.clientY); return; }
   if (S.sel) pick([]);
-  menu(e.clientX, e.clientY, [{i: 'paste', n: 'Paste here', k: '⌘V', off: !S.clip, run: () => paste(p)}, {i: 'all', n: 'Select all', k: '⌘A', off: !cur().widgets.length, run: selectAll}, '-', {i: 'add', n: 'Add a widget', run: () => setLeft('widgets')}, {i: 'grid', n: S.grid ? 'Hide grid' : 'Show grid', k: 'G', run: toggleGrid}, {i: 'cornersOut', n: 'Fit to view', k: '⇧1', run: fit}, {i: 'camera', n: 'Save as picture', run: screenshot}]);
+  menu(e.clientX, e.clientY, [{i: 'paste', n: 'Paste here', k: '⌘V', off: !S.clip, run: () => paste(p)}, {i: 'all', n: 'Select all', k: '⌘A', off: !cur().widgets.length, run: selectAll}, '-', {i: 'add', n: 'Add a widget', run: () => setLeft('widgets')}, {i: 'grid', n: S.grid ? 'Hide grid' : 'Show grid', k: 'G', run: toggleGrid}, {i: 'left', n: 'Upright guide here', run: () => addGuide('v', p.x)}, {i: 'front', n: 'Level guide here', run: () => addGuide('h', p.y)}, ...(cur().guides ? [{i: 'trash', n: 'Remove guides', run: clearGuides}] : []), '-', {i: 'cornersOut', n: 'Fit to view', k: '⇧1', run: fit}, {i: 'camera', n: 'Save as picture', run: screenshot}]);
 });
 // Every title attribute becomes the editor's own tooltip. A shortcut goes in brackets at the end: "Undo (⌘Z)".
 let tipT = 0, tipEl = null, tipFor = null;
@@ -1438,6 +1458,7 @@ function addCopies(list, dx, dy, keepNames) {
   const b = boxOf(list); dx = clamp(dx, -b.x, Math.max(-b.x, BW() - b.w - b.x)); dy = clamp(dy, -b.y, Math.max(-b.y, BH() - b.h - b.y));
   mutate(() => {
     const s = cur(), made = list.map(w => { const n = addCopy(w, dx, dy); if (keepNames && w.name) n.name = E.uniqueWidgetName(s, w.name, n); return n; }), own = made.filter(w => { const t = E.tabOf(s, w); if (t && made.includes(t.tabs)) return false; E.settle(s, w); return true; });
+    const as = {}; made.forEach(w => { if (w.bunch) w.bunch = as[w.bunch] = as[w.bunch] || 'g' + (++S.p.seq); });
     S.sel = own[0].id; S.more = own.slice(1).map(w => w.id);
   });
 }
@@ -1665,9 +1686,9 @@ async function runAgent(text) {
 
 /* ---------------- export ---------------- */
 // A picture at the display's own size, or up to 'side' pixels long to stay sharp on the website.
-async function renderPNG(scr, side) {
+async function renderPNG(scr, side, P = S.p) {
   const th = await thumbEngine(); if (!th) return null;
-  const o = S.p.board, big = side ? E.enlarge({...S.p, screens: [scr]}, side / Math.max(o.w, o.h)) : {...S.p, screens: [scr]}, b = big.board, script = 'X\n' + E.scriptScreen(big, big.screens[0]) + '\nL\t' + E.sid(scr.id) + '\n';
+  const o = P.board, big = side ? E.enlarge({...P, screens: [scr]}, side / Math.max(o.w, o.h)) : {...P, screens: [scr]}, b = big.board, script = 'X\n' + E.scriptScreen(big, big.screens[0]) + '\nL\t' + E.sid(scr.id) + '\n';
   await th.ready(script);
   if (th.w != b.w || th.h != b.h) th.init(b.w, b.h);
   th.exec(script);
@@ -1820,7 +1841,7 @@ async function openProjects() {
   const cloud = CAP.db && CAP.uid;
   const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Projects</h2></div>${xBtn}</div>
     <div class="sheet-b"><div class="rows" id="plist"></div><div class="status" id="pst" role="status"></div></div>
-    <div class="sheet-f"><label class="btn2" title="Import an Epixo project file">${ico(I.folder)}Import<input type="file" id="pOpen" accept=".json,application/json" hidden></label><button class="btn2" id="pFile" title="Save this project as a file you can import again">${ico(I.dl)}Save a file</button><span class="grow"></span><button class="primary" id="pNew">${ico(I.plus)}New</button></div></div>`);
+    <div class="sheet-f"><label class="btn2" title="Import an Epixo project file">${ico(I.folder)}Import<input type="file" id="pOpen" accept=".json,application/json" hidden></label><button class="btn2" id="pFile" title="Save this project as a file you can import again">${ico(I.dl)}Save a file</button>${CAP.versions ? `<button class="btn2" id="pVer">${ico(I.undo)}Versions</button>` : ''}<span class="grow"></span><button class="primary" id="pNew">${ico(I.plus)}New</button></div></div>`);
   const list = m.el.querySelector('#plist'), st = m.el.querySelector('#pst'), when = t => t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
   const draw = async () => {
     let docs = [];
@@ -1839,15 +1860,44 @@ async function openProjects() {
   };
   draw();
   m.el.querySelector('#pNew').onclick = async () => { if (cloud) await cloudSave(); m.close(); setTimeout(() => openWelcome(true), 180); };
+  if (CAP.versions) m.el.querySelector('#pVer').onclick = () => { m.close(); openVersions(); };
   m.el.querySelector('#pOpen').onchange = e => openProjectFile(e.target.files[0], st, m);
   m.el.querySelector('#pFile').onclick = () => saveFile(zipName() + '.epixo.json', JSON.stringify(S.p, null, 2), st);
+}
+
+// Earlier versions of the project, kept while it is saved. Opening one never loses the version it replaces.
+async function openVersions() {
+  await capsReady;
+  if (!CAP.versions) { toast('Sign in to keep earlier versions of your projects.'); return; }
+  if (sync.view) { toast('Only people who can edit this project see its versions.'); return; }
+  await cloudSave();
+  const pid = S.p.pid, m = modal(`<div class="sheet vers"><div class="sheet-h"><div class="grow"><h2>Versions</h2></div>${xBtn}</div><div class="sheet-b"><div class="vlist" role="listbox" aria-label="Versions"></div><div class="vshow"></div></div>
+    <div class="sheet-f"><form class="vname"><input class="fld" name="name" maxlength="60" placeholder="Name this version" aria-label="Name this version" autocomplete="off"><button class="btn2">Keep</button></form><span class="status" role="status"></span><button class="btn2" id="vDel" disabled>Delete</button><button class="primary" id="vGo" disabled>Restore</button></div></div>`), f = q => m.el.querySelector(q), st = f('.status'), go = f('#vGo'), rm = f('#vDel');
+  let list = [], on = null, p = null;
+  const when = t => { const d = new Date(t * 1000), day = d.toDateString() == new Date().toDateString() ? 'Today' : d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}); return day + ', ' + d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}); };
+  const show = async v => {
+    on = v; p = null; go.disabled = rm.disabled = true; f('.vlist').querySelectorAll('[data-v]').forEach(b => { b.classList.toggle('sel', b.dataset.v == v.id); b.setAttribute('aria-selected', b.dataset.v == v.id); });
+    f('.vshow').innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    try { const x = migrate(await CAP.versions.get(pid, v.id)); if (on != v || !x) return; p = x; const box = f('.vshow'); box.innerHTML = ''; go.disabled = rm.disabled = false; const s = x.screens.find(y => y.id == x.cur) || x.screens[0], b = await renderPNG(s, 0, x); if (on != v || !b) return; const img = new Image(); img.src = URL.createObjectURL(b); img.alt = s.name; img.onload = () => URL.revokeObjectURL(img.src); if (x.board.round) img.className = 'round'; box.replaceChildren(img); }
+    catch (e) { if (on == v) f('.vshow').textContent = 'This version could not be opened.'; }
+  };
+  const load = async () => {
+    try { list = await CAP.versions.list(pid); } catch (e) { list = []; if (e.status != 404) st.textContent = 'Versions could not be read right now.'; }
+    f('.vlist').innerHTML = list.map(v => `<button class="row two" role="option" data-v="${esc(v.id)}">${ico(v.name ? I.lock : I.undo)}<span class="nm"><b>${esc(v.name || when(v.at))}</b><small>${esc([v.name && when(v.at), v.by, v.screens > 1 && v.screens + ' screens'].filter(Boolean).join(' · '))}</small></span></button>`).join('') || '<p class="note">Epixo keeps a version every ten minutes while you work.</p>';
+    f('.vlist').querySelectorAll('[data-v]').forEach(b => b.onclick = () => show(list.find(v => v.id == b.dataset.v)));
+    if (list.length) show(list[0]); else { on = p = null; go.disabled = rm.disabled = true; f('.vshow').textContent = ''; }
+  };
+  await load();
+  f('.vname').onsubmit = async e => { e.preventDefault(); const name = e.target.name.value.trim(); if (!name) return; try { await CAP.versions.add(pid, name); e.target.reset(); st.textContent = ''; await load(); } catch (x) { st.textContent = x.message || 'It could not be kept.'; } };
+  rm.onclick = async () => { try { await CAP.versions.remove(pid, on.id); await load(); } catch (x) { st.textContent = 'It could not be deleted right now.'; } };
+  go.onclick = () => { const text = 'Restored ' + (on.name || when(on.at)) + '. Undo brings back what you had.'; p.pid = pid; m.close(); applyRemote(p, {rev: sync.rev, text}); setSync({...sync, dirty: true, keep: true}); save(); };
 }
 
 function openPalette() {
   const c = (i, n, run, k, more) => ({i: I[i], n, run, k, more: more || ''});
   const cmds = [
     c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
-    c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
+    c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('undo', 'Versions', openVersions, '', 'history backup restore earlier'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
     c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'), c('pencil', 'Draw a picture or animation', () => openStudio(), '', 'studio paint pixel frames'), c('play', 'Import a GIF or video', pickFilm, '', 'studio animation frames'), c('code', 'Code for other display libraries', screenCode, '', 'adafruit gfx u8g2 tft_espi gxepd2 circuitpython flipper lovyangfx export'),
     c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
     c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('eye', dots ? 'Hide real pixels' : 'Show real pixels', toggleDots, '', 'sharp blur display'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
@@ -1868,7 +1918,7 @@ function openPalette() {
   inp.addEventListener('keydown', e => { if (e.key == 'ArrowDown') { idx++; draw(); e.preventDefault(); } if (e.key == 'ArrowUp') { idx--; draw(); e.preventDefault(); } if (e.key == 'Enter') run(); });
   draw(); inp.focus();
 }
-const KEYS = [['Search everything', '⌘K'], ['Ask AI', '/'], ['Try it', 'P'], ['Code', '⌘/'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Copy, paste', '⌘C  ⌘V'], ['Duplicate', '⌘D'], ['Copy, paste style', '⌥⌘C  ⌥⌘V'], ['Edit text', 'Enter'], ['Select more', '⇧ click'], ['Select all', '⌘A'], ['Front, back', ']  ['], ['Move by 1 or 10', '←  ⇧←'], ['Move freely', '⌥ drag'], ['Grid', 'G'], ['Pan', 'Space drag'], ['Zoom', '⌘ scroll'], ['Fit to view', '⇧1'], ['Focus', '\\']];
+const KEYS = [['Search everything', '⌘K'], ['Ask AI', '/'], ['Try it', 'P'], ['Code', '⌘/'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Copy, paste', '⌘C  ⌘V'], ['Duplicate', '⌘D'], ['Copy, paste style', '⌥⌘C  ⌥⌘V'], ['Edit text', 'Enter'], ['Select more', '⇧ click'], ['Select all', '⌘A'], ['Front, back', ']  ['], ['Group, ungroup', '⌘G  ⇧⌘G'], ['Move by 1 or 10', '←  ⇧←'], ['Move freely', '⌥ drag'], ['Grid', 'G'], ['Pan', 'Space drag'], ['Zoom', '⌘ scroll'], ['Fit to view', '⇧1'], ['Focus', '\\']];
 function openKeys() { modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Shortcuts</h2></div>${xBtn}</div><div class="sheet-b"><div class="keys">${KEYS.map(([n, k]) => `<div>${n}<span>${k.split('  ').map(x => `<kbd>${keys(x)}</kbd>`).join(' ')}</span></div>`).join('')}</div></div></div>`); }
 async function screenshot() {
   if (engineState != 'on') { toast('Screenshots need the LVGL engine.'); return; }
@@ -2016,7 +2066,7 @@ document.addEventListener('keydown', e => {
   if (mod) {
     if (e.altKey) { if (design && e.code == 'KeyC') run(copyStyle); else if (design && e.code == 'KeyV') run(pasteStyle); return; }
     const act = {z: e.shiftKey ? redo : undo, y: redo, '/': toggleCode, '=': () => setZoom(S.zoom * 1.25), '+': () => setZoom(S.zoom * 1.25), '-': () => setZoom(S.zoom / 1.25), s: () => cloudSave().then(() => toast(sync.rev && !sync.dirty ? 'Saved to your account' : 'Saved in this browser'))}[key]
-      || (design && {d: S.sel && dup, c: S.sel && copy, x: S.sel && (() => { copy(); del(); }), v: S.clip && (() => paste()), a: selectAll}[key]);
+      || (design && {g: S.sel && (e.shiftKey ? unbunch : bunch), d: S.sel && dup, c: S.sel && copy, x: S.sel && (() => { copy(); del(); }), v: S.clip && (() => paste()), a: selectAll}[key]);
     if (act) run(act);
     return;
   }
@@ -2055,7 +2105,7 @@ startEngine();
 // First visit: a short welcome. Skipped when the page opens a project by link, when an AI app drives the editor,
 // and for signed-in makers who already have projects, even on a new device.
 addEventListener('load', () => setTimeout(async () => {
-  if (seenWelcome() || /[?&](open|remix|template|board|new)=/.test(location.search) || document.querySelector('script[src="live.js"]')) return;
+  if (seenWelcome() || /[?&](open|remix|link|template|board|new)=/.test(location.search) || document.querySelector('script[src="live.js"]')) return;
   await capsReady;
   if (CAP.db && CAP.uid && CAP.uid != 'local') { try { if ((await CAP.db.collection('data/users/' + CAP.uid).limit(1).get()).docs.length) { markWelcome(); return; } } catch (e) {} }
   if (!$('#modalRoot').children.length) openWelcome(false);

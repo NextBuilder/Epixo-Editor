@@ -5,11 +5,13 @@ import { useState } from "react";
 import { ChevronRight, Plus, Users } from "@/components/icons";
 import type { Invite, Team } from "@/lib/teams";
 
-export async function call(url: string, method: string, body?: unknown): Promise<{ ok: boolean; error: string; id?: string; name?: string }> {
+type Answer = { id?: string; name?: string; link?: string; folder?: string };
+
+export async function call(url: string, method: string, body?: unknown): Promise<Answer & { ok: boolean; error: string }> {
   try {
     const r = await fetch(url, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-    const j = (await r.json().catch(() => ({}))) as { error?: string; id?: string; name?: string };
-    return { ok: r.ok, error: r.ok ? "" : j.error ?? "That did not work. Try again.", id: j.id, name: j.name };
+    const j = (await r.json().catch(() => ({}))) as Answer & { error?: string };
+    return { ...j, ok: r.ok, error: r.ok ? "" : j.error ?? "That did not work. Try again." };
   } catch {
     return { ok: false, error: "You seem to be offline. Try again." };
   }

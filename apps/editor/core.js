@@ -3491,6 +3491,7 @@ function safeWidget(w) {
   Object.assign(o, safeArt(w));
   if (w.type == 'animation' && !o.image && !o.motion) o.motion = d.motion;
   if (w.group) { const g = words(w.group, 40); if (g) o.group = g; }
+  if (fits(/^g\d{1,9}$/, w.bunch)) o.bunch = w.bunch;
   if (w.action) { const a = actionName(plain(w.action, 100)); if (a) o.action = a; }
   if (w.live && own(LIVE, w.type)) { const l = actionName(plain(w.live, 100)); if (l) o.live = l; }
   if (w.onTap && typeof w.onTap == 'object' && fits(/^s\d{1,9}$/, w.onTap.to)) o.onTap = {to: w.onTap.to, anim: ANIMS[animIndex(w.onTap.anim)][0]};
@@ -3506,6 +3507,12 @@ function safeBoard(b) {
   return b.nw && b.nh ? Object.assign(o, {nw: size(b.nw, o.w), nh: size(b.nh, o.h)}) : o;
 }
 
+// Lines someone placed to line things up. They are only for the editor.
+function safeGuides(g, b) {
+  if (!g || typeof g != 'object') return null;
+  const side = (l, max) => Array.isArray(l) ? [...new Set(l.slice(0, 20).map(v => R(safeNumber(v, 0, max, 0))))] : [], o = {v: side(g.v, b.w), h: side(g.h, b.h)};
+  return o.v.length || o.h.length ? o : null;
+}
 function cleanProject(p) {
   if (!p || typeof p != 'object' || !p.board || typeof p.board != 'object' || !Array.isArray(p.screens)) return null;
   const o = {v: 2, name: words(p.name, 80) || 'Untitled UI', board: safeBoard(p.board), cur: null, seq: 0, counts: {}, screens: [], lvgl: [8, 9, 96].includes(p.lvgl) ? p.lvgl : 9, updated: safeNumber(p.updated, 0, 1e14, Date.now())};
@@ -3515,6 +3522,7 @@ function cleanProject(p) {
   for (const s of p.screens.slice(0, 60)) {
     if (!s || typeof s != 'object' || !Array.isArray(s.widgets)) continue;
     const n = {id: fits(/^s\d{1,9}$/, s.id) ? s.id : null, name: words(s.name, 60) || 'Screen', bg: fits(COLOR, s.bg) ? s.bg : C.bg, widgets: s.widgets.slice(0, 400).map(safeWidget).filter(Boolean)};
+    const g = safeGuides(s.guides, o.board); if (g) n.guides = g;
     keep(n); n.widgets.forEach(keep);
     o.screens.push(n);
   }
@@ -3540,6 +3548,7 @@ function adaptToBoard(P, b) {
     if (SQUARE[w.type]) { const z = R(Math.min(w.w * sx, w.h * sy)); w.x = R(w.x + (w.w * sx - z) / 2); w.w = w.h = z; } else { w.w = Math.max(4, R(w.w * sx)); w.h = Math.max(4, R(w.h * sy)); }
     if (w.font) w.font = F(w.font * k, faceOf(w)); if (w.radius) w.radius = R(w.radius * k); if (w.thick) w.thick = Math.max(2, R(w.thick * k));
   }));
+  P.screens.forEach(s => { if (s.guides) s.guides = {v: s.guides.v.map(v => R(x0 + v * sx)), h: s.guides.h.map(v => R(y0 + v * sy))}; });
   // Colours have no meaning on a one-colour display, so a design that moves to one takes its look.
   if (b.look && (b.look != o.look || inksOf(b).join() != inksOf(o).join())) P.screens.forEach(s => oneColourScreen(s, b.look, inksOf(b)));
   P.board = b;

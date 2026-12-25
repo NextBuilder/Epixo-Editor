@@ -2,7 +2,8 @@ import { z } from "zod";
 import core, { type Project } from "@/data/epixo-core.cjs";
 import { maySignIn } from "./access";
 import { readProject } from "./project";
-import { all, env, first, newId, now, run, settings, sha256 } from "./server";
+import { keepBefore, makeRoom } from "./versions";
+import { all, batch, env, first, newId, now, run, settings, sha256 } from "./server";
 
 // Remote MCP for AI apps that connect over the internet (claude.ai, ChatGPT, Claude Code).
 // Each connection has a secret link; the AI edits the maker's saved projects and the open editor picks the changes up.
@@ -71,8 +72,8 @@ async function saveProject(c: Connection, id: string, p: Project, note: string, 
     if ((count?.n ?? 0) >= 500) throw new Error("This account has 500 saved projects. Delete some to start new ones.");
     await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, updated_by, update_note, saved_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, c.user_id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, who(c.client), note, c.user_id);
   } else {
-    const saved = await run("UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ?, saved_by = ?, save_key = '', rev = rev + 1 WHERE id = ? AND rev = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, c.user_id, id, rev);
-    if (!saved.meta.changes) throw new Error("Someone changed this project a moment ago. Call get_screen to see it as it is now, then try again.");
+    const steps = await batch([keepBefore(id, rev, t), ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ?, saved_by = ?, save_key = '', rev = rev + 1 WHERE id = ? AND rev = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, c.user_id, id, rev], makeRoom(id)]);
+    if (!steps[1].meta.changes) throw new Error("Someone changed this project a moment ago. Call get_screen to see it as it is now, then try again.");
   }
 }
 

@@ -34,9 +34,10 @@ export async function PUT(req: Request, ctx: Ctx) {
   const done = await batch([
     [`UPDATE posts SET project_id = NULL WHERE project_id IN (${mine})`, id, me],
     [`UPDATE ai_connections SET project_id = NULL WHERE project_id IN (${mine})`, id, me],
-    ["UPDATE projects SET owner_id = ?2, to_user = NULL, team_id = NULL, saved_by = NULL, updated_by = '', update_note = '', save_key = '', rev = rev + 1 WHERE id = ?1 AND to_user = ?2", id, me],
+    [`DELETE FROM versions WHERE project_id IN (${mine})`, id, me],
+    ["UPDATE projects SET owner_id = ?2, to_user = NULL, team_id = NULL, folder = '', link = NULL, saved_by = NULL, updated_by = '', update_note = '', save_key = '', rev = rev + 1 WHERE id = ?1 AND to_user = ?2", id, me],
   ]);
-  if (!done[2].meta.changes) return fail("This project is no longer waiting for you.", 404);
+  if (!done[3].meta.changes) return fail("This project is no longer waiting for you.", 404);
   return json({ ok: true });
 }
 

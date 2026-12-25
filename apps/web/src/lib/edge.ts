@@ -35,7 +35,7 @@ export function tallies(method: string, path: string, status: number, type: stri
 // Adds a one-time code to the script rule of a Content Security Policy.
 export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
 
-const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|connect|teams|community\/.+)(\/|$)/;
+const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|connect|teams|s|community\/.+)(\/|$)/;
 // The only address options that change these pages. Anything else is dropped, so made-up ones cannot get past the shared copy.
 const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;
