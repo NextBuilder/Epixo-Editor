@@ -906,6 +906,7 @@ test("brands and manufacturers are kept apart", () => {
     if (b.manufacturer) assert.match(b.manufacturer[1], /^https:\/\//, `${b.id} names a manufacturer without a source`);
     if (b.brand === "Generic") assert.equal(b.manufacturer, null, `${b.id} has no single manufacturer`);
   }
+  for (const id of Object.keys(E.MADE_BY)) assert.ok(E.BOARDS.some(b => b.id === id), `${id} is not a display`);
   assert.ok(E.BOARDS.some(b => b.id === "sunton-cyd-esp32-2432s028r" && b.brand === "Sunton"), "old links to Sunton boards stopped working");
   assert.ok(E.BOARDS.filter(b => E.boardMatch(b, "cyd")).length === 13);
   const found = E.runTool(E.defaultProject(), "find_boards", { query: "giga display" });

@@ -211,11 +211,43 @@ const THEMES = [
 // The last two values are the display wiring and the file on GitHub it was checked against: code from the
 // board's brand, or a driver library that supports the board. A board without them is not verified.
 // Data lines run from D0 to D15, which is blue, green, red. "7/54" means the pin changed between board versions.
-// Who makes a product can be a different company from the brand on it. A name is here only when an official document for
-// that product, such as its certificate or declaration of conformity, gives it. Everything else shows its brand and no manufacturer.
-const MADE_BY = {
-  'arduino-giga-display-shield': ['Arduino S.r.l.', 'https://github.com/arduino/docs-content/blob/main/content/hardware/mega/shields/giga-display-shield/certifications/Arduino_ASX00039-CERT_FCC.pdf']
-};
+// Who makes a product can be a different company from the brand on it. A display is here only when an official document
+// for that product names its manufacturer. Everything else shows its brand and no manufacturer.
+const MADE_BY = {};
+function madeBy(name, folder, docs) { for (const doc in docs) for (const id of docs[doc].split(' ')) MADE_BY[id] = [name, folder + doc]; }
+madeBy('Arduino S.r.l.', 'https://github.com/arduino/docs-content/blob/main/content/hardware/mega/shields/giga-display-shield/certifications/', {
+  'Arduino_ASX00039-CERT_FCC.pdf': 'arduino-giga-display-shield'
+});
+madeBy('Shenzhen Elecrow Limited', 'https://elecrow.com/download/product/ESP32_Display/', {
+  'CE_Certificate.pdf': 'elecrow-crowpanel-2-4-hmi elecrow-crowpanel-2-8-hmi elecrow-crowpanel-3-5-hmi elecrow-crowpanel-4-3-hmi elecrow-crowpanel-5-0-hmi elecrow-crowpanel-7-0-hmi'
+});
+madeBy('Espressif Systems (Shanghai) Co., Ltd.', 'https://documentation.espressif.com/', {
+  'EU%20Declaration%20of%20Conformity%20for%20Espressif%20Modules%20and%20Development%20Boards.pdf': 'espressif-esp32-s3-box-3 espressif-esp32-s3-box espressif-esp32-s3-box-lite espressif-esp32-s3-korvo-2 espressif-esp32-s3-eye espressif-esp32-s3-usb-otg espressif-esp32-c3-lcdkit espressif-esp32-s3-lcd-ev-board espressif-esp32-s3-lcd-ev-board-2 espressif-esp32-p4-function-ev-board'
+});
+madeBy('Shenzhen Xin Yuan Electronic Technology Co., Ltd.', 'https://lilygo.cc/cdn/shop/files/', {
+  'T-diaplay_CE_-COPY_compressed.pdf': 'lilygo-t-display',
+  'T-DISPLAY_S3_RF_RED__compressed.pdf': 'lilygo-t-display-s3',
+  'T-Display1.91-ROHS__compressed.pdf': 'lilygo-t-display-s3-amoled',
+  'T-RGB-RF_CE_RED_AOC.pdf': 'lilygo-t-rgb-2-1',
+  'T-WATCH_S3_C2401U21148E-RF_03-C2_RED_210115_-_-Manufacturer_compressed.pdf': 'lilygo-t-watch-s3'
+});
+madeBy('M5Stack Technology Co., Ltd.', 'https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/certification/', {
+  'K010/CE/CE-Certificate.pdf': 'm5stack-core2',
+  'K128/RoHS/RoHS-Certificate.pdf': 'm5stack-cores3',
+  'K130-V11/RoHS/RoHS-Certificate.pdf': 'm5stack-dial',
+  'K145/RoHS/RoHS-Certificate.pdf': 'm5stack-tab5',
+  'K132-V11/RoHS/RoHS-Certificate.pdf': 'm5stack-cardputer',
+  'C123/CE/CE-Certificate.pdf': 'm5stack-atoms3',
+  'C139/RoHS/RoHS-Certificate.pdf': 'm5stack-papers3'
+});
+madeBy('Seeed Technology Co., Ltd.', 'https://files.seeedstudio.com/Seeed_Certificate/documents_certificate/', {
+  '114993068-CE.pdf': 'seeed-studio-sensecap-indicator',
+  '104030087-CE.pdf': 'seeed-studio-xiao-round-display',
+  '102991299-CE.pdf': 'seeed-studio-wio-terminal'
+});
+madeBy('Shenzhen Waveshare Electronics Co., Ltd.', 'https://files.seeedstudio.com/Seeed_Certificate/documents_certificate/', {
+  '104990622-CE.pdf': 'waveshare-7inch-hdmi-lcd-h'
+});
 // Sunton boards were once listed as "Sunton (CYD)". Saved projects and links still use the ids from then.
 function B(brand, name, size, w, h, o, wiring, from) {
   const id = ((brand == 'Sunton' ? 'sunton-cyd' : brand) + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''), pins = {};
@@ -3840,7 +3872,7 @@ function partWidgets(P, part) {
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 1500000;
 const API = {LAYERS_LIMIT, shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, unpacked, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
-  R, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
+  R, MADE_BY, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, LIVE, liveOf, numberIn, liveValues, liveText, liveScript, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
