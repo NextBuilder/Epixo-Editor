@@ -25,7 +25,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: Check editor scripts parse
-        run: for f in apps/editor/*.js; do node --check "$f"; done
+        run: for f in apps/editor/*.js apps/editor/studio/*.js; do node --check "$f"; done
       # The website's own rules are tested here too, and they need its packages.
       - run: npm ci --ignore-scripts
         working-directory: apps/web

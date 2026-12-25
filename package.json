@@ -19,6 +19,7 @@
     "check": "npm run test && npm run typecheck",
     "e2e": "node tests/e2e/run.mjs",
     "e2e:teams": "node tests/e2e/teams.mjs",
-    "e2e:transfer": "node tests/e2e/transfer.mjs"
+    "e2e:transfer": "node tests/e2e/transfer.mjs",
+    "e2e:studio": "node tests/e2e/studio.mjs"
   }
 }

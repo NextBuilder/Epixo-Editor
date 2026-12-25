@@ -65,6 +65,12 @@ Pick from 18 fonts for your screens, from clean Inter and Poppins to the slanted
 
 Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away. The file stays in your browser; the project only holds the letters at the sizes you use.
 
+### Draw and animate
+
+<img src=".github/assets/studio.png" alt="The drawing studio with a weather animation, its layers and its frames" width="100%">
+
+Draw pictures and animations inside the editor, with layers, shapes, text, patterns and a timeline you can play while you draw. Bring in a GIF or a video and it becomes frames at the size and speed your display can handle, matched to its colours, from a one-colour OLED to six-ink e-paper.
+
 ### One design, every screen
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
@@ -120,6 +126,8 @@ Every change to the code generators is tested against real toolchains. The suite
 | ESPHome YAML | Validated with `esphome config` | 127 / 127 valid |
 | MicroPython | Run on lv_micropython, rendered and compared | 126 / 127 identical* |
 
+Not using LVGL? A drawing, an animation or a whole screen can also be saved as ready code for Adafruit GFX, U8g2, TFT_eSPI, LovyanGFX and M5GFX, Arduino_GFX, GxEPD2, framebuf in MicroPython, CircuitPython, ESPHome and Flipper Zero, or as PNG, GIF and BMP files.
+
 <sub>* The MicroPython binding does not expose LVGL's spinner, so it is drawn as an animated arc instead. Fonts other than Montserrat need firmware with LVGL's font loader, which the standard build leaves out.<br>† Pictures stay in the C export; the XML export leaves them out. Tabs in an XML screen open on the first tab, except on your first screen.</sub>
 
 <br>
@@ -166,6 +174,8 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] Your own font files
 - [x] Live data bindings from sensors
 - [x] Team projects and shared libraries
+- [x] A studio for drawing and animation, with GIF and video import
+- [x] Code for display libraries other than LVGL
 
 <br>
 

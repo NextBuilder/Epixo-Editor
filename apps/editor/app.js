@@ -552,7 +552,7 @@ function reveal(w) { const t = w && E.tabOf(cur(), w); if (!t || t.page == E.tab
 ovl.addEventListener('pointermove', onMove);
 scrEl.addEventListener('pointerup', e => { if (S.mode == 'preview') { previewPointer(e, false); return; } onUp(); });
 ovl.addEventListener('pointerup', onUp); scrEl.addEventListener('pointercancel', onUp); ovl.addEventListener('pointercancel', onUp);
-scrEl.addEventListener('dblclick', e => { if (S.mode != 'design') return; const w = hitAt(pt(e)); if (w && 'text' in w && !w.locked) inlineEdit(w); });
+scrEl.addEventListener('dblclick', e => { if (S.mode != 'design') return; const w = hitAt(pt(e)); if (w && 'text' in w && !w.locked) inlineEdit(w); else if (w && drawable(w) && w.type != 'shape') openStudio(w); });
 function inlineEdit(w) {
   renderOverlay();
   const inp = document.createElement('input'); inp.className = 'inline-edit'; inp.value = w.text;
@@ -610,30 +610,34 @@ function previewPointer(e, down) {
 vp.addEventListener('dragover', e => { if ([...e.dataTransfer.types].some(t => t == 'text/epixo' || t == 'Files')) { e.preventDefault(); $('#frame').classList.add('drop-hint'); } });
 vp.addEventListener('dragleave', e => { if (e.target == vp) $('#frame').classList.remove('drop-hint'); });
 vp.addEventListener('drop', e => {
-  const t = e.dataTransfer.getData('text/epixo'), f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type));
+  const t = e.dataTransfer.getData('text/epixo'), files = [...(e.dataTransfer.files || [])], f = files.find(x => /^image\//.test(x.type)), film = files.filter(x => MOVING.test(x.type) || /^image\//.test(x.type));
   $('#frame').classList.remove('drop-hint');
+  if (S.mode == 'design' && (film.length > 1 || film.some(x => MOVING.test(x.type)))) { e.preventDefault(); openStudio(null, film, pt(e)); return; }
   if (f && S.mode == 'design') { e.preventDefault(); addPicture(f, pt(e)); return; }
   if (!t) return; e.preventDefault(); addWidget(t, pt(e));
 });
 document.addEventListener('paste', e => {
-  if (S.mode != 'design' || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
+  if (S.mode != 'design' || $('#modalRoot').children.length || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
   const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => /^image\//.test(x.type));
-  if (f) { e.preventDefault(); addPicture(f); }
+  if (f) { e.preventDefault(); if (MOVING.test(f.type)) openStudio(null, [f]); else addPicture(f); }
 });
-// Pictures are stored as PNG at up to 320 px, then scaled to the widget's exact size when drawn and exported.
+// Pictures are stored as PNG at up to 800 px, then scaled to the widget's exact size when drawn and exported.
 async function loadPicture(file) {
   if (!/^image\//.test(file.type)) throw new Error('Choose a picture file.');
   let src;
   try { src = await createImageBitmap(file); } catch (e) { const img = new Image(); img.src = URL.createObjectURL(file); await img.decode(); src = img; }
-  const nw = src.width || 256, nh = src.height || 256, k = Math.min(1, 320 / Math.max(nw, nh)), w = Math.max(1, Math.round(nw * k)), h = Math.max(1, Math.round(nh * k));
-  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h);
-  return {src: c.toDataURL('image/png'), w, h};
+  const nw = src.width || 256, nh = src.height || 256, most = Math.min(800, Math.max(BW(), BH())), k = Math.min(1, most / Math.max(nw, nh));
+  // Photos are large as PNG. When one is too large to save with the project, a smaller copy is kept.
+  for (let z = k; ; z *= .75) {
+    const w = Math.max(1, Math.round(nw * z)), h = Math.max(1, Math.round(nh * z)), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h);
+    const url = c.toDataURL('image/png'); if (url.length < 400000 || Math.max(w, h) <= 200) return {src: url, w, h};
+  }
 }
 function fitPicture(pw, ph, bw, bh) { const k = Math.min(1, bw / pw, bh / ph); return [Math.max(4, Math.round(pw * k)), Math.max(4, Math.round(ph * k))]; }
 async function setPicture(w, file) {
   try {
     const p = await loadPicture(file), cx = w.x + w.w / 2, cy = w.y + w.h / 2, [nw, nh] = fitPicture(p.w, p.h, Math.max(w.w, 48), Math.max(w.h, 48));
-    mutate(() => { w.image = {src: p.src}; w.w = nw; w.h = nh; w.x = R(cx - nw / 2); w.y = R(cy - nh / 2); });
+    mutate(() => { w.image = {src: p.src}; delete w.layers; w.w = nw; w.h = nh; w.x = R(cx - nw / 2); w.y = R(cy - nh / 2); });
   } catch (e) { toast(e.message || 'That picture could not be opened.'); }
 }
 async function addPicture(file, at) {
@@ -643,6 +647,49 @@ async function addPicture(file, at) {
     toast('Picture added');
   } catch (e) { toast(e.message || 'That picture could not be opened.'); }
 }
+// The studio draws pictures and animations. It downloads the first time it is needed.
+const STUDIO_DIR = 'studio/', MOVING = /^video\/|^image\/gif$/; let studio = null;
+const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = STUDIO_DIR + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const loadStudio = () => studio = studio || (async () => {
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = STUDIO_DIR + 'studio.css'; const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; }); document.head.appendChild(css);
+  await script('pixels.js'); await Promise.all([script('code.js'), script('studio.js'), styled]);
+  return EpixoStudio({E, I, ico, esc, h, modal, menu, toast, xBtn, saveFile, copyText, popOpen: () => !!closePop, file: f => asset(STUDIO_DIR + f),
+    faces: () => [['', 'Montserrat'], ...Object.entries(E.FACES).map(([k, f]) => [k, f.n]), ...Object.entries(S.p.fonts || {}).map(([k, f]) => [k, f.n])], sizes: k => k && E.faceInfo(k).sizes || E.sizesOf(k),
+    font: async (k, size) => { if (!k) return null; const b = await EpixoEngine.font(ENGINE, k + '_' + size); if (!b) throw new Error('No font'); return E.readFont(b); }, family: () => 'Montserrat',
+    icons: async () => { const [n, p] = await Promise.all([iconFile('index'), iconFile('solid')]); return n.map((x, i) => ({name: x[0], find: x.join(' '), path: p[i]})); }});
+})().catch(e => { studio = null; throw e; });
+// Opens a widget as a drawing, or starts a new one. Files go straight to the import window.
+async function openStudio(w, files, at) {
+  let st; try { st = await loadStudio(); } catch (e) { toast('The studio could not be loaded. Check your connection and try again.'); return; }
+  if (w && !cur().widgets.includes(w)) return;
+  const b = S.p.board, scr = cur(), pid = S.p.pid; let doc;
+  try { const side = clamp(R(Math.min(b.w, b.h) / 2 / 8) * 8, 16, 160); doc = w ? st.docOf(w) : st.blank(side, side); } catch (e) { toast(e.message); return; }
+  return st.open({name: w ? w.name : 'Drawing', doc, board: b, bg: scr.bg, ink: E.isDark(scr.bg) ? '#FFFFFF' : '#000000', fresh: !w, files, pixelArt: Math.max(doc.w, doc.h) <= 64, save: r => {
+    if (S.p.pid != pid || !S.p.screens.includes(scr) && !S.p.screens.some(s => s.id == scr.id)) return;
+    mutate(() => {
+      const s = S.p.screens.find(x => x.id == scr.id), old = w && s.widgets.find(x => x.id == w.id), type = r.frames > 1 ? 'animation' : 'image', art = {image: {src: r.src}, pixel: r.pixel, ...(r.colors ? {colors: r.colors} : {}), ...(r.layers ? {layers: r.layers} : {}), ...(r.frames > 1 ? {frames: r.frames, times: r.times, loops: r.loops} : {})};
+      if (old) {
+        const same = doc.w == r.w && doc.h == r.h, [nw, nh] = same ? [old.w, old.h] : [Math.max(4, R(old.w * r.w / doc.w)), Math.max(4, R(old.h * r.h / doc.h))], keep = {};
+        for (const k of ['id', 'name', 'x', 'y', 'opacity', 'hidden', 'locked', 'page', 'group', 'onTap', 'action']) if (old[k] != null) keep[k] = old[k];
+        if (old.live && old.type == type) keep.live = old.live;
+        for (const k of Object.keys(old)) delete old[k]; Object.assign(old, keep, {type, w: nw, h: nh}, art); S.sel = old.id; return;
+      }
+      const [nw, nh] = fitPicture(r.w, r.h, b.w, b.h), c = at || {x: b.w / 2, y: b.h / 2}, n = E.mkW(S.p, type, {w: nw, h: nh, x: R(clamp(c.x - nw / 2, 0, b.w - nw)), y: R(clamp(c.y - nh / 2, 0, b.h - nh))});
+      for (const k of ['motion', 'fg', 'accent', 'path', 'glyph']) delete n[k]; Object.assign(n, art); n.name = E.uniqueWidgetName(s, type == 'image' ? 'Drawing' : 'Animation', n); s.widgets.push(n); E.settle(s, n); S.sel = n.id;
+    });
+  }});
+}
+// The screen as a picture, in code for libraries that do not run LVGL.
+async function screenCode() {
+  if (engineState != 'on') { toast('This needs the LVGL engine.'); return; }
+  let st; try { st = await loadStudio(); } catch (e) { toast('The studio could not be loaded. Check your connection and try again.'); return; }
+  const scr = cur(), b = await renderPNG(scr), img = b && await createImageBitmap(b); if (!img) { toast('The screen could not be drawn.'); return; }
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+  st.openCode({name: scr.name, frames: [{px: x.getImageData(0, 0, cv.width, cv.height).data, ms: 100}], w: cv.width, h: cv.height, board: S.p.board, bg: scr.bg});
+}
+const STUDIO_TILES = [['draw', 'Draw', I.brush, 'drawing paint pixel studio animation frames'], ['film', 'GIF or video', '<path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,160H56V56H200ZM112,96v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32l-48-32A8,8,0,0,0,112,96Zm16,15,25.58,17L128,145Z"/>', 'import animation frames movie studio']];
+const pickFilm = () => { const f = h('<input type="file" accept="image/gif,video/*,image/*" multiple>'); f.onchange = () => f.files.length && openStudio(null, f.files); f.click(); };
+const drawable = w => ['image', 'animation', 'shape'].includes(w.type) && !w.locked;
 // 'shape:star' adds that shape, and 'icon:' with a choice from the icon list adds that icon.
 function addWidget(what, at) {
   const icon = what.startsWith('icon:{') && JSON.parse(what.slice(5)), [type, shape] = icon ? [icon.moving ? 'animation' : 'shape'] : what.split(':');
@@ -742,11 +789,12 @@ function renderAdd(body) {
   segHead([['', 'Widgets'], ['1', 'Icons']], '', v => { S.icons = !!v; renderLeft(); });
   const shapes = Object.keys(E.SHAPES).filter(k => k != 'icon' && (!q || ('shape ' + E.SHAPES[k][0]).toLowerCase().includes(q)));
   body.innerHTML = searchBox('wq', S.q, 'Search widgets') +
-    (groups.map(([g, n]) => { const items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && k != 'shape' && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); return items.length ? `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" tabindex="0" role="button" aria-label="Add ${v.n}">${ico(v.i)}${v.n}</div>`).join('')}</div>` : ''; }).join('') +
+    (groups.map(([g, n]) => { const more = g == 'art' ? STUDIO_TILES.filter(([, t, , find]) => !q || (t + ' ' + find).toLowerCase().includes(q)) : [], items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && k != 'shape' && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); return items.length + more.length ? `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" tabindex="0" role="button" aria-label="Add ${v.n}">${ico(v.i)}${v.n}</div>`).join('')}${more.map(([k, t, i]) => `<div class="tile" data-studio="${k}" tabindex="0" role="button" aria-label="${t}">${ico(i)}${t}</div>`).join('')}</div>` : ''; }).join('') +
     (shapes.length ? `<div class="grp">Shapes</div><div class="tiles small">${shapes.map(k => `<div class="tile" draggable="true" data-type="shape" data-shape="${k}" tabindex="0" role="button" title="${E.SHAPES[k][0]}" aria-label="Add ${E.SHAPES[k][0]}">${shapeIcon(k)}</div>`).join('')}</div>` : '') || `<div class="empty">${ico(I.search)}Nothing found</div>`);
   const wq = $('#wq'); wq.addEventListener('input', () => { S.q = wq.value; const pos = wq.selectionStart; renderLeft(); const n = $('#wq'); n.focus(); n.setSelectionRange(pos, pos); });
   wq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.q && first) first.click(); });
-  body.querySelectorAll('.tile').forEach(el => {
+  body.querySelectorAll('[data-studio]').forEach(el => { const go = () => el.dataset.studio == 'draw' ? openStudio() : pickFilm(); el.addEventListener('click', go); el.addEventListener('keydown', onEnter(go)); });
+  body.querySelectorAll('.tile:not([data-studio])').forEach(el => {
     const key = el.dataset.shape ? 'shape:' + el.dataset.shape : el.dataset.type, add = () => { if (key == 'animation') { S.icons = true; renderLeft(); } else addWidget(key); };
     el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', key); e.dataTransfer.effectAllowed = 'copy'; }); el.addEventListener('click', add); el.addEventListener('keydown', onEnter(add));
   });
@@ -1049,10 +1097,10 @@ function fieldHTML(w, k) {
   const [lab0, kind, a, b] = FLD[k], lab = (w.shape == 'icon' && {bg: 'Colour', borderColor: w.path ? 'Outline' : 'Accent'}[k]) || (LBL[w.type] && LBL[w.type][k]) || lab0, v = k == 'opacity' && w[k] == null ? 100 : w[k]; let ctl = '';
   if (kind == 'picture') {
     const pic = E.pictureOf(w), ok = pic && !pic.error;
-    return `<div class="picf">${ok ? `<img src="${esc(w.image.src)}" alt="">` : `<span class="ph">${ico(I.image)}</span>`}<div><label class="btn2">${w.image ? 'Replace' : 'Choose a picture'}<input type="file" accept="image/*" data-pic hidden></label>${ok ? `<small>${pic.w} × ${pic.h} · ${Math.ceil(E.picBytes(pic).length / 1024)} KB</small>` : pic && pic.error ? `<small>${esc(pic.error)}</small>` : ''}</div></div>`;
+    return `<div class="picf">${ok ? `<img src="${esc(w.image.src)}" alt="">` : `<span class="ph">${ico(I.image)}</span>`}<div><div class="two"><label class="btn2">${w.image ? 'Replace' : 'Choose a picture'}<input type="file" accept="image/*" data-pic hidden></label><button class="btn2" data-draw>${w.image ? 'Edit' : 'Draw'}</button></div>${ok ? `<small>${pic.w} × ${pic.h} · ${Math.ceil(E.picBytes(pic).length / 1024)} KB</small>` : pic && pic.error ? `<small>${esc(pic.error)}</small>` : ''}</div></div>`;
   }
   if (kind == 'glyph') { const n = w.path ? (w.glyph || 'Icon').replace(/-/g, ' ') : (E.MOTIONS[w.motion] || ['Icon'])[0]; return `<div class="picf"><canvas class="ph" data-look width="96" height="96"></canvas><div><button class="btn2" data-swap>Change</button><small data-size>${esc(n[0].toUpperCase() + n.slice(1))}${w.type == 'animation' ? ', ' + sizeNote(w) : ''}</small></div></div>`; }
-  if (kind == 'film') return `<div class="picf"><canvas class="ph" data-look width="96" height="96"></canvas><div><small data-size>${w.frames} frames, ${sizeNote(w)}</small></div></div>`;
+  if (kind == 'film') return `<div class="picf"><canvas class="ph" data-look width="96" height="96"></canvas><div><button class="btn2" data-draw>Edit</button><small data-size>${w.frames} frames, ${sizeNote(w)}</small></div></div>`;
   const pickOf = list => `<select class="fld" data-k="${k}" aria-label="${lab}">${Object.entries(v == null || v in list ? list : {...list, [v]: v}).map(([x, n]) => `<option value="${x}"${x == (v || 0) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   const slide = (min, max, step, val, unit) => `<div class="rangef"><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-own-range="${k}" style="--p:${(val - min) / (max - min) * 100}%" aria-label="${lab}"><span>${val}${unit}</span></div>`;
   if (kind == 'shape') return `<div class="iconpick">${Object.keys(E.SHAPES).filter(n => n != 'icon').map(n => `<button data-set="shape" data-v="${n}" class="${v == n ? 'on' : ''}" title="${E.SHAPES[n][0]}" aria-label="${E.SHAPES[n][0]}">${shapeIcon(n)}</button>`).join('')}</div>`;
@@ -1139,6 +1187,7 @@ function renderInspector() {
   const mo = rb.querySelector('[data-motion]'); if (mo) { const go = effect => mutate(() => { E.setIcon(w, w.path ? {path: w.path, glyph: w.glyph, motion: effect || undefined, moving: !!effect} : {motion: w.motion, moving: w.type != 'animation'}); S.sel = w.id; }); if (mo.tagName == 'SELECT') mo.onchange = () => go(mo.value); else mo.onclick = () => go(); }
   const sw = rb.querySelector('[data-swap]'); if (sw) sw.onclick = () => { S.swap = w.id; S.still = w.type != 'animation'; S.icons = true; setLeft('widgets'); };
   const lk = rb.querySelector('[data-look]'); if (lk) playLook(lk, w);
+  const dw = rb.querySelector('[data-draw]'); if (dw) dw.onclick = () => openStudio(w);
   const pk = rb.querySelector('[data-pic]'); if (pk) pk.onchange = () => { const f = pk.files[0]; if (f) setPicture(w, f); };
   const wa = $('#wAct'); if (wa) { wa.oninput = () => { $('#actNote').innerHTML = actNote(wa.value); }; wa.onchange = () => mutate(() => { const a = E.actionName(wa.value); if (a) w.action = a; else delete w.action; }); }
   const wl = $('#wLive'); if (wl) { wl.oninput = () => { $('#liveNote').innerHTML = liveNote(w, wl.value); }; wl.onchange = () => mutate(() => { const n = E.actionName(wl.value); if (n) w.live = n; else delete w.live; }); }
@@ -1205,7 +1254,7 @@ function menu(x, y, items) {
 }
 function widgetMenu(x, y) {
   const ws = selWs(), one = ws.length == 1 ? ws[0] : null, locked = ws.every(w => w.locked), hidden = ws.every(w => w.hidden);
-  menu(x, y, [{i: 'dup', n: 'Duplicate', k: '⌘D', run: dup}, {i: 'copy', n: 'Copy', k: '⌘C', run: copy}, {i: 'paste', n: 'Paste', k: '⌘V', off: !S.clip, run: () => paste()}, '-',
+  menu(x, y, [...(one && drawable(one) ? [{i: 'pencil', n: one.image ? 'Edit in the studio' : 'Turn into a drawing', run: () => openStudio(one)}, '-'] : []), {i: 'dup', n: 'Duplicate', k: '⌘D', run: dup}, {i: 'copy', n: 'Copy', k: '⌘C', run: copy}, {i: 'paste', n: 'Paste', k: '⌘V', off: !S.clip, run: () => paste()}, '-',
     {i: 'brush', n: 'Copy style', k: '⌥⌘C', off: !one, run: copyStyle}, {i: 'palette', n: 'Paste style', k: '⌥⌘V', off: !S.look, run: pasteStyle}, '-', {i: 'tpl', n: 'Save to library', run: saveToLibrary}, '-',
     {i: 'front', n: 'Bring to front', k: ']', run: () => order(1)}, {i: 'back', n: 'Send to back', k: '[', run: () => order(0)}, '-',
     {i: locked ? 'unlock' : 'lock', n: locked ? 'Unlock' : 'Lock', run: () => mutate(() => ws.forEach(w => { w.locked = !locked; }))}, {i: hidden ? 'eye' : 'eyeoff', n: hidden ? 'Show' : 'Hide', run: () => mutate(() => ws.forEach(w => { w.hidden = !hidden; }))}, '-',
@@ -1730,7 +1779,8 @@ function openExport(preset) {
   const m = modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Export</h2></div>${xBtn}</div>
     <div class="sheet-b"><div class="forbtns" role="group" aria-label="I build with">${FOR.map(f => `<button data-for="${f[0]}"${!preset && f[0] == forKey ? ' class="on"' : ''}>${f[1]}</button>`).join('')}</div>
     <div class="opts">${opts.map(([k, i, n, d, ok]) => `<label class="opt${sel[k] ? ' on' : ''}${ok ? '' : ' off'}"><input type="checkbox" data-o="${k}"${sel[k] ? ' checked' : ''}${ok ? '' : ' disabled'}>${ico(I[i])}<span class="grow"><b>${n}</b><small>${d}</small></span><span class="tick">${ico(I.ok)}</span></label>`).join('')}</div>
-    <div class="frow" style="margin-top:14px"><span class="lbl">Code for</span><select class="fld" id="exLv" aria-label="LVGL version">${LVT.map(([v, n]) => `<option value="${v}"${S.lv == v ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div class="frow" style="margin-top:14px"><span class="lbl">Code for</span><select class="fld" id="exLv" aria-label="LVGL version">${LVT.map(([v, n]) => `<option value="${v}"${S.lv == v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    <button class="btn2 wide" id="exOther" style="margin-top:10px">Adafruit GFX, U8g2, TFT_eSPI and more</button></div>
     <div class="sheet-f"><div class="status" id="exst" role="status">${er ? `<button class="btn2" id="exDoc">${ico(I.doctor)}${er} to fix first</button>` : ''}</div><button class="x" id="verRep" title="What is tested" aria-label="What is tested">${ico(I.info)}</button><button class="primary" id="exZip">${ico(I.dl)}Download</button></div></div>`);
   const find = s => m.el.querySelector(s), st = find('#exst'), all = q => m.el.querySelectorAll(q);
   const show = () => all('[data-o]').forEach(c => { if (!c.disabled) { c.checked = !!sel[c.dataset.o]; c.closest('.opt').classList.toggle('on', c.checked); } });
@@ -1741,6 +1791,7 @@ function openExport(preset) {
     all('[data-for]').forEach(x => x.classList.toggle('on', x == b));
   });
   find('#exLv').onchange = e => setLv(e.target.value);
+  find('#exOther').onclick = () => { m.close(); screenCode(); };
   find('#exZip').onclick = async () => {
     st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Building files';
     try { await saveFile(zipName() + '-epixo.zip', await buildZip(sel, st), st); } catch (e) { st.textContent = 'Could not build the files (' + (e && e.message || e) + '). You can still copy them from the code panel.'; }
@@ -1797,7 +1848,7 @@ function openPalette() {
   const cmds = [
     c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
     c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
-    c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'),
+    c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'), c('pencil', 'Draw a picture or animation', () => openStudio(), '', 'studio paint pixel frames'), c('play', 'Import a GIF or video', pickFilm, '', 'studio animation frames'), c('code', 'Code for other display libraries', screenCode, '', 'adafruit gfx u8g2 tft_espi gxepd2 circuitpython flipper lovyangfx export'),
     c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
     c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('eye', dots ? 'Hide real pixels' : 'Show real pixels', toggleDots, '', 'sharp blur display'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),

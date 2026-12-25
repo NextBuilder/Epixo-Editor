@@ -64,7 +64,7 @@ async function loadProject(c: Connection): Promise<{ id: string; rev: number; p:
 async function saveProject(c: Connection, id: string, p: Project, note: string, rev = 0) {
   const text = JSON.stringify(p);
   const meta = readProject(text);
-  if (!meta) throw new Error("The project grew past the 600 KB limit. Remove some screens and try again.");
+  if (!meta) throw new Error("The project grew past the 1.5 MB limit. Remove some screens and try again.");
   const t = now();
   if (!rev) {
     const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", c.user_id);

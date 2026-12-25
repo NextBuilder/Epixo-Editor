@@ -25,7 +25,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   if (g.error) return g.error;
   const text = await req.text();
   const meta = readProject(text);
-  if (!meta) return fail("That is not a valid Epixo project, or it is larger than 600 KB.");
+  if (!meta) return fail("That is not a valid Epixo project, or it is larger than 1.5 MB.");
   const u = g.user!, t = now(), known = Number(req.headers.get("x-rev") ?? "0") || 0;
   const [key, last] = ["x-save-key", "x-last-key"].map(h => (req.headers.get(h) ?? "").slice(0, 40));
   const p = await projectAccess(id, u.id);

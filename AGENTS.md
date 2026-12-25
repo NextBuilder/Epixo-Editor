@@ -11,6 +11,7 @@ Guidance for anyone changing this codebase.
 - All animation goes through `apps/web/src/app/motion.css` and must respect reduced motion.
 - Interface text is plain, friendly English in sentence case, written for beginners.
 - Code is simple and direct, with comments only where the code cannot speak for itself.
+- The drawing studio is `apps/editor/studio/`, loaded only when someone opens it: `pixels.js` works on pixels, `code.js` writes code for display libraries, and `studio.js` is the interface. The first two run in Node and are tested in `tests/unit/`. Run `tests/e2e/studio.mjs` when any of them change.
 - Next.js 16.4 needs `@opennextjs/cloudflare` 1.20.13 or newer, and 16.5 needs 1.21.2 or newer, so upgrade them together; CI smoke-tests every page.
 - `apps/web/worker.ts` runs before Next.js: one address, probe blocking, rate limits, and the copy of public pages that signed-out visitors share. A page that shows anything personal to signed-out visitors, or must run on every visit, belongs in `PRIVATE` in `src/lib/edge.ts`.
 - Use `@/components/link` instead of `next/link`, so pages load ahead only when someone points at a link.

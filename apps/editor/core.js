@@ -1691,7 +1691,7 @@ function decodePNG(bytes) {
 }
 // Scales RGBA to the widget size: averaging when shrinking, bilinear when growing, with alpha weighted so edges stay clean.
 function resize(src, sw, sh, dw, dh) {
-  const out = new Uint8Array(dw * dh * 4), fx = sw / dw, fy = sh / dh;
+  const out = new Uint8ClampedArray(dw * dh * 4), fx = sw / dw, fy = sh / dh;
   for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
     let r = 0, g = 0, b = 0, a = 0, n = 0;
     const add = (i, wt) => { const al = src[i + 3] * wt; r += src[i] * al; g += src[i + 1] * al; b += src[i + 2] * al; a += al; n += wt; };
@@ -3456,7 +3456,7 @@ const COLOR = /^#[0-9a-f]{6}$/i;
 const fits = (re, v) => typeof v == 'string' && re.test(v);
 function safeNumber(v, lo, hi, or) { const n = typeof v == 'number' || (typeof v == 'string' && v.trim()) ? +v : NaN; return clamp(isFinite(n) ? n : or, lo, hi); }
 
-const PICTURE_LIMIT = 1200000;
+const PICTURE_LIMIT = 1200000, LAYERS_LIMIT = 300000;
 // The fields of shapes and animations. Each one is checked, because they go into pictures and code.
 function safeArt(w) {
   const o = {};
@@ -3466,6 +3466,12 @@ function safeArt(w) {
   if (w.type == 'animation') { if (!w.image && (own(MOTIONS, w.motion) || own(EFFECTS, w.motion))) o.motion = w.motion; const t = plain(w.times == null ? '100' : w.times, 2000).replace(/[^\d,]/g, ''); o.times = t || '100'; }
   if (COLOURS.includes(+w.colors) && (isPicture(w) || w.type == 'animation')) o.colors = +w.colors;
   return o;
+}
+// The layers of a drawing, kept so the studio can open it again. Displays only ever get the finished picture.
+function safeLayers(list) {
+  if (!Array.isArray(list) || list.length < 2 || list.length > 24) return null;
+  const o = list.map(l => l && typeof l.src == 'string' && l.src.length <= LAYERS_LIMIT && PNG_URL.test(l.src) ? {name: words(l.name, 40) || 'Layer', opacity: R(safeNumber(l.opacity, 0, 100, 100)), hidden: !!l.hidden, locked: !!l.locked, src: l.src} : null);
+  return o.every(Boolean) && o.reduce((a, l) => a + l.src.length, 0) <= LAYERS_LIMIT ? o : null;
 }
 function safeWidget(w) {
   if (!w || typeof w != 'object' || !own(TYPES, w.type)) return null;
@@ -3481,6 +3487,7 @@ function safeWidget(w) {
   if (['top', 'center', 'bottom'].includes(w.valign)) o.valign = w.valign;
   if (w.type == 'icon') o.icon = own(ICONS, w.icon) ? w.icon : 'home';
   if (w.image && typeof w.image.src == 'string' && w.image.src.length < PICTURE_LIMIT && PNG_URL.test(w.image.src)) o.image = {src: w.image.src};
+  if (o.image) { const l = safeLayers(w.layers); if (l) o.layers = l; }
   Object.assign(o, safeArt(w));
   if (w.type == 'animation' && !o.image && !o.motion) o.motion = d.motion;
   if (w.group) { const g = words(w.group, 40); if (g) o.group = g; }
@@ -3816,8 +3823,8 @@ function partWidgets(P, part) {
   return ws;
 }
 // The longest a saved project may be, in characters. The website checks the same number.
-const PROJECT_LIMIT = 600000;
-const API = {shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
+const PROJECT_LIMIT = 1500000;
+const API = {LAYERS_LIMIT, shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, unpacked, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
   R, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,

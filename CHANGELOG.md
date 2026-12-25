@@ -5,6 +5,12 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- A studio for drawing and animating, inside the editor. Pencil, eraser, fill with patterns, line, rectangle, oval, polygon, text and icons, with mirror drawing, a selection you can move, turn, resize and copy, and up to 24 layers with their own opacity.
+- Animations frame by frame: a timeline you can reorder, copies, a faint view of the frames around, a time for each frame or for all, frames per second, repeats and playback while you draw.
+- Import a GIF, a video, several pictures, a sheet of frames or a picture written in code. Choose the part, the length, the size, the frames per second and the colours before it comes in. Everything happens on your own device.
+- Colours matched to the display: one colour, greys, and the exact inks of 3-colour, 4-colour, E6 and 7-colour e-paper, with three ways to mix dots.
+- Save a drawing as PNG, GIF, BMP, a sheet of frames or a ZIP of frames.
+- Ready code for a drawing, an animation or a whole screen with Adafruit GFX, U8g2, TFT_eSPI, LovyanGFX and M5GFX, Arduino_GFX, GxEPD2, LVGL 8 and 9, MicroPython, CircuitPython, ESPHome and Flipper Zero, or as plain numbers. The library that suits the display is chosen for you.
 - An owner dashboard at `/admin`. One person owns the site, named by GitHub account number in the published settings, so nobody can claim it from the site or the database. It covers people, projects, badges, admins, announcements, settings, security, the audit log and backups.
 - Admins with only the permissions the owner gives them, checked on the server for every page and every change. Two-factor codes protect the dashboard, with recovery codes, and the most powerful changes ask for a fresh one.
 - An audit log of every admin change that the database itself refuses to edit or delete, and a list of security events such as refused sign-ins and wrong codes.

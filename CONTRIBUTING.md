@@ -26,6 +26,7 @@ Every pull request runs the full test suite, a build of the site and security sc
 | `npm --prefix apps/web run smoke` | Opens every page of a local build (`npm --prefix apps/web run cf:build`, then `npx opennextjs-cloudflare preview`) |
 | `npm run e2e` | Drives the website and the editor in a real browser as a maker and a client: settings, social links, likes, comments, notifications, hiring, new widgets, actions, pictures, Try it and export. Needs Playwright and a local build with test sign-in |
 | `npm run e2e:teams` | Checks what owners, editors, viewers and outsiders may do with team projects and libraries. Needs a local build with test sign-in |
+| `npm run e2e:studio` | Draws, animates, imports a GIF and a video, and downloads every kind of picture and code. Needs a local build |
 
 ## Code of conduct
 
