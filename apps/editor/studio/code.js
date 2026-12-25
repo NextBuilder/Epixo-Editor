@@ -8,6 +8,7 @@ const lum = c => c[0] * .299 + c[1] * .587 + c[2] * .114, to565 = c => (c[0] & 2
 
 // Each target: its name, the picture kind it takes, the file it makes, and where the code is known to work.
 const TARGETS = {
+  epixo: {n: 'Epixo library', kind: 'epixo', about: 'Every display, in our own graphics library'},
   adafruit: {n: 'Adafruit GFX', kind: 'mono', about: 'SSD1306, SH1106 and other one-colour displays'},
   u8g2: {n: 'U8g2', kind: 'mono', about: 'One-colour OLED and LCD'},
   adafruit16: {n: 'Adafruit GFX, colour', kind: 'colour', about: 'ST7735, ST7789, ILI9341, SSD1351'},
@@ -76,6 +77,15 @@ function arduino(o, frames, w, h, t) {
     `  ${n}_draw(gfx, x, y, frame${pass});`, `  stay = pgm_read_word(&${n}_ms[frame]);`, `  if (++frame == ${N}_FRAMES) {`, '    frame = 0;', '    turns++;', '  }', '  return true;', '}');
   const obj = {tft_espi: 'tft', lovyan: 'display', adafruit16: 'tft', arduino_gfx: '*gfx'}[t], use = d.use ? d.use(n, many) : [`${n}_${many ? 'play' : 'draw'}(${obj}, 0, 0);`];
   return {files: [{name: n + '.h', text: L.join('\n') + '\n'}], use: [`#include "${n}.h"`, '', many ? '// in loop()' : '// in setup(), after the display has started', ...use].join('\n')};
+}
+
+/* ---------------- the Epixo library ---------------- */
+function epixo(o, frames, w, h) {
+  const n = o.name, many = frames.length > 1, L = typeof require == 'function' && typeof module == 'object' ? require('./epixo.js') : root.EpixoLib;
+  const px = frames.map(f => ({ms: f.ms, px: o.clear ? f.px : solid(f.px, o.back)}));
+  const pic = L.pictureC(n, px, w, h, {loops: o.loops});
+  return {size: pic.size, files: [{name: n + '.h', text: [note(o, w, h, frames.length), '#pragma once', '#include <Epixo.h>', '', pic.text].join('\n').trimEnd() + '\n'}],
+    use: [`#include "${n}.h"`, '', ...(many ? ['// It plays by itself. Call screen.update() in loop().', `epx::FilmView view(page, 0, 0, ${n});`] : [`epx::Picture view(page, 0, 0, ${n});`])].join('\n')};
 }
 
 /* ---------------- e-paper ---------------- */
@@ -159,7 +169,7 @@ function make(target, frames, w, h, opts = {}) {
   if (o.mono == null) o.mono = false;
   // One-colour code gets the greys as dots first, so that photos stay readable.
   const mono = TARGETS[t].kind == 'mono' || o.mono && TARGETS[t].kind == 'either', src = mono && o.dither && o.dither != 'none' ? frames.map(f => { const a = P.reduce(solid(f.px, o.back), w, h, ['#000000', '#FFFFFF'], o.dither); for (let i = 3; i < a.length; i += 4) a[i] = f.px[i]; return {ms: f.ms, px: a}; }) : frames;
-  const r = {gxepd2, lvgl9: (a, b, c, d) => lvgl(a, b, c, d, 9), lvgl8: (a, b, c, d) => lvgl(a, b, c, d, 8), micropython, circuitpython, esphome, flipper, bytes}[t];
+  const r = {epixo, gxepd2, lvgl9: (a, b, c, d) => lvgl(a, b, c, d, 9), lvgl8: (a, b, c, d) => lvgl(a, b, c, d, 8), micropython, circuitpython, esphome, flipper, bytes}[t];
   return r ? r(o, src, w, h) : arduino(o, src, w, h, t);
 }
 const API = {TARGETS, targetFor, make};

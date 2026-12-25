@@ -58,7 +58,13 @@ void Label::print(const char* format, ...) {
 }
 void Label::draw(Canvas& c) {
   TextStyle s = style();
-  if (wrap_) { c.text(text_, Rect(0, 0, r_.w, r_.h), s); return; }
+  if (wrap_) {
+    // Text that is taller than its place starts at the top and is cut off below.
+    int all = Canvas::measure(text_, s).h.ceil();
+    if (all > r_.h) c.clip(Rect(0, 0, r_.w, r_.h));
+    c.text(text_, Rect(0, 0, r_.w, most<int>(all, r_.h)), s);
+    return;
+  }
   if (glide_ && shift_) {
     c.clip(Rect(0, -2, r_.w, r_.h + 4));
     int all = Canvas::measure(text_, s).w.ceil() + 32;

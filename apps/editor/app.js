@@ -667,10 +667,16 @@ async function addPicture(file, at) {
 }
 // The studio draws pictures and animations. It downloads the first time it is needed.
 const STUDIO_DIR = 'studio/', MOVING = /^video\/|^image\/gif$/; let studio = null;
-const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = STUDIO_DIR + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const SCRIPTS = {}, script = f => SCRIPTS[f] = SCRIPTS[f] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = STUDIO_DIR + f; s.onload = ok; s.onerror = e => { delete SCRIPTS[f]; s.remove(); no(e); }; document.head.appendChild(s); });
+// The project as a sketch for the Epixo library.
+async function sketch(P) {
+  await Promise.all(['pixels.js', 'epixo.js'].map(script)); await script('project.js');
+  const own = new Map(); for (const k of new Set(P.screens.flatMap(s => s.widgets.map(w => w.face || '')))) if (k && (P.fonts || {})[k]) { const f = await OWNDB.get(k); if (f) own.set(k, f.bytes); }
+  return EpixoProject.make(P, k => own.get(k));
+}
 const loadStudio = () => studio = studio || (async () => {
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = STUDIO_DIR + 'studio.css'; const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; }); document.head.appendChild(css);
-  await script('pixels.js'); await Promise.all([script('code.js'), script('studio.js'), styled]);
+  await Promise.all(['pixels.js', 'epixo.js'].map(script)); await Promise.all([script('code.js'), script('studio.js'), styled]);
   return EpixoStudio({E, I, ico, esc, h, modal, menu, toast, xBtn, saveFile, copyText, popOpen: () => !!closePop, file: f => asset(STUDIO_DIR + f),
     faces: () => [['', 'Montserrat'], ...Object.entries(E.FACES).map(([k, f]) => [k, f.n]), ...Object.entries(S.p.fonts || {}).map(([k, f]) => [k, f.n])], sizes: k => k && E.faceInfo(k).sizes || E.sizesOf(k),
     font: async (k, size) => { if (!k) return null; const b = await EpixoEngine.font(ENGINE, k + '_' + size); if (!b) throw new Error('No font'); return E.readFont(b); }, family: () => 'Montserrat',
@@ -1371,13 +1377,16 @@ const LVT = [[8, 'LVGL 8.3 / 8.4'], [9, 'LVGL 9.0 – 9.5'], [96, 'LVGL 9.6+']];
 const ASSET = {};
 function asset(path) { if (!ASSET[path]) ASSET[path] = fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); }).catch(e => { delete ASSET[path]; throw e; }); return ASSET[path]; }
 function confTemplatePath(lv) { return lv == 8 ? 'assets/lv_conf_v8.h' : lv == 96 ? 'assets/lv_conf_v96.h' : 'assets/lv_conf_v9.h'; }
+// Monitors and USB screens belong to a computer, so no sketch can drive them.
+const drives = b => !/hdmi|usb/.test(b.bus || '');
 function codeTabs() {
-  const tabs = [['c', 'ui.c'], ['h', 'ui.h'], ['conf', 'lv_conf.h'], ['py', 'MicroPython'], ['xml', 'LVGL XML'], ['yaml', 'ESPHome']];
+  const tabs = [...(drives(S.p.board) ? [['epixo', 'Epixo library']] : []), ['c', 'ui.c'], ['h', 'ui.h'], ['conf', 'lv_conf.h'], ['py', 'MicroPython'], ['xml', 'LVGL XML'], ['yaml', 'ESPHome']];
   const pk = E.packOf(S.p.board); if (pk) tabs.push(['pio', 'platformio.ini'], ['main', 'main.cpp']);
   return tabs;
 }
 async function codeFor(k) {
   const P = S.p, lv = S.lv, pk = E.packOf(P.board);
+  if (k == 'epixo') { const r = await sketch(P); return {src: r.files.filter(f => /ino|ui\.h|display/.test(f.name)).map(f => `/* ---- ${f.name} ---- */\n${f.text}`).join('\n'), lang: 'c', note: r.notes.join(' ')}; }
   if (k == 'c') return {src: E.genC(P, {lvgl: lv, brief: true}), lang: 'c'};
   if (k == 'h') return {src: E.genH(P), lang: 'c'};
   if (k == 'conf') { const t = await asset(confTemplatePath(lv)); return {src: E.genLvConf(t, P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)}), lang: 'c', note: 'Only the Montserrat sizes this project uses are switched on, which keeps firmware smaller.' + (E.usedFaces(P).length ? ' Other fonts come as their own files in the export.' : '')}; }
@@ -1580,6 +1589,8 @@ The generator behind this export was checked on every template and a test projec
 - MicroPython runs on lv_micropython (LVGL 9.3) and matches pixel for pixel, except the spinner, which the binding does not expose and Epixo draws as an arc. Fonts other than Montserrat need firmware with LVGL's font loader (\`lv.binfont_create_from_buffer\`); without it that text shows in Montserrat.
 Board packs follow the official driver library examples but Epixo has not built them on every board. Test once on yours.
 `;
+// Espressif's display package finds a board by the one name that is switched on in this file.
+const panelConf = async id => (await asset('packs/espanel/esp_panel_board_supported_conf.h')).replace(/#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED\s+\(0\)/, '#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED   (1)').replace(new RegExp('^// #define ' + id + '\\s*$', 'm'), '#define ' + id);
 async function buildZip(sel, st) {
   if (!window.JSZip) throw new Error('zip tool did not load');
   const P = S.p, z = new JSZip(), lv = S.lv, pk = E.packOf(P.board), parts = [];
@@ -1587,6 +1598,11 @@ async function buildZip(sel, st) {
   for (const f of E.usedFaces(P)) { const b = await EpixoEngine.font(ENGINE, f.key); if (!b) throw new Error('the font ' + faceName(f.face) + ' did not download'); files.set(f.key, b); }
   const fontsTo = (dir, kind) => E.fontFiles(P, kind, k => files.get(k)).forEach(f => z.file(dir + f.name, f.data));
   const confT = async v => E.genLvConf(await asset(confTemplatePath(v)), P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)});
+  if (sel.lib) {
+    const r = await sketch(P), dir = 'epixo-library/' + r.name + '/'; r.files.forEach(f => z.file(dir + f.name, f.text));
+    if (r.kind == 'espanel') { for (const f of ['esp_panel_board_custom_conf.h', 'esp_panel_drivers_conf.h', 'esp_utils_conf.h']) z.file(dir + f, await asset('packs/espanel/' + f)); z.file(dir + 'esp_panel_board_supported_conf.h', await panelConf(r.id)); }
+    parts.push('`' + dir + '` Arduino sketch for the Epixo library. Install it from https://epixo.nextbuilderdiy.workers.dev/library, then open `' + r.name + '.ino`. PlatformIO opens the same folder.' + (r.ready ? '' : ' Add the start-up code of your display in `display.h`.') + r.notes.map(n => ' ' + n).join(''));
+  }
   if (sel.c) { z.file('ui/ui.c', E.genC(P, {lvgl: lv})); z.file('ui/ui.h', E.genH(P)); fontsTo('ui/', 'c'); try { z.file('ui/lv_conf.h', await confT(lv)); } catch (e) {} parts.push('`ui/` LVGL C for ' + LVT.find(x => x[0] == lv)[1]); }
   if (sel.pack && pk) {
     const dir = 'platformio/';
@@ -1600,8 +1616,8 @@ async function buildZip(sel, st) {
       z.file(ino + E.ident(P.name).toLowerCase() + '.ino', E.mainForPack(P, pk, 'ui'));
       z.file(ino + 'ui.c', E.genC(P, {lvgl: 8})); z.file(ino + 'ui.h', E.genH(P)); fontsTo(ino, 'c');
       for (const f of ['lvgl_v8_port.cpp', 'lvgl_v8_port.h', 'esp_panel_board_custom_conf.h', 'esp_panel_drivers_conf.h', 'esp_utils_conf.h']) z.file(ino + f, await asset('packs/espanel/' + f));
-      z.file(ino + 'esp_panel_board_supported_conf.h', (await asset('packs/espanel/esp_panel_board_supported_conf.h')).replace(/#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED\s+\(0\)/, '#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED   (1)').replace(new RegExp('^// #define ' + pk.id + '\\s*$', 'm'), '#define ' + pk.id));
-      z.file(ino + 'lv_conf.h', E.genLvConf(await asset('packs/espanel/lv_conf.h'), P, {}).replace(/\/\/ #define LV_COLOR_16_SWAP \d/, '#define LV_COLOR_16_SWAP ' + (P.board.bus == 'spi' ? 1 : 0)));
+      z.file(ino + 'esp_panel_board_supported_conf.h', await panelConf(pk.id));
+      z.file(ino + 'lv_conf.h', E.genLvConf(await asset('packs/espanel/lv_conf.h'), P, {}).replace(/\/\/ #define LV_COLOR_16_SWAP \d/, '#define LV_COLOR_16_SWAP ' + E.byteSwap(P.board)));
       parts.push('`platformio/` and `arduino/` ready projects using Espressif ESP32_Display_Panel + LVGL 8.4');
     } else {
       z.file(dir + 'src/main.cpp', E.mainForPack(P, pk, 'ui')); z.file(dir + 'src/ui.c', E.genC(P, {lvgl: 9})); z.file(dir + 'src/ui.h', E.genH(P));
@@ -1634,6 +1650,7 @@ const zipName = () => E.ident(S.p.name).toLowerCase() || 'epixo';
 function openExport(preset) {
   const P = S.p, pk = E.packOf(P.board), er = DOC.filter(i => i.sev == 'error').length;
   const opts = [
+    ['lib', 'screens', 'Epixo library', drives(P.board) ? 'Arduino sketch for our own library' : 'Not for monitors', drives(P.board)],
     ['c', 'filec', 'LVGL code', 'C files for any project', true],
     ['pack', 'pkg', 'Board pack', pk ? 'Ready project for your board' : 'Not for this board yet', !!pk],
     ['runtime', 'bolt', 'Live Mirror', 'Firmware to see edits on your board', true],
@@ -1643,11 +1660,11 @@ function openExport(preset) {
     ['png', 'image', 'Pictures', 'Every screen as PNG', engineState == 'on'],
     ['json', 'file', 'Project file', 'Open it in Epixo again', true]
   ];
-  const sel = {c: 1, pack: !!pk, runtime: 0, py: 1, xml: 1, yaml: 1, png: engineState == 'on', json: 1};
+  const sel = {lib: +drives(P.board), c: 1, pack: !!pk, runtime: 0, py: 1, xml: 1, yaml: 1, png: engineState == 'on', json: 1};
   // "I build with" picks the parts each toolchain needs, and is remembered for next time.
-  const FOR = [['arduino', 'Arduino', ['c', 'pack']], ['pio', 'PlatformIO', ['c', 'pack']], ['idf', 'ESP-IDF', ['c']], ['esphome', 'ESPHome', ['yaml', 'png']], ['mpy', 'MicroPython', ['py']], ['all', 'Everything', ['c', 'pack', 'py', 'xml', 'yaml', 'png']]];
+  const FOR = [['arduino', 'Arduino', ['lib', 'c', 'pack']], ['pio', 'PlatformIO', ['lib', 'c', 'pack']], ['idf', 'ESP-IDF', ['c']], ['esphome', 'ESPHome', ['yaml', 'png']], ['mpy', 'MicroPython', ['py']], ['all', 'Everything', ['lib', 'c', 'pack', 'py', 'xml', 'yaml', 'png']]];
   let forKey = ''; try { forKey = localStorage.getItem('epixo.exportFor') || ''; } catch (e) {}
-  const usePreset = list => { Object.keys(sel).forEach(k => sel[k] = 0); list.forEach(k => sel[k] = k == 'pack' ? !!pk : k == 'png' ? engineState == 'on' : 1); sel.json = 1; };
+  const usePreset = list => { Object.keys(sel).forEach(k => sel[k] = 0); list.forEach(k => sel[k] = k == 'pack' ? !!pk : k == 'lib' ? drives(P.board) : k == 'png' ? engineState == 'on' : 1); sel.json = 1; };
   if (preset) usePreset(preset); else if (FOR.some(f => f[0] == forKey)) usePreset(FOR.find(f => f[0] == forKey)[2]);
   const m = modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Export</h2></div>${xBtn}</div>
     <div class="sheet-b"><div class="forbtns" role="group" aria-label="I build with">${FOR.map(f => `<button data-for="${f[0]}"${!preset && f[0] == forKey ? ' class="on"' : ''}>${f[1]}</button>`).join('')}</div>
@@ -1679,7 +1696,7 @@ function openProjectFile(f, st, m) {
 }
 
 function openVerify() {
-  const rows = [['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '77 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '77 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '77 projects', 'Same pixels on 76, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
+  const rows = [['Epixo library', '160 screens', 'Compiled, and compared with the editor'], ['C, LVGL 8.4, 9.2, 9.4 and 9.6', '77 projects each', 'Same pixels as the editor'], ['LVGL XML, 9.4', '77 projects', 'Same pixels as the editor, pictures stay in C'], ['ESPHome', '77 projects', 'Accepted by ESPHome 2026.12.2'], ['MicroPython, 9.3', '77 projects', 'Same pixels on 76, spinner drawn as an arc'], ['Text size', '133 texts', 'Within 3.4%, exact with the engine']];
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them on every board yet.</small></div></div>

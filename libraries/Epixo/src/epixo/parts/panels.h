@@ -192,6 +192,8 @@ class Dialog : private Over, public Group {
 };
 
 // A line people type into, and the keys to type with.
+class Keyboard;
+
 class TextField : public Widget {
  public:
 #ifdef EPX_SMALL
@@ -203,15 +205,19 @@ class TextField : public Widget {
   void set(const char* s);
   const char* text() const { return b_; }
   TextField& secret(bool on = true) { secret_ = on; dirty(); return *this; }
+  // Which keyboard types here after a tap, for pages with more than one field.
+  TextField& keys(Keyboard& k) { keys_ = &k; return *this; }
   void type(const char* s);
   void rub();
   void done() { fire(); }
   bool takes() const override { return true; }
+  bool touch(const Touch& t) override;
   void tick(uint32_t t) override { bool on = focused() && (still || t / 530 % 2 == 0); if (on != blink_) { blink_ = on; dirty(); } }
   void draw(Canvas& c) override;
 
  private:
   const char* hint_;
+  Keyboard* keys_ = nullptr;
   char b_[ROOM];
   bool secret_ = false, blink_ = false;
 };

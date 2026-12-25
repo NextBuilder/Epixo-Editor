@@ -234,7 +234,8 @@ class Stage {
   void hand(uint32_t t);
   Widget* find(Group& g, int x, int y, int& ox, int& oy);
   void send(Touch::Kind k);
-  static Widget* after(Group& g, Widget* w, bool& found, Widget*& before);
+  static Widget* after(Group& g, Widget* w, bool& found);
+  Widget* after(Widget* w);
   void forget(Widget* w);
   static const int PARTS = 8;
   Display& d_;

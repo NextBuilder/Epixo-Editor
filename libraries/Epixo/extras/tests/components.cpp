@@ -143,7 +143,21 @@ static void use() {
   { Dropdown w(p, 20, 60, 160, 40, NAMES); count = 0; w.on([](Widget&) { count++; }); tap(s, f, 60, 80); run(s, 400); tap(s, f, 60, 170); run(s, 400); check("a choice from a list that opens", w.chosen() == 1 && count == 1); tap(s, f, 60, 80); run(s, 400); tap(s, f, 60, 300); run(s, 400); check("a tap beside the list closes it", w.chosen() == 1 && count == 1); }
   { Table w(p, 0, 0, 200, 60, CELLS, 2); w.rowHeight(30); tap(s, f, 20, 20); check("a table without a use for touch changes nothing", true); }
   { Menu w(p, 0, 0, 240, 200, ITEMS); s.focus(&w); s.press(Press::Down); s.press(Press::Down); s.press(Press::Up); check("a menu follows the buttons", w.chosen() == 1); }
+  { TextField a(p, 10, 10, 200, 30), b(p, 10, 50, 200, 30); Keyboard k(p, 0, 140, 240, 180, a); a.keys(k); b.keys(k); tap(s, f, 60, 65); tap(s, f, 12, 162); check("a tap chooses the field", b.focused() && !strcmp(b.text(), "q") && !*a.text()); s.focus(nullptr); }
+  auto accented = [&](int y, int x) { Color a = from565(d.px[size_t(y * 240 + x)]), b = s.theme().accent; return std::abs(a.r - b.r) < 9 && std::abs(a.g - b.g) < 9 && std::abs(a.b - b.b) < 9; };
+  { Roller w(p, 20, 20, 120, 120, NAMES); w.solid(true); run(s, 100); check("a roller with a filled band has the accent colour in the middle", accented(80, 24)); }
+  { Progress w(p, 20, 20, 200, 20); w.corners(0); w.set(100); run(s, 1500); check("a bar without round corners fills its corner", accented(20, 20)); }
   { TextField w(p, 10, 10, 200, 40); Keyboard k(p, 0, 140, 240, 180, w); tap(s, f, 12, 162); check("a key types its letter", !strcmp(w.text(), "q")); w.rub(); check("a letter is rubbed out", !*w.text()); w.type("é"); w.rub(); check("a letter of two bytes goes whole", !*w.text()); }
+  {
+    static const TabBar::Tab TABS[] = {{nullptr, "One"}, {nullptr, "Two"}};
+    Button under(p, 0, 240, 240, 80, "Under"), first(p, 0, 0, 100, 40, "First"); under.on([](Widget&) { count++; });
+    Page above(s, true); TabBar w(above, 0, 260, 240, 60, TABS);
+    count = 0; tap(s, f, 180, 290); check("a page above the others is touched first", w.chosen() == 1 && count == 0);
+    tap(s, f, 180, 246); check("the page below still gets the rest", count == 1);
+    s.focus(nullptr); s.press(Press::Next); s.press(Press::Next); s.press(Press::Next); check("buttons reach the page above", s.focused() == &w);
+    s.focus(nullptr); s.press(Press::Back); check("and go back to it from the start", s.focused() == &w);
+    s.focus(nullptr);
+  }
   {
     static int answer; answer = -1;
     Button under(p, 0, 0, 240, 320, "Under"); under.on([](Widget&) { count++; });

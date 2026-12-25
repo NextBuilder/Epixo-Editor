@@ -153,6 +153,8 @@ class Roller : public Widget {
   template <size_t N> Roller(Group& in, int x, int y, int w, int h, const char* const (&names)[N], int chosen = 0) : Widget(in, x, y, w, h), names_(names), n_(int16_t(N)), chosen_(int16_t(chosen)), at_(chosen, 170, 24) {}
   // Numbers instead of words, such as 0 to 59.
   Roller(Group& in, int x, int y, int w, int h, int from, int to, int chosen = 0) : Widget(in, x, y, w, h), n_(int16_t(to - from + 1)), chosen_(int16_t(chosen - from)), from_(int16_t(from)), at_(chosen - from, 170, 24) {}
+  // Shows the choice in the accent colour instead of a soft one.
+  Roller& solid(bool on = true) { solid_ = on; dirty(); return *this; }
   void set(int i) { i = within<int>(i, 0, n_ - 1); if (i != chosen_) { chosen_ = int16_t(i); at_.to(i); dirty(); } }
   int chosen() const { return chosen_; }
   int number() const { return from_ + chosen_; }
@@ -168,6 +170,7 @@ class Roller : public Widget {
   Fix pitch() const { return Fix(r_.h) * Fix(0.24); }
   const char* const* names_ = nullptr;
   int16_t n_, chosen_, from_ = 0;
+  bool solid_ = false;
   Spring at_;
   Fix grip_;
 };

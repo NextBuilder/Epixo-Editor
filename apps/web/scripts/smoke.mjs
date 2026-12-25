@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 const base = process.argv[2] ?? "http://localhost:8787";
-const pages = ["/", "/community", "/makers", "/boards", "/templates", "/docs", "/docs/getting-started", "/docs/ai", "/pricing", "/connect", "/privacy", "/terms", "/login", "/editor/", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"];
+const pages = ["/", "/community", "/makers", "/boards", "/library", "/templates", "/docs", "/docs/getting-started", "/docs/ai", "/pricing", "/connect", "/privacy", "/terms", "/login", "/editor/", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"];
 
 async function waitForServer() {
   for (let i = 0; i < 90; i++) {

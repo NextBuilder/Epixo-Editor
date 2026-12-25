@@ -5,7 +5,7 @@ namespace epx {
 void Progress::draw(Canvas& c) {
   const Theme& t = theme();
   bool flat = r_.w >= r_.h;
-  Fix L = flat ? r_.w : r_.h, W = flat ? r_.h : r_.w, r = W / Fix(2), f = L * part();
+  Fix L = flat ? r_.w : r_.h, W = flat ? r_.h : r_.w, r = round_ < 0 ? W / Fix(2) : least(Fix(round_), W / Fix(2)), f = L * part();
   Paint fill = flat ? linear(0, 0, L, 0, a(), b()) : linear(0, L, 0, 0, a(), b());
   if (pieces_) {
     Fix gap = most(W * Fix(0.25), Fix(2)), one = (L + gap) / Fix(pieces_) - gap;
@@ -23,7 +23,7 @@ void Progress::draw(Canvas& c) {
   if (f.v <= 0) return;
   // The fill stays round at both ends, even when it is short.
   Canvas::State s = c.save();
-  if (f < W) { if (flat) c.clip(Rect(0, 0, f.ceil(), r_.h)); else c.clip(Rect(0, (L - f).floor(), r_.w, f.ceil())); f = W; }
+  if (f < r + r) { if (flat) c.clip(Rect(0, 0, f.ceil(), r_.h)); else c.clip(Rect(0, (L - f).floor(), r_.w, f.ceil())); f = r + r; }
   if (flat) c.rect(0, 0, f, W, r, fill); else c.rect(0, L - f, W, f, r, fill);
   c.restore(s);
   if (busy_ && !t.mono) {

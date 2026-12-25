@@ -208,19 +208,25 @@ bool Roller::touch(const Touch& t) {
 }
 void Roller::draw(Canvas& c) {
   const Theme& t = theme();
-  Fix p = pitch(), mid = Fix::raw(r_.h * 128L);
-  if (t.mono) { c.hline(0, (mid - p / Fix(2)).nearest(), r_.w, t.ink); c.hline(0, (mid + p / Fix(2)).nearest(), r_.w, t.ink); }
-  else c.rect(0, mid - p / Fix(2), r_.w, p, least(Fix(t.round), p / Fix(2)), t.track);
-  c.clip(Rect(0, 0, r_.w, r_.h));
+  Fix p = pitch(), mid = Fix::raw(r_.h * 128L), top = mid - p / Fix(2), r = t.mono ? Fix(1) : least(Fix(t.round), p / Fix(2));
   int near = at_.at.nearest();
-  for (int i = most(0, near - 3); i <= least(n_ - 1, near + 3); i++) {
-    Fix off = Fix(i) - at_.at;
-    int far = least<int>(255, size(off.v) / 2);
-    char b[12];
-    const char* s = names_ ? names_[i] : b;
-    if (!names_) write(b, from_ + i, 0);
-    Fix y = mid + off * p, z = p * Fix::raw(170 - far * 46 / 255);
-    c.text(s, Rect(2, (y - p / Fix(2)).nearest(), r_.w - 4, p.ceil()), TextStyle(far < 64 ? *t.strong : *t.text, z, Paint(t.ink).fade(uint8_t(t.mono ? 255 : 255 - far * 3 / 4)), Align::Center));
+  Canvas::State all = c.save();
+  // A solid choice is drawn over the others, so that a name changes colour where it enters.
+  for (int over = 0; over <= int(solid_); over++) {
+    if (over || !t.mono) c.rect(0, top, r_.w, p, r, over ? t.mono ? t.ink : t.accent : solid_ ? t.back : t.track);
+    else if (!solid_) { c.hline(0, top.nearest(), r_.w, t.ink); c.hline(0, (top + p).nearest(), r_.w, t.ink); }
+    c.clip(over ? Rect(0, top.nearest(), r_.w, p.nearest()) : Rect(0, 0, r_.w, r_.h));
+    for (int i = most(0, near - (over ? 1 : 3)); i <= least(n_ - 1, near + (over ? 1 : 3)); i++) {
+      Fix off = Fix(i) - at_.at;
+      int far = least<int>(255, size(off.v) / 2);
+      char b[12];
+      const char* s = names_ ? names_[i] : b;
+      if (!names_) write(b, from_ + i, 0);
+      Fix y = mid + off * p, z = p * Fix::raw(170 - far * 46 / 255);
+      Paint ink = over ? Paint(t.mono ? t.back : t.onAccent) : Paint(t.ink).fade(uint8_t(t.mono ? 255 : 255 - far * 3 / 4));
+      c.text(s, Rect(2, (y - p / Fix(2)).nearest(), r_.w - 4, p.ceil()), TextStyle(far < 64 ? *t.strong : *t.text, z, ink, Align::Center));
+    }
+    c.restore(all);
   }
 }
 

@@ -49,6 +49,10 @@ The code updates live as you design. It is plain, idiomatic LVGL with sensible n
 
 Tell Epixo what you build with (Arduino IDE, PlatformIO, ESP-IDF, ESPHome or MicroPython) and one click gives you a zip with what that needs: C for LVGL 8.4 or 9.x, MicroPython, LVGL XML, ESPHome YAML, a ready-to-build PlatformIO project for supported boards, and screen images for your README.
 
+### Our own graphics library
+
+The [Epixo library](libraries/Epixo) draws on small displays without LVGL: components, fonts, icons and movement for LCD, AMOLED, OLED and e-paper, on ESP32, ESP8266, Raspberry Pi Pico, STM32 and Arduino Mega. Write a sketch by hand or export your design as one. [See it running](https://epixo.nextbuilderdiy.workers.dev/library).
+
 ### Ready for real products
 
 Give any button, switch, slider or text field a name under **Run code**, and the export calls your own function, like `ui_action_fan()`, when it is tapped or changed. Epixo writes an empty version so the project always builds, and a new export never overwrites yours. Tabs, tables, pictures, rollers, text fields and an on-screen keyboard are real LVGL widgets, drawn on the canvas and exported to every format. See [Connecting your firmware](https://epixo.nextbuilderdiy.workers.dev/docs/firmware).

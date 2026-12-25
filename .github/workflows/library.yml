@@ -57,11 +57,13 @@ jobs:
           LIBRARIES: ${{ matrix.libraries }}
         run: |
           mkdir -p "$HOME/bin"
-          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/v1.5.0/install.sh | BINDIR="$HOME/bin" sh -s 1.5.0
+          # Downloads fail now and then, so each step tries a few times.
+          again() { for i in 1 2 3 4; do "$@" && return; sleep $((i * 10)); done; return 1; }
+          curl --retry 5 --retry-all-errors -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/v1.5.0/install.sh | BINDIR="$HOME/bin" sh -s 1.5.0
           echo "$HOME/bin" >> "$GITHUB_PATH"
-          "$HOME/bin/arduino-cli" core update-index
-          "$HOME/bin/arduino-cli" core install "$CORE"
-          if [ -n "$LIBRARIES" ]; then echo "$LIBRARIES" | tr ',' '\n' | while read -r l; do "$HOME/bin/arduino-cli" lib install "$l"; done; fi
+          again "$HOME/bin/arduino-cli" core update-index
+          again "$HOME/bin/arduino-cli" core install "$CORE"
+          if [ -n "$LIBRARIES" ]; then echo "$LIBRARIES" | tr ',' '\n' | while read -r l; do again "$HOME/bin/arduino-cli" lib install "$l"; done; fi
       - name: Compile the examples
         env:
           BOARD: ${{ matrix.board }}

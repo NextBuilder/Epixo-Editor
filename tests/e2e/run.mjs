@@ -56,7 +56,7 @@ const me = await (await maker.request.get(BASE + "/api/me")).json();
 const handle = me.user?.handle || me.handle;
 
 await step("every page opens without errors", async () => {
-  for (const p of ["/", "/community", "/makers", "/templates", "/boards", "/connect", "/docs", "/docs/firmware", "/pricing", "/dashboard", "/notifications", "/saved", "/settings", `/u/${handle}`]) {
+  for (const p of ["/", "/community", "/makers", "/templates", "/boards", "/library", "/connect", "/docs", "/docs/firmware", "/pricing", "/dashboard", "/notifications", "/saved", "/settings", `/u/${handle}`]) {
     await go(maker, p);
     expect(!maker.errors.length, `${p}: ${maker.errors.join("; ")}`);
     const wide = await maker.evaluate(() => document.documentElement.scrollWidth - innerWidth);

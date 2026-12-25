@@ -1,16 +1,9 @@
 // SPI on any Arduino board: epx::SpiBus bus(CS, DC, RST);
 #pragma once
-#include <SPI.h>
-
 #include "Bus.h"
+#include "Spi.h"
 
 namespace epx {
-
-#if defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)
-typedef SPIClassRP2040 Spi;
-#else
-typedef SPIClass Spi;
-#endif
 
 class SpiBus : public Bus {
  public:

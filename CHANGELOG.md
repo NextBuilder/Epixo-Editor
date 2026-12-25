@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Export a whole design as a sketch for the Epixo library, for all supported displays: screens, taps, live values, own fonts, pictures and movement. Each sketch comes with the start-up code of the display and a file for PlatformIO. The code panel shows it too, and the studio has it for a single drawing.
+- A page for the library at `/library`, with its example sketches running live in the browser.
 - The Epixo library: our own graphics library for Arduino, PlatformIO and ESP-IDF, in `libraries/Epixo`. It has 43 components, 1,431 icons in three styles, 77 icons that move, fonts for many languages, gradients, light, layers, springs, keyframes and page transitions. It draws on TFT, OLED, AMOLED and e-paper displays, on its own or on top of TFT_eSPI, LovyanGFX, Arduino_GFX, Adafruit GFX, U8g2 and GxEPD2, and runs on ESP32, ESP8266, Raspberry Pi Pico, STM32 and Arduino Mega.
 - Versions: Epixo keeps earlier versions of a project while you work. Look at one, restore it, or keep one under a name. Restoring never loses what it replaces.
 - Folders, search and sorting for your projects.
@@ -111,6 +113,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Arduino exports for displays on four data lines (QSPI) no longer swap the two halves of each colour the wrong way.
 - Profiles without a sidebar use the full width, and the tick sits close to names that were stored with a space at the end.
 - Saving never overwrites newer work. When the same project changed in another tab, on another device or by a teammate, the editor asks whether to keep your version as a copy.
 - A save that fails, for example while offline, is tried again until it reaches your account.

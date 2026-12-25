@@ -31,12 +31,14 @@ class Progress : public Meter {
   Progress(Group& in, int x, int y, int w, int h) : Meter(in, x, y, w, h) {}
   // Light runs along the bar while something is going on.
   Progress& busy(bool on = true) { busy_ = on; dirty(); return *this; }
+  Progress& corners(int r) { round_ = int16_t(r); dirty(); return *this; }
   Progress& pieces(int n) { pieces_ = uint8_t(n); dirty(); return *this; }
   void draw(Canvas& c) override;
   void tick(uint32_t t) override { Meter::tick(t); if (busy_ && !still) { run_ = phase(t, 1500); dirty(); } }
 
  private:
   uint16_t run_ = 0;
+  int16_t round_ = -1;
   uint8_t pieces_ = 0;
   bool busy_ = false;
 };

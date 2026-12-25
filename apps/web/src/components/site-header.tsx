@@ -15,6 +15,7 @@ const NAV = [
   ["/makers", "Makers"],
   ["/templates", "Templates"],
   ["/boards", "Displays"],
+  ["/library", "Library"],
   ["/connect", "Connect AI"],
   ["/docs", "Docs"],
 ] as const;

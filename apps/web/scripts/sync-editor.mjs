@@ -83,6 +83,11 @@ for (const f of fs.readdirSync(library, { recursive: true, withFileTypes: true }
   if (f.isFile() && !skip.some(s => name === s || name.startsWith(s + "/"))) zip.file(`Epixo/${name}`, fs.readFileSync(full), { date: day, createFolders: false });
 }
 const packed = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 9 } });
+fs.rmSync(path.join(root, "public", "library"), { recursive: true, force: true });
 fs.mkdirSync(path.join(root, "public", "library"), { recursive: true });
+// Its example sketches, compiled for the library page by engine/library/build.sh.
+const demos = fs.readFileSync(path.resolve(root, "..", "..", "engine", "library", "library.wasm")), demosName = `demos-${createHash("sha256").update(demos).digest("hex").slice(0, 12)}.wasm`;
+fs.writeFileSync(path.join(root, "public", "library", demosName), demos);
+fs.writeFileSync(path.join(root, "src", "data", "library.json"), JSON.stringify({ demos: `/library/${demosName}`, version: /^version=(.+)$/m.exec(fs.readFileSync(path.join(library, "library.properties"), "utf8"))[1].trim(), size: `${(packed.length / 1e6).toFixed(1)} MB` }));
 fs.writeFileSync(path.join(root, "public", "library", "Epixo.zip"), packed);
 console.log(`library zipped, ${(packed.length / 1e6).toFixed(1)} MB`);

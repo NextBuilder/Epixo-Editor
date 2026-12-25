@@ -51,15 +51,15 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | `Segmented(page, x, y, w, h, names)` | Two to five choices side by side | `chosen` |
 | `Slider(page, x, y, w, h, from, to, value)` | Drag to choose. Taller than wide makes it stand up | `step` `colors` `bar(&icon)` for a thick bar |
 | `Stepper(page, x, y, w, h, from, to, value, step, "°")` | A number with minus and plus | `value` |
-| `Roller(page, x, y, w, h, names)` or `Roller(…, 0, 59)` | A wheel to roll through | `chosen` `number` |
+| `Roller(page, x, y, w, h, names)` or `Roller(…, 0, 59)` | A wheel to roll through | `chosen` `number` `solid` for a filled band |
 | `Dropdown(page, x, y, w, h, names)` | Shows one choice and opens a list of all | `chosen` `corners` |
-| `TextField(page, x, y, w, h, "hint")` and `Keyboard(page, x, y, w, h, field)` | A line to type in, and its keys | `secret` `digits` `text` |
+| `TextField(page, x, y, w, h, "hint")` and `Keyboard(page, x, y, w, h, field)` | A line to type in, and its keys | `secret` `digits` `text` `keys(keyboard)` for several fields |
 
 ## Values at a glance
 
 | Component | What it is | Useful settings |
 |---|---|---|
-| `Progress(page, x, y, w, h)` | A bar | `busy` `pieces(8)` |
+| `Progress(page, x, y, w, h)` | A bar | `busy` `pieces(8)` `corners(4)` |
 | `Gauge(page, x, y, size, from, to)` | An arc that fills | `thick` `glow` `ticks(20, 5)` `needle` `through(stops)` and `knob()` to turn it into a dial |
 | `Ring(page, x, y, size)` | A full ring | the same |
 | `Donut(page, x, y, size)` | Several values in one ring | `set(slices)` |

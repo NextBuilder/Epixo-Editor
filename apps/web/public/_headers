@@ -16,6 +16,9 @@
 /designs/*
   Cache-Control: public, max-age=86400
 
+/library/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
 /home/*
   Cache-Control: public, max-age=86400
 

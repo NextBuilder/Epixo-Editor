@@ -1,8 +1,7 @@
 // XPT2046: touch displays you press, such as the ones on many 2.4 to 3.5 inch boards.
 //   epx::XPT2046 touch(240, 320, CS, IRQ);
 #pragma once
-#include <SPI.h>
-
+#include "../displays/Spi.h"
 #include "Touchpad.h"
 
 namespace epx {

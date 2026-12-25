@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 
 const COLS = [
-  ["Product", [["/editor", "Editor"], ["/templates", "Templates"], ["/boards", "Displays"], ["/connect", "AI connections"], ["/pricing", "Pricing"]]],
+  ["Product", [["/editor", "Editor"], ["/templates", "Templates"], ["/boards", "Displays"], ["/library", "Library"], ["/connect", "AI connections"], ["/pricing", "Pricing"]]],
   ["Community", [["/community", "Projects"], ["/makers", "Makers"], ["/makers?hire=1", "Hire a maker"], ["/dashboard", "Your projects"]]],
   ["Learn", [["/docs/getting-started", "Getting started"], ["/docs/ai", "Connecting your AI"], ["/docs/export", "Exporting code"], ["/docs/faq", "Questions"]]],
 ] as const;

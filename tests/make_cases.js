@@ -207,6 +207,7 @@ for (const [name, p] of cases) {
   fs.writeFileSync(d + '/project.json', JSON.stringify(p));
   const live = LIVE[name] || [], charts = new Map(), text = v => typeof v == 'string' ? cstr(v) : Number.isNaN(v) ? '0.0f / 0.0f' : v.toFixed(3) + 'f';
   const c = live.map(([k, v]) => '    ui_set_' + k + '(' + text(v) + ');').join('\n') + '\n';
+  if (live.length) fs.writeFileSync(d + '/live.h', c);
   fs.writeFileSync(d + '/script.txt', [E.toScript(p), ...live.map(([k, v]) => E.liveScript(p, k, v, charts)), ''].join('\n'));
   // Readings arrive right after the screens are made.
   for (const [f, lvgl] of [['ui.c', 9], ['ui_v8.c', 8], ['ui_v96.c', 96]]) { const code = E.genC(p, {lvgl}); fs.writeFileSync(d + '/' + f, live.length ? code.replace(/(void ui_init\(void\)\n\{\n[^}]*)\}/, '$1' + c.replace(/\$/g, '$$$$') + '}') : code); }

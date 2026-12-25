@@ -192,3 +192,5 @@ theme	KEYWORD2
 to	KEYWORD2
 transform	KEYWORD2
 update	KEYWORD2
+solid	KEYWORD2
+keys	KEYWORD2

@@ -349,6 +349,10 @@ void TextField::rub() {
   b_[n] = 0;
   dirty();
 }
+bool TextField::touch(const Touch& t) {
+  if (t.kind == Touch::Click) { if (keys_) keys_->into(*this); stage()->focus(this); }
+  return true;
+}
 void TextField::draw(Canvas& c) {
   const Theme& t = theme();
   Fix r = least(Fix(t.round), Fix(r_.h) * Fix(0.3));
@@ -405,6 +409,7 @@ bool Keyboard::touch(const Touch& t) {
         case '>': into_->done(); break;
         default: into_->type(k); if (layer_ == 1) layer_ = 0; break;
       }
+      if (into_->stage() == stage() && !into_->focused()) stage()->focus(into_);
       fire();
     }
     row_ = col_ = -1;
@@ -513,7 +518,7 @@ void Dropdown::draw(Canvas& c) {
   Fix r = corner();
   int z = least<int>(t.size, r_.h * 6 / 10), in = t.mono ? 4 : least(r_.h * 3 / 8, 16);
   c.rect(0, 0, r_.w, r_.h, r, t.card);
-  c.frame(0, 0, r_.w, r_.h, r, 1, t.line);
+  c.frame(0, 0, r_.w, r_.h, r, 1, t.mono ? t.ink : t.line);
   Fix u = Fix(z) * Fix(0.32), x = Fix(r_.w - in) - u - u, y = Fix::raw(r_.h * 128L) - u / Fix(2);
   c.stroke([&](Pen& p) { p.move(x, y); p.line(x + u, y + u); p.line(x + u + u, y); }, t.mono ? 1 : most(Fix(z) * Fix(0.11), Fix(1.5)), t.mono ? t.ink : t.soft);
   TextStyle s(*t.text, z, t.ink);

@@ -48,7 +48,7 @@ await Promise.all([
       for (const k of Object.keys(start)) { await p.click('[data-a="export"]'); await p.click(`.st-kinds [data-k="${k}"]`); const f = await take(p, "#exGo"); yes(f.data.toString("hex", 0, 4).startsWith(start[k]), k + " is not a " + k); await p.keyboard.press("Escape"); await p.waitForTimeout(260); }
     });
     await step("code for every library", async () => {
-      await p.click('[data-a="code"]'); await p.waitForSelector(".st-code"); const n = await p.locator(".st-code [data-t]").count(); same(n, 14, "libraries");
+      await p.click('[data-a="code"]'); await p.waitForSelector(".st-code"); const n = await p.locator(".st-code [data-t]").count(); same(n, 15, "libraries");
       for (let i = 0; i < n; i++) { await p.locator(".st-code [data-t]").nth(i).click(); const f = await take(p, "#ccGo"); yes(f.data.length > 300, f.name + " is almost empty"); } await p.keyboard.press("Escape"); await p.waitForTimeout(260);
     });
     await step("saved as an animation, with its layers", async () => { await done(p); const w = await last(p); same([w.type, w.frames, w.loops, w.layers.length], "animation,3,2,2", "widget"); });

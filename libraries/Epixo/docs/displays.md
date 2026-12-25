@@ -75,6 +75,7 @@ Keep the display settings you already have and add Epixo on top. There is an exa
 | Library | Header | |
 |---|---|---|
 | TFT_eSPI | `bridges/TFT_eSPI.h` | `epx::OnTFT_eSPI display(tft);` |
+| ESP32_Display_Panel | `bridges/ESP32_Display_Panel.h` | `epx::OnDisplayPanel<esp_panel::board::Board> display(board, w, h);` |
 | LovyanGFX, M5GFX | `bridges/LovyanGFX.h` | `epx::OnLovyan<LGFX> display(lcd);` |
 | Arduino_GFX | `bridges/Arduino_GFX.h` | `epx::OnArduino_GFX display(*gfx, w, h);` |
 | Adafruit GFX | `bridges/Adafruit_GFX.h` | `epx::OnAdafruit<Adafruit_ST7789> display(tft, w, h);` |

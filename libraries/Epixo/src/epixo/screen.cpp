@@ -373,7 +373,12 @@ void Stage::hand(uint32_t t) {
     x_ = sx_ = int16_t(x); y_ = sy_ = int16_t(y);
     int ox = 0, oy = 0;
     held_ = nullptr;
-    if (Page* p = ask_ ? ask_ : page_) held_ = find(*p, x, y, ox, oy);
+    if (ask_) held_ = find(*ask_, x, y, ox, oy);
+    else {
+      // Pages above the others come first, and the last of them is on top.
+      for (Page* p = top_; p; p = p->above_) { int px = 0, py = 0; if (Widget* w = find(*p, x, y, px, py)) { held_ = w; ox = px; oy = py; } }
+      if (!held_ && page_) held_ = find(*page_, x, y, ox, oy);
+    }
     hx_ = int16_t(ox); hy_ = int16_t(oy);
     if (focus_) focus(nullptr);
     send(Touch::Down);
@@ -410,13 +415,22 @@ void Stage::hand(uint32_t t) {
 
 /* ---- buttons and knobs ---- */
 
-Widget* Stage::after(Group& g, Widget* w, bool& found, Widget*& before) {
+Widget* Stage::after(Group& g, Widget* w, bool& found) {
   for (Widget* i = g.first_; i; i = i->next_) {
     if (!i->visible() || !i->enabled()) continue;
     if (i == w) { found = true; continue; }
-    if (i->takes()) { if (found) return i; before = i; }
-    if (Group* in = i->group()) if (Widget* r = after(*in, w, found, before)) return r;
+    if (found && i->takes()) return i;
+    if (Group* in = i->group()) if (Widget* r = after(*in, w, found)) return r;
   }
+  return nullptr;
+}
+
+// The component after this one, or the first of all: on the page, and then on the pages above it.
+Widget* Stage::after(Widget* w) {
+  bool found = !w;
+  if (ask_) return after(*ask_, w, found);
+  if (Widget* n = after(*page_, w, found)) return n;
+  for (Page* p = top_; p; p = p->above_) if (Widget* n = after(*p, w, found)) return n;
   return nullptr;
 }
 
@@ -432,7 +446,6 @@ void Stage::focus(Widget* w) {
 void Stage::press(Press p) {
   used_ = now();
   if (from_ || !page_) return;
-  Group* g = ask_ ? ask_ : page_;
   if (focus_ && turning_ && p != Press::Enter) { focus_->press(p); return; }
   if (p == Press::Enter) {
     if (!focus_) return;
@@ -441,14 +454,14 @@ void Stage::press(Press p) {
     return;
   }
   if (focus_ && focus_->press(p)) return;
-  bool forward = p == Press::Next || p == Press::Down || p == Press::Right, found = !focus_;
+  bool forward = p == Press::Next || p == Press::Down || p == Press::Right;
   if (p == Press::Home) { focus(nullptr); return; }
-  Widget *before = nullptr, *n = nullptr;
-  if (forward) { n = after(*g, focus_, found, before); if (!n) { found = true; before = nullptr; n = after(*g, nullptr, found, before); } }
+  Widget* n = nullptr;
+  if (forward) { n = after(focus_); if (!n) n = after(nullptr); }
   else {
     // The last one in front of the current one, or the last of all.
-    for (Widget* i = nullptr;;) { bool f = i == nullptr; Widget* b = nullptr; Widget* q = after(*g, i, f, b); if (!q || q == focus_) { n = i; break; } i = q; }
-    if (!n) for (Widget* i = nullptr;;) { bool f = i == nullptr; Widget* b = nullptr; Widget* q = after(*g, i, f, b); if (!q) { n = i; break; } i = q; }
+    for (Widget* i = after(nullptr); i && i != focus_; i = after(i)) n = i;
+    if (!n) for (Widget* i = after(nullptr); i; i = after(i)) n = i;
   }
   if (n) { focus(n); for (Group* s = n->in_; s; s = s->in_) if (s->press(p)) break; }
   else if (page_->swiped_ && !ask_) page_->swiped_(p);
