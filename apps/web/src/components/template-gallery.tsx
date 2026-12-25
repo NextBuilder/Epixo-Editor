@@ -5,7 +5,7 @@ import { ChevronLeft } from "@/components/icons";
 import { DisplayFilter, NoDisplays, useDisplays, type Kind } from "./display-filter";
 import { TemplateStill } from "./template-still";
 import { Named, boardTick } from "./tick";
-import { byMaker, pixels, type BoardRow as Row } from "@/lib/search";
+import { byBrand, pixels, type BoardRow as Row } from "@/lib/search";
 
 type T = { key: string; name: string; desc: string };
 
@@ -18,7 +18,7 @@ const FEW = 8;
 function AllDisplays({ all, kinds, pick }: { all: Row[]; kinds: Kind[]; pick: (id: string) => void }) {
   const of = useDisplays(all, kinds);
   const [open, setOpen] = useState<string[]>([]);
-  const groups = byMaker(of.shown);
+  const groups = byBrand(of.shown);
   return (
     <section aria-label="All displays" className="mt-8">
       <DisplayFilter of={of} kinds={kinds} />

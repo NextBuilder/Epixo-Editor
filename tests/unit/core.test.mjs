@@ -63,7 +63,7 @@ test("a display on its own names its source, its connection and what it works wi
   for (const b of own) {
     assert.ok(b.ready && b.verified && E.isReady(b), `${b.id} is not ready to use`);
     assert.match(b.src, b.brand === "Waveshare" ? /^https:\/\/www\.waveshare\.com\/[\w.-]+\.htm$/ : /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/HEAD\/\S+$/, b.id);
-    assert.equal(E.boardPins(b).length, 0, `${b.id} lists pins, but the wiring is up to the maker`);
+    assert.equal(E.boardPins(b).length, 0, `${b.id} lists pins, but the wiring is up to whoever builds it`);
     assert.ok(!b.bus || E.BUSES[b.bus], `${b.id} has an unknown connection`);
     assert.ok(/^\d+(\.\d+)?"$/.test(b.size), `${b.id} has no size`);
     assert.ok(!b.round || b.w === b.h, `${b.id} is round but not square`);
@@ -898,4 +898,17 @@ test("every icon in the still library has a valid outline in every style", async
     assert.equal(paths.length, names.length);
     assert.ok(paths.every(d => E.PATH.test(d)), style);
   }
+});
+
+test("brands and manufacturers are kept apart", () => {
+  for (const b of E.BOARDS) {
+    assert.ok(b.brand && !/[()]/.test(b.brand), `${b.id} has a brand with a nickname in it`);
+    if (b.manufacturer) assert.match(b.manufacturer[1], /^https:\/\//, `${b.id} names a manufacturer without a source`);
+    if (b.brand === "Generic") assert.equal(b.manufacturer, null, `${b.id} has no single manufacturer`);
+  }
+  assert.ok(E.BOARDS.some(b => b.id === "sunton-cyd-esp32-2432s028r" && b.brand === "Sunton"), "old links to Sunton boards stopped working");
+  assert.ok(E.BOARDS.filter(b => E.boardMatch(b, "cyd")).length === 13);
+  const found = E.runTool(E.defaultProject(), "find_boards", { query: "giga display" });
+  assert.equal(found.boards[0].brand, "Arduino");
+  assert.equal(found.boards[0].manufacturer, "Arduino S.r.l.");
 });

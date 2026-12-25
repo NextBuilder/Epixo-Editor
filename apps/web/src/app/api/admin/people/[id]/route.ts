@@ -11,7 +11,6 @@ const Patch = z.object({
   headline: z.string().trim().max(90).optional(),
   bio: z.string().trim().max(500).optional(),
   location: z.string().trim().max(60).optional(),
-  ai_credits: z.number().int().min(0).max(100_000).optional(),
   suspended: z.boolean().optional(),
   note: z.string().trim().max(200).optional(),
   verified: z.boolean().optional(),
@@ -25,7 +24,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (g.error) return g.error;
   const p = Patch.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(p.error.issues[0]?.path[0] === "handle" ? "Handles use 3 to 20 lowercase letters, numbers, - or _." : "Something there is too long or missing. Check it and try again.");
-  const d = p.data, profile = ["name", "handle", "headline", "bio", "location", "ai_credits", "suspended", "note"].some(k => k in d), marks = d.verified !== undefined || d.badges !== undefined;
+  const d = p.data, profile = ["name", "handle", "headline", "bio", "location", "suspended", "note"].some(k => k in d), marks = d.verified !== undefined || d.badges !== undefined;
   if ((profile && !allows(g.staff, "people")) || (marks && !allows(g.staff, "badges")) || (!profile && !marks)) return fail("Your role does not allow that.", 403);
   const t = await manageable(g.staff, (await ctx.params).id);
   if (!t) return fail("You cannot change this account.", 403);
@@ -34,10 +33,10 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (await first("SELECT 1 FROM users WHERE handle = ?", d.handle)) return fail("That handle is taken.");
   }
   const steps: [string, ...unknown[]][] = [], did: string[] = [];
-  for (const k of ["name", "handle", "headline", "bio", "location", "ai_credits"] as const)
+  for (const k of ["name", "handle", "headline", "bio", "location"] as const)
     if (d[k] !== undefined) {
       steps.push([`UPDATE users SET ${k} = ? WHERE id = ?`, d[k], t.id]);
-      did.push(k === "ai_credits" ? `AI credits ${t.ai_credits} to ${d[k]}` : k === "handle" ? `handle to @${d[k]}` : k);
+      did.push(k === "handle" ? `handle to @${d[k]}` : k);
     }
   if (d.verified !== undefined) {
     steps.push(["UPDATE users SET verified = ? WHERE id = ?", d.verified ? 1 : 0, t.id]);

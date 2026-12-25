@@ -43,6 +43,8 @@ export default async function BoardPage({ params }: Props) {
   const wide = b.w / b.h > 1.15;
 
   const specs: [string, React.ReactNode][] = [
+    ["Brand", b.brand === "Generic" ? "Unbranded" : b.brand],
+    ...(b.manufacturer ? [["Manufacturer", <a key="m" href={b.manufacturer.src} target="_blank" rel="noopener" className="text-signal hover:underline">{b.manufacturer.name}</a>] as [string, React.ReactNode]] : []),
     ["Screen", `${b.size} ${b.panel}${b.round ? ", round" : ""}`],
     ["Resolution", pixels(b)],
     ...(b.full ? [["Design size", `${b.w} × ${b.h}, shown at double size`] as [string, string]] : []),

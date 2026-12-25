@@ -48,7 +48,6 @@ export type User = {
   bio: string | null;
   role: string;
   plan: string;
-  ai_credits: number;
   created_at: number;
   headline: string;
   location: string;
@@ -96,7 +95,7 @@ export async function currentUser(): Promise<User | null> {
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
   const user = await first<User & { seen_at: number }>(
-    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.ai_credits, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified, a.permissions, s.id AS session, s.checked_at, s.created_at AS signed_in_at, s.seen_at FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN admins a ON a.user_id = u.id WHERE s.id = ? AND s.expires_at > ? AND u.suspended_at IS NULL",
+    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified, a.permissions, s.id AS session, s.checked_at, s.created_at AS signed_in_at, s.seen_at FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN admins a ON a.user_id = u.id WHERE s.id = ? AND s.expires_at > ? AND u.suspended_at IS NULL",
     sid,
     now(),
   );

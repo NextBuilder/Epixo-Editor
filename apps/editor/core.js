@@ -209,18 +209,24 @@ const THEMES = [
 ];
 
 // The last two values are the display wiring and the file on GitHub it was checked against: code from the
-// board's maker, or a driver library that supports the board. A board without them is not verified.
+// board's brand, or a driver library that supports the board. A board without them is not verified.
 // Data lines run from D0 to D15, which is blue, green, red. "7/54" means the pin changed between board versions.
+// Who makes a product can be a different company from the brand on it. A name is here only when an official document for
+// that product, such as its certificate or declaration of conformity, gives it. Everything else shows its brand and no manufacturer.
+const MADE_BY = {
+  'arduino-giga-display-shield': ['Arduino S.r.l.', 'https://github.com/arduino/docs-content/blob/main/content/hardware/mega/shields/giga-display-shield/certifications/Arduino_ASX00039-CERT_FCC.pdf']
+};
+// Sunton boards were once listed as "Sunton (CYD)". Saved projects and links still use the ids from then.
 function B(brand, name, size, w, h, o, wiring, from) {
-  const id = (brand + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''), pins = {};
+  const id = ((brand == 'Sunton' ? 'sunton-cyd' : brand) + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''), pins = {};
   const [bus, ...list] = wiring ? wiring.split(' ') : [''];
   for (const p of list) { const [k, v] = p.split(':'); pins[k] = v; }
   return {id, brand, name, size, w, h, round: !!o.r, panel: o.p || 'IPS', chip: o.c || 'ESP32-S3', touch: o.t !== false,
-    lcd: o.lcd || '', tp: o.tp || '', pack: o.pack || null, bus, pins, verified: !!from, src: from ? sourceUrl(from) : '', ready: !!(from && (o.pack || o.bare || brand == 'Waveshare')), bare: !!o.bare, look: o.look || (o.p == 'E-paper' ? 'light' : null), colours: o.colours || '', full: o.full || ''};
+    lcd: o.lcd || '', tp: o.tp || '', pack: o.pack || null, bus, pins, verified: !!from, src: from ? sourceUrl(from) : '', ready: !!(from && (o.pack || o.bare || brand == 'Waveshare')), bare: !!o.bare, look: o.look || (o.p == 'E-paper' ? 'light' : null), colours: o.colours || '', full: o.full || '', manufacturer: MADE_BY[id] || null};
 }
 // A display on its own, without a microcontroller, so there are no pins to list. A 4K one has its real size in full and
 // is designed at half of it, because the largest LVGL font is 48 px. The last value is the page of its
-// maker, or the open source driver, that its size and driver were checked against.
+// brand, or the open source driver, that its size and driver were checked against.
 function D(brand, name, size, w, h, panel, bus, o, from) { return B(brand, name, size, w, h, {c: o.pi ? 'Raspberry Pi' : 'Any', t: !!o.tp, ...o, p: panel, bare: true}, bus, from); }
 function sourceUrl(from) {
   if (from.startsWith('waveshare.com/')) return 'https://www.' + from;
@@ -440,19 +446,19 @@ const BOARDS = [
   B('Espressif', 'ESP32-S3-LCD-EV-Board-2', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT1151', pack: 'espanel:BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2'}, 'rgb hsync:46 vsync:3 de:17 pclk:9 data:10,11,12,13,14,21,47,48,45,38,39,40,41,42,2,1 tsda:8 tscl:18', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_S3_LCD_EV_BOARD_2.h'),
   B('Espressif', 'ESP32-P4-Function-EV-Board', '7"', 1024, 600, {c: 'ESP32-P4', lcd: 'EK79007', tp: 'GT911', pack: 'espanel:BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD'}, 'dsi rst:27 bl:26 tsda:7 tscl:8', 'esp-arduino-libs/ESP32_Display_Panel/src/board/supported/espressif/BOARD_ESPRESSIF_ESP32_P4_FUNCTION_EV_BOARD.h'),
 
-  B('Sunton (CYD)', 'ESP32-2432S028R', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028R'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028R.json'),
-  B('Sunton (CYD)', 'ESP32-2432S028Rv3', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028Rv3'}, 'spi sclk:14 mosi:13 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028Rv3.json'),
-  B('Sunton (CYD)', 'ESP32-2432S022C', '2.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'CST816S', pack: 'smart:esp32-2432S022C'}, 'i80 cs:17 dc:16 wr:4 rd:2 data:15,13,12,14,27,25,33,32 bl:0 tsda:21 tscl:22', 'rzeldent/platformio-espressif32-sunton/esp32-2432S022C.json'),
-  B('Sunton (CYD)', 'ESP32-2432S024C', '2.4"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'CST816S', pack: 'smart:esp32-2432S024C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S024C.json'),
-  B('Sunton (CYD)', 'ESP32-2432S032C', '3.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-2432S032C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S032C.json'),
-  B('Sunton (CYD)', 'ESP32-1732S019C', '1.9"', 170, 320, {lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-1732S019C'}, 'spi sclk:12 mosi:13 cs:10 dc:11 rst:1 bl:14 tsda:9 tscl:46 tint:8 trst:3', 'rzeldent/platformio-espressif32-sunton/esp32-1732S019C.json'),
-  B('Sunton (CYD)', 'ESP32-2424S012C', '1.28"', 240, 240, {r: 1, c: 'ESP32-C3', lcd: 'GC9A01', tp: 'CST816S', pack: 'smart:esp32-2424S012C'}, 'spi sclk:6 mosi:7 cs:10 dc:2 bl:3 tsda:4 tscl:5 tint:0 trst:1', 'rzeldent/platformio-espressif32-sunton/esp32-2424S012C.json'),
-  B('Sunton (CYD)', 'ESP32-3248S035C', '3.5"', 320, 480, {c: 'ESP32', lcd: 'ST7796', tp: 'GT911', pack: 'smart:esp32-3248S035C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-3248S035C.json'),
-  B('Sunton (CYD)', 'ESP32-4827S043C', '4.3"', 480, 272, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-4827S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-4827S043C.json'),
-  B('Sunton (CYD)', 'ESP32-4848S040C', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911', pack: 'smart:esp32-4848S040CIY3'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:4,5,6,7,15,8,20,3,46,9,10,11,12,13,14,0 bl:38 tsda:19 tscl:45', 'rzeldent/platformio-espressif32-sunton/esp32-4848S040CIY3.json'),
-  B('Sunton (CYD)', 'ESP32-8048S043C', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S043C.json'),
-  B('Sunton (CYD)', 'ESP32-8048S050C', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S050C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S050C.json'),
-  B('Sunton (CYD)', 'ESP32-8048S070C', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S070C'}, 'rgb hsync:39 vsync:40 de:41 pclk:42 data:15,7,6,5,4,9,46,3,8,16,1,14,21,47,48,45 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S070C.json'),
+  B('Sunton', 'ESP32-2432S028R', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028R'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028R.json'),
+  B('Sunton', 'ESP32-2432S028Rv3', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'XPT2046 (resistive)', pack: 'smart:esp32-2432S028Rv3'}, 'spi sclk:14 mosi:13 cs:15 dc:2 bl:21 tclk:25 tmosi:32 tmiso:39 tcs:33 tint:36', 'rzeldent/platformio-espressif32-sunton/esp32-2432S028Rv3.json'),
+  B('Sunton', 'ESP32-2432S022C', '2.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'CST816S', pack: 'smart:esp32-2432S022C'}, 'i80 cs:17 dc:16 wr:4 rd:2 data:15,13,12,14,27,25,33,32 bl:0 tsda:21 tscl:22', 'rzeldent/platformio-espressif32-sunton/esp32-2432S022C.json'),
+  B('Sunton', 'ESP32-2432S024C', '2.4"', 240, 320, {c: 'ESP32', lcd: 'ILI9341', tp: 'CST816S', pack: 'smart:esp32-2432S024C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S024C.json'),
+  B('Sunton', 'ESP32-2432S032C', '3.2"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-2432S032C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-2432S032C.json'),
+  B('Sunton', 'ESP32-1732S019C', '1.9"', 170, 320, {lcd: 'ST7789', tp: 'GT911', pack: 'smart:esp32-1732S019C'}, 'spi sclk:12 mosi:13 cs:10 dc:11 rst:1 bl:14 tsda:9 tscl:46 tint:8 trst:3', 'rzeldent/platformio-espressif32-sunton/esp32-1732S019C.json'),
+  B('Sunton', 'ESP32-2424S012C', '1.28"', 240, 240, {r: 1, c: 'ESP32-C3', lcd: 'GC9A01', tp: 'CST816S', pack: 'smart:esp32-2424S012C'}, 'spi sclk:6 mosi:7 cs:10 dc:2 bl:3 tsda:4 tscl:5 tint:0 trst:1', 'rzeldent/platformio-espressif32-sunton/esp32-2424S012C.json'),
+  B('Sunton', 'ESP32-3248S035C', '3.5"', 320, 480, {c: 'ESP32', lcd: 'ST7796', tp: 'GT911', pack: 'smart:esp32-3248S035C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/esp32-3248S035C.json'),
+  B('Sunton', 'ESP32-4827S043C', '4.3"', 480, 272, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-4827S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-4827S043C.json'),
+  B('Sunton', 'ESP32-4848S040C', '4"', 480, 480, {lcd: 'ST7701', tp: 'GT911', pack: 'smart:esp32-4848S040CIY3'}, 'rgb hsync:16 vsync:17 de:18 pclk:21 data:4,5,6,7,15,8,20,3,46,9,10,11,12,13,14,0 bl:38 tsda:19 tscl:45', 'rzeldent/platformio-espressif32-sunton/esp32-4848S040CIY3.json'),
+  B('Sunton', 'ESP32-8048S043C', '4.3"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S043C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S043C.json'),
+  B('Sunton', 'ESP32-8048S050C', '5"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S050C'}, 'rgb hsync:39 vsync:41 de:40 pclk:42 data:8,3,46,9,1,5,6,7,15,16,4,45,48,47,21,14 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S050C.json'),
+  B('Sunton', 'ESP32-8048S070C', '7"', 800, 480, {lcd: 'ST7262', tp: 'GT911', pack: 'smart:esp32-8048S070C'}, 'rgb hsync:39 vsync:40 de:41 pclk:42 data:15,7,6,5,4,9,46,3,8,16,1,14,21,47,48,45 bl:2 tsda:19 tscl:20 tint:18 trst:38', 'rzeldent/platformio-espressif32-sunton/esp32-8048S070C.json'),
 
   B('Guition', 'JC2432W328C', '2.8"', 240, 320, {c: 'ESP32', lcd: 'ST7789', tp: 'CST816S', pack: 'smart:JC2432W328C'}, 'spi sclk:14 mosi:13 miso:12 cs:15 dc:2 bl:27 tsda:33 tscl:32 tint:21 trst:25', 'rzeldent/platformio-espressif32-sunton/JC2432W328C.json'),
   B('Guition', 'JC3248W535', '3.5"', 320, 480, {lcd: 'AXS15231B', pack: 'smart:JC3248W535N'}, 'qspi sclk:47 d0:21 d1:48 d2:40 d3:39 cs:45 bl:1', 'rzeldent/platformio-espressif32-sunton/JC3248W535N.json'),
@@ -494,7 +500,7 @@ const BOARDS = [
   B('Adafruit', 'PyPortal', '3.2"', 320, 240, {c: 'ATSAMD51', lcd: 'ILI9341', tp: '4-wire (resistive)'}, 'i80 data:34,35,36,37,38,39,40,41 cs:11 dc:10 wr:26 rd:9 rst:24 bl:25', 'adafruit/ArduinoCore-samd/variants/pyportal_m4/variant.cpp'),
   B('Adafruit', 'ESP32-S3 Reverse TFT Feather', '1.14"', 240, 135, {t: false, lcd: 'ST7789'}, 'spi sclk:36 mosi:35 cs:42 dc:40 rst:41 bl:45', 'espressif/arduino-esp32/variants/adafruit_feather_esp32s3_reversetft/pins_arduino.h'),
 
-  // Waveshare displays on their own. Sizes and drivers are from the maker's own tables and product pages.
+  // Waveshare displays on their own. Sizes and drivers are from the brand's own tables and product pages.
   D('Waveshare', '0.71inch LCD Module', '0.71"', 160, 160, 'IPS', 'spi', {lcd: 'GC9D01', r: 1}, 'waveshare.com/0.71inch-lcd-module.htm'),
   D('Waveshare', '0.71inch DualEye LCD Module', '0.71"', 160, 160, 'IPS', 'spi', {lcd: 'GC9D01', r: 1}, 'waveshare.com/0.71inch-dualeye-lcd-module.htm'),
   D('Waveshare', '0.85inch LCD Module', '0.85"', 128, 128, 'IPS', 'spi', {lcd: 'GC9107'}, 'waveshare.com/0.85inch-lcd-module.htm'),
@@ -949,7 +955,7 @@ const worksWith = b => b.bus == 'hdmi' || b.bus == 'usb' ? 'Any computer with ' 
 // Every word of a search has to start a word in the display's details, so "oled" leaves AMOLED out. Numbers match
 // anywhere, and sizes match either way round. The website has the same search in search.ts.
 function boardMatch(b, query) {
-  const all = [b.brand, b.name, b.chip, b.lcd, b.tp, b.w + 'x' + b.h, b.h + 'x' + b.w, b.full.replace(' × ', 'x'), b.size, b.panel, b.round ? 'round' : '', b.touch ? 'touch' : '', groupOf(b), b.bare ? '' : 'board', b.panel == 'E-paper' ? 'epaper e-ink eink' : ''].join(' ').toLowerCase();
+  const all = [b.brand, b.name, b.id.startsWith('sunton-') ? 'cyd cheap yellow display' : '', b.chip, b.lcd, b.tp, b.w + 'x' + b.h, b.h + 'x' + b.w, b.full.replace(' × ', 'x'), b.size, b.panel, b.round ? 'round' : '', b.touch ? 'touch' : '', groupOf(b), b.bare ? '' : 'board', b.panel == 'E-paper' ? 'epaper e-ink eink' : ''].join(' ').toLowerCase();
   return String(query || '').toLowerCase().replace(/(\d)\s*[×x*]\s*(\d)/g, '$1x$2').split(/\s+/).filter(Boolean).every(t => /\d/.test(t) ? all.includes(t) : (' ' + all.replace(/[^a-z0-9]+/g, ' ')).includes(' ' + t.replace(/[^a-z0-9]+/g, ' ')));
 }
 const isReady = b => { const known = BOARDS.find(x => x.id == b.id); return !!(known && known.ready); };
@@ -3634,7 +3640,7 @@ function widgetBrief(P, w) {
   if (w.type == 'image') o.picture = !!(w.image && w.image.src);
   return o;
 }
-function boardBrief(b) { return {id: b.id, maker: b.brand, model: b.name, size: b.size, width: b.w, height: b.h, round: !!b.round, panel: b.panel, chip: b.chip, touch: !!b.touch, rotation: b.rot || 0, verified: isVerified(b), ready: isReady(b), ...(b.look ? {oneColour: 'black and white only, ' + b.look + ' background'} : {})}; }
+function boardBrief(b) { return {id: b.id, brand: b.brand, ...(b.manufacturer ? {manufacturer: b.manufacturer[0]} : {}), model: b.name, size: b.size, width: b.w, height: b.h, round: !!b.round, panel: b.panel, chip: b.chip, touch: !!b.touch, rotation: b.rot || 0, verified: isVerified(b), ready: isReady(b), ...(b.look ? {oneColour: 'black and white only, ' + b.look + ' background'} : {})}; }
 function issuesOf(P, measure, s) { return doctor(P, measure).filter(i => !s || i.screen == s.id).map(i => { const sc = P.screens.find(x => x.id == i.screen), w = sc && sc.widgets.find(x => x.id == i.widget); return {severity: i.sev, screen: sc ? sc.name : null, widget: w ? w.name : null, problem: i.msg, autoFix: !!i.fix}; }); }
 function placeWidgets(P, s, list) {
   const made = [];
@@ -3746,7 +3752,7 @@ const AI_TOOLS = [
     run(P, a) { const t = THEMES.find(x => x.n.toLowerCase() == String(a.theme).toLowerCase()); if (!t) throw new Error('Themes: ' + THEMES.map(x => x.n).join(', ')); const ss = a.all ? P.screens : [findScreen(P, a.screen)]; ss.forEach(s => applyTheme(s, t)); return {ok: true, theme: t.n, screens: ss.map(s => s.name)}; }},
   {name: 'set_font', description: 'Choose the font for the whole project. Widgets that already have a different font of their own keep it.', inputSchema: {type: 'object', properties: {font: {type: 'string', description: 'montserrat, ' + Object.keys(FACES).join(', ') + ', or one of the ownFonts from get_project'}}, required: ['font']},
     run(P, a, m) { if (a.font != 'montserrat' && !own(FACES, a.font) && !own(P.fonts || {}, a.font)) throw new Error('Fonts: montserrat, ' + Object.keys(FACES).join(', ')); setFace(P, a.font); return {ok: true, font: a.font, problems: issuesOf(P, m)}; }},
-  {name: 'find_boards', description: 'Search the ' + BOARDS.length + ' supported displays by maker, model, chip or size like "800x480".', inputSchema: {type: 'object', properties: {query: {type: 'string'}, round: {type: 'boolean'}, limit: {type: 'integer'}}},
+  {name: 'find_boards', description: 'Search the ' + BOARDS.length + ' supported displays by brand, model, chip or size like "800x480".', inputSchema: {type: 'object', properties: {query: {type: 'string'}, round: {type: 'boolean'}, limit: {type: 'integer'}}},
     run(P, a) { return {boards: BOARDS.filter(b => (a.round == null || !!b.round == a.round) && boardMatch(b, a.query)).slice(0, clamp(+a.limit || 15, 1, 50)).map(boardBrief)}; }},
   {name: 'set_board', description: 'Switch the project to another display by board id (from find_boards). Every screen is adapted to the new size and shape.', inputSchema: {type: 'object', properties: {board: {type: 'string'}, rotated: {type: 'boolean', description: 'Turn the display 90 degrees.'}}, required: ['board']},
     run(P, a, m) { const b = BOARDS.find(x => x.id == a.board); if (!b) throw new Error('No board with id "' + a.board + '". Use find_boards.'); adaptToBoard(P, withRotation(b, a.rotated ? 90 : 0)); return {ok: true, board: boardBrief(P.board), problems: issuesOf(P, m).length}; }},

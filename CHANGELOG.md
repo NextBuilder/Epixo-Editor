@@ -78,7 +78,12 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - A new guide, Connecting your firmware.
 - Social links for 31 platforms, added and removed from an iOS-style picker in Settings and shown with each platform's own mark.
 
+### Removed
+- AI design inside the editor: the Ask AI bar, building a screen from a picture, and AI credits, with their settings and limits. AI works through MCP only, from Claude, ChatGPT or any app that supports it, and it stays free. A built-in version is planned for Epixo Editor Pro.
+
 ### Changed
+- Displays are listed by brand, and a manufacturer is only named, as its own detail with a link, when an official document for that product gives it. A brand is no longer called a maker anywhere, including in what AI apps receive over MCP.
+- Sunton is listed as Sunton. CYD, the nickname of one of its boards, still finds them in search.
 - A quieter website: a refined type scale with a smaller profile name, one line for followers and likes that appears once there is something to show, and no more counts of boards, brands and projects. Community cards name the maker, profile cards name the board, and projects use the full width of a profile.
 - Makers lists everyone first, and Available for work narrows it down.
 - Social links are a clean row of official logos on round badges in each brand's colour, on profiles, in the footer and in Settings.

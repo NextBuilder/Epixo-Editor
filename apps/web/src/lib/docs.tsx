@@ -12,8 +12,8 @@ export const DOCS: Doc[] = [
       <>
         <p>Epixo is an LVGL screen designer that runs in your browser. The canvas is drawn by LVGL itself, compiled to WebAssembly, so what you see is what your board will show.</p>
         <h2>1. Pick your display</h2>
-        <p>Open the <a href="/editor">editor</a> and press the display name at the top. Displays are grouped by maker, and <strong>Generic</strong> holds the common ones without a brand. Search by name, driver or resolution, or choose Custom size for anything else. Round displays get a round canvas.</p>
-        <p>A blue tick means it is ready to use: the size and driver were checked against the maker&apos;s own page or an official driver. A green tick marks a board with checked pins that still needs your display driver. One-colour OLED and e-paper displays start in black and white.</p>
+        <p>Open the <a href="/editor">editor</a> and press the display name at the top. Displays are grouped by brand, and <strong>Generic</strong> holds the common ones without a brand. Search by name, driver or resolution, or choose Custom size for anything else. Round displays get a round canvas.</p>
+        <p>A blue tick means it is ready to use: the size and driver were checked against the brand&apos;s own page or an official driver. A green tick marks a board with checked pins that still needs your display driver. One-colour OLED and e-paper displays start in black and white.</p>
         <h2>2. Start from a template or a blank screen</h2>
         <p>Templates lay themselves out for the display you picked. A thermostat dial stays centred on a round watch and spreads out on a 7-inch panel.</p>
         <h2>3. Add and arrange widgets</h2>
@@ -36,21 +36,13 @@ export const DOCS: Doc[] = [
   {
     slug: "ai",
     group: "Start here",
-    title: "Designing with AI",
-    summary: "Ask for a screen in plain words, in the editor or from Claude and ChatGPT.",
+    title: "Connecting your AI",
+    summary: "Ask for a screen in plain words from Claude, ChatGPT or another AI app.",
     body: (
       <>
-        <p>Epixo&apos;s AI builds real LVGL screens, not pictures of them. Everything it makes is made of normal widgets you can select, change and export, and every change it makes is one step you can undo.</p>
-        <h2>In the editor</h2>
-        <p>Type into the <b>Ask AI</b> bar at the bottom of the editor, or press <b>/</b> to jump to it.</p>
-        <ul>
-          <li><b>Edit this screen</b> changes what is open: “make the title bigger”, “switch to a dark theme”, “add a battery bar under the header”. Select a widget first and you can just say “make this red”.</li>
-          <li><b>New screen</b> builds a whole screen from a description, sized for your board.</li>
-          <li>To rebuild a sketch or a photo of another device, press the sparkle button at the top and choose <b>Sketch or photo</b>.</li>
-        </ul>
-        <p>AI in the editor uses your Epixo AI credits.</p>
+        <p>Epixo works with the AI app you already use, through the open <a href="https://modelcontextprotocol.io">Model Context Protocol</a>, or MCP. Epixo has no AI of its own, so there are no credits to buy.</p>
+        <p>Your AI can create projects, build and change screens, line widgets up, apply themes, run Design Doctor and read the generated code. Everything it makes is made of normal widgets you can select, change and export, and every change is one step you can undo.</p>
         <h2>From Claude or ChatGPT</h2>
-        <p>Already pay for Claude or ChatGPT? Connect it to Epixo and design from there, with no Epixo credits used. Your AI can create projects, build and change screens, line widgets up, apply themes, run Design Doctor and read the generated code.</p>
         <ol>
           <li>Open <a href="/connect">AI connections</a> and make a link for your app.</li>
           <li>Add it as a connector. In Claude: Settings, Connectors, Add custom connector. In ChatGPT: Settings, Apps &amp; Connectors, turn on Developer mode, then Create.</li>
@@ -64,7 +56,7 @@ export const DOCS: Doc[] = [
           <li>Say what the screen is for and what matters most: “a garage door panel, the Open button should be huge”.</li>
           <li>Name real data: “temperature, humidity and a 24 hour chart”.</li>
           <li>Ask for one change at a time when you are fine-tuning.</li>
-          <li>Finish with “check the design and fix problems”. AI runs Design Doctor for you.</li>
+          <li>Finish with “check the design and fix problems”. Your AI runs Design Doctor for you.</li>
         </ul>
       </>
     ),
@@ -324,7 +316,7 @@ K  <screen id>                 delete a screen`}</pre>
     body: (
       <>
         <h2>Is Epixo free?</h2>
-        <p>Yes. The editor, every export and the community are free. Teams are free too. A Pro plan with more AI credits is planned; see <a href="/pricing">Pricing</a>.</p>
+        <p>Yes. The editor, every export and the community are free. Teams are free too. Epixo Editor Pro, with AI design built in, is planned; see <a href="/pricing">Pricing</a>.</p>
         <h2>Do I own what I make?</h2>
         <p>Yes. Your designs and exported code are yours. When you publish to the community, others can open and remix your project, and remixes link back to you.</p>
         <h2>Which browsers work?</h2>

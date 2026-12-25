@@ -35,7 +35,7 @@ export function HomeTiles() {
         </div>
       </Tile>
 
-      <Tile title="Ask for a screen." text="In the editor, or from Claude and ChatGPT." href="/connect" more="Connect your AI">
+      <Tile title="Design with your own AI." text="Connect Claude or ChatGPT, and ask for a screen." href="/connect" more="Connect your AI">
         <div className="flex w-full max-w-[360px] flex-col gap-2.5 text-left text-[15px]" aria-hidden>
           <p className="ml-auto max-w-[85%] rounded-[20px] rounded-br-[6px] bg-signal px-4 py-2.5 text-white">A thermostat for my round display.</p>
           <div className="flex items-end gap-2">

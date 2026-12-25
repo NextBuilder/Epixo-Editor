@@ -123,7 +123,7 @@ await step("roles: an admin can do their part and is refused everything else", a
   expect((await helper.call("PATCH", person1, { headline: "Checked by support" })).status === 200, "support cannot edit a profile");
   expect((await helper.call("PATCH", person1, { verified: false })).status === 403, "support changed a verified tick");
   expect((await helper.call("PATCH", `/api/admin/people/${boss.me.id}`, { name: "Not the owner" })).status === 403, "support changed the owner");
-  expect((await helper.call("PATCH", `/api/admin/people/${helper.me.id}`, { ai_credits: 9999 })).status === 403, "support changed their own account");
+  expect((await helper.call("PATCH", `/api/admin/people/${helper.me.id}`, { headline: "Boss" })).status === 403, "support changed their own account");
   expect((await helper.call("DELETE", person1, { confirm: client.me.handle })).status === 404, "support deleted an account");
   expect((await helper.call("GET", "/api/admin/projects/x")).status === 404, "a permission taken away still worked");
 });

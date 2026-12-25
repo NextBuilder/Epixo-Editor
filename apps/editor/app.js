@@ -31,7 +31,6 @@ const I = {
   wand:'<path d="M48,64a8,8,0,0,1,8-8H72V40a8,8,0,0,1,16,0V56h16a8,8,0,0,1,0,16H88V88a8,8,0,0,1-16,0V72H56A8,8,0,0,1,48,64ZM184,192h-8v-8a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16Zm56-48H224V128a8,8,0,0,0-16,0v16H192a8,8,0,0,0,0,16h16v16a8,8,0,0,0,16,0V160h16a8,8,0,0,0,0-16ZM219.31,80,80,219.31a16,16,0,0,1-22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,22.63,0l20.68,20.68A16,16,0,0,1,219.31,80Zm-54.63,32L144,91.31l-96,96L68.68,208ZM208,68.69,187.31,48l-32,32L176,100.69Z"/>',
   img:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',
   chat:'<path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/>',
-  send:'<path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/>',
   play:'<path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/>',
   stop:'<path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z"/>',
   more:'<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>',
@@ -112,9 +111,9 @@ const LIBRARY = {
   add: async ({name, part, w, h}) => localStorage.setItem('epixo.library', JSON.stringify([{id: newPid(), name, w, h, json: part}, ...partsHere()])),
   remove: async id => localStorage.setItem('epixo.library', JSON.stringify(partsHere().filter(p => p.id != id)))
 };
-const CAP = {sample: null, downloads: null, db: null, user: null, uid: null, library: LIBRARY, versions: null};
-const capsReady = Promise.all([use('sample'), use('downloads'), use('db'), use('user'), use('library'), use('versions')]).then(async ([sa, dl, db, us, li, ve]) => {
-  CAP.sample = sa; CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY; CAP.versions = ve;
+const CAP = {downloads: null, db: null, user: null, uid: null, library: LIBRARY, versions: null};
+const capsReady = Promise.all([use('downloads'), use('db'), use('user'), use('library'), use('versions')]).then(async ([dl, db, us, li, ve]) => {
+  CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY; CAP.versions = ve;
   if (us && db) { try { CAP.uid = await us.id(); } catch (e) { CAP.uid = null; } }
   renderSaveState();
   if (S.left == 'device') renderLeft();
@@ -1443,7 +1442,7 @@ function renderSel() {
   const rows = document.querySelectorAll('#leftBody .row[data-id]'), ids = selIds();
   if (rows.length == cur().widgets.length) rows.forEach(r => r.classList.toggle('sel', ids.includes(r.dataset.id))); else renderLeft();
 }
-function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); renderAskMode(); ownSizes(); }
+function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); ownSizes(); }
 
 /* ---------------- actions ---------------- */
 function addCopy(src, dx, dy) {
@@ -1502,7 +1501,7 @@ function modal(html, onClose) {
 }
 const xBtn = `<button class="x" data-x aria-label="Close">${ico(I.close)}</button>`;
 function confirmSheet(title, body, act, fn) { const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="${title}"><div class="sheet-h"><div class="grow"><h2>${title}</h2><p>${body}</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Cancel</button><button class="primary bad" id="cfm">${act}</button></div></div>`); m.el.querySelector('#cfm').onclick = () => { m.close(); fn(); }; }
-// Blue when it is ready to use, green on a board whose display driver is the maker's to add.
+// Blue when it is ready to use, green on a board whose display driver is yours to add.
 const tick = b => E.isVerified(b) ? `<svg class="tick${E.isReady(b) ? '' : ' checked'}" viewBox="0 0 256 256" role="img" aria-label="${E.isReady(b) ? 'Ready to use' : 'Verified'}"><title>${E.isReady(b) ? 'Ready to use, checked' : 'Pins checked'} against the maker's own page or an official driver</title><rect x="72" y="76" width="112" height="104" fill="#fff"/><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></svg>` : '';
 function boardShape(b, k) { const s = (k || 34) / Math.max(b.w, b.h); return `<span class="bshape"><i style="width:${R(b.w * s)}px;height:${R(b.h * s)}px;border-radius:${b.round ? '50%' : '4px'}"></i></span>`; }
 
@@ -1535,153 +1534,6 @@ function openBoards() {
   const cr = find('#cr'); cr.classList.toggle('on', !!S.p.board.round); cr.onclick = () => cr.classList.toggle('on');
   find('#capply').onclick = () => { const w = clamp(+find('#cw').value || 320, 32, 3840), hh = clamp(+find('#ch').value || 240, 32, 3840), r = cr.classList.contains('on'); setBoard({id: `custom-${w}-${hh}-${r ? 'r' : 's'}`, brand: 'Custom', name: `${w}×${hh} display`, size: '—', w, h: hh, round: r, panel: 'Custom', chip: 'Any', touch: true, lcd: '', tp: '', pack: null, v: 'spec', src: '', rot: 0}); m.close(); };
   if (!isMob()) find('#bq').focus();
-}
-
-/* ---------------- AI ---------------- */
-function aiSpec() {
-  const b = S.p.board;
-  return `Display: ${b.w}x${b.h} px ${b.round ? 'ROUND (circular: keep every widget inside the inscribed circle, about a 16% margin from each edge)' : 'rectangular'}. ${b.look ? 'It shows ONE COLOUR: use only #000000 and #FFFFFF, with a ' + (b.look == 'dark' ? 'black' : 'white') + ' background. ' : ''}Coordinates are integers, origin top-left, every widget fully inside the screen.
-Style: premium and calm like iOS. Generous spacing, rounded cards (radius 16-28 scaled to the screen), light background like #EFF3F7, or black #000000 on an OLED or AMOLED display, white cards, one accent colour, clear hierarchy, large readable text, touch targets at least ${Math.max(32, R(Math.min(b.w, b.h) * 0.09))} px.
-Fonts: font is the text size, one of ${E.FONTS.join(',')}. Any widget with text may also have face, one of ${Object.entries(E.FACES).map(([k, f]) => k + ' (' + f.d + ')').join(', ')}${Object.entries(S.p.fonts || {}).map(([k, f]) => ', ' + k + ' (the maker\'s own font "' + f.n + '", only in sizes ' + Object.keys(f.sizes).join(',') + ')').join('')}. Without face the text is ${faceName(S.p.face)}. Use at most two faces. Text is plain ASCII (no emoji, no degree sign). Draw order matters: cards first, widgets on top.
-Widget types and fields (all optional except type,x,y,w,h):
-label{text,fg,font,align:"left"|"center"|"right",valign:"top"|"center"|"bottom"}
-button{text,bg,fg,font,radius}
-switch{checked,accent}
-slider{value,min,max,accent}
-arc{value,min,max,accent,thick,showValue,fg,font} (a gauge; w equals h)
-bar{value,min,max,accent,radius}
-checkbox{text,checked,accent,fg,font}
-panel{bg,radius,shadow} (a card)
-icon{icon: one of ${Object.keys(E.ICONS).join(',')}; fg}
-dropdown{options:"A\\nB\\nC",bg,fg,font,radius}
-chart{data:"comma separated numbers",accent,bg,radius}
-spinner{accent}
-led{checked,accent}
-Each widget may have "name" (letters and digits). A label, arc, bar, slider, switch, checkbox, led, chart, dropdown or roller that shows a sensor reading should have "live", the name of the reading, like "temperature". In a label the reading replaces the first number and keeps its decimals. Colours are "#RRGGBB".`;
-}
-function sanitize(d) {
-  const hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v.toUpperCase() : null;
-  const out = {name: String((d && d.name) || 'AI Screen').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 24) || 'AI Screen', bg: hex(d && d.bg) || E.C.bg, widgets: []};
-  for (const w of (Array.isArray(d && d.widgets) ? d.widgets.slice(0, 60) : [])) { const p = E.cleanWidget(S.p.board, w); if (p) out.widgets.push(p); }
-  return out;
-}
-function pickTemplate(t) { t = t.toLowerCase(); const map = [['lock', /lock|keypad|pin|door/], ['thermostat', /thermo|heat|temp|climate|hvac|fan/], ['weather', /weather|forecast|rain|sun/], ['music', /music|player|song|audio|radio/], ['fitness', /fit|ring|step|health|activity|workout/], ['energy', /energy|solar|power|battery|inverter|chart|monitor|sensor|plant|air/], ['settings', /setting|toggle|list|menu|config/]]; for (const [k, r] of map) if (r.test(t)) return k; return 'home'; }
-function aiErrHTML(c) { return c == 'signed_out' && window.EPX_HOSTED ? 'Sign in to use AI design. <a href="/login?next=/editor">Sign in</a>' : c == 'no_credits' && window.EPX_HOSTED ? 'You have used all your AI credits. You can still <a href="/connect" target="_blank">design with Claude or ChatGPT</a> for free.' : esc(aiErr(c)); }
-function aiErr(c) { return c == 'signed_out' ? 'Sign in to use AI design.' : c == 'no_credits' ? 'You have used all your AI credits.' : c == 'ai_off' ? 'AI is not switched on for this site yet.' : c == 'rate_limited' ? 'Too many requests right now. Try again in a minute.' : c == 'invalid_json' || c == 'empty' ? 'The design came back incomplete. Try again or ask for fewer elements.' : c == 'refused' ? 'That request was declined. Try describing it differently.' : c == 'image_rejected' ? 'That image could not be read. Try a JPEG or PNG under 20 MB.' : c == 'images_unavailable' ? 'Image input is not available in this view.' : 'Something interrupted the request. Try again.'; }
-// Builds a screen from a sketch, screenshot or photo. Words go through the AI bar instead.
-function openAI() {
-  let mode = 'new', ctl = null, img = null;
-  const m = modal(`<div class="sheet sm"><div class="sheet-h"><div class="grow"><h2>Build from a picture</h2></div>${xBtn}</div><div class="sheet-b ai">
-    <label class="drop" id="drop"><input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp" hidden><span id="dropIn">${ico(I.image)}</span><b>Drop a sketch, screenshot or photo</b></label>
-    <textarea id="aiq" placeholder="Anything to add? (optional)" aria-label="Notes" style="min-height:64px"></textarea>
-    <div class="airow"><div class="radio" id="aimode"><button data-m="new" class="on">New screen</button><button data-m="replace">Replace this one</button></div><span class="grow"></span><button class="btn2" id="aistop" hidden>Stop</button><button class="primary" id="aigo">Build</button></div><div class="status" id="aist" role="status"></div></div></div>`, () => ctl && ctl.abort());
-  const find = s => m.el.querySelector(s), st = find('#aist'), go = find('#aigo'), stop = find('#aistop'), drop = find('#drop'), b = S.p.board;
-  const use = f => { if (!f || !/^image\//.test(f.type)) return; img = f; const im = new Image(); im.alt = ''; im.src = URL.createObjectURL(f); find('#dropIn').replaceChildren(im); drop.querySelector('b').textContent = f.name; };
-  find('#imgIn').onchange = e => use(e.target.files[0]);
-  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); use(e.dataTransfer.files[0]); });
-  m.el.querySelectorAll('#aimode button').forEach(x => x.onclick = () => { mode = x.dataset.m; m.el.querySelectorAll('#aimode button').forEach(y => y.classList.toggle('on', y == x)); });
-  stop.onclick = () => ctl && ctl.abort();
-  go.onclick = async () => {
-    if (!img) { st.textContent = 'Choose a picture first.'; return; }
-    await capsReady;
-    if (!CAP.sample) { st.textContent = 'AI is not available here.'; return; }
-    ctl = new AbortController(); go.disabled = true; stop.hidden = false;
-    try {
-      st.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>Building your screen';
-      const text = find('#aiq').value.trim();
-      const prompt = 'You design embedded touch screen UIs that run on LVGL. Create ONE screen.\n' + aiSpec() + '\nRebuild the attached image (a sketch, screenshot or photo of a UI) as this screen. Keep its layout and content, clean it up, and make it look premium. ' + (text ? 'Notes: ' + text.slice(0, 500) : '') + '\nReply with only JSON: {"name":"ScreenName","bg":"#RRGGBB","widgets":[{"type":"label","name":"Title","x":24,"y":20,"w":300,"h":40,"text":"Hello","fg":"#0E1525","font":28}]} with 6 to 30 widgets.';
-      const scr = sanitize(await CAP.sample.json(prompt, {signal: ctl.signal, cache: false, modelTier: 'default', images: img})); if (!scr.widgets.length) throw {code: 'empty'};
-      mutate(() => { const ws = scr.widgets.map(([t, p]) => E.mkW(S.p, t, p)).filter(Boolean); ws.forEach(w => { if (w.type == 'label' && !w.valign) w.valign = 'center'; }); const holder = {widgets: []}; ws.forEach(w => { w.name = E.uniqueWidgetName(holder, w.name, w); holder.widgets.push(w); });
-        if (mode == 'replace') { const c = cur(); c.widgets = ws; c.bg = scr.bg; } else { const s = E.mkScreen(S.p, scr.name, scr.bg); s.widgets = ws; S.p.cur = s.id; } S.sel = null; });
-      m.close(); toast('Built ' + cur().name);
-    } catch (e) { const c = e && e.code; if (c == 'cancelled') st.textContent = 'Stopped.'; else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) st.textContent = 'AI is not allowed here.'; else st.innerHTML = aiErrHTML(c); }
-    finally { go.disabled = false; stop.hidden = true; ctl = null; }
-  };
-}
-
-/* ---------------- AI bar ---------------- */
-const AI = {mode: 'edit', chat: [], ctl: null, open: false};
-const askIn = $('#askIn'), askGo = $('#askGo'), askPop = $('#askPop'), askForm = $('#ask');
-const SUGGEST = {
-  edit: ['Make the title bigger and centre it', 'Switch this screen to a dark theme', 'Add a battery bar under the header', 'Fix everything Design Doctor found'],
-  new: ['A thermostat with a big dial and fan modes', 'A bike computer with speed, distance and time', 'A 3D printer status screen with progress', 'An air quality monitor with an AQI gauge']
-};
-function renderAskMode() { askIn.placeholder = AI.mode == 'edit' ? 'Ask AI to change ' + cur().name : 'Describe a new screen'; }
-function setAsk(mode) { AI.mode = mode; renderAskMode(); if (AI.open) renderAskPop(); askIn.focus(); }
-function renderAskPop() {
-  askPop.hidden = !AI.open;
-  if (!AI.open) return;
-  askPop.innerHTML = `<div class="ah"><div class="radio">${[['edit', 'This screen'], ['new', 'New screen']].map(([k, n]) => `<button data-m="${k}" class="${AI.mode == k ? 'on' : ''}">${n}</button>`).join('')}</div><button class="x" id="askX" aria-label="Close">${ico(I.close)}</button></div>
-    ${AI.chat.length ? `<div class="chat" id="askLog">${AI.chat.map(c => `<div class="msg ${c.cls}">${esc(c.text)}</div>`).join('')}</div>` : `<div class="sugg">${SUGGEST[AI.mode].map(t => `<button class="pchip">${esc(t)}</button>`).join('')}</div>`}`;
-  const log = askPop.querySelector('#askLog'); if (log) log.scrollTop = log.scrollHeight;
-  askPop.querySelector('#askX').onclick = () => { AI.open = false; renderAskPop(); };
-  askPop.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setAsk(b.dataset.m));
-  askPop.querySelectorAll('.pchip').forEach(b => b.onclick = () => { askIn.value = b.textContent; askGo.disabled = false; askForm.requestSubmit(); });
-}
-function aiSay(cls, text) {
-  AI.chat.push({cls, text}); if (AI.chat.length > 40) AI.chat.shift();
-  if (askPop.hidden) return null;
-  const log = askPop.querySelector('#askLog');
-  if (AI.chat.length == 1 || !log || askPop.querySelector('.sugg')) { renderAskPop(); return askPop.querySelector('#askLog').lastElementChild; }
-  const el = h(`<div class="msg ${cls}">${esc(text)}</div>`);
-  // Steps the AI takes go above its reply, which is still being written.
-  if (cls == 'tool' && AI.pending && AI.pending.isConnected) { log.insertBefore(el, AI.pending); const c = AI.chat.pop(), i = AI.chat.lastIndexOf(AI.chat.filter(x => x.cls == 'ai').pop()); AI.chat.splice(i < 0 ? AI.chat.length : i, 0, c); }
-  else log.appendChild(el);
-  log.scrollTop = 1e9;
-  return el;
-}
-askIn.addEventListener('input', () => { askGo.disabled = !askIn.value.trim() && !AI.ctl; });
-askIn.addEventListener('focus', () => { if (!AI.open) { AI.open = true; renderAskPop(); } });
-askIn.addEventListener('keydown', e => { if (e.key == 'Escape') { e.stopPropagation(); if (AI.ctl) AI.ctl.abort(); else { AI.open = false; renderAskPop(); askIn.blur(); } } });
-document.addEventListener('pointerdown', e => { if (AI.open && !AI.ctl && !e.target.closest('#askPop,#ask,.scrim,.toast')) { AI.open = false; renderAskPop(); } });
-askForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (AI.ctl) { AI.ctl.abort(); return; }
-  const text = askIn.value.trim(); if (!text) return;
-  AI.open = true; if (!AI.chat.length) renderAskPop();
-  aiSay('me', text); askIn.value = '';
-  await capsReady;
-  if (!CAP.sample) {
-    if (document.querySelector('.livepill')) aiSay('ai', 'This editor is linked to your AI app. Ask Claude or ChatGPT there, and every change appears here as it happens.');
-    else if (AI.mode == 'new') { const k = pickTemplate(text), b = S.p.board; mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); aiSay('ai', 'AI is not available in this view, so I started you from the closest template: ' + E.TPL[k].n + '. Change anything you like.'); }
-    else aiSay('ai', 'AI is not available in this view. On the Epixo website, or with Claude or ChatGPT connected through the Epixo MCP server, I can edit this screen for you.');
-    return;
-  }
-  runAgent(text);
-});
-async function runAgent(text) {
-  AI.ctl = new AbortController(); askForm.classList.add('busy'); askGo.disabled = false; askGo.innerHTML = ico(I.stop);
-  let pushed = false;
-  const tools = E.AI_TOOLS.filter(t => t.name != 'get_code').map(t => ({name: t.name, description: t.description, inputSchema: t.inputSchema, execute: inp => {
-    const b0 = S.p.board, before = E.READ_ONLY[t.name] ? null : snap();
-    const out = E.runTool(S.p, t.name, inp, measure);
-    if (before && snap() != before) {
-      if (!pushed) { S.hist.push(before); if (S.hist.length > 150) S.hist.shift(); S.fut = []; pushed = true; }
-      fixSel(); boardChanged(b0); if (b0.id != S.p.board.id) { TH = null; fit(); }
-      renderAll(); flashFrame(); aiSay('tool', '✓ ' + E.toolNote(t.name, inp));
-    }
-    return out;
-  }}));
-  const w = selW();
-  const rules = 'You are Epixo AI inside a visual editor for LVGL screens on any display. Use the tools to do what the maker asks, then reply in one or two short, friendly sentences saying what you did. Never paste JSON or code in the reply.\n' + E.DESIGN_RULES +
-    '\nThe board is ' + S.p.board.brand + ' ' + S.p.board.name + ', ' + S.p.board.w + ' x ' + S.p.board.h + (S.p.board.round ? ', round' : '') + '. The open screen is "' + cur().name + '".' + (w ? ' The maker has selected the widget "' + w.name + '"; "this" or "it" usually means that widget.' : '') +
-    (AI.mode == 'new' ? '\nThe maker wants a NEW screen: build it in one design_screen call with every widget, then check_design and fix what it finds.' : '\nThe maker wants changes to the open screen: call get_screen first, keep edits minimal and precise, then check_design.');
-  const turns = [{role: 'user', content: rules}];
-  AI.chat.filter(c => c.cls == 'me' || c.cls == 'ai').slice(-8).forEach(c => turns.push({role: c.cls == 'me' ? 'user' : 'assistant', content: c.text}));
-  const bubble = AI.pending = aiSay('ai', '…');
-  try {
-    const r = await CAP.sample(turns, {signal: AI.ctl.signal, tools, modelTier: 'default', onText: ({text: t}) => { if (bubble) bubble.textContent = t.split('\n\n').pop() || t; }});
-    const fin = (r.text.split('\n\n').filter(Boolean).pop() || 'Done.').trim();
-    if (bubble) bubble.textContent = fin; AI.chat.filter(c => c.cls == 'ai').pop().text = fin;
-  } catch (e) {
-    const msg = e && e.code == 'cancelled' ? 'Stopped. Changes so far are kept, and ⌘Z undoes them.' : e && e.code == 'tools_unavailable' ? 'AI cannot edit screens in this view.' : aiErr(e && e.code);
-    if (bubble) { bubble.textContent = msg; if (window.EPX_HOSTED && (e && (e.code == 'signed_out' || e.code == 'no_credits'))) bubble.innerHTML = aiErrHTML(e.code); }
-    AI.chat.filter(c => c.cls == 'ai').pop().text = msg;
-  } finally {
-    if (pushed) save();
-    AI.ctl = null; AI.pending = null; askForm.classList.remove('busy'); askGo.innerHTML = ico(I.send); askGo.disabled = !askIn.value.trim(); renderHeader();
-  }
 }
 
 /* ---------------- export ---------------- */
@@ -1831,7 +1683,7 @@ function openVerify() {
   modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>What is tested</h2></div>${xBtn}</div><div class="sheet-b"><div class="road">
     <div style="overflow-x:auto"><table class="vt"><thead><tr><th>Output</th><th>Tested on</th><th>Result</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="road-i">${ico(I.chip)}<div><b>Test on your board first</b><small>Board packs and Live Mirror follow the official driver examples, but Epixo has not built them on every board yet.</small></div></div>
-    <div class="road-i">${ico(I.screen)}<div><b>Displays</b><small>A blue tick is ready to use, checked against the maker's own page or an official driver. Green has checked pins and needs your display driver.</small></div></div>
+    <div class="road-i">${ico(I.screen)}<div><b>Displays</b><small>A blue tick is ready to use, checked against the brand's own page or an official driver. Green has checked pins and needs your display driver.</small></div></div>
   </div></div></div>`);
 }
 
@@ -1898,7 +1750,7 @@ function openPalette() {
   const cmds = [
     c(S.mode == 'preview' ? 'stop' : 'play', S.mode == 'preview' ? 'Stop' : 'Try it', () => setMode(S.mode == 'preview' ? 'design' : 'preview'), 'P', 'preview run'), c('dl', 'Export', () => openExport(), '', 'download code zip'), c('code', S.code ? 'Hide code' : 'Show code', toggleCode, '⌘/'),
     c('chip', 'Change display', openBoards, '', 'board size'), c('folder', 'Projects', openProjects, '', 'open file save'), c('undo', 'Versions', openVersions, '', 'history backup restore earlier'), c('plus', 'New project', () => openWelcome(true)), c('screens', 'New screen', newScreen),
-    c('spark', 'Change this screen with AI', () => setAsk('edit'), '/'), c('spark', 'Design a new screen with AI', () => setAsk('new')), c('image', 'Build from a sketch or photo', openAI, '', 'ai picture'), c('pencil', 'Draw a picture or animation', () => openStudio(), '', 'studio paint pixel frames'), c('play', 'Import a GIF or video', pickFilm, '', 'studio animation frames'), c('code', 'Code for other display libraries', screenCode, '', 'adafruit gfx u8g2 tft_espi gxepd2 circuitpython flipper lovyangfx export'),
+    c('pencil', 'Draw a picture or animation', () => openStudio(), '', 'studio paint pixel frames'), c('play', 'Import a GIF or video', pickFilm, '', 'studio animation frames'), c('code', 'Code for other display libraries', screenCode, '', 'adafruit gfx u8g2 tft_espi gxepd2 circuitpython flipper lovyangfx export'),
     c('doctor', 'Design Doctor', () => setLeft('doctor'), '', 'check problems'), c('wand', 'Fix everything', fixAll, '', 'doctor'), c('tpl', 'Library', () => { S.library = true; setLeft('templates'); }, '', 'saved parts components team'), ...(S.sel ? [c('tpl', 'Save to library', saveToLibrary, '', 'component reuse')] : []), c('usb', 'Device', () => setLeft('device'), '', 'live mirror usb firmware'),
     c('undo', 'Undo', undo, '⌘Z'), c('redo', 'Redo', redo, '⇧⌘Z'), c('all', 'Select all', selectAll, '⌘A'), c('grid', S.grid ? 'Hide grid' : 'Show grid', toggleGrid, 'G', 'snap'), c('eye', dots ? 'Hide real pixels' : 'Show real pixels', toggleDots, '', 'sharp blur display'), c('cornersOut', 'Fit to view', fit, '⇧1', 'zoom'), c('sidebar', 'Focus', toggleFocus, '\\', 'hide panels'), c('camera', 'Save as picture', screenshot, '', 'screenshot png'),
     ...S.p.screens.map(s => c('screen', 'Go to ' + s.name, () => goScreen(s.id))),
@@ -1906,7 +1758,7 @@ function openPalette() {
     ...Object.entries(E.TPL).map(([k, v]) => c('tpl', v.n + ' template', () => useTemplate(k))),
     ...['', ...Object.keys(S.p.fonts || {}), ...Object.keys(E.FACES)].map(k => ({i: E.TYPES.label.i, n: faceName(k) + ' font', run: () => setFont(k), more: 'text typeface letters'})),
     ...E.THEMES.map(t => c('palette', t.n + ' theme', () => applyTheme(t), '', 'colour')),
-    c('light', 'Light appearance', () => setTheme('light')), c('dark', 'Dark appearance', () => setTheme('dark'), '', 'night'), c('auto', 'Automatic appearance', () => setTheme('auto')), c('keys', 'Shortcuts', openKeys, '?', 'help'), c('house', 'Welcome tour', () => openWelcome(false), '', 'help'), c('sealed', 'What is tested', openVerify, '', 'help verified')];
+    ...(window.EPX_HOSTED ? [c('spark', 'Connect your AI', () => window.open('/connect', '_blank', 'noopener'), '', 'mcp claude chatgpt')] : []), c('light', 'Light appearance', () => setTheme('light')), c('dark', 'Dark appearance', () => setTheme('dark'), '', 'night'), c('auto', 'Automatic appearance', () => setTheme('auto')), c('keys', 'Shortcuts', openKeys, '?', 'help'), c('house', 'Welcome tour', () => openWelcome(false), '', 'help'), c('sealed', 'What is tested', openVerify, '', 'help verified')];
   let idx = 0, list = cmds;
   const m = modal(`<div class="sheet pal"><label class="search">${ico(I.search)}<input id="pq" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></label><ul id="pl"></ul></div>`);
   const inp = m.el.querySelector('#pq'), ul = m.el.querySelector('#pl');
@@ -1918,7 +1770,7 @@ function openPalette() {
   inp.addEventListener('keydown', e => { if (e.key == 'ArrowDown') { idx++; draw(); e.preventDefault(); } if (e.key == 'ArrowUp') { idx--; draw(); e.preventDefault(); } if (e.key == 'Enter') run(); });
   draw(); inp.focus();
 }
-const KEYS = [['Search everything', '⌘K'], ['Ask AI', '/'], ['Try it', 'P'], ['Code', '⌘/'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Copy, paste', '⌘C  ⌘V'], ['Duplicate', '⌘D'], ['Copy, paste style', '⌥⌘C  ⌥⌘V'], ['Edit text', 'Enter'], ['Select more', '⇧ click'], ['Select all', '⌘A'], ['Front, back', ']  ['], ['Group, ungroup', '⌘G  ⇧⌘G'], ['Move by 1 or 10', '←  ⇧←'], ['Move freely', '⌥ drag'], ['Grid', 'G'], ['Pan', 'Space drag'], ['Zoom', '⌘ scroll'], ['Fit to view', '⇧1'], ['Focus', '\\']];
+const KEYS = [['Search everything', '⌘K'], ['Try it', 'P'], ['Code', '⌘/'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Copy, paste', '⌘C  ⌘V'], ['Duplicate', '⌘D'], ['Copy, paste style', '⌥⌘C  ⌥⌘V'], ['Edit text', 'Enter'], ['Select more', '⇧ click'], ['Select all', '⌘A'], ['Front, back', ']  ['], ['Group, ungroup', '⌘G  ⇧⌘G'], ['Move by 1 or 10', '←  ⇧←'], ['Move freely', '⌥ drag'], ['Grid', 'G'], ['Pan', 'Space drag'], ['Zoom', '⌘ scroll'], ['Fit to view', '⇧1'], ['Focus', '\\']];
 function openKeys() { modal(`<div class="sheet md"><div class="sheet-h"><div class="grow"><h2>Shortcuts</h2></div>${xBtn}</div><div class="sheet-b"><div class="keys">${KEYS.map(([n, k]) => `<div>${n}<span>${k.split('  ').map(x => `<kbd>${keys(x)}</kbd>`).join(' ')}</span></div>`).join('')}</div></div></div>`); }
 async function screenshot() {
   if (engineState != 'on') { toast('Screenshots need the LVGL engine.'); return; }
@@ -1937,14 +1789,13 @@ function openWelcome(newProject) {
   let step = 0, board = S.p.board;
   const m = modal(`<div class="sheet welcome"><div class="wh"></div><div class="wb sheet-b"></div><div class="wf"></div></div>`, () => { markWelcome(); });
   const wh = m.el.querySelector('.wh'), wb = m.el.querySelector('.wb'), wf = m.el.querySelector('.wf');
-  const start = (key, prompt) => {
+  const start = key => {
     m.close();
     const p = E.blank(board); p.pid = newPid();
     if (key) { p.name = E.TPL[key].n; p.cur = E.addTemplate(p, key, board.w, board.h, board.round)[0].id; } else { p.name = 'My first screen'; p.cur = E.mkScreen(p, 'Home').id; }
     if (S.p.screens.some(s => s.widgets.length)) cloudSave();
     switchTo(p); requestAnimationFrame(flashFrame);
-    if (prompt) { AI.mode = 'new'; renderAskMode(); askIn.value = prompt; askGo.disabled = false; askForm.requestSubmit(); }
-    else if (!newProject) setTimeout(() => coach(0), 700);
+    if (!newProject) setTimeout(() => coach(0), 700);
   };
   const draw = () => {
     const dots = `<div class="stepdots"><i${step ? '' : ' class="on"'}></i><i${step ? ' class="on"' : ''}></i></div>`;
@@ -1957,14 +1808,12 @@ function openWelcome(newProject) {
       wf.querySelector('#wNext').onclick = () => { step = 1; draw(); };
     } else {
       wh.innerHTML = `<h2>How do you want to start?</h2>`;
-      wb.innerHTML = `<form class="ask" id="wAsk"><span class="spark">${ico(I.spark)}</span><input id="wQ" placeholder="Describe your screen" aria-label="Describe your screen" autocomplete="off"><button class="send" aria-label="Build with AI">${ico(I.send)}</button></form>
-        <div class="choices"><button class="choice" data-k=""><div class="mini">${ico(I.plus)}</div><b>Blank</b></button>${Object.entries(E.TPL).map(([k, v]) => `<button class="choice" data-k="${k}" title="${v.d}"><div class="mini" data-w="${k}"></div><b>${v.n}</b></button>`).join('')}</div>`;
+      wb.innerHTML = `<div class="choices"><button class="choice" data-k=""><div class="mini">${ico(I.plus)}</div><b>Blank</b></button>${Object.entries(E.TPL).map(([k, v]) => `<button class="choice" data-k="${k}" title="${v.d}"><div class="mini" data-w="${k}"></div><b>${v.n}</b></button>`).join('')}</div>`;
       wf.innerHTML = `${dots}<button class="btn2" id="wBack">Back</button>`;
       const jobs = [];
       wb.querySelectorAll('[data-w]').forEach(el => { const prev = S.p.board; S.p.board = board; const [tmp, scr] = templatePreview(el.dataset.w, board); jobs.push([miniCanvas(el), tmp, scr]); S.p.board = prev; });
       const prev = S.p.board; S.p.board = board; paintThumbs(jobs).finally(() => { S.p.board = prev; }); S.p.board = prev;
       wb.querySelectorAll('[data-k]').forEach(x => x.onclick = () => start(x.dataset.k || null));
-      wb.querySelector('#wAsk').onsubmit = e => { e.preventDefault(); const q = wb.querySelector('#wQ').value.trim(); if (q) start(null, q); else wb.querySelector('#wQ').focus(); };
       wf.querySelector('#wBack').onclick = () => { step = 0; draw(); };
     }
   };
@@ -1972,7 +1821,6 @@ function openWelcome(newProject) {
 }
 const TIPS = [
   ['#leftPanel', 'Add', 'Drag a widget onto the screen, or tap it.', 'right'],
-  ['#ask', 'Ask', 'Say what to change, like “make the buttons bigger”.', 'up'],
   ['#playBtn', 'Try', 'Tap through your screens, just like on the device.', 'down']
 ];
 function coach(i) {
@@ -1981,7 +1829,7 @@ function coach(i) {
   const target = $(t[0]).getBoundingClientRect(), el = h(`<div class="tipcard" role="dialog" aria-label="${esc(t[1])}"><b>${esc(t[1])}</b><p>${esc(t[2])}</p><div class="tf"><span>${i + 1} of ${TIPS.length}</span><button class="primary">${i < TIPS.length - 1 ? 'Next' : 'Got it'}</button></div></div>`);
   $('#app').appendChild(el);
   const r = el.getBoundingClientRect();
-  const pos = t[3] == 'right' ? {left: target.right + 12, top: target.top + 40} : t[3] == 'up' ? {left: target.left + target.width / 2 - r.width / 2, top: target.top - r.height - 12} : {left: target.right - r.width, top: target.bottom + 12};
+  const pos = t[3] == 'right' ? {left: target.right + 12, top: target.top + 40} : {left: target.right - r.width, top: target.bottom + 12};
   el.style.left = clamp(pos.left, 12, innerWidth - r.width - 12) + 'px'; el.style.top = clamp(pos.top, 12, innerHeight - r.height - 12) + 'px';
   el.querySelector('button').onclick = () => coach(i + 1);
 }
@@ -2049,7 +1897,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeMob);
 $('#leftTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t == S.left && !$('#app').classList.contains('lclosed')) togglePanel(); else setLeft(b.dataset.t); });
 $('#pname').addEventListener('change', e => { push(); S.p.name = e.target.value.trim() || 'Untitled UI'; save(); renderHeader(); });
 $('#saveState').onclick = openProjects;
-$('#boardChip').onclick = openBoards; $('#aiBtn').onclick = openAI; $('#exportBtn').onclick = () => openExport(); $('#palBtn').onclick = openPalette; $('#keysBtn').onclick = openKeys; $('#gridBtn').onclick = toggleGrid;
+$('#boardChip').onclick = openBoards; $('#exportBtn').onclick = () => openExport(); $('#palBtn').onclick = openPalette; $('#keysBtn').onclick = openKeys; $('#gridBtn').onclick = toggleGrid;
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo; $('#codeBtn').onclick = toggleCode; $('#shotBtn').onclick = screenshot;
 $('#playBtn').onclick = () => setMode(S.mode == 'preview' ? 'design' : 'preview'); $('#exitPrev').onclick = () => setMode('design');
 $('#zoomIn').onclick = () => setZoom(S.zoom * 1.25); $('#zoomOut').onclick = () => setZoom(S.zoom / 1.25); $('#zoomV').onclick = fit; $('#focusBtn').onclick = toggleFocus;
@@ -2073,7 +1921,7 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey && (e.key == '!' || e.code == 'Digit1')) { run(fit); return; }
   if (e.key == '?') { run(openKeys); return; }
   if (e.key == 'Escape') { if (!design) setMode('design'); else if (S.sel) pick([]); return; }
-  const plain = {p: () => setMode(design ? 'preview' : 'design'), g: toggleGrid, '\\': toggleFocus, '/': () => askIn.focus()}[key];
+  const plain = {p: () => setMode(design ? 'preview' : 'design'), g: toggleGrid, '\\': toggleFocus}[key];
   if (plain) { run(plain); return; }
   const ws = selWs(); if (!ws.length || !design) return;
   if (key == 'enter' && !onButton && ws.length == 1 && 'text' in ws[0] && !ws[0].locked) { run(() => inlineEdit(ws[0])); return; }

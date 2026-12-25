@@ -21,17 +21,15 @@
 
 Most UI tools draw an approximation of LVGL and hope the device agrees. Epixo doesn't guess. Its canvas **is** LVGL, compiled to WebAssembly and running in your browser, so every pixel you design is the pixel your display will show.
 
-It runs entirely in the browser, with nothing to install, and is built for beginners and professionals alike. A short welcome helps first-time makers pick their board and start from an idea, a blank screen or a sentence for AI.
+It runs entirely in the browser, with nothing to install, and is built for beginners and professionals alike. A short welcome helps first-time makers pick their board and start from a template or a blank screen.
 
 <br>
 
 ## Features
 
-### Design with AI, including Claude and ChatGPT
+### Bring your own AI, over MCP
 
-Type what you want into the **Ask AI** bar, like “a thermostat with a big dial” or “make this button bigger”, and watch it build with real widgets. Every change is one undo step.
-
-Already use Claude or ChatGPT? Connect it to Epixo and design from there. Epixo is an [MCP](https://modelcontextprotocol.io) server, so your AI can create projects, build and change screens, line widgets up, run Design Doctor and read the code while you watch the editor update live. Connect from your account at `/connect`, or run the [local server](apps/mcp/README.md) for an offline setup that also lets your AI look at real LVGL renders of its own work.
+Already use Claude, ChatGPT or another AI app? Connect it to Epixo and design from there. Epixo is an [MCP](https://modelcontextprotocol.io) server, so your AI can create projects, build and change screens, line widgets up, run Design Doctor and read the code while you watch the editor update live. Every change is one undo step. There is no AI inside Epixo itself and there are no credits to buy. Connect from your account at `/connect`, or run the [local server](apps/mcp/README.md) for an offline setup that also lets your AI look at real LVGL renders of its own work.
 
 ### Design Doctor
 
@@ -94,11 +92,10 @@ Sort projects into folders, go back to an earlier version at any time, and show 
 | Feature | What it does |
 |---|---|
 | **Live Mirror** | See your design on a real board over USB while you edit. |
-| **AI design** | Describe a screen or upload a sketch and get an editable layout. |
 | **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
 | **19 widgets, 42 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
 | **Themes** | Restyle a whole project in one tap, from Black to Daylight. |
-| **Keyboard first** | Command menu, Ask AI with `/`, nudging, duplicating and full undo history. |
+| **Keyboard first** | Command menu, nudging, duplicating and full undo history. |
 | **Accessible** | Touch-target and contrast checks, and full reduced-motion support. |
 
 <br>
@@ -111,9 +108,9 @@ Pick a display and the editor sets the resolution, shape and touch for you. Ever
 |---|---|
 | **Waveshare** | The whole range: ESP32 and RP2350 boards with a screen, LCD and OLED modules from 0.49 to 4 inch, e-paper from 1.02 to 13.3 inch, Raspberry Pi displays, and HDMI and USB-C displays up to 27 inch |
 | **Generic** | The displays without a brand that most kits include: SSD1306 and SH1106 OLEDs, ST7735, ST7789, ILI9341, ILI9488 and GC9A01 LCDs, RGB panels, Nokia 5110, 12864, HDMI and e-paper |
-| **More makers** | Elecrow, Sunton (Cheap Yellow Display), Viewe, LilyGO, Espressif, M5Stack, Guition, Seeed Studio, Makerfabs, Adafruit, Arduino and Wireless-Tag |
+| **More brands** | Elecrow, Sunton (Cheap Yellow Display), Viewe, LilyGO, Espressif, M5Stack, Guition, Seeed Studio, Makerfabs, Adafruit, Arduino and Wireless-Tag |
 
-A blue tick means **ready to use**. A board with one exports a project you can build, and a display on its own had its size and driver checked against its maker's page or an open source driver, so you only add your wiring. A green tick means the pins were checked, and you add the display driver. Every page links to its source. One-colour displays start in black and white, and any other display works through a custom size.
+A blue tick means **ready to use**. A board with one exports a project you can build, and a display on its own had its size and driver checked against its brand's page or an open source driver, so you only add your wiring. A green tick means the pins were checked, and you add the display driver. Every page links to its source. One-colour displays start in black and white, and any other display works through a custom size.
 
 <br>
 
@@ -178,6 +175,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] Team projects and shared libraries
 - [x] A studio for drawing and animation, with GIF and video import
 - [x] Code for display libraries other than LVGL
+- [ ] Epixo Editor Pro, with AI design built in
 
 <br>
 

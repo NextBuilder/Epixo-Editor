@@ -21,7 +21,7 @@ test("scanner addresses are refused and real ones are not", () => {
 });
 
 test("only publishing may send a large body", () => {
-  assert.ok(maxBody("/api/projects/abc/publish") > maxBody("/api/ai"));
+  assert.ok(maxBody("/api/projects/abc/publish") > maxBody("/api/comments"));
   assert.equal(maxBody("/api/projects/abc/publish/x"), maxBody("/"));
 });
 
@@ -168,10 +168,10 @@ test("a backup puts back long text and quotes exactly, even when run twice", asy
 });
 
 test("site settings fall back safely and refuse anything odd", () => {
-  const s = settings.readSettings([{ key: "approve", value: "true" }, { key: "comments", value: "\"no\"" }, { key: "ai_daily", value: "-5" }, { key: "owner", value: "\"me\"" }, { key: "sign_in", value: "{broken" }]);
+  const s = settings.readSettings([{ key: "approve", value: "true" }, { key: "comments", value: "\"no\"" }, { key: "teams", value: "-5" }, { key: "owner", value: "\"me\"" }, { key: "sign_in", value: "{broken" }]);
   assert.equal(s.approve, true);
   assert.equal(s.comments, true);
-  assert.equal(s.ai_daily, null);
+  assert.equal(s.teams, true);
   assert.equal(s.sign_in, "");
   assert.ok(!("owner" in s));
   assert.ok(!settings.SettingsPatch.safeParse({ owner: "me" }).success);
@@ -189,5 +189,5 @@ test("activity is counted without saying who did it", () => {
   assert.deepEqual(tallies("GET", "/admin/people", 200, "text/html"), ["request"]);
   assert.deepEqual(tallies("GET", "/api/me", 200, "application/json", "https://epixo.example/editor/?open=1"), ["request", "editor"]);
   assert.deepEqual(tallies("POST", "/api/projects/x/publish", 200, "application/json"), ["request", "published"]);
-  assert.deepEqual(tallies("POST", "/api/ai", 500, "application/json"), ["request", "error"]);
+  assert.deepEqual(tallies("POST", "/api/comments", 500, "application/json"), ["request", "error"]);
 });

@@ -4,7 +4,7 @@ import { BOARDS, BRANDS, KINDS } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Displays",
-  description: `Every display and board in Epixo, by maker: ${BRANDS.map(b => b.name).join(", ")}. LCD, OLED, AMOLED, e-paper, Raspberry Pi and HDMI, with the size, panel and driver of each.`,
+  description: `Every display and board in Epixo, by brand: ${BRANDS.map(b => b.name).join(", ")}. LCD, OLED, AMOLED, e-paper, Raspberry Pi and HDMI, with the size, panel and driver of each.`,
 };
 
 export default function BoardsPage() {

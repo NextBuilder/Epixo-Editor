@@ -1,8 +1,8 @@
 import { SealCheck, CheckCircle } from "@/data/icons";
 
 const KIND = {
-  ready: { shape: SealCheck[2], color: "#0095F6", label: "Ready to use", note: "Ready to use, checked against the maker's own page or an official driver" },
-  board: { shape: SealCheck[2], color: "#2BA84A", label: "Verified", note: "Pins checked against the maker's code or an official driver" },
+  ready: { shape: SealCheck[2], color: "#0095F6", label: "Ready to use", note: "Ready to use, checked against the brand's own page or an official driver" },
+  board: { shape: SealCheck[2], color: "#2BA84A", label: "Verified", note: "Pins checked against the brand's code or an official driver" },
   admin: { shape: CheckCircle[2], color: "#0095F6", label: "Epixo admin", note: "Epixo admin" },
   verified: { shape: CheckCircle[2], color: "#2BA84A", label: "Verified maker", note: "Verified maker" },
 } as const;

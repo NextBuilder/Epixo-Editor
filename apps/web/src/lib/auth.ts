@@ -140,10 +140,10 @@ export async function upsertUser(p: Profile) {
   }
   const e = await env();
   const id = newId(14);
-  const owner = p.provider === "github" && isOwnerId(e, p.providerId), free = (await settings()).ai_free ?? Number(e.FREE_AI_CREDITS || 0);
+  const owner = p.provider === "github" && isOwnerId(e, p.providerId);
   await run(
-    `INSERT INTO users (id, handle, name, avatar, ${col}, ai_credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    id, await uniqueHandle(p.login, owner), cleanName(p.name).slice(0, 60) || "Maker", p.avatar, p.providerId, free, now(),
+    `INSERT INTO users (id, handle, name, avatar, ${col}, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    id, await uniqueHandle(p.login, owner), cleanName(p.name).slice(0, 60) || "Maker", p.avatar, p.providerId, now(),
   );
   return id;
 }

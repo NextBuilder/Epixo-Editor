@@ -15,7 +15,7 @@ export const maySignIn = (e: CloudflareEnv, githubId: string | null | undefined,
 export const PERMISSIONS = [
   ["monitor", "See activity", "Visitors, sign-ups and how the site is used"],
   ["projects", "Manage projects", "Approve, edit, feature, hide and remove published projects and comments"],
-  ["people", "Manage people", "Edit profiles, set AI credits and suspend accounts"],
+  ["people", "Manage people", "Edit profiles and suspend accounts"],
   ["badges", "Manage badges", "Create badges, and verify or badge makers"],
   ["announcements", "Post announcements", "Show a message at the top of the site"],
 ] as const;

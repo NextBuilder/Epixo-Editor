@@ -42,7 +42,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
   --rail:52px; --bar:48px; --cbar:40px;
   /* canvasArea() in app.js reads these four, so they stay plain pixels. */
-  --top:88px; --lw:300px; --rw:272px; --dock:80px;
+  --top:88px; --lw:300px; --rw:272px; --dock:8px;
 }
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
@@ -72,7 +72,7 @@ a{color:var(--accent);text-underline-offset:3px}
 #app.focus{--lw:0px;--rw:0px}
 
 /* Raised surfaces are lighter in the dark, so the fields on them step up too. */
-.sheet,.cp,.menu,.ask,.askpop{--fill:light-dark(#F2F3F5,#2A2D33);--fill2:light-dark(#E6E8EC,#383C44)}
+.sheet,.cp,.menu{--fill:light-dark(#F2F3F5,#2A2D33);--fill2:light-dark(#E6E8EC,#383C44)}
 
 /* buttons: one shape, three weights */
 .tbtn{height:32px;min-width:32px;padding:0 7px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-weight:500;white-space:nowrap;position:relative;flex:none;text-decoration:none}
@@ -93,8 +93,8 @@ a{color:var(--accent);text-underline-offset:3px}
 .x.lit{color:var(--accent)}
 .x svg.i{width:14px;height:14px}
 .sep{width:1px;height:18px;background:var(--line2);flex:none;margin:0 6px}
-.tbtn,.primary,.btn2,.x,.rb,.tile,.row,.scard,.bcard,.opt,.choice,.pchip,.radio button,.stab,.rail button,.fld,.theme{transition:background-color .15s,color .15s,box-shadow .15s,border-color .15s,transform .15s var(--ease)}
-.tbtn:active,.primary:active,.btn2:active,.rail button:active,.tile:active,.pchip:active{transform:scale(.96)}
+.tbtn,.primary,.btn2,.x,.rb,.tile,.row,.scard,.bcard,.opt,.choice,.radio button,.stab,.rail button,.fld,.theme{transition:background-color .15s,color .15s,box-shadow .15s,border-color .15s,transform .15s var(--ease)}
+.tbtn:active,.primary:active,.btn2:active,.rail button:active,.tile:active{transform:scale(.96)}
 
 /* top bar */
 .top{position:absolute;inset:0 0 auto;height:var(--bar);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 8px 0 0;background:var(--surface);border-bottom:1px solid var(--line);z-index:20}
@@ -241,32 +241,6 @@ a{color:var(--accent);text-underline-offset:3px}
 .engchip.on i{background:var(--ok)}
 .engchip.off i{background:var(--warn)}
 
-/* AI bar */
-.dock{position:absolute;left:calc(var(--lw) + 16px);right:calc(var(--rw) + 16px);bottom:16px;display:flex;justify-content:center;z-index:9;pointer-events:none;transition:left .28s var(--ease),right .28s var(--ease)}
-.dock>*{pointer-events:auto}
-.ask{margin:0;display:flex;align-items:center;gap:4px;height:48px;padding:0 8px 0 14px;border-radius:14px;width:min(520px,100%);background:var(--raised);box-shadow:var(--sh-2)}
-.ask:focus-within{box-shadow:var(--sh-2),0 0 0 1.5px var(--accent)}
-.ask .spark{color:var(--accent);flex:none;margin-right:6px}
-.ask .spark svg{width:20px;height:20px}
-.ask.busy .spark{animation:breathe 1s ease-in-out infinite}
-.ask input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px;height:100%}
-.ask .send{width:32px;height:32px;border-radius:9px;background:var(--accent-fill);color:#fff;display:grid;place-items:center;flex:none;transition:opacity .15s,background-color .15s}
-.ask .send svg.i{width:15px;height:15px}
-.ask .send[disabled]{background:var(--fill);color:var(--ink3)}
-.askpop{position:absolute;bottom:76px;left:calc(var(--lw) + (100% - var(--lw) - var(--rw))/2);transform:translateX(-50%);width:min(520px,calc(100% - 24px));max-height:min(52vh,460px);display:flex;flex-direction:column;border-radius:14px;background:var(--raised);box-shadow:var(--sh-2);z-index:16;overflow:hidden;animation:rise .2s var(--ease)}
-@keyframes rise{from{opacity:0;translate:0 8px}}
-.askpop .ah{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px}
-.askpop .chat{flex:1;overflow:auto;padding:6px 14px 14px}
-.askpop .sugg{display:grid;padding:0 6px 8px}
-.askpop .pchip{background:none;text-align:left;border-radius:8px;height:34px;color:var(--ink2);font-size:13px;padding:0 10px}
-.askpop .pchip:hover{background:var(--hover);color:var(--ink)}
-.chat{display:flex;flex-direction:column;gap:8px}
-.chat:empty{display:none}
-.msg{padding:8px 12px;border-radius:12px;line-height:1.45;max-width:86%;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--accent-fill);color:#fff}
-.msg.ai{align-self:flex-start;background:var(--fill)}
-.msg.tool{align-self:flex-start;color:var(--ink3);font-size:12px;padding:0 4px}
-#app.codeopen .dock,#app.codeopen .askpop{display:none}
 #app.codeopen .stagewrap{padding-bottom:calc(42vh + 24px)}
 
 .modepill{position:absolute;top:calc(var(--top) + 12px);left:calc(var(--lw) + (100% - var(--lw) - var(--rw))/2);transform:translateX(-50%);background:var(--tip);color:var(--tip-ink);border-radius:10px;padding:5px 5px 5px 13px;font-weight:500;display:flex;gap:12px;align-items:center;box-shadow:var(--sh-2);z-index:17;white-space:nowrap;animation:rise .2s var(--ease)}
@@ -461,8 +435,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .brands button.on{background:var(--accent-soft);color:var(--accent)}
 .bgrid{padding:14px 18px 22px;overflow:auto;min-width:0}
 .bfilter{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
-.pchip,.bfilter button{height:28px;padding:0 11px;border-radius:7px;background:var(--fill);font-weight:500;color:var(--ink2);font-size:12px}
-.pchip:hover,.bfilter button:hover{color:var(--ink);background:var(--fill2)}
+.bfilter button{height:28px;padding:0 11px;border-radius:7px;background:var(--fill);font-weight:500;color:var(--ink2);font-size:12px}
+.bfilter button:hover{color:var(--ink);background:var(--fill2)}
 .bfilter button.on{background:var(--ink);color:var(--surface)}
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:4px;margin:0 -8px}
 .bcard{text-align:left;border-radius:10px;padding:10px;display:flex;gap:12px;align-items:center;min-width:0}
@@ -478,19 +452,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .custom .fld{width:76px}
 .rotrow{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
 
-.ai{display:flex;flex-direction:column;gap:12px}
-.ai textarea{width:100%;min-height:104px;border:0;background:var(--fill);border-radius:10px;padding:12px 14px;resize:vertical;outline:none;font-size:14px;line-height:1.5}
-.ai textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.pchips{display:flex;flex-wrap:wrap;gap:6px}
-.airow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dots{display:inline-flex;gap:3px}
 .dots i{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:22px;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--ink2);cursor:pointer}
-.drop b{font-weight:500}
-.drop:hover,.drop.over{border-color:var(--accent);color:var(--accent)}
-.drop img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 
 .forbtns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
 .forbtns button{height:32px;padding:0 13px;border-radius:8px;background:var(--fill);font-weight:500;color:var(--ink2)}
@@ -603,7 +568,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mobilebar,.mclose,.grabber{display:none}
 @media (max-width:1240px){:root{--rw:256px;--lw:280px}.left{width:228px}.right{width:256px}.boardchip em,.lbl-l{display:none}}
 @media (max-width:900px){
-  :root{--lw:0px;--rw:0px;--top:88px;--dock:130px}
+  :root{--lw:0px;--rw:0px;--top:88px;--dock:72px}
   #app.lclosed{--lw:0px}
   .hide-m,.rail{display:none!important}
   .top{grid-template-columns:auto minmax(0,1fr) auto;gap:2px;padding-right:6px}
@@ -630,8 +595,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
   .mobilebar em{position:absolute;top:2px;left:calc(50% + 6px);min-width:15px;height:15px;padding:0 4px;border-radius:8px;font:600 10px/15px var(--f-ui);background:light-dark(#C92A20,#C93A31);color:#fff}
   .mobilebar em.warn{background:#A85A00}
   .mobilebar button.on{color:var(--accent)}
-  .dock{left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-  .askpop{bottom:calc(124px + env(safe-area-inset-bottom,0px));left:50%}
   .modepill{left:50%}
   #app.codeopen .stagewrap{padding-bottom:calc(42vh + 80px)}
   .code{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
@@ -735,16 +698,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
   </div>
 
   <div class="modepill" id="modepill" hidden>Tap your screen to try it<button id="exitPrev">Done</button></div>
-
-  <div class="dock" id="dock">
-    <form class="ask" id="ask" autocomplete="off">
-      <span class="spark"><svg class="i" viewBox="0 0 256 256"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"/></svg></span>
-      <input id="askIn" aria-label="Ask AI" enterkeyhint="send">
-      <button type="button" class="tbtn" id="aiBtn" title="Build from a sketch or photo" aria-label="Build from a sketch or photo"><svg class="i" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg></button>
-      <button type="submit" class="send" id="askGo" aria-label="Send" disabled><svg class="i" viewBox="0 0 256 256"><path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/></svg></button>
-    </form>
-  </div>
-  <div class="askpop" id="askPop" hidden></div>
 
   <div class="code" id="codePanel" hidden>
     <div class="code-h" id="codeTabs"></div>

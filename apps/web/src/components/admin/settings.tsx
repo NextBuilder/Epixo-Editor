@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import type { Settings } from "@/lib/settings";
 import { Oops, Switch, useAct } from "./kit";
 
-export function SiteSettings({ s, open, daily, free, aiReady, soon }: { s: Settings; open: boolean; daily: number; free: number; aiReady: boolean; soon: string }) {
+export function SiteSettings({ s, open, soon }: { s: Settings; open: boolean; soon: string }) {
   const { busy, err, act } = useAct();
   const save = (patch: Record<string, unknown>) => act("/api/admin/settings", "PATCH", patch);
   const line = (label: string, note: string, on: boolean, change: (v: boolean) => Record<string, unknown>) => (
@@ -30,27 +29,9 @@ export function SiteSettings({ s, open, daily, free, aiReady, soon }: { s: Setti
           {line("Comments", "", s.comments, v => ({ comments: v }))}
           {line("Hire requests", "Contact makers who are available for work", s.hiring, v => ({ hiring: v }))}
           {line("New teams and invitations", "", s.teams, v => ({ teams: v }))}
-          {line("AI design", aiReady ? "" : "Needs an AI key on the server before it can run.", s.ai, v => ({ ai: v }))}
           {line("AI app connections", "Lets Claude and other AI apps edit a maker's projects", s.connections, v => ({ connections: v }))}
         </div>
       </section>
-      <section className="mt-8">
-        <h2 className="group-title font-sans tracking-normal">AI limits</h2>
-        <div className="inset-group">
-          <Num label="AI requests a day, whole site" value={s.ai_daily} fallback={daily} busy={busy} onSave={v => save({ ai_daily: v })} />
-          <Num label="AI credits for a new account" value={s.ai_free} fallback={free} busy={busy} onSave={v => save({ ai_free: v })} />
-        </div>
-      </section>
     </>
-  );
-}
-
-function Num({ label, value, fallback, busy, onSave }: { label: string; value: number | null; fallback: number; busy: boolean; onSave: (v: number | null) => Promise<boolean> }) {
-  const now = String(value ?? fallback), [v, setV] = useState(now);
-  return (
-    <form className="row py-2" onSubmit={e => { e.preventDefault(); onSave(v === "" ? null : Number(v)); }}>
-      <label className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 text-[16px]">{label}<input className="field w-28! text-right tabular-nums" inputMode="numeric" value={v} maxLength={6} placeholder={String(fallback)} onChange={e => setV(e.target.value.replace(/\D/g, ""))} /></label>
-      <button className="btn btn-quiet btn-sm" disabled={busy || v === now}>Save</button>
-    </form>
   );
 }

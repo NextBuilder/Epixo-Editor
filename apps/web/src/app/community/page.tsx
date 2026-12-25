@@ -68,7 +68,7 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
       </div>
 
       {brands.length > 0 && (
-        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by maker">
+        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by display brand">
           <Link href={href({ brand: undefined, page: undefined })} className="chip" data-on={!brand}>All</Link>
           {brands.map(b => (
             <Link key={b.brand} href={href({ brand: b.brand, page: undefined })} className="chip" data-on={brand === b.brand}>{b.brand}</Link>

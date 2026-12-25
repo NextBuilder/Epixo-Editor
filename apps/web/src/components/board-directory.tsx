@@ -4,25 +4,25 @@ import Link from "@/components/link";
 import { DisplayFilter, NoDisplays, useDisplays, type Kind } from "./display-filter";
 import { Shape } from "./board-shape";
 import { Named, boardTick } from "./tick";
-import { byMaker, pixels, type BoardRow } from "@/lib/search";
+import { byBrand, pixels, type BoardRow } from "@/lib/search";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export function BoardDirectory({ boards, kinds }: { boards: BoardRow[]; kinds: Kind[] }) {
   const of = useDisplays(boards, kinds);
   const sections = [
-    { id: "ready", title: "Ready to use", makers: byMaker(of.shown.filter(b => b.ready)) },
-    { id: "more", title: "More boards", makers: byMaker(of.shown.filter(b => !b.ready)) },
-  ].filter(s => s.makers.length);
+    { id: "ready", title: "Ready to use", brands: byBrand(of.shown.filter(b => b.ready)) },
+    { id: "more", title: "More boards", brands: byBrand(of.shown.filter(b => !b.ready)) },
+  ].filter(s => s.brands.length);
 
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
       <aside className="hidden lg:block">
-        <nav className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto [scrollbar-width:none]" aria-label="Makers">
+        <nav className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto [scrollbar-width:none]" aria-label="Brands">
           {sections.map(s => (
             <div key={s.id} className="pb-6">
               <p className="px-3 pb-1.5 text-[13px] text-mist">{s.title}</p>
-              {s.makers.map(m => <a key={m.brand} href={`#${s.id}-${slug(m.brand)}`} className="block rounded-lg px-3 py-1.5 text-[14px] text-graphite hover:bg-fill hover:text-ink">{m.brand}</a>)}
+              {s.brands.map(m => <a key={m.brand} href={`#${s.id}-${slug(m.brand)}`} className="block rounded-lg px-3 py-1.5 text-[14px] text-graphite hover:bg-fill hover:text-ink">{m.brand}</a>)}
             </div>
           ))}
         </nav>
@@ -33,7 +33,7 @@ export function BoardDirectory({ boards, kinds }: { boards: BoardRow[]; kinds: K
         {sections.map(s => (
           <section key={s.id} id={s.id} className="scroll-mt-20 pt-14" aria-labelledby={`${s.id}-title`}>
             <h2 id={`${s.id}-title`} className="t-title">{s.title}</h2>
-            {s.makers.map(m => (
+            {s.brands.map(m => (
               <section key={m.brand} id={`${s.id}-${slug(m.brand)}`} className="scroll-mt-20 pt-8">
                 <h3 className="font-sans text-[21px] font-semibold tracking-[-0.022em]">{m.brand}</h3>
                 {m.kinds.map(([kind, list]) => (

@@ -3,7 +3,7 @@ import Link from "@/components/link";
 import { ChevronRight } from "@/components/icons";
 import { DOCS, DOC_GROUPS } from "@/lib/docs";
 
-export const metadata: Metadata = { title: "Docs", description: "Guides for the Epixo LVGL editor: getting started, AI design, exporting code, board packs, Live Mirror, MicroPython, ESPHome and LVGL XML." };
+export const metadata: Metadata = { title: "Docs", description: "Guides for the Epixo LVGL editor: getting started, connecting your AI, exporting code, board packs, Live Mirror, MicroPython, ESPHome and LVGL XML." };
 
 export default function DocsIndex() {
   return (

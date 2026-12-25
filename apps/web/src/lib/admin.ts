@@ -51,10 +51,10 @@ export async function verifyCode(req: Request, user: User, row: TwoFactor, given
   return "ok";
 }
 
-export type Target = { id: string; handle: string; name: string; avatar: string | null; github_id: string | null; suspended_at: number | null; admin: number; owner: boolean; ai_credits: number; verified: number };
+export type Target = { id: string; handle: string; name: string; avatar: string | null; github_id: string | null; suspended_at: number | null; admin: number; owner: boolean; verified: number };
 // The person a change is about, or null when this admin may not manage them.
 export async function manageable(staff: Staff, id: string): Promise<Target | null> {
-  const t = await first<Target>("SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.suspended_at, u.ai_credits, u.verified, EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin FROM users u WHERE u.id = ?", id);
+  const t = await first<Target>("SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.suspended_at, u.verified, EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin FROM users u WHERE u.id = ?", id);
   if (!t) return null;
   t.owner = isOwnerId(await env(), t.github_id);
   return mayManage(staff, { owner: t.owner, admin: !!t.admin }) ? t : null;
@@ -65,7 +65,7 @@ const like = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 export const PAGE = 30;
 
 export type Person = {
-  id: string; handle: string; name: string; avatar: string | null; badge: Badge; headline: string; bio: string; location: string; ai_credits: number; verified: number;
+  id: string; handle: string; name: string; avatar: string | null; badge: Badge; headline: string; bio: string; location: string; verified: number;
   created_at: number; suspended_at: number | null; suspend_note: string; provider: string; posts: number; projects: number; seen_at: number | null; admin: number; locked: boolean; badges: string[];
 };
 export async function listPeople(staff: Staff, o: { q?: string; show?: string; page: number }): Promise<Person[]> {
@@ -74,7 +74,7 @@ export async function listPeople(staff: Staff, o: { q?: string; show?: string; p
   if (o.show === "verified") where.push("u.verified = 1");
   if (o.show === "suspended") where.push("u.suspended_at IS NOT NULL");
   const rows = await all<Omit<Person, "badges" | "locked"> & { github_id: string | null; badge_ids: string | null }>(
-    `SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.headline, COALESCE(u.bio, '') AS bio, u.location, u.ai_credits, u.verified, u.created_at, u.suspended_at, u.suspend_note, ${await badgeSql()},
+    `SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.headline, COALESCE(u.bio, '') AS bio, u.location, u.verified, u.created_at, u.suspended_at, u.suspend_note, ${await badgeSql()},
       CASE WHEN u.github_id IS NOT NULL THEN 'GitHub' WHEN u.google_id IS NOT NULL THEN 'Google' ELSE 'Apple' END AS provider,
       EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin,
       (SELECT COUNT(*) FROM posts p WHERE p.owner_id = u.id) AS posts, (SELECT COUNT(*) FROM projects p WHERE p.owner_id = u.id) AS projects,
@@ -115,7 +115,7 @@ export async function overview() {
         (SELECT COUNT(*) FROM projects) AS projects, (SELECT COUNT(*) FROM posts) AS posts, (SELECT COUNT(*) FROM posts WHERE created_at > ?1 - 604800) AS new_posts,
         (SELECT COUNT(*) FROM comments) AS comments, (SELECT COUNT(*) FROM likes) AS likes, (SELECT COUNT(*) FROM saves) AS saves, (SELECT COUNT(*) FROM follows) AS follows,
         (SELECT COALESCE(SUM(remixes), 0) FROM posts) AS remixes, (SELECT COALESCE(SUM(views), 0) FROM posts) AS views, (SELECT COUNT(*) FROM teams) AS teams,
-        (SELECT COUNT(*) FROM ai_connections) AS connections, (SELECT COUNT(*) FROM ai_usage WHERE created_at > ?1 - 2592000) AS ai, (SELECT COUNT(*) FROM hire_requests WHERE created_at > ?1 - 2592000) AS hire,
+        (SELECT COUNT(*) FROM ai_connections) AS connections, (SELECT COUNT(*) FROM hire_requests WHERE created_at > ?1 - 2592000) AS hire,
         (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 604800, 'unixepoch')) AS active_week, (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 2592000, 'unixepoch')) AS active_month,
         (SELECT COUNT(*) FROM waitlist) AS waitlist`, t),
     perDay("users"), perDay("posts"),
@@ -128,7 +128,7 @@ export async function overview() {
   return {
     totals: totals.results[0] as Record<string, number>,
     people: series(people.results as never), posts: series(posts.results as never), active: series(active.results as never), visits: series(named("visit")),
-    use: { editor: sum("editor"), saved: sum("saved"), published: sum("published"), opened: sum("opened"), ai: sum("ai"), "ai-apps": sum("ai-apps") },
+    use: { editor: sum("editor"), saved: sum("saved"), published: sum("published"), opened: sum("opened"), "ai-apps": sum("ai-apps") },
     speed: { ms: sum("timed") ? Math.round(sum("ms") / sum("timed")) : null, errors: sum("error"), requests: sum("request"), daily: series(named("error")) },
     refused: { blocked: sum("blocked"), limited: sum("limited") },
   };

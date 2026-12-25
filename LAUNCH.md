@@ -48,7 +48,6 @@ npx wrangler secret put APPLE_CLIENT_ID        # the Services ID
 npx wrangler secret put APPLE_TEAM_ID          # ten characters, top right of the Apple developer site
 npx wrangler secret put APPLE_KEY_ID           # shown next to the key
 npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXXXXXXXX.p8
-npx wrangler secret put ANTHROPIC_API_KEY      # optional: turns on AI design
 npx wrangler secret put DATA_KEY               # optional: a long random text that locks two-factor and backups
 ```
 
@@ -94,8 +93,6 @@ These are in `vars` in `wrangler.jsonc`.
 
 | Setting | What it does |
 |---|---|
-| `FREE_AI_CREDITS` | AI requests each new account gets |
-| `AI_DAILY_LIMIT` | AI requests the whole site may make in a day, which caps your bill |
 | `OWNER_GITHUB_ID` | The GitHub account number of the one owner. Nothing in the dashboard or the database can change who that is |
 | `SIGN_IN` | `admins` lets only the owner and the admins sign in, and `open` lets anyone join. The switch in the dashboard comes first |
 

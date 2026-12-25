@@ -52,7 +52,6 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
         <div>
           <h1 className="t-title">Your projects</h1>
           <p className="mt-2 text-[15px] text-mist">
-            {e.ANTHROPIC_API_KEY ? `${user.ai_credits} AI credits · ` : ""}
             <Link href={`/u/${user.handle}`} className="text-signal hover:underline">View profile</Link>
           </p>
         </div>

@@ -27,7 +27,6 @@ export function tallies(method: string, path: string, status: number, type: stri
   if (method === "PUT" && /^\/api\/projects\/[^/]+$/.test(path)) out.push("saved");
   if (method === "POST" && /^\/api\/projects\/[^/]+\/publish$/.test(path)) out.push("published");
   if (method === "GET" && /^\/api\/posts\/[^/]+\/project$/.test(path)) out.push("opened");
-  if (method === "POST" && path === "/api/ai") out.push("ai");
   if (method === "POST" && /^\/api\/mcp(\/|$)/.test(path)) out.push("ai-apps");
   return out;
 }

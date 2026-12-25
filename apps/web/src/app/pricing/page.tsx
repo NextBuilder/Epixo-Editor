@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Check } from "@/components/icons";
 import { Waitlist } from "@/components/waitlist";
 
-export const metadata: Metadata = { title: "Pricing", description: "Epixo is free to use. A Pro plan with more AI design credits is on the way." };
+export const metadata: Metadata = { title: "Pricing", description: "Epixo is free to use. Epixo Editor Pro, with AI design built in, is on the way." };
 
-const FREE = ["The full editor on real LVGL", "Every display, and any custom size", "Every export, including board packs", "Live Mirror over USB", "Up to 500 saved projects", "Teams and shared libraries", "Community, profiles and hiring", "Design with Claude or ChatGPT", "30 built-in AI requests"];
-const PRO = ["Everything in Free", "Monthly AI credits for whole apps", "Design from a photo or a sketch", "Version history", "Priority help with new displays"];
+const FREE = ["The full editor on real LVGL", "Every display, and any custom size", "Every export, including board packs", "Live Mirror over USB", "Up to 500 saved projects", "Teams and shared libraries", "Community, profiles and hiring", "Earlier versions of your projects", "Your own AI app, connected over MCP"];
+const PRO = ["Everything in Free", "AI design built into the editor", "Whole apps from a description", "Screens from a photo or a sketch", "Priority help with new displays"];
 
 export default function Pricing() {
   return (
@@ -24,7 +24,7 @@ export default function Pricing() {
           </ul>
         </section>
         <section className="rounded-[22px] bg-[#1D1D1F] p-8 text-[#F5F5F7] shadow-[var(--shadow-card)]">
-          <h2 className="text-[22px]">Pro</h2>
+          <h2 className="text-[22px]">Epixo Editor Pro</h2>
           <p className="mt-6 font-display text-[40px] font-semibold leading-[48px] tracking-tight text-white/45">Coming soon</p>
           <Waitlist />
           <ul className="mt-8 space-y-3">

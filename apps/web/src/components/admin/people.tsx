@@ -38,11 +38,11 @@ export function PeopleList({ people, badges, may }: { people: Person[]; badges: 
 }
 
 function PersonSheet({ p, badges, may, onClose }: { p: Person; badges: BadgeLook[]; may: May; onClose: () => void }) {
-  const start = { name: p.name, handle: p.handle, headline: p.headline, bio: p.bio, location: p.location, ai_credits: String(p.ai_credits) };
+  const start = { name: p.name, handle: p.handle, headline: p.headline, bio: p.bio, location: p.location };
   const [f, setF] = useState(start), [note, setNote] = useState(""), [confirm, setConfirm] = useState("");
   const { busy, err, act } = useAct(), url = `/api/admin/people/${p.id}`;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const changed = Object.fromEntries((Object.keys(f) as (keyof typeof f)[]).filter(k => f[k] !== start[k]).map(k => [k, k === "ai_credits" ? Number(f[k]) || 0 : f[k]]));
+  const changed = Object.fromEntries((Object.keys(f) as (keyof typeof f)[]).filter(k => f[k] !== start[k]).map(k => [k, f[k]]));
   return (
     <Sheet title={p.name} onClose={onClose} wide>
       <div className="flex items-center gap-4">
@@ -72,7 +72,6 @@ function PersonSheet({ p, badges, may, onClose }: { p: Person; badges: BadgeLook
                 <Field label="Name"><input className="field" value={f.name} maxLength={60} onChange={set("name")} /></Field>
                 <Field label="Handle"><input className="field" value={f.handle} maxLength={20} onChange={set("handle")} autoCapitalize="off" spellCheck={false} /></Field>
                 <Field label="Location"><input className="field" value={f.location} maxLength={60} onChange={set("location")} /></Field>
-                <Field label="AI credits"><input className="field" inputMode="numeric" value={f.ai_credits} maxLength={6} onChange={e => setF({ ...f, ai_credits: e.target.value.replace(/\D/g, "") })} /></Field>
                 <div className="sm:col-span-2"><Field label="Headline"><input className="field" value={f.headline} maxLength={90} onChange={set("headline")} /></Field></div>
                 <div className="sm:col-span-2"><Field label="About"><textarea className="field" rows={3} value={f.bio} maxLength={500} onChange={set("bio")} /></Field></div>
                 <div className="sm:col-span-2"><button className="btn btn-primary" disabled={busy || !Object.keys(changed).length}>Save</button></div>

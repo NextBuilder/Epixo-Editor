@@ -9,6 +9,8 @@ Guidance for anyone changing this codebase.
 - A project from anywhere outside the open editor goes through `cleanProject` in `core.js` before it is shown, exported or shared. A new widget field must be added there too.
 - Keep the security model intact: same-origin checks on every change, rate limits, Zod validation of every input, the Content Security Policy, hashed session tokens, and no test sign-in on HTTPS.
 - All animation goes through `apps/web/src/app/motion.css` and must respect reduced motion.
+- The editor has no AI of its own. AI apps connect over MCP (`apps/mcp`, `/api/mcp`) and share `AI_TOOLS` in `core.js`. A built-in version is reserved for Epixo Editor Pro.
+- `brand` is the name on a display. Never call a brand a maker or manufacturer. A manufacturer goes in `MADE_BY` in `core.js`, only with a link to an official document for that product.
 - Interface text is plain, friendly English in sentence case, written for beginners.
 - Code is simple and direct, with comments only where the code cannot speak for itself.
 - The drawing studio is `apps/editor/studio/`, loaded only when someone opens it: `pixels.js` works on pixels, `code.js` writes code for display libraries, and `studio.js` is the interface. The first two run in Node and are tested in `tests/unit/`. Run `tests/e2e/studio.mjs` when any of them change.

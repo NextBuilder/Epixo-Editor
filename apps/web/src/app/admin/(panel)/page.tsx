@@ -51,7 +51,7 @@ export default async function Overview() {
         <Bars title="Projects published" days={o.posts} unit={["project", "projects"]} />
       </div>
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
-        <List title="Used in the last 30 days" rows={[["Editor opened", n(o.use.editor)], ["Projects saved to accounts", n(o.use.saved)], ["Published or updated", n(o.use.published)], ["Community projects opened", n(o.use.opened)], ["AI designs", n(o.use.ai)], ["Requests from AI apps", n(o.use["ai-apps"])], ["Hire requests", n(t.hire)]]} />
+        <List title="Used in the last 30 days" rows={[["Editor opened", n(o.use.editor)], ["Projects saved to accounts", n(o.use.saved)], ["Published or updated", n(o.use.published)], ["Community projects opened", n(o.use.opened)], ["Requests from AI apps", n(o.use["ai-apps"])], ["Hire requests", n(t.hire)]]} />
         <List title="Community" rows={[["Views", n(t.views)], ["Likes", n(t.likes)], ["Saves", n(t.saves)], ["Remixes", n(t.remixes)], ["Comments", n(t.comments)], ["Follows", n(t.follows)], ["Pro waiting list", n(t.waitlist)]]} />
         <List title="Performance, last 30 days" rows={[["Average answer time", o.speed.ms === null ? "Not measured yet" : `${n(o.speed.ms)} ms`], ["Requests answered", n(o.speed.requests)], ["Server errors", n(o.speed.errors)]]} />
         <List title="Kept out, last 30 days" rows={[["Scans and copying robots", n(o.refused.blocked)], ["Too many requests", n(o.refused.limited)]]} />

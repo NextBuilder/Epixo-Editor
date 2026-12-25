@@ -44,7 +44,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="mx-auto flex max-w-[400px] flex-col items-center px-5 pt-16 text-center sm:pt-24">
       <span className="scale-in rounded-[22px] shadow-[0_14px_34px_-12px_rgb(0_113_227/0.55)]"><Logo size={64} markOnly /></span>
       <h1 className="t-title mt-7">Sign in to Epixo</h1>
-      <p className="mt-2 text-[17px] text-graphite">{open ? "Save, publish and design with AI." : "Accounts are private for now. The editor is open to everyone."}</p>
+      <p className="mt-2 text-[17px] text-graphite">{open ? "Save, publish and work with your team." : "Accounts are private for now. The editor is open to everyone."}</p>
       {sp.error && <p className="mt-6 w-full rounded-2xl bg-amber-soft px-4 py-3 text-[15px] text-amber">{ERR[sp.error] ?? ERR.failed}</p>}
       <div className="mt-8 flex w-full flex-col gap-3">
         {ready.map(p => (
