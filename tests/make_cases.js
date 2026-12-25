@@ -37,6 +37,7 @@ const boards = [
   ['epaper73', E.BOARDS.find(b => b.colours == 'Six colours' && b.w == 800 && b.h == 480), 0]
 ];
 const cases = [];
+const LIVE = {art: [['pump', 0]], live: [['temperature', 23.46], ['temperature', -4.04], ['humidity', 130], ['humidity', 61.5], ['co2', 1234], ['co2', 640], ['door', 1], ['mode', 2], ['status', 'Back "online" 100%'], ['level', 0.6], ['lost', NaN]]};
 for (const [bk, b0, rot] of boards) {
   const b = E.withRotation(b0, rot);
   for (const t of Object.keys(E.TPL)) {
@@ -142,6 +143,23 @@ for (const [bk, b0, rot] of boards) {
   p.cur = p.screens[0].id;
   cases.push(['fonts', p]);
 }
+// Every shape, still pictures in every packing, and animations: Epixo's icons, moving paths, own frames, one-shot and uneven timing.
+{
+  const b = E.BOARDS.find(x => x.name == 'ESP32-S3-Touch-LCD-4.3'), p = E.blank(b); p.name = 'art';
+  const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
+  const s = E.mkScreen(p, 'Shapes', '#F2F3F7'), a = E.mkScreen(p, 'Moving', '#FFFFFF'), d = E.mkScreen(p, 'Dark', '#101418');
+  Object.keys(E.SHAPES).forEach((shape, i) => add(s, 'shape', {shape, x: 8 + (i % 8) * 98, y: 8 + Math.floor(i / 8) * 98, w: 60 + i % 4 * 8, h: 90 - i % 3 * 12, border: i % 3 * 2, borderColor: '#0E1525', turn: i % 5 * 15, bg: ['#0A6CFF', '#30B85A', '#FFAE1A'][i % 3], ...(shape == 'icon' ? {motion: 'sun', turn: 0} : {}), ...(i == 2 ? {onTap: {to: a.id, anim: 'fade'}} : {}), ...(i == 3 ? {action: 'star', opacity: 60} : {})}));
+  [2, 4, 16, 256].forEach((colors, i) => add(s, 'image', {x: 10 + i * 130, y: 320, w: 101, h: 67, image: {src: i % 2 ? dot : photo}, colors}));
+  add(s, 'image', {x: 540, y: 320, w: 120, h: 90, image: {src: dot}}); add(s, 'image', {x: 670, y: 320, w: 101, h: 101, image: {src: dot}, pixel: true});
+  Object.keys(E.MOTIONS).slice(0, 33).forEach((m, i) => add(a, 'animation', {...E.playIcon(m, 'low'), x: 6 + (i % 11) * 72, y: 6 + Math.floor(i / 11) * 72, w: 40 + i % 5 * 6, h: 40 + i % 5 * 6}));
+  const film = png(20, 80, (x, y) => [y * 3, x * 12, 200 - y, Math.hypot(x - 10, y % 20 - 10) < 3 + 2 * Math.floor(y / 20) ? 255 : 0]);
+  add(a, 'animation', {x: 10, y: 240, w: 81, h: 80, motion: '', image: {src: film}, frames: 4, times: '30,100,50,45'}); add(a, 'animation', {x: 110, y: 240, w: 80, h: 80, motion: '', image: {src: film}, frames: 4, times: '40', loops: 2, colors: 0});
+  add(a, 'animation', {x: 210, y: 240, w: 80, h: 80, motion: '', image: {src: film}, frames: 4, times: '35', pixel: true, action: 'film'}); add(a, 'animation', {x: 310, y: 240, w: 64, h: 64, motion: 'spin', path: 'M128,20L230,220H26Z', frames: 12, times: '50', colors: 4});
+  add(a, 'animation', {x: 410, y: 240, w: 64, h: 64, motion: 'pulse', path: 'M128,20L230,220H26Z', frames: 10, times: '60', live: 'pump'});
+  Object.keys(E.MOTIONS).slice(33).forEach((m, i) => add(d, 'animation', {...E.playIcon(m, 'low'), fg: '#F4F6FA', x: 6 + (i % 11) * 72, y: 6 + Math.floor(i / 11) * 72, w: 44, h: 44, loops: i % 6 == 5 ? 1 : 0}));
+  p.cur = a.id;
+  cases.push(['art', p]);
+}
 const cstr = s => JSON.stringify(s);
 const fileOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../apps/editor/fonts', key + '.bin')));
 // A font of the maker's own, next to a device font: every size, with letters that sit closer together, and one letter it lacks.
@@ -166,7 +184,6 @@ const fileOf = key => new Uint8Array(fs.readFileSync(path.join(__dirname, '../ap
   cases.push(['own_font', p]);
 }
 // Readings from sensors on every widget that can show one, on two screens and inside tabs.
-const LIVE = {live: [['temperature', 23.46], ['temperature', -4.04], ['humidity', 130], ['humidity', 61.5], ['co2', 1234], ['co2', 640], ['door', 1], ['mode', 2], ['status', 'Back "online" 100%'], ['level', 0.6], ['lost', NaN]]};
 {
   const b = E.BOARDS.find(x => x.id == 'waveshare-esp32-s3-touch-lcd-4.3') || E.BOARDS.find(x => x.w == 800 && x.h == 480), p = E.blank(b); p.name = 'live';
   const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };

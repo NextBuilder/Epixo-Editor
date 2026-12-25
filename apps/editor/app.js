@@ -91,7 +91,7 @@ const I = {
 };
 
 // Choosing a widget with S.sel = id always clears the rest of a multiple selection, which lives in S.more.
-const S = {p: null, picked: null, more: [], get sel() { return this.picked; }, set sel(id) { this.picked = id; this.more = []; }, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, look: null, grid: false, code: false, ctab: 'c', lv: 9, left: 'widgets', q: '', mob: null, lastFit: true};
+const S = {p: null, picked: null, more: [], get sel() { return this.picked; }, set sel(id) { this.picked = id; this.more = []; }, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, look: null, grid: false, code: false, ctab: 'c', lv: 9, left: 'widgets', q: '', icons: false, still: false, iq: '', istyle: 'line', swap: null, mob: null, lastFit: true};
 const LKEY = 'epixo.project.v2';
 const cur = () => S.p.screens.find(s => s.id == S.p.cur) || S.p.screens[0];
 const selW = () => S.sel ? cur().widgets.find(w => w.id == S.sel) : null;
@@ -362,6 +362,7 @@ function wEl(w) {
   else if (t == 'chart') { st.background = w.bg; st.borderRadius = w.radius + 'px'; const v = E.nums(w.data), n = Math.max(v.length, 2), mn = Math.min(...v, 0), mx = Math.max(...v, 1), pd = 8; const pts = v.map((y, i) => (pd + i * (w.w - 2 * pd) / (n - 1)).toFixed(1) + ',' + (w.h - pd - (y - mn) / ((mx - mn) || 1) * (w.h - 2 * pd)).toFixed(1)).join(' '); el.innerHTML = `<svg viewBox="0 0 ${w.w} ${w.h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${w.accent}" stroke-width="2"/></svg>`; }
   else if (t == 'spinner') { const s = Math.min(w.w, w.h), th = w.thick, r = s / 2 - th / 2, c = s / 2; el.innerHTML = `<svg viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" stroke="${w.bg}" stroke-width="${th}" fill="none"/><path d="${arcD(c, c, r, -90, 10)}" stroke="${w.accent}" stroke-width="${th}" fill="none" stroke-linecap="round"/></svg>`; }
   else if (t == 'led') { st.borderRadius = '50%'; st.background = w.checked ? w.accent : w.accent + '55'; }
+  else if (t == 'shape' || t == 'animation') { const c = document.createElement('canvas'), pic = t == 'shape' ? E.goodPicture(w) : (E.goodFrames(w) || {pics: []}).pics[0]; if (pic) { c.width = pic.w; c.height = pic.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(E.picPixels(pic)), pic.w, pic.h), 0, 0); c.style.cssText = 'width:100%;height:100%;display:block'; el.append(c); } }
   else if (t == 'image') { const pic = E.pictureOf(w); if (pic && !pic.error) el.innerHTML = `<img src="${esc(w.image.src)}" alt="" style="width:100%;height:100%;display:block">`; else { st.background = '#E4E6EB'; st.borderRadius = '12px'; el.innerHTML = `<span style="margin:auto;color:#8D93A1">${ico(I.img)}</span>`; st.display = 'flex'; } }
   else if (t == 'roller') { const o = String(w.options).split('\n'), sel = Math.max(0, Math.min(o.length - 1, R(w.value || 0))); st.background = w.bg; st.borderRadius = w.radius + 'px'; st.overflow = 'hidden'; st.display = 'flex'; st.flexDirection = 'column'; st.justifyContent = 'center'; st.fontSize = w.font + 'px'; st.color = w.fg; el.innerHTML = o.map((x, i) => Math.abs(i - sel) > 1 ? '' : `<div style="text-align:center;padding:4px 0;${i == sel ? 'background:' + w.accent + ';color:#fff' : 'opacity:.6'}">${esc(x)}</div>`).join(''); }
   else if (t == 'tabs') { const a = E.tabArea(w), low = w.valign == 'bottom', sel = E.tabSel(w); el.innerHTML = `<div style="position:absolute;left:0;right:0;${low ? 'bottom' : 'top'}:0;height:${w.h - a.h}px;display:flex;background:${w.bg};font-size:${w.font}px">${E.tabNames(w).map((n, i) => `<span style="flex:1;display:grid;place-items:center;white-space:nowrap;overflow:hidden;color:${i == sel ? w.accent : w.fg};${i == sel ? `box-shadow:inset 0 ${low ? 3 : -3}px ${w.accent}` : ''}">${esc(n)}</span>`).join('')}</div>`; }
@@ -466,8 +467,18 @@ function snapMove(w, nx, ny, others) {
   if (by) { ny = by[0]; g.push({h: by[1]}); } else if (S.grid) ny = R(ny / 8) * 8;
   return {x: R(nx), y: R(ny), g};
 }
-let drag = null, liveQ = false;
-function liveSync() { if (liveQ) return; liveQ = true; requestAnimationFrame(() => { liveQ = false; if (engineState == 'on') syncCurrent(); }); }
+let drag = null, liveQ = false, liveAll = false;
+function liveSync(moved) {
+  if (!moved || moved.some(w => w.type == 'tabs')) liveAll = true;
+  if (liveQ) return; liveQ = true;
+  requestAnimationFrame(() => {
+    const all = liveAll; liveQ = liveAll = false; if (engineState != 'on') return;
+    // Dragging only moves things, so animations keep playing.
+    if (all) { syncCurrent(); return; }
+    const q = drawn(), s = q.screens.find(x => x.id == cur().id), ids = selIds();
+    ENG.exec(E.moveScript(q, s, s.widgets.filter(w => ids.includes(w.id)))); ENG.synced.delete(cur().id);
+  });
+}
 function hitAt(p) { const ws = cur().widgets; for (let i = ws.length - 1; i >= 0; i--) { const w = ws[i]; if (p.x >= w.x && p.y >= w.y && p.x <= w.x + w.w && p.y <= w.y + w.h && E.showing(cur(), w)) return w; } return null; }
 function pick(ids) { S.sel = ids[0] || null; S.more = ids.slice(1); renderSel(); }
 function toggleSel(id) { const ids = selIds(); pick(ids.includes(id) ? ids.filter(x => x != id) : [...ids, id]); }
@@ -530,7 +541,7 @@ function onMove(e) {
     if (E.SQUARE[w.type] || e.shiftKey) { const s = Math.max(ww, hgt * (o.w / o.h)); ww = s; hgt = s * (o.h / o.w); if (hh.includes('w')) x = o.x + o.w - ww; if (hh.includes('n')) y = o.y + o.h - hgt; }
     w.w = Math.max(6, R(ww)); w.h = Math.max(4, R(hgt)); w.x = R(Math.min(x, o.x + o.w - 6)); w.y = R(Math.min(y, o.y + o.h - 4));
   }
-  drag.hold(); redraw(drag.ws || [w]); renderOverlay(g); liveInspector(); liveSync();
+  drag.hold(); redraw(drag.ws || [w]); renderOverlay(g); liveInspector(); liveSync(drag.kind == 'move' && drag.ws);
 }
 // Changing tabs can move or show anything on them, so everything is drawn again.
 function redraw(ws) { if (ws.some(w => w.type == 'tabs')) scrEl.replaceChildren(...cur().widgets.map(wEl)); else ws.forEach(w => { const el = scrEl.querySelector(`[data-id="${w.id}"]`); if (el) el.replaceWith(wEl(w)); }); }
@@ -632,18 +643,23 @@ async function addPicture(file, at) {
     toast('Picture added');
   } catch (e) { toast(e.message || 'That picture could not be opened.'); }
 }
-function addWidget(type, at) {
+// 'shape:star' adds that shape, and 'icon:' with a choice from the icon list adds that icon.
+function addWidget(what, at) {
+  const icon = what.startsWith('icon:{') && JSON.parse(what.slice(5)), [type, shape] = icon ? [icon.moving ? 'animation' : 'shape'] : what.split(':');
   const b = S.p.board, k = clamp(Math.min(b.w, b.h) / 480, .5, 1.6);
   mutate(() => {
     const d = E.TYPES[type].d, pr = {w: R(d.w * k), h: R(d.h * k)};
     if (d.font) pr.font = E.F(d.font * k); if (d.radius) pr.radius = R(d.radius * k); if (d.thick) pr.thick = Math.max(2, R(d.thick * k));
+    if (icon && !icon.moving) pr.bg = E.C.ink;
+    if (icon) pr.w = pr.h = R(Math.max(32, 72 * k) / 8) * 8;
+    if (shape) { pr.shape = shape; if (E.LINES[shape]) pr.h = shape == 'line' ? pr.h >> 1 : pr.h; if (shape == 'polygon' || shape == 'polyline') pr.points = E.pointsOf({shape}).join(','); }
     if (type == 'switch') { pr.w = Math.max(pr.w, 44); pr.h = Math.max(pr.h, 26); }
     if (type == 'slider') { pr.w = Math.max(pr.w, 80); pr.h = Math.max(pr.h, 8); }
     pr.w = Math.min(pr.w, b.w - 8); pr.h = Math.min(pr.h, b.h - 8);
     const c = at || {x: b.w / 2, y: b.h / 2}; pr.x = R(clamp(c.x - pr.w / 2, 0, b.w - pr.w)); pr.y = R(clamp(c.y - pr.h / 2, 0, b.h - pr.h));
     if (type == 'label' || type == 'checkbox') { const tmp = Object.assign({type}, d, pr); E.fitWidget(tmp); pr.font = tmp.font; }
     if (type == 'keyboard') { pr.w = b.w; pr.h = R(clamp(b.h * .42, Math.min(b.h, 120), b.h)); pr.x = 0; pr.y = b.h - pr.h; pr.font = E.F(clamp(pr.h / 11, 12, 24)); }
-    const w = S.p.board.look ? E.mkW(S.p, type, pr) : E.dress(cur(), E.mkW(S.p, type, pr)); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
+    const w = S.p.board.look ? E.mkW(S.p, type, pr) : E.dress(cur(), E.mkW(S.p, type, pr)); if (icon) { E.setIcon(w, icon); if (b.look) E.oneColour(w, b.look, E.inksOf(b)); const n = icon.glyph || icon.motion; w.name = n.split('-').map(x => x[0].toUpperCase() + x.slice(1)).join(''); } else if (shape) w.name = E.SHAPES[shape][0].replace(/\W/g, ''); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
     const on = E.tabOf(cur(), w), a = on && E.tabArea(on.tabs);
     if (a) { if (!E.SQUARE[type]) { w.w = Math.min(w.w, a.w); w.h = Math.min(w.h, a.h); } w.x = clamp(w.x, a.x, Math.max(a.x, a.x + a.w - w.w)); w.y = clamp(w.y, a.y, Math.max(a.y, a.y + a.h - w.h)); }
   });
@@ -716,14 +732,77 @@ function renderLeft() {
   if (shown != t) { body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap'); body.scrollTop = 0; shown = t; }
   ({widgets: renderAdd, layers: renderLayers, screens: renderScreens, templates: renderTemplates, doctor: renderDoctor, device: renderDevice})[t](body);
 }
+// The outline of a shape as a small picture for menus.
+const shapeIcon = k => { const l = E.shapeLoops(k), open = E.LINES[k]; return `<svg class="i${open ? ' st' : ''}" viewBox="-60 -60 1120 1120"${open ? ' style="stroke-width:110"' : ''}><path fill-rule="evenodd" d="${l.map(q => 'M' + q.map(Math.round).join(',') + (open ? '' : 'Z')).join('')}"/></svg>`; };
+const segHead = (list, on, pick) => { $('#leftHead').innerHTML = `<div class="radio tplseg">${list.map(([v, n]) => `<button data-seg="${v}" class="${v == on ? 'on' : ''}" aria-pressed="${v == on}">${n}</button>`).join('')}</div>`; $('#leftHead').querySelectorAll('[data-seg]').forEach(b => b.onclick = () => pick(b.dataset.seg)); };
+const searchBox = (id, q, name) => `<label class="search">${ico(I.search)}<input id="${id}" placeholder="Search" aria-label="${name}" value="${esc(q)}" autocomplete="off"></label>`;
 function renderAdd(body) {
-  const q = S.q.toLowerCase(), groups = [['basic', 'Basics'], ['ctl', 'Controls'], ['data', 'Data']];
-  head('Add');
-  body.innerHTML = `<label class="search">${ico(I.search)}<input id="wq" placeholder="Search" aria-label="Search widgets" value="${esc(S.q)}" autocomplete="off"></label>` +
-    (groups.map(([g, n]) => { const items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); return items.length ? `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" tabindex="0" role="button" aria-label="Add ${v.n}">${ico(v.i)}${v.n}</div>`).join('')}</div>` : ''; }).join('') || `<div class="empty">${ico(I.search)}Nothing found</div>`);
+  if (S.icons) { renderIcons(body); return; }
+  const q = S.q.toLowerCase(), groups = [['basic', 'Basics'], ['ctl', 'Controls'], ['data', 'Data'], ['art', 'Pictures']];
+  segHead([['', 'Widgets'], ['1', 'Icons']], '', v => { S.icons = !!v; renderLeft(); });
+  const shapes = Object.keys(E.SHAPES).filter(k => k != 'icon' && (!q || ('shape ' + E.SHAPES[k][0]).toLowerCase().includes(q)));
+  body.innerHTML = searchBox('wq', S.q, 'Search widgets') +
+    (groups.map(([g, n]) => { const items = Object.entries(E.TYPES).filter(([k, v]) => v.g == g && k != 'shape' && (!q || v.n.toLowerCase().includes(q) || k.includes(q))); return items.length ? `<div class="grp">${n}</div><div class="tiles">${items.map(([k, v]) => `<div class="tile" draggable="true" data-type="${k}" tabindex="0" role="button" aria-label="Add ${v.n}">${ico(v.i)}${v.n}</div>`).join('')}</div>` : ''; }).join('') +
+    (shapes.length ? `<div class="grp">Shapes</div><div class="tiles small">${shapes.map(k => `<div class="tile" draggable="true" data-type="shape" data-shape="${k}" tabindex="0" role="button" title="${E.SHAPES[k][0]}" aria-label="Add ${E.SHAPES[k][0]}">${shapeIcon(k)}</div>`).join('')}</div>` : '') || `<div class="empty">${ico(I.search)}Nothing found</div>`);
   const wq = $('#wq'); wq.addEventListener('input', () => { S.q = wq.value; const pos = wq.selectionStart; renderLeft(); const n = $('#wq'); n.focus(); n.setSelectionRange(pos, pos); });
-  wq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.q && first) addWidget(first.dataset.type); });
-  body.querySelectorAll('.tile').forEach(el => { const add = () => addWidget(el.dataset.type); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', el.dataset.type); e.dataTransfer.effectAllowed = 'copy'; }); el.addEventListener('click', add); el.addEventListener('keydown', onEnter(add)); });
+  wq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.q && first) first.click(); });
+  body.querySelectorAll('.tile').forEach(el => {
+    const key = el.dataset.shape ? 'shape:' + el.dataset.shape : el.dataset.type, add = () => { if (key == 'animation') { S.icons = true; renderLeft(); } else addWidget(key); };
+    el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', key); e.dataTransfer.effectAllowed = 'copy'; }); el.addEventListener('click', add); el.addEventListener('keydown', onEnter(add));
+  });
+}
+
+/* ---------------- icons ---------------- */
+// Epixo's own icons move, and a large open-source set covers everything else. That set only downloads when it is needed.
+const ICON_DIR = 'icons/', STYLES = [['line', 'Line'], ['bold', 'Bold'], ['solid', 'Solid']];
+const iconFile = n => asset(ICON_DIR + n + '.json').then(JSON.parse);
+const colourNow = () => getComputedStyle($('#leftBody')).getPropertyValue('color').match(/[\d.]+/g).slice(0, 3).map(v => (+v | 0).toString(16).padStart(2, '0')).join('');
+function paintIcon(cv, w, t) { const z = cv.width; cv.getContext('2d').putImageData(new ImageData(E.drawMotion({...w, w: z, h: z}, t), z, z), 0, 0); }
+// Plays an icon while someone points at it or reaches it with the keyboard.
+function playOnHover(el, cv, w, seconds) {
+  let on = 0;
+  const go = () => { if (on || calm.matches) return; const t0 = performance.now(), id = on = Math.random(); const step = t => { if (on != id || !cv.isConnected) return; paintIcon(cv, w, Math.max(0, t - t0) / 1000 / seconds % 1); requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const stop = () => { if (on) { on = 0; paintIcon(cv, w, 0); } };
+  el.addEventListener('pointerenter', go); el.addEventListener('focus', go); el.addEventListener('pointerleave', stop); el.addEventListener('blur', stop);
+}
+function pickIcon(pick) {
+  const w = S.swap && cur().widgets.find(x => x.id == S.swap);
+  if (w) { mutate(() => E.setIcon(w, pick)); S.sel = w.id; return; }
+  addWidget('icon:' + JSON.stringify(pick));
+}
+let iconJob = 0;
+function renderIcons(body) {
+  const job = ++iconJob, q = S.iq.toLowerCase().trim(), still = S.still, ink = '#' + colourNow(), swap = S.swap && cur().widgets.find(x => x.id == S.swap);
+  if (S.swap && !swap) S.swap = null;
+  if (swap) { head('Change icon', null, `<button class="x" id="swapEnd" title="Done" aria-label="Done">${ico(I.close)}</button>`); $('#swapEnd').onclick = () => { S.swap = null; renderLeft(); }; }
+  else segHead([['', 'Widgets'], ['1', 'Icons']], '1', v => { S.icons = !!v; renderLeft(); });
+  const own = Object.entries(E.MOTIONS).filter(([k, m]) => !q || (k + ' ' + m[0] + ' ' + m[1]).toLowerCase().includes(q)), groups = [...new Set(own.map(([, m]) => m[1]))];
+  const tile = (k, m) => `<div class="tile" draggable="true" data-own="${k}" tabindex="0" role="button" title="${m[0]}" aria-label="Add ${m[0]}"><canvas width="${64}" height="${64}"></canvas></div>`;
+  body.innerHTML = searchBox('iq', S.iq, 'Search icons') + `<div class="radio iseg"><button data-still="" class="${still ? '' : 'on'}">Moving</button><button data-still="1" class="${still ? 'on' : ''}">Still</button></div>` +
+    groups.map(g => `<div class="grp">${g}</div><div class="tiles small">${own.filter(([, m]) => m[1] == g).map(([k, m]) => tile(k, m)).join('')}</div>`).join('') +
+    (still || q ? `<div class="grp more"><span>${still ? 'Library' : 'More icons'}</span><select class="istyle" aria-label="Style">${STYLES.map(([k, n]) => `<option value="${k}"${S.istyle == k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="tiles small" id="glyphs"></div><div id="glyphEnd"></div>` : '');
+  const iq = $('#iq'); iq.addEventListener('input', () => { S.iq = iq.value; const pos = iq.selectionStart; renderIcons(body); const n = $('#iq'); n.focus(); n.setSelectionRange(pos, pos); });
+  iq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.iq && first) first.click(); });
+  body.querySelectorAll('[data-still]').forEach(b => b.onclick = () => { S.still = !!b.dataset.still; renderIcons(body); });
+  const wire = (el, pick) => { const go = () => pickIcon(pick); el.addEventListener('click', go); el.addEventListener('keydown', onEnter(go)); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', 'icon:' + JSON.stringify(pick)); e.dataTransfer.effectAllowed = 'copy'; }); };
+  body.querySelectorAll('[data-own]').forEach(el => {
+    const k = el.dataset.own, m = E.MOTIONS[k], cv = el.firstElementChild, w = {motion: k, fg: ink, accent: E.TINT[m[3]]};
+    paintIcon(cv, w, 0); if (!still) playOnHover(el, cv, w, m[4]); wire(el, {motion: k, moving: !still});
+  });
+  const box = $('#glyphs'); if (!box) return;
+  body.querySelector('.istyle').onchange = e => { S.istyle = e.target.value; renderIcons(body); };
+  Promise.all([iconFile('index'), iconFile(S.istyle)]).then(([names, paths]) => {
+    if (job != iconJob || !box.isConnected) return;
+    const words = q.split(/\s+/), hits = names.map((n, i) => [n, i]).filter(([n]) => !q || words.every(x => n[0].includes(x) || n[2].includes(x) || n[1].includes(x))).sort((a, b) => q ? b[0][0].startsWith(q) - a[0][0].startsWith(q) : 0);
+    let at = 0;
+    const more = () => {
+      const part = hits.slice(at, at += 120);
+      part.forEach(([n, i]) => { const name = n[0].replace(/-/g, ' '), el = h(`<div class="tile" draggable="true" tabindex="0" role="button" title="${name[0].toUpperCase() + name.slice(1)}" aria-label="Add ${name}"><svg class="i" viewBox="0 0 256 256"><path d="${paths[i]}"/></svg></div>`); wire(el, {path: paths[i], glyph: n[0], ...(still ? {} : {motion: 'pulse', moving: true})}); box.append(el); });
+      return at < hits.length;
+    };
+    if (!hits.length) { if (!own.length) box.outerHTML = `<div class="empty">${ico(I.search)}Nothing found</div>`; else body.querySelector('.grp.more').remove(); return; }
+    if (more()) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting) && !more()) o.disconnect(); }, {root: body, rootMargin: '400px'}).observe($('#glyphEnd'));
+  }).catch(() => { if (box.isConnected) box.outerHTML = '<p class="note">These icons could not be downloaded right now.</p>'; });
 }
 function renderLayers(body) {
   const ws = [...cur().widgets].reverse(), ids = selIds();
@@ -816,16 +895,27 @@ function renderTemplates(body) {
 const FLD = {text:['Text','text'],options:['Options','area'],data:['Values','text'],fg:['Text','color'],bg:['Fill','color'],accent:['Accent','color'],borderColor:['Border','color'],
   face:['Font','face'],font:['Size','font'],align:['Align','align'],valign:['Position','valign'],radius:['Corners','range',0,240],thick:['Thickness','range',1,80],border:['Border size','range',0,12],
   page:['Tab','pick'],value:['Value','num'],min:['Minimum','num'],max:['Maximum','num'],checked:['On','toggle'],showValue:['Show value','toggle'],shadow:['Shadow','toggle'],icon:['Symbol','icon'],
+  shape:['Shape','shape'],glyph:['Icon','glyph'],film:['Frames','film'],motion:['Motion','motion'],speed:['Speed','speed'],frames:['Smoothness','smooth'],loops:['Repeat','loops'],times:['Speed','fps'],colors:['Colours','colors'],pixel:['Sharp pixels','toggle'],turn:['Turn','range',0,359],flip:['Flip','toggle'],
   oneLine:['One line','toggle'],password:['Password','toggle'],picture:['Picture','picture'],opacity:['Opacity','range',0,100]};
 // What a widget says comes first in the inspector, how it looks second.
-const CONTENT = ['page', 'text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
+const CONTENT = ['page', 'shape', 'glyph', 'film', 'motion', 'speed', 'times', 'frames', 'loops', 'text', 'options', 'data', 'value', 'min', 'max', 'checked', 'icon', 'picture', 'oneLine', 'password', 'showValue'];
 // Field names that read better for a particular widget.
-const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, tabs: {options: 'Tabs', value: 'Open tab', valign: 'Bar', thick: 'Bar height', accent: 'Active'}, table: {options: 'Rows', borderColor: 'Lines'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
+const LBL = {textarea: {text: 'Hint'}, roller: {value: 'Selected', accent: 'Highlight'}, tabs: {options: 'Tabs', value: 'Open tab', valign: 'Bar', thick: 'Bar height', accent: 'Active'}, table: {options: 'Rows', borderColor: 'Lines'}, keyboard: {bg: 'Background', accent: 'Keys', fg: 'Letters'}, icon: {fg: 'Colour'}, animation: {fg: 'Colour'}, shape: {borderColor: 'Outline', border: 'Outline size'}, slider: {bg: 'Track'}, arc: {bg: 'Track'}, bar: {bg: 'Track'}, spinner: {bg: 'Track'}, switch: {bg: 'Off'}};
 const TF = {label:['text','fg','face','font','align','valign','bg','radius'],button:['text','bg','fg','face','font','radius'],switch:['checked','accent','bg'],slider:['value','min','max','accent','bg'],
   arc:['value','min','max','thick','showValue','accent','bg','fg','face','font'],bar:['value','min','max','accent','bg','radius'],checkbox:['text','checked','accent','fg','face','font'],
   panel:['bg','radius','shadow','border','borderColor'],icon:['icon','fg'],dropdown:['options','bg','fg','face','font','radius'],chart:['data','accent','bg','radius'],spinner:['accent','bg','thick'],led:['checked','accent'],
   tabs:['options','value','valign','thick','bg','fg','accent','face','font'],table:['options','bg','fg','borderColor','face','font','radius'],
-  image:['picture'],roller:['options','value','face','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','face','font','fg','bg','accent','radius'],keyboard:['face','font','fg','accent','bg','radius']};
+  image:['picture','colors','pixel'],shape:['shape','bg','border','borderColor','turn'],animation:['fg'],roller:['options','value','face','font','fg','bg','accent','radius'],textarea:['text','oneLine','password','face','font','fg','bg','accent','radius'],keyboard:['face','font','fg','accent','bg','radius']};
+// The settings that make sense for this shape, icon or animation.
+function fieldsOf(w) {
+  if (w.type == 'shape' && w.shape == 'icon') return ['glyph', 'motion', 'bg', ...(w.path ? ['border', 'borderColor', 'turn'] : ['borderColor'])];
+  if (w.type == 'shape') return ['shape', 'bg', ...(E.LINES[w.shape] ? ['thick', ...(w.shape == 'line' ? ['flip'] : [])] : ['border', 'borderColor']), 'turn'];
+  if (w.type == 'animation') return w.image ? ['film', 'times', 'loops', 'colors', 'pixel'] : ['glyph', 'motion', 'speed', 'frames', 'loops', 'fg', ...(w.path ? [] : ['accent'])];
+  return TF[w.type];
+}
+const EVERY = {0: 'Forever', 1: 'Once', 2: 'Twice', 3: '3 times', 5: '5 times', 10: '10 times'}, FEWER = {0: 'All', 256: '256', 16: '16', 4: '4', 2: '2'};
+const roundOf = w => E.stepTimes(w.times, w.frames || 1).reduce((a, b) => a + b, 0) / 1000;
+const sizeNote = w => { const f = w.type == 'animation' ? E.framesOf(w) : E.pictureOf(w); return !f ? '' : f.error ? esc(f.error) : `${Math.ceil(w.type == 'animation' ? E.moviesKB(f) : E.picBytes(f).length / 1024)} KB on your board`; };
 function colorF(k, v, none) { const empty = !v || v == 'transparent'; return `<div class="color"><button class="swatch${empty ? ' none' : ''}" style="${empty ? '' : 'background:' + v}" data-sw="${k}"${none ? ' data-none' : ''} aria-label="Choose a colour"></button><input class="fld" data-k="${k}" data-hex value="${empty ? 'None' : esc(v).toUpperCase()}" aria-label="Colour code" spellcheck="false"></div>`; }
 const SEG = {align: [['left', 'tl', 'Left'], ['center', 'tc', 'Centre'], ['right', 'tr', 'Right']], valign: [['top', 'vt', 'Top'], ['center', 'vm', 'Middle'], ['bottom', 'vb', 'Bottom']]};
 const faceName = k => k ? (E.faceInfo(k) || {n: 'Montserrat'}).n : 'Montserrat';
@@ -956,15 +1046,26 @@ async function ownSizes() {
 }
 function setFont(k) { mutate(() => E.setFace(S.p, k)); }
 function fieldHTML(w, k) {
-  const [lab0, kind, a, b] = FLD[k], lab = (LBL[w.type] && LBL[w.type][k]) || lab0, v = k == 'opacity' && w[k] == null ? 100 : w[k]; let ctl = '';
+  const [lab0, kind, a, b] = FLD[k], lab = (w.shape == 'icon' && {bg: 'Colour', borderColor: w.path ? 'Outline' : 'Accent'}[k]) || (LBL[w.type] && LBL[w.type][k]) || lab0, v = k == 'opacity' && w[k] == null ? 100 : w[k]; let ctl = '';
   if (kind == 'picture') {
     const pic = E.pictureOf(w), ok = pic && !pic.error;
     return `<div class="picf">${ok ? `<img src="${esc(w.image.src)}" alt="">` : `<span class="ph">${ico(I.image)}</span>`}<div><label class="btn2">${w.image ? 'Replace' : 'Choose a picture'}<input type="file" accept="image/*" data-pic hidden></label>${ok ? `<small>${pic.w} × ${pic.h} · ${Math.ceil(E.picBytes(pic).length / 1024)} KB</small>` : pic && pic.error ? `<small>${esc(pic.error)}</small>` : ''}</div></div>`;
   }
+  if (kind == 'glyph') { const n = w.path ? (w.glyph || 'Icon').replace(/-/g, ' ') : (E.MOTIONS[w.motion] || ['Icon'])[0]; return `<div class="picf"><canvas class="ph" data-look width="96" height="96"></canvas><div><button class="btn2" data-swap>Change</button><small data-size>${esc(n[0].toUpperCase() + n.slice(1))}${w.type == 'animation' ? ', ' + sizeNote(w) : ''}</small></div></div>`; }
+  if (kind == 'film') return `<div class="picf"><canvas class="ph" data-look width="96" height="96"></canvas><div><small data-size>${w.frames} frames, ${sizeNote(w)}</small></div></div>`;
+  const pickOf = list => `<select class="fld" data-k="${k}" aria-label="${lab}">${Object.entries(v == null || v in list ? list : {...list, [v]: v}).map(([x, n]) => `<option value="${x}"${x == (v || 0) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  const slide = (min, max, step, val, unit) => `<div class="rangef"><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-own-range="${k}" style="--p:${(val - min) / (max - min) * 100}%" aria-label="${lab}"><span>${val}${unit}</span></div>`;
+  if (kind == 'shape') return `<div class="iconpick">${Object.keys(E.SHAPES).filter(n => n != 'icon').map(n => `<button data-set="shape" data-v="${n}" class="${v == n ? 'on' : ''}" title="${E.SHAPES[n][0]}" aria-label="${E.SHAPES[n][0]}">${shapeIcon(n)}</button>`).join('')}</div>`;
   if (kind == 'icon') return `<div class="iconpick">${Object.keys(E.ICONS).map(n => `<button data-set="icon" data-v="${n}" class="${v == n ? 'on' : ''}" title="${n[0].toUpperCase() + n.slice(1)}" aria-label="${n}"><svg class="i st" viewBox="0 0 24 24">${E.ICONS[n][0]}</svg></button>`).join('')}</div>`;
   if (kind == 'area') return `<div class="f col"><span class="lbl">${lab}</span><textarea class="fld" data-k="${k}" rows="3" aria-label="${lab}">${esc(v)}</textarea></div>`;
   const names = k == 'page' ? E.tabNames(E.tabOf(cur(), w).tabs) : k == 'value' && (w.type == 'tabs' || w.type == 'roller') ? String(w.options).split('\n').slice(0, w.type == 'tabs' ? 12 : 200) : null;
   if (names) ctl = `<select class="fld" data-k="${k}" aria-label="${lab}">${names.map((n, i) => `<option value="${i}"${i == clamp(+v || 0, 0, names.length - 1) ? ' selected' : ''}>${esc(n.trim()) || i + 1}</option>`).join('')}</select>`;
+  else if (kind == 'motion') ctl = w.path ? `<select class="fld" data-motion aria-label="${lab}"><option value="">None</option>${Object.entries(E.EFFECTS).map(([x, e]) => `<option value="${x}"${w.type == 'animation' && v == x ? ' selected' : ''}>${e[0]}</option>`).join('')}</select>` : `<button class="toggle${w.type == 'animation' ? ' on' : ''}" data-motion role="switch" aria-checked="${w.type == 'animation'}" aria-label="Moving"></button>`;
+  else if (kind == 'speed') ctl = slide(.4, 6, .1, Math.round(roundOf(w) * 10) / 10, ' s');
+  else if (kind == 'fps') ctl = slide(1, 60, 1, R((w.frames || 1) / roundOf(w)), ' fps');
+  else if (kind == 'smooth') ctl = `<select class="fld" data-k="frames" aria-label="${lab}">${Object.entries({...(Object.values(E.SMOOTH).some(n => n == v) ? {} : {[v]: v + ' frames'}), [E.SMOOTH.low]: 'Light', [E.SMOOTH.medium]: 'Smooth', [E.SMOOTH.high]: 'Silky'}).sort((a, b) => a[0] - b[0]).map(([x, n]) => `<option value="${x}"${x == v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  else if (kind == 'loops') ctl = pickOf(EVERY);
+  else if (kind == 'colors') ctl = pickOf(FEWER);
   else if (kind == 'text') ctl = `<input class="fld" data-k="${k}" value="${esc(v)}" aria-label="${lab}">`;
   else if (kind == 'color') ctl = colorF(k, v, (w.type == 'label' || w.type == 'tabs') && k == 'bg');
   else if (kind == 'num') ctl = `<input class="fld" type="number" data-k="${k}" value="${v}" aria-label="${lab}">`;
@@ -983,6 +1084,13 @@ rb.addEventListener('input', () => { if (before) { push(before); before = null; 
 rb.addEventListener('change', () => { setTimeout(() => { if (rb.contains(document.activeElement)) before = snap(); }, 0); }, true);
 const ALIGN = [['l', 'al', 'Align left'], ['c', 'ac', 'Align centre'], ['r', 'ar', 'Align right'], ['t', 'at', 'Align top'], ['m', 'am', 'Align middle'], ['b', 'ab', 'Align bottom']];
 const alignsHTML = many => `<div class="aligns">${ALIGN.map(([k, i, n]) => `<button data-align="${k}" title="${n}" aria-label="${n}">${ico(I[i])}</button>`).join('')}${many > 2 ? `<button data-spread="x" title="Space out sideways" aria-label="Space out sideways">${ico(I.spreadx)}</button><button data-spread="y" title="Space out up and down" aria-label="Space out up and down">${ico(I.spready)}</button>` : ''}</div>`;
+// The moving picture in the inspector, drawn from the same frames the board gets.
+function playLook(cv, w) {
+  const f = w.type == 'animation' ? E.goodFrames(w) : null, one = f || E.goodPicture(w); if (!one) return;
+  cv.style.background = cur().bg; cv.width = one.w; cv.height = one.h; const c = cv.getContext('2d'), show = p => c.putImageData(new ImageData(new Uint8ClampedArray(E.picPixels(p)), p.w, p.h), 0, 0);
+  if (!f) { show(one); return; }
+  let i = 0; const next = () => { if (!cv.isConnected) return; const g = E.goodFrames(w); if (!g || g.w != cv.width || g.h != cv.height) return; i %= g.order.length; show(g.pics[g.order[i]]); const ms = g.ms[i++]; if (!calm.matches) setTimeout(next, Math.max(16, ms)); }; next();
+}
 function renderInspector() {
   const ws = selWs(), w = ws[0];
   before = null;
@@ -990,7 +1098,7 @@ function renderInspector() {
   if (all.length) { renderLive(all); return; }
   if (!w) { renderScreenInfo(); return; }
   const many = ws.length > 1, t = E.TYPES[w.type], targets = S.p.screens.filter(s => s.id != S.p.cur);
-  const fields = many ? TF[w.type].filter(k => !CONTENT.includes(k) && ws.every(x => TF[x.type].includes(k))) : [...(E.tabOf(cur(), w) ? ['page'] : []), ...TF[w.type]], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
+  const fields = many ? fieldsOf(w).filter(k => !CONTENT.includes(k) && ws.every(x => fieldsOf(x).includes(k))) : [...(E.tabOf(cur(), w) ? ['page'] : []), ...fieldsOf(w)], content = fields.filter(k => CONTENT.includes(k)), style = fields.filter(k => !CONTENT.includes(k)).concat('opacity');
   const locked = ws.every(x => x.locked);
   rb.innerHTML = `<div class="insp-h">${ico(many ? I.all : t.i)}${many ? `<b>${ws.length} selected</b>` : `<input id="wName" value="${esc(w.name)}" aria-label="Name" title="${t.n}, ${t.lv} in LVGL" spellcheck="false">`}
     <button class="x${locked ? ' lit' : ''}" id="lockW" title="${locked ? 'Unlock' : 'Lock'}" aria-label="${locked ? 'Unlock' : 'Lock'}">${ico(locked ? I.lock : I.unlock)}</button><button class="x" id="moreW" title="More" aria-label="More">${ico(I.more)}</button></div>
@@ -1008,7 +1116,8 @@ function renderInspector() {
     const k = inp.dataset.k;
     inp.addEventListener('input', () => {
       let v = inp.value; if (inp.type == 'number' || inp.type == 'range' || inp.tagName == 'SELECT') v = +v || 0;
-      if ('xywh'.includes(k)) size(k, k == 'w' || k == 'h' ? Math.max(4, v) : v); else set(k, v);
+      if (k == 'frames') { const sec = roundOf(w); w.frames = v; w.times = String(R(sec * 1000 / v)); }
+      else if ('xywh'.includes(k)) size(k, k == 'w' || k == 'h' ? Math.max(4, v) : v); else set(k, v);
       if (inp.type == 'range') { inp.nextElementSibling.textContent = v; inp.style.setProperty('--p', (v - inp.min) / (inp.max - inp.min) * 100 + '%'); }
       live();
     });
@@ -1023,6 +1132,13 @@ function renderInspector() {
   $('#lockW').onclick = () => mutate(() => set('locked', !locked));
   $('#moreW').onclick = e => { const b = e.currentTarget.getBoundingClientRect(); widgetMenu(b.right - 210, b.bottom + 4); };
   const wn = $('#wName'); if (wn) wn.addEventListener('change', () => { if (wn.value.replace(/[^A-Za-z0-9_]/g, '')) w.name = E.uniqueWidgetName(cur(), wn.value, w); save(); renderAll(); });
+  const own = rb.querySelector('[data-own-range]'); if (own) {
+    own.oninput = () => { const v = +own.value, n = w.frames || 1; own.nextElementSibling.textContent = v + (own.dataset.ownRange == 'speed' ? ' s' : ' fps'); own.style.setProperty('--p', (v - own.min) / (own.max - own.min) * 100 + '%'); w.times = String(Math.max(1, R(own.dataset.ownRange == 'speed' ? v * 1000 / n : 1000 / v))); live(); };
+    own.onchange = () => { save(); refreshDoc(); };
+  }
+  const mo = rb.querySelector('[data-motion]'); if (mo) { const go = effect => mutate(() => { E.setIcon(w, w.path ? {path: w.path, glyph: w.glyph, motion: effect || undefined, moving: !!effect} : {motion: w.motion, moving: w.type != 'animation'}); S.sel = w.id; }); if (mo.tagName == 'SELECT') mo.onchange = () => go(mo.value); else mo.onclick = () => go(); }
+  const sw = rb.querySelector('[data-swap]'); if (sw) sw.onclick = () => { S.swap = w.id; S.still = w.type != 'animation'; S.icons = true; setLeft('widgets'); };
+  const lk = rb.querySelector('[data-look]'); if (lk) playLook(lk, w);
   const pk = rb.querySelector('[data-pic]'); if (pk) pk.onchange = () => { const f = pk.files[0]; if (f) setPicture(w, f); };
   const wa = $('#wAct'); if (wa) { wa.oninput = () => { $('#actNote').innerHTML = actNote(wa.value); }; wa.onchange = () => mutate(() => { const a = E.actionName(wa.value); if (a) w.action = a; else delete w.action; }); }
   const wl = $('#wLive'); if (wl) { wl.oninput = () => { $('#liveNote').innerHTML = liveNote(w, wl.value); }; wl.onchange = () => mutate(() => { const n = E.actionName(wl.value); if (n) w.live = n; else delete w.live; }); }
@@ -1185,7 +1301,7 @@ function mirrorPush() { if (!MIR.on) return; clearTimeout(mirT); mirT = setTimeo
 /* ---------------- code panel ---------------- */
 const LVT = [[8, 'LVGL 8.3 / 8.4'], [9, 'LVGL 9.0 – 9.5'], [96, 'LVGL 9.6+']];
 const ASSET = {};
-function asset(path) { if (!ASSET[path]) ASSET[path] = fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); }); return ASSET[path]; }
+function asset(path) { if (!ASSET[path]) ASSET[path] = fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); }).catch(e => { delete ASSET[path]; throw e; }); return ASSET[path]; }
 function confTemplatePath(lv) { return lv == 8 ? 'assets/lv_conf_v8.h' : lv == 96 ? 'assets/lv_conf_v96.h' : 'assets/lv_conf_v9.h'; }
 function codeTabs() {
   const tabs = [['c', 'ui.c'], ['h', 'ui.h'], ['conf', 'lv_conf.h'], ['py', 'MicroPython'], ['xml', 'LVGL XML'], ['yaml', 'ESPHome']];
@@ -1198,7 +1314,7 @@ async function codeFor(k) {
   if (k == 'h') return {src: E.genH(P), lang: 'c'};
   if (k == 'conf') { const t = await asset(confTemplatePath(lv)); return {src: E.genLvConf(t, P, {memKB: Math.max(64, E.memoryReport(P).lvMemKB)}), lang: 'c', note: 'Only the Montserrat sizes this project uses are switched on, which keeps firmware smaller.' + (E.usedFaces(P).length ? ' Other fonts come as their own files in the export.' : '')}; }
   if (k == 'py') return {src: E.genPy(P, {brief: true}), lang: 'py', note: 'For the LVGL MicroPython binding (lv_micropython, LVGL 9.x).'};
-  if (k == 'xml') { const xs = E.genXML(P), late = xs.firstTab.filter(n => !n.startsWith(P.screens[0].name + '/')); return {src: xs.map(x => '<!-- ' + x.name + '.xml -->\n' + x.xml).join('\n'), lang: 'xml', note: (xs.skipped.length ? 'LVGL XML has no picture, spinner or LED tag, so these are left out: ' + xs.skipped.join(', ') + '.' : 'Loads with the LVGL XML module (LVGL 9.4, LV_USE_XML). Fonts are registered by epixo_xml_init.c in the export.') + (late.length ? ' These open on their first tab: ' + late.join(', ') + '.' : '')}; }
+  if (k == 'xml') { const xs = E.genXML(P), late = xs.firstTab.filter(n => !n.startsWith(P.screens[0].name + '/')); return {src: xs.map(x => '<!-- ' + x.name + '.xml -->\n' + x.xml).join('\n'), lang: 'xml', note: (xs.skipped.length ? 'LVGL XML cannot hold a spinner, an LED or an empty picture, so these are left out: ' + xs.skipped.join(', ') + '.' : 'Loads with the LVGL XML module (LVGL 9.4, LV_USE_XML). Fonts are registered by epixo_xml_init.c in the export.') + (late.length ? ' These open on their first tab: ' + late.join(', ') + '.' : '')}; }
   if (k == 'yaml') { const y = E.genYAML(P); return {src: y.yaml, lang: 'yaml', note: y.skipped.length ? 'ESPHome has no chart widget, so these are left out: ' + y.skipped.join(', ') + '.' : 'Merge into your device YAML and set lvgl: displays to your display id.'}; }
   if (k == 'pio') return {src: E.boardPlatformio(P, pk), lang: 'ini', note: pk.kind == 'espanel' ? 'ESP32_Display_Panel ships its LVGL port for LVGL 8, so this project uses the LVGL 8.4 build of your UI.' : null};
   if (k == 'main') return {src: E.mainForPack(P, pk, 'ui'), lang: 'c'};

@@ -14,9 +14,12 @@
 typedef lv_scr_load_anim_t lv_screen_load_anim_t;
 #define lv_image_create lv_img_create
 #define lv_image_set_src lv_img_set_src
+#define lv_image_class lv_img_class
 #define lv_image_cache_drop lv_img_cache_invalidate_src
 #define lv_obj_get_child_count lv_obj_get_child_cnt
+#define lv_timer_delete lv_timer_del
 #define lv_malloc lv_mem_alloc
+#define lv_timer_get_user_data(t) ((t)->user_data)
 #define lv_free lv_mem_free
 typedef lv_img_dsc_t lv_image_dsc_t;
 #define lv_table_set_column_count lv_table_set_col_cnt
@@ -31,7 +34,7 @@ void lv_image_cache_drop(const void * src);
 
 #define EP_MAX_SCREENS 64
 #define EP_MAX_WIDGETS 1024
-#define EP_MAX_IMAGES 64
+#define EP_MAX_FRAMES 240
 
 typedef struct {
     int id;
@@ -58,16 +61,28 @@ typedef struct {
     int bottom, scroll, tabs, page, grow;
     uint8_t * img;
     uint32_t img_len, img_cap;
-    int img_w, img_h, img_alpha;
+    int img_w, img_h, img_format, img_count;
+    int film_loops, order_count, ms_count;
+    uint16_t order[EP_MAX_FRAMES], ms[EP_MAX_FRAMES];
 } ep_props_t;
 
-/* Pictures stay in fixed slots, because image widgets point at the descriptor inside them. */
-typedef struct {
-    int id;
+/* A picture, or every frame of an animation. Image widgets point at the descriptors inside it, so it never moves. */
+typedef struct ep_image {
+    struct ep_image * next;
     lv_obj_t * screen;
     uint8_t * data;
-    lv_image_dsc_t dsc;
+    int count;
+    lv_image_dsc_t dsc[];
 } ep_image_t;
+
+/* Plays an animation. It lives and dies with its widget. */
+typedef struct {
+    ep_image_t * im;
+    lv_obj_t * obj;
+    lv_timer_t * timer;
+    int count, loops, at, round;
+    uint16_t step[];
+} ep_player_t;
 
 static ep_screen_t screens[EP_MAX_SCREENS];
 static int screen_count;
@@ -76,8 +91,7 @@ static int widget_count;
 static lv_obj_t * cur_screen;
 static ep_props_t P;
 static int in_widget;
-static ep_image_t images[EP_MAX_IMAGES];
-static int images_ready;
+static ep_image_t * images;
 
 static epixo_rt_font_cb_t font_cb;
 
@@ -272,57 +286,37 @@ static void ep_img_append(const char * s)
     }
 }
 
-static void ep_image_drop(ep_image_t * im)
-{
-    if(im->data) {
-        lv_image_cache_drop(&im->dsc);
-        lv_free(im->data);
-    }
-    im->data = NULL;
-    im->id = -1;
-    im->screen = NULL;
-}
-
-static void ep_images_init(void)
-{
-    if(images_ready) return;
-    for(int i = 0; i < EP_MAX_IMAGES; i++) images[i].id = -1;
-    images_ready = 1;
-}
-
 static void ep_free_images(lv_obj_t * scr)
 {
-    ep_images_init();
-    for(int i = 0; i < EP_MAX_IMAGES; i++) {
-        if(images[i].id >= 0 && (!scr || images[i].screen == scr)) ep_image_drop(&images[i]);
+    ep_image_t ** link = &images;
+    while(*link) {
+        ep_image_t * im = *link;
+        if(scr && im->screen != scr) {
+            link = &im->next;
+            continue;
+        }
+        *link = im->next;
+        for(int i = 0; i < im->count; i++) lv_image_cache_drop(&im->dsc[i]);
+        lv_free(im->data);
+        lv_free(im);
     }
 }
 
-/* Moves the decoded picture in P into a slot, in the layout this LVGL build draws directly. */
-static ep_image_t * ep_image_take(int id, lv_obj_t * scr)
+/* Picture layouts: 0 is RGB565, 1 has a see-through plane after it, and 11, 12, 14 and 18 are a palette with 1, 2, 4 or 8 bits a pixel. */
+static uint32_t ep_image_size(int w, int h, int format)
 {
-    ep_images_init();
-    ep_image_t * im = NULL;
-    for(int i = 0; i < EP_MAX_IMAGES && !im; i++) if(images[i].id == id) im = &images[i];
-    for(int i = 0; i < EP_MAX_IMAGES && !im; i++) if(images[i].id < 0) im = &images[i];
-    if(!im) return NULL;
-    ep_image_drop(im);
-    memset(&im->dsc, 0, sizeof(im->dsc));
-#if LVGL_VERSION_MAJOR >= 9
-    im->data = P.img;
-    im->dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
-    im->dsc.header.cf = P.img_alpha ? LV_COLOR_FORMAT_RGB565A8 : LV_COLOR_FORMAT_RGB565;
-    im->dsc.header.w = P.img_w;
-    im->dsc.header.h = P.img_h;
-    im->dsc.header.stride = P.img_w * 2;
-    im->dsc.data_size = P.img_len;
-#else
-    int n = P.img_w * P.img_h;
-    int per = LV_COLOR_DEPTH == 32 ? 4 : (P.img_alpha ? 3 : 2);
+    if(format > 10) return (4u << (format - 10)) + (uint32_t)((w * (format - 10) + 7) / 8) * (uint32_t)h;
+    return (uint32_t)w * (uint32_t)h * (format ? 3 : 2);
+}
+
+#if LVGL_VERSION_MAJOR < 9
+/* LVGL 8 mixes the see-through byte into every pixel, at the colour depth it was built with. */
+static uint8_t * ep_image_v8(const uint8_t * src, int n, int clear)
+{
+    int per = LV_COLOR_DEPTH == 32 ? 4 : (clear ? 3 : 2);
     uint8_t * d = lv_malloc((size_t)n * per);
-    if(!d) return NULL;
-    for(int i = 0; i < n; i++) {
-        uint8_t lo = P.img[i * 2], hi = P.img[i * 2 + 1], a = P.img_alpha ? P.img[n * 2 + i] : 255;
+    for(int i = 0; d && i < n; i++) {
+        uint8_t lo = src[i * 2], hi = src[i * 2 + 1], a = clear ? src[n * 2 + i] : 255;
         uint8_t * o = d + i * per;
 #if LV_COLOR_DEPTH == 32
         uint16_t c = (uint16_t)(lo | (hi << 8));
@@ -331,28 +325,129 @@ static ep_image_t * ep_image_take(int id, lv_obj_t * scr)
         o[1] = (uint8_t)((g << 2) | (g >> 4));
         o[2] = (uint8_t)((r << 3) | (r >> 2));
         o[3] = a;
-#elif LV_COLOR_16_SWAP
-        o[0] = hi;
-        o[1] = lo;
-        if(P.img_alpha) o[2] = a;
 #else
-        o[0] = lo;
-        o[1] = hi;
-        if(P.img_alpha) o[2] = a;
+        o[0] = LV_COLOR_16_SWAP ? hi : lo;
+        o[1] = LV_COLOR_16_SWAP ? lo : hi;
+        if(clear) o[2] = a;
 #endif
     }
-    lv_free(P.img);
-    im->data = d;
-    im->dsc.header.cf = P.img_alpha ? LV_IMG_CF_TRUE_COLOR_ALPHA : LV_IMG_CF_TRUE_COLOR;
-    im->dsc.header.w = P.img_w;
-    im->dsc.header.h = P.img_h;
-    im->dsc.data_size = (uint32_t)(n * per);
+    return d;
+}
 #endif
-    im->dsc.data = im->data;
-    im->id = id;
-    im->screen = scr;
+
+/* Takes the decoded pictures in P, in the layout this LVGL build draws directly. */
+static ep_image_t * ep_image_take(lv_obj_t * scr)
+{
+    if(!P.img || P.img_len != P.img_cap) return NULL;
+    int count = P.img_count, w = P.img_w, h = P.img_h, f = P.img_format;
+    uint32_t size = P.img_cap / (uint32_t)count;
+    ep_image_t * im = lv_malloc(sizeof(ep_image_t) + sizeof(lv_image_dsc_t) * (size_t)count);
+    if(!im) return NULL;
+    memset(im, 0, sizeof(ep_image_t) + sizeof(lv_image_dsc_t) * (size_t)count);
+#if LVGL_VERSION_MAJOR >= 9
+    im->data = P.img;
     P.img = NULL;
+    lv_color_format_t cf = f == 0 ? LV_COLOR_FORMAT_RGB565 : f == 1 ? LV_COLOR_FORMAT_RGB565A8 : f == 11 ? LV_COLOR_FORMAT_I1 : f == 12 ? LV_COLOR_FORMAT_I2 : f == 14 ? LV_COLOR_FORMAT_I4 : LV_COLOR_FORMAT_I8;
+#else
+    lv_img_cf_t cf = f == 0 ? LV_IMG_CF_TRUE_COLOR : f == 1 ? LV_IMG_CF_TRUE_COLOR_ALPHA : f == 11 ? LV_IMG_CF_INDEXED_1BIT : f == 12 ? LV_IMG_CF_INDEXED_2BIT : f == 14 ? LV_IMG_CF_INDEXED_4BIT : LV_IMG_CF_INDEXED_8BIT;
+    if(f > 10) {
+        im->data = P.img;
+        P.img = NULL;
+    }
+    else {
+        /* An animation without a palette has one see-through plane after each frame, so frames are turned one by one. */
+        uint32_t out = (uint32_t)(w * h) * (LV_COLOR_DEPTH == 32 ? 4 : (f ? 3 : 2));
+        im->data = lv_malloc((size_t)out * (size_t)count);
+        for(int i = 0; im->data && i < count; i++) {
+            uint8_t * one = ep_image_v8(P.img + size * (uint32_t)i, w * h, f);
+            if(one) memcpy(im->data + out * (uint32_t)i, one, out);
+            lv_free(one);
+        }
+        if(!im->data) {
+            lv_free(im);
+            return NULL;
+        }
+        size = out;
+    }
+#endif
+    for(int i = 0; i < count; i++) {
+        lv_image_dsc_t * d = &im->dsc[i];
+#if LVGL_VERSION_MAJOR >= 9
+        d->header.magic = LV_IMAGE_HEADER_MAGIC;
+        d->header.stride = (uint32_t)(f > 10 ? (w * (f - 10) + 7) / 8 : w * 2);
+#endif
+        d->header.cf = cf;
+        d->header.w = (uint32_t)w;
+        d->header.h = (uint32_t)h;
+        d->data_size = size;
+        d->data = im->data + size * (uint32_t)i;
+    }
+    im->count = count;
+    im->screen = scr;
+    im->next = images;
+    images = im;
     return im;
+}
+
+static void ep_player_show(ep_player_t * p, int at)
+{
+    p->at = at;
+    lv_image_set_src(p->obj, &p->im->dsc[p->step[at * 2]]);
+    lv_timer_set_period(p->timer, p->step[at * 2 + 1]);
+}
+
+/* The same steps as the player in the exported code. */
+static void ep_player_step(lv_timer_t * t)
+{
+    ep_player_t * p = (ep_player_t *)lv_timer_get_user_data(t);
+    if(lv_obj_get_screen(p->obj) != lv_screen_active()) return;
+    if(p->at + 1 >= p->count && p->loops && ++p->round >= p->loops) {
+        lv_timer_pause(t);
+        return;
+    }
+    ep_player_show(p, (p->at + 1) % p->count);
+}
+
+static void ep_player_gone(lv_event_t * e)
+{
+    ep_player_t * p = (ep_player_t *)lv_event_get_user_data(e);
+    lv_timer_delete(p->timer);
+    lv_free(p);
+}
+
+static void ep_player_run(ep_player_t * p, int on)
+{
+    if(!on) {
+        lv_timer_pause(p->timer);
+        return;
+    }
+    if(p->loops && p->round >= p->loops) {
+        p->round = 0;
+        ep_player_show(p, 0);
+    }
+    if(p->count > 1) lv_timer_resume(p->timer);
+}
+
+static void ep_player_start(lv_obj_t * v, ep_image_t * im)
+{
+    int n = P.order_count < P.ms_count ? P.order_count : P.ms_count;
+    if(n < 1) return;
+    ep_player_t * p = lv_malloc(sizeof(ep_player_t) + sizeof(uint16_t) * 2 * (size_t)n);
+    if(!p) return;
+    memset(p, 0, sizeof(*p));
+    for(int i = 0; i < n; i++) {
+        p->step[i * 2] = P.order[i] < im->count ? P.order[i] : 0;
+        p->step[i * 2 + 1] = P.ms[i] ? P.ms[i] : 1;
+    }
+    p->im = im;
+    p->obj = v;
+    p->count = n;
+    p->loops = P.film_loops;
+    p->timer = lv_timer_create(ep_player_step, p->step[1], p);
+    lv_obj_set_user_data(v, p);
+    lv_obj_add_event_cb(v, ep_player_gone, LV_EVENT_DELETE, p);
+    ep_player_show(p, 0);
+    if(n < 2) lv_timer_pause(p->timer);
 }
 
 /* On a dark background LVGL's own light lines and keys stand out too much, so they take a shade of the background. */
@@ -538,14 +633,23 @@ static int ep_points(const char * p, int * vals, int * lo, int * hi)
     return n;
 }
 
+static lv_obj_t * ep_find(int id)
+{
+    for(int i = 0; i < widget_count; i++) if(widgets[i].id == id) return widgets[i].obj;
+    return NULL;
+}
+
 /* Shows a new reading on a widget without building its screen again. */
 static void ep_live(int id, const char * val)
 {
-    lv_obj_t * o = NULL;
-    for(int i = 0; i < widget_count; i++) if(widgets[i].id == id) o = widgets[i].obj;
+    lv_obj_t * o = ep_find(id);
     if(!o) return;
     int n = ep_atoi(val);
-    if(lv_obj_check_type(o, &lv_label_class)) {
+    if(lv_obj_check_type(o, &lv_image_class)) {
+        ep_player_t * p = (ep_player_t *)lv_obj_get_user_data(o);
+        if(p) ep_player_run(p, n);
+    }
+    else if(lv_obj_check_type(o, &lv_label_class)) {
         static char text[sizeof(P.text)];
         ep_unescape(text, val, sizeof(text));
         lv_label_set_text(o, text);
@@ -782,11 +886,12 @@ static void ep_build(void)
     }
     else if(strcmp(t, "tabs") == 0) v = ep_tabs(s);
     else if(strcmp(t, "table") == 0) v = ep_table(s);
-    else if(strcmp(t, "image") == 0) {
-        ep_image_t * im = (P.img && P.img_len == P.img_cap) ? ep_image_take(P.id, cur_screen) : NULL;
+    else if(strcmp(t, "image") == 0 || strcmp(t, "shape") == 0 || strcmp(t, "animation") == 0) {
+        ep_image_t * im = ep_image_take(cur_screen);
         if(im) {
             v = lv_image_create(s);
-            lv_image_set_src(v, &im->dsc);
+            lv_image_set_src(v, &im->dsc[0]);
+            if(strcmp(t, "animation") == 0) ep_player_start(v, im);
         }
         else {
             v = lv_obj_create(s);
@@ -811,7 +916,7 @@ static void ep_build(void)
     if(P.opacity < 100) lv_obj_set_style_opa(v, (lv_opa_t)((255 * P.opacity + 50) / 100), 0);
     if(P.hidden) lv_obj_add_flag(v, LV_OBJ_FLAG_HIDDEN);
     if(P.tap_to >= 0) {
-        if(strcmp(t, "label") == 0 || strcmp(t, "icon") == 0 || strcmp(t, "image") == 0) lv_obj_add_flag(v, LV_OBJ_FLAG_CLICKABLE);
+        if(strcmp(t, "label") == 0 || strcmp(t, "icon") == 0 || strcmp(t, "image") == 0 || strcmp(t, "shape") == 0 || strcmp(t, "animation") == 0) lv_obj_add_flag(v, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(v, ep_tap_cb, LV_EVENT_CLICKED, (void *)(intptr_t)((P.tap_to << 4) | (P.tap_anim & 15)));
     }
     if(widget_count < EP_MAX_WIDGETS) {
@@ -819,6 +924,18 @@ static void ep_build(void)
         widgets[widget_count].obj = v;
         widget_count++;
     }
+}
+
+/* Adds a list of numbers to the steps of an animation and returns how many there are now. */
+static int ep_steps(uint16_t * list, int n, const char * val)
+{
+    while(*val && n < EP_MAX_FRAMES) {
+        list[n++] = (uint16_t)ep_atoi(val);
+        val = strchr(val, ',');
+        if(!val) break;
+        val++;
+    }
+    return n;
 }
 
 static void ep_prop(const char * k, const char * val)
@@ -862,18 +979,28 @@ static void ep_prop(const char * k, const char * val)
         q = strchr(q, ',');
         int h = q ? ep_atoi(q + 1) : 0;
         q = q ? strchr(q + 1, ',') : NULL;
-        int alpha = q ? ep_atoi(q + 1) : 0;
+        int format = q ? ep_atoi(q + 1) : 0;
+        int known = format == 0 || format == 1 || format == 11 || format == 12 || format == 14 || format == 18;
         if(P.img) lv_free(P.img);
         P.img = NULL;
-        if(w > 0 && h > 0 && w <= 2048 && h <= 2048) {
-            P.img_cap = (uint32_t)w * (uint32_t)h * (alpha ? 3 : 2);
+        if(P.img_count < 1) P.img_count = 1;
+        if(known && w > 0 && h > 0 && w <= 2048 && h <= 2048) {
+            P.img_cap = ep_image_size(w, h, format) * (uint32_t)P.img_count;
             P.img = lv_malloc(P.img_cap);
             P.img_len = 0;
             P.img_w = w;
             P.img_h = h;
-            P.img_alpha = alpha;
+            P.img_format = format;
         }
     }
+    else if(!strcmp(k, "film")) {
+        const char * q = strchr(val, ',');
+        int n = q ? ep_atoi(q + 1) : 1;
+        P.film_loops = ep_atoi(val);
+        P.img_count = n < 1 ? 1 : n > EP_MAX_FRAMES ? EP_MAX_FRAMES : n;
+    }
+    else if(!strcmp(k, "order")) P.order_count = ep_steps(P.order, P.order_count, val);
+    else if(!strcmp(k, "ms")) P.ms_count = ep_steps(P.ms, P.ms_count, val);
     else if(!strcmp(k, "imgd")) ep_img_append(val);
 }
 
@@ -992,6 +1119,10 @@ void epixo_rt_line(char * line)
     }
     else if(c == 'K' && n >= 2) ep_drop_screen(ep_atoi(f[1]));
     else if(c == 'V' && n >= 3) ep_live(ep_atoi(f[1]), f[2]);
+    else if(c == 'M' && n >= 4) {
+        lv_obj_t * o = ep_find(ep_atoi(f[1]));
+        if(o) lv_obj_set_pos(o, ep_atoi(f[2]), ep_atoi(f[3]));
+    }
     else if(c == 'X') epixo_rt_reset();
 }
 

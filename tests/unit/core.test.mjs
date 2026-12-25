@@ -378,7 +378,9 @@ test("image widgets export pixels for LVGL 8 and 9, MicroPython and ESPHome", as
   const y = E.genYAML(p);
   assert.match(y.yaml, /image:\n  - file: epixo_images\/img_home_logo\.png\n    id: img_home_logo\n    type: RGB565\n    resize: 80x40\n    transparency: alpha_channel/);
   assert.equal(y.files.length, 1);
-  assert.ok(E.genXML(p).skipped.includes("Home/Logo"));
+  assert.deepEqual([...E.genXML(p).skipped], ["Home/Empty"]);
+  assert.match(E.genXML(p)[0].xml, /<lv_image [^>]*src="ui_img_Home_Logo"/);
+  assert.match(E.genXMLLoader(p), /lv_xml_register_image\(NULL, "ui_img_Home_Logo", &ui_img_Home_Logo\);/);
   assert.ok(E.toScript(p).includes("P\timg\t80,40,1"));
   const issues = E.doctor(p);
   assert.ok(issues.some(i => i.code == "nopicture" && i.widget == blank.id));
@@ -777,4 +779,112 @@ test("pictures of small displays grow with their letters, and nothing else chang
   }
   const small = E.blank({ w: 64, h: 32, panel: "OLED" });
   assert.ok(E.enlarge({ ...small, screens: [E.addTemplate(small, "home", 64, 32)[0]] }, 6).board.w >= 380);
+});
+
+test("every moving icon draws inside its box, loops and stays small", () => {
+  for (const m of Object.keys(E.MOTIONS)) {
+    const [name, group, draw, tint, seconds] = E.MOTIONS[m];
+    assert.ok(name && group && typeof draw == "function" && E.TINT[tint] && seconds > 0 && seconds <= 3, m);
+    const set = E.playIcon(m), p = { name: "t", board: ROUND, screens: [], counts: {}, seq: 0 }, w = E.mkW(p, "animation", { w: 48, h: 48, ...set });
+    const f = E.framesOf(w);
+    assert.equal(f.error, undefined, m); assert.equal(f.order.length, set.frames, m); assert.ok(f.pics.length > 3, m + " moves");
+    assert.ok(E.moviesKB(f) < 40, m + " " + E.moviesKB(f));
+    assert.ok(Math.abs(f.ms.reduce((a, b) => a + b, 0) - seconds * 1000) < 60, m);
+    // Nothing is cut off at the edge of the sheet.
+    let edge = 0;
+    for (let t = 0; t < 1; t += 0.1) {
+      const px = E.drawMotion({ ...w, w: 96, h: 96 }, t);
+      for (let i = 0; i < 96; i++) for (const q of [i, 95 * 96 + i, i * 96, i * 96 + 95]) if (px[q * 4 + 3] > 40) edge++;
+    }
+    assert.equal(edge, 0, m + " touches the edge");
+  }
+  assert.equal(Object.keys(E.MOTIONS).length, 77);
+});
+
+test("animations keep their timing, repeats and frames in every export", () => {
+  const p = E.blank(ROUND); p.name = "Film"; const s = p.screens[0] || E.mkScreen(p, "Home", "#FFFFFF"); s.name = "Home";
+  const strip = (h, at) => { const px = new Uint8Array(8 * h * 4); for (let i = 0; i < 8 * h; i++) px.set(at(i % 8, i >> 3), i * 4); return E.pngURL(px, 8, h); };
+  const src = strip(32, (x, y) => [y * 8, x * 30, 90, 255]);
+  const w = E.mkW(p, "animation", { x: 0, y: 0, w: 8, h: 8, motion: "", image: { src }, frames: 4, times: "30,100", loops: 3, colors: 0, live: "pump" }); w.name = "Clip"; s.widgets.push(w);
+  const same = E.mkW(p, "animation", { x: 20, y: 0, w: 8, h: 8, motion: "", image: { src: strip(24, () => [255, 0, 0, 255]) }, frames: 3, times: "50" }); same.name = "Still"; s.widgets.push(same);
+  assert.deepEqual(E.framesOf(w).ms, E.stepTimes("30,100", 4));
+  assert.equal(E.framesOf(same).pics.length, 1);
+  const c = E.genC(p, { lvgl: 9 });
+  assert.match(c, /ui_img_Home_Clip_frames\[\] = \{&ui_img_Home_Clip_0, &ui_img_Home_Clip_1, &ui_img_Home_Clip_2, &ui_img_Home_Clip_3\}/);
+  assert.match(c, /ui_img_Home_Clip_player = \{[^}]*\.count = 4, \.loops = 3\}/);
+  assert.match(E.genC(p, { lvgl: 8 }), /lv_img_set_src\(p->obj, p->frames\[p->at\]\)/);
+  assert.match(E.genH(p), /void ui_play\(lv_obj_t \* animation\);/);
+  assert.match(E.genPy(p), /class Player/);
+  assert.match(E.genYAML(p).yaml, /animimg/);
+  const xml = E.genXML(p); assert.equal(xml.skipped.length, 0); assert.match(xml[0].xml, /<ui_animation [^>]*frames="ui_img_Home_Clip"/);
+  assert.match(E.genXMLLoader(p), /lv_xml_register_widget\("ui_animation"/);
+  assert.match(E.toScript(p), /P\tfilm\t3,4\n[\s\S]*P\torder\t0,1,2,3/);
+  assert.match(E.liveScript(p, "pump", 0, new Map()), /\t0/);
+});
+
+test("shapes and animations from outside are cleaned", () => {
+  const ok = w => E.cleanWidget(ROUND, { x: 0, y: 0, w: 40, h: 40, ...w })[1];
+  assert.equal(ok({ type: "shape", shape: "constructor" }).shape, undefined);
+  assert.equal(ok({ type: "shape", shape: "icon", path: "M0,0<script>", motion: "nope" }).path || "", "");
+  assert.equal(ok({ type: "shape", shape: "icon", motion: "sun" }).motion, "sun");
+  const a = ok({ type: "animation", motion: "__proto__", frames: 99999, times: "abc", loops: -4, colors: 7 });
+  assert.ok(a.frames <= 240); assert.ok(a.loops >= 0); assert.ok([0, 2, 4, 16, 256].includes(a.colors || 0)); assert.ok(!a.motion || E.MOTIONS[a.motion]);
+  for (const t of ["shape", "animation"]) assert.equal(ok({ type: t, name: "x", image: { src: "javascript:alert(1)" } }).image, undefined);
+  for (const shape of Object.keys(E.SHAPES)) { const px = E.drawShape(E.mkW(E.blank(ROUND), "shape", { shape, motion: "sun", w: 40, h: 40 })); assert.ok(px.some(v => v > 0), shape); }
+});
+
+test("pictures with fewer colours pack smaller and keep their look", () => {
+  const px = new Uint8Array(32 * 32 * 4); for (let i = 0; i < 1024; i++) px.set([i & 255, i >> 2, 128, i % 32 < 4 ? 0 : 255], i * 4);
+  let last = Infinity;
+  for (const n of [256, 16, 4, 2]) {
+    const pal = E.fewerColours({ colors: n }, [px]), pic = E.packPicture(px, 32, 32, pal), size = E.picBytes(pic).length;
+    assert.ok(size < last); last = size;
+    const back = E.picPixels(pic); assert.equal(back.length, px.length); assert.equal(back[3], 0);
+  }
+  const url = E.pngURL(px, 32, 32); const s = E.pictureSource(url);
+  assert.deepEqual([...s.rgba.slice(16, 24)], [...px.slice(16, 24)]);
+});
+
+test("a widget can turn into any icon and keeps its place, name and links", () => {
+  const w = E.mkW(E.blank(E.BOARDS[0]), "animation", { x: 12, y: 34, w: 64, h: 64, name: "Status", onTap: "s2" });
+  E.setIcon(w, { motion: "bell", moving: true });
+  assert.equal(w.type, "animation");
+  assert.equal(w.motion, "bell");
+  E.setIcon(w, { motion: "fan", moving: true });
+  assert.equal(w.accent, E.TINT[E.MOTIONS.fan[3]]);
+  w.accent = "#123456";
+  E.setIcon(w, { motion: "fan", moving: false });
+  assert.deepEqual([w.type, w.shape, w.motion, w.borderColor], ["shape", "icon", "fan", "#123456"], "the same icon keeps a chosen accent");
+  E.setIcon(w, { path: "M0,0H256V256H0Z", glyph: "square", motion: "swing", moving: true });
+  assert.deepEqual([w.type, w.motion, w.glyph, w.path], ["animation", "swing", "square", "M0,0H256V256H0Z"]);
+  assert.deepEqual([w.x, w.y, w.w, w.h, w.name, w.onTap], [12, 34, 64, 64, "Status", "s2"]);
+  assert.ok(E.goodFrames(w).pics.length > 1);
+});
+
+test("moving widgets on the live preview only sends their new place", () => {
+  const p = E.blank(E.BOARDS[0]), s = { id: "s1", widgets: [] };
+  const a = E.mkW(p, "label", { x: 5, y: 6 }), b = E.mkW(p, "button", { x: 7, y: 8 });
+  s.widgets = [a, b];
+  const lines = E.moveScript(p, s, [a, b]).split("\n").map(l => l.split("\t"));
+  assert.deepEqual(lines.map(l => [l[0], +l[2], +l[3]]), [["M", 5, 6], ["M", 7, 8]]);
+});
+
+test("shapes on one-colour displays use only the ink and the background", () => {
+  const p = E.blank(E.BOARDS[0]);
+  for (const look of ["dark", "light"]) {
+    const w = E.oneColour(E.mkW(p, "shape", { shape: "star", bg: "#0A6CFF", border: 2, borderColor: "#FF3B30" }), look, []);
+    const on = look == "dark" ? "#FFFFFF" : "#000000";
+    assert.deepEqual([w.bg, w.borderColor], [on, on]);
+  }
+});
+
+test("every icon in the still library has a valid outline in every style", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const load = async n => JSON.parse(await readFile(new URL(`../../apps/editor/icons/${n}.json`, import.meta.url)));
+  const names = await load("index");
+  for (const style of ["line", "bold", "solid"]) {
+    const paths = await load(style);
+    assert.equal(paths.length, names.length);
+    assert.ok(paths.every(d => E.PATH.test(d)), style);
+  }
 });

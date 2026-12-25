@@ -5,6 +5,12 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Moving icons: 77 icons drawn for Epixo as one family, with even line weight, soft tone and one accent colour each. They run on every display Epixo exports for, and each has its own colours, speed, smoothness and number of repeats. Every one of them can also be used as a still icon.
+- An icon library: more than 1,400 still icons in three styles with search. Add one as it is, or give it a motion such as Pulse, Swing or Fill up.
+- Shapes: stars, hearts, arrows, speech bubbles, rings, lines and more, with colour, outline and turn.
+- Pictures can use fewer colours to take less space on the board, and can keep sharp pixels when made larger.
+- LVGL XML now includes pictures, shapes and animations.
+- Moving a widget no longer restarts what is playing on the screen.
 - Displays, not only boards: every Waveshare LCD, OLED, e-paper, Raspberry Pi and HDMI display, and the common displays without a brand under Generic. Each one was checked against its maker's page or an open source driver and links to it.
 - Ready to use: the blue tick and a section of its own on the displays page, for boards that export a project and for checked displays.
 - Every Waveshare board with a screen, from the 0.85 inch ESP32-C6 to the 13.3 inch E6 e-paper: ESP32, ESP32-S3, C3, C5, C6, P4 and S31, and RP2350. The Pico displays, the Arduino touch shields and the Raspberry Pi panels are there too.

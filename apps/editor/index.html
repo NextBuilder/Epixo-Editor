@@ -157,6 +157,15 @@ a{color:var(--accent);text-underline-offset:3px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:68px;border-radius:10px;font-size:12px;color:var(--ink2);cursor:grab;user-select:none}
 .tile svg.i{width:22px;height:22px;color:var(--ink)}
 .tile:hover{background:var(--fill);color:var(--ink)}
+.tiles.small{grid-template-columns:repeat(5,1fr);gap:2px}
+.tiles.small .tile{height:42px;border-radius:9px}
+.tiles.small canvas{width:32px;height:32px}
+.tiles.small .tile svg.i{width:20px;height:20px;overflow:visible}
+#glyphs .tile svg.i{width:28px;height:28px}
+.radio.iseg{margin-top:8px}.radio.iseg button{flex:1}
+.grp.more{display:flex;align-items:center;justify-content:space-between}
+.istyle{border:0;background:transparent;color:var(--ink2);font-weight:500;padding:2px 4px;border-radius:6px;cursor:pointer}
+.istyle:hover{background:var(--hover)}
 .empty{display:grid;justify-items:center;gap:10px;padding:48px 16px;text-align:center;color:var(--ink3)}
 .empty svg.i{width:28px;height:28px}
 .hint,.note{color:var(--ink2);font-size:12px;line-height:1.5;margin:10px 0 0}
@@ -336,7 +345,7 @@ textarea.fld{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-h
 .toggle.on{background:var(--accent-fill)}
 .toggle.on::after{transform:translateX(14px)}
 .rangef{display:flex;align-items:center;gap:8px}
-.rangef span{width:28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.rangef span{min-width:28px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
 input[type=range]{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:20px;background:none;cursor:pointer;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent-fill) var(--p,0%),var(--fill2) var(--p,0%))}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent-fill) var(--p,0%),var(--fill2) var(--p,0%))}
@@ -373,6 +382,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .kv dt{color:var(--ink3)}
 .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
 .picf{display:flex;gap:12px;align-items:center}
+.picf+.frow{margin-top:14px}
 .picf img,.picf .ph{width:56px;height:56px;border-radius:9px;background:var(--fill);object-fit:contain;flex:none;display:grid;place-items:center;color:var(--ink3)}
 .picf small{display:block;color:var(--ink3);font-size:12px;margin-top:6px}
 .tick{display:inline-block;flex:none;width:15px;height:15px;margin-left:4px;vertical-align:calc(.5cap - 7.5px);fill:#0095F6}

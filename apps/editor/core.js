@@ -118,7 +118,7 @@ const SYMBOL_HEX = {HOME:'F015',WIFI:'F1EB',BLUETOOTH:'F293',BELL:'F0F3',SETTING
 const TYPES = {
   label:{n:'Label',g:'basic',lv:'lv_label',i:'<path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/>',d:{w:180,h:34,text:'Hello, Epixo',fg:C.ink,font:20,align:'left',valign:'center',bg:'transparent',radius:0}},
   button:{n:'Button',g:'basic',lv:'lv_button',i:'<path d="M56,76a60,60,0,0,1,120,0,8,8,0,0,1-16,0,44,44,0,0,0-88,0,8,8,0,1,1-16,0Zm140,44a27.9,27.9,0,0,0-13.36,3.39A28,28,0,0,0,144,106.7V76a28,28,0,0,0-56,0v80l-3.82-6.13a28,28,0,0,0-48.41,28.17l29.32,50A8,8,0,1,0,78.89,220L49.6,170a12,12,0,1,1,20.78-12l.14.23,18.68,30A8,8,0,0,0,104,184V76a12,12,0,0,1,24,0v68a8,8,0,1,0,16,0V132a12,12,0,0,1,24,0v20a8,8,0,0,0,16,0v-4a12,12,0,0,1,24,0v36c0,21.61-7.1,36.3-7.16,36.42a8,8,0,0,0,3.58,10.73A7.9,7.9,0,0,0,208,232a8,8,0,0,0,7.16-4.42c.37-.73,8.85-18,8.85-43.58V148A28,28,0,0,0,196,120Z"/>',d:{w:150,h:50,text:'Continue',bg:C.acc,fg:'#FFFFFF',radius:14,font:16}},
-  icon:{n:'Icon',g:'basic',lv:'lv_label',i:'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>',d:{w:44,h:44,icon:'home',fg:C.acc}},
+  icon:{n:'Symbol',cn:'Icon',g:'basic',lv:'lv_label',i:'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>',d:{w:44,h:44,icon:'home',fg:C.acc}},
   panel:{n:'Card',g:'basic',lv:'lv_obj',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200Z"/>',d:{w:240,h:150,bg:C.card,radius:22,shadow:true,border:0,borderColor:'#E4E6EB'}},
   tabs:{n:'Tabs',g:'basic',lv:'lv_tabview',i:'<path d="M255.66,165.7h0v0a.24.24,0,0,0,0-.08L233.37,91.4A15.89,15.89,0,0,0,218.05,80H208a8,8,0,0,0,0,16h10.05l19.2,64H206L185.37,91.4A15.89,15.89,0,0,0,170.05,80H160a8,8,0,0,0,0,16h10.05l19.2,64H158L137.37,91.4A15.89,15.89,0,0,0,122.05,80H38A15.89,15.89,0,0,0,22.63,91.4L.37,165.6l0,.05v0s0,.05,0,.08A8.1,8.1,0,0,0,0,168a8,8,0,0,0,8,8H248a8,8,0,0,0,7.66-10.3ZM38,96h84.1l19.2,64H18.75Z"/>',d:{w:320,h:220,options:'Home\nRooms\nMore',value:0,valign:'top',thick:44,bg:C.card,fg:C.ink2,accent:C.acc,font:16}},
   switch:{n:'Switch',g:'ctl',lv:'lv_switch',i:'<path d="M176,56H80a72,72,0,0,0,0,144h96a72,72,0,0,0,0-144Zm0,128H80A56,56,0,0,1,80,72h96a56,56,0,0,1,0,112Zm0-96a40,40,0,1,0,40,40A40,40,0,0,0,176,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,176,152Z"/>',d:{w:60,h:34,accent:C.green,bg:C.track,checked:true}},
@@ -131,23 +131,25 @@ const TYPES = {
   table:{n:'Table',g:'data',lv:'lv_table',i:'<path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/>',d:{w:300,h:176,options:'Room | Temp | Fan\nBedroom | 21 C | Off\nKitchen | 24 C | On\nOffice | 22 C | Off',bg:C.card,fg:C.ink,borderColor:C.track,font:16,radius:16}},
   spinner:{n:'Spinner',g:'data',lv:'lv_spinner',i:'<path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/>',d:{w:56,h:56,accent:C.acc,bg:C.track,thick:6}},
   led:{n:'LED',g:'data',lv:'lv_led',i:'<path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/>',d:{w:26,h:26,accent:C.green,checked:true}},
-  image:{n:'Image',g:'basic',lv:'lv_image',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',d:{w:120,h:120}},
+  image:{n:'Picture',cn:'Image',g:'art',lv:'lv_image',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',d:{w:120,h:120}},
+  shape:{n:'Shape',g:'art',lv:'lv_image',i:'<path d="M111.59,181.47A8,8,0,0,1,104,192H24a8,8,0,0,1-7.59-10.53l40-120a8,8,0,0,1,15.18,0ZM208,76a52,52,0,1,1-52-52A52.06,52.06,0,0,1,208,76Zm16,60v64a8,8,0,0,1-8,8H136a8,8,0,0,1-8-8V136a8,8,0,0,1,8-8h80A8,8,0,0,1,224,136Z"/>',d:{w:100,h:100,shape:'star',bg:C.acc,border:0,borderColor:'#0E1525',thick:6,turn:0}},
+  animation:{n:'Moving icon',cn:'Animation',g:'art',lv:'lv_image',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM184,56h32V80H184Zm-16,24H136V56h32ZM88,176h32v24H88ZM72,200H40V176H72Zm48-120H88V56h32Zm16,96h32v24H136ZM72,56V80H40V56ZM40,96H216v64H40ZM216,200H184V176h32v24Z"/>',d:{w:72,h:72,motion:'ring',frames:23,times:'61',colors:16,loops:0,fg:C.ink,accent:'#0A84FF'}},
   roller:{n:'Roller',g:'ctl',lv:'lv_roller',i:'<path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/>',d:{w:180,h:132,options:'Morning\nAfternoon\nEvening\nNight',value:1,bg:C.card,fg:C.ink,accent:C.acc,font:20,radius:16}},
   textarea:{n:'Text field',cn:'TextField',g:'ctl',lv:'lv_textarea',i:'<path d="M112,40a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80v96a16,16,0,0,0,16,16h80v16a8,8,0,0,0,16,0V48A8,8,0,0,0,112,40ZM24,176V80h80v96ZM248,80v96a16,16,0,0,1-16,16H144a8,8,0,0,1,0-16h88V80H144a8,8,0,0,1,0-16h88A16,16,0,0,1,248,80ZM88,112a8,8,0,0,1-8,8H72v24a8,8,0,0,1-16,0V120H48a8,8,0,0,1,0-16H80A8,8,0,0,1,88,112Z"/>',d:{w:260,h:48,text:'Type here',bg:C.card,fg:C.ink,accent:C.acc,font:18,radius:12,oneLine:true,password:false}},
   keyboard:{n:'Keyboard',g:'ctl',lv:'lv_keyboard',i:'<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/>',d:{w:480,h:200,bg:'#D1D5DB',accent:'#FFFFFF',fg:C.ink,font:18,radius:8}}
 };
 const SQUARE = {arc:1, spinner:1, led:1, icon:1};
-const TAPPABLE = {button:1, panel:1, icon:1, label:1, image:1};
+const TAPPABLE = {button:1, panel:1, icon:1, label:1, image:1, shape:1, animation:1};
 const INTERACTIVE = {button:1, switch:1, slider:1, checkbox:1, dropdown:1, arc:0, roller:1, textarea:1, tabs:1};
 // Widgets that can run your firmware code, and the LVGL event that runs it.
-const ACTION_EVENT = {button:'CLICKED', panel:'CLICKED', icon:'CLICKED', label:'CLICKED', image:'CLICKED', switch:'VALUE_CHANGED', checkbox:'VALUE_CHANGED', slider:'VALUE_CHANGED', dropdown:'VALUE_CHANGED', roller:'VALUE_CHANGED', tabs:'VALUE_CHANGED', table:'VALUE_CHANGED', textarea:'READY'};
-const CLICKS = {label:1, icon:1, image:1};
+const ACTION_EVENT = {button:'CLICKED', panel:'CLICKED', icon:'CLICKED', label:'CLICKED', image:'CLICKED', shape:'CLICKED', animation:'CLICKED', switch:'VALUE_CHANGED', checkbox:'VALUE_CHANGED', slider:'VALUE_CHANGED', dropdown:'VALUE_CHANGED', roller:'VALUE_CHANGED', tabs:'VALUE_CHANGED', table:'VALUE_CHANGED', textarea:'READY'};
+const CLICKS = {label:1, icon:1, image:1, shape:1, animation:1};
 const actionName = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32).replace(/_+$/, '').replace(/^(\d)/, '_$1');
 const actionOf = w => (ACTION_EVENT[w.type] && actionName(w.action)) || null;
 // Live data. A widget with a value name gets a function in every export, ui_set_<name>(), that shows a new reading.
 // Widgets that share a name change together. In a label the reading takes the place of the first number, with as many
 // decimals. A name used only by labels without a number takes text instead.
-const LIVE = {label: 1, arc: 1, bar: 1, slider: 1, switch: 1, checkbox: 1, led: 1, chart: 1, dropdown: 1, roller: 1};
+const LIVE = {label: 1, arc: 1, bar: 1, slider: 1, switch: 1, checkbox: 1, led: 1, chart: 1, dropdown: 1, roller: 1, animation: 1};
 const liveOf = w => (LIVE[w.type] && actionName(w.live)) || null;
 function numberIn(text) {
   const m = /(^|[^A-Za-z0-9.])(-?\d+(?:\.(\d+))?)/.exec(String(text)); if (!m) return null;
@@ -982,12 +984,12 @@ function inkFor(c, inks, thin) {
 function oneColour(w, look, inks = []) {
   const k = ONE_COLOUR[look], ink = (c, thin) => inkFor(c, inks, thin), disc = w.radius && w.radius * 2 >= Math.min(w.w, w.h) - 1;
   const solid = w.type == 'panel' ? (disc ? [C.ink, DARK.ink].some(c => hexv(c) == hexv(w.bg)) : hueOf(w.bg) != null) : w.type == 'button' || w.type == 'keyboard';
-  const fill = w.type == 'panel' || w.type == 'label' || w.type == 'button' ? ink(w.bg) : null;
+  const fill = ['panel', 'label', 'button', 'shape'].includes(w.type) && hasBg(w) ? ink(w.bg) : null;
   if (w.fg) w.fg = fill ? (contrast('#FFFFFF', fill) >= 3 ? '#FFFFFF' : '#000000') : solid ? k.off : ink(w.fg, true) || k.on;
-  if (hasBg(w)) w.bg = fill || (solid || w.type == 'slider' || w.type == 'bar' ? k.on : ['switch', 'arc', 'spinner'].includes(w.type) ? k.track : k.off);
+  if (hasBg(w)) w.bg = fill || (solid || w.type == 'slider' || w.type == 'bar' || w.type == 'shape' ? k.on : ['switch', 'arc', 'spinner'].includes(w.type) ? k.track : k.off);
   if (w.accent) w.accent = w.type == 'keyboard' ? k.off : ink(w.accent, true) || (w.type == 'roller' && look == 'dark' ? k.track : k.on);
   if (w.type == 'keyboard') { w.bg = k.track; w.fg = k.on; }
-  if (w.borderColor) w.borderColor = k.on;
+  if (w.borderColor) w.borderColor = w.type == 'shape' && ink(w.borderColor, true) || k.on;
   if (w.type == 'panel') { w.shadow = false; w.border = solid || fill ? 0 : 1; }
   return w;
 }
@@ -1718,30 +1720,179 @@ function pictureSource(src) {
 }
 // An image widget's pixels in LVGL's RGB565 format (little endian) with an optional 8-bit alpha plane, at the widget's size.
 // LVGL 9's RGB565A8 layout: the RGB565 plane, then the alpha plane when the picture has see-through pixels.
-function picBytes(pic) { if (!pic.alpha) return pic.rgb; const u = new Uint8Array(pic.rgb.length + pic.alpha.length); u.set(pic.rgb); u.set(pic.alpha, pic.rgb.length); return u; }
+function picBytes(pic) { if (pic.packed) return pic.packed; if (!pic.alpha) return pic.rgb; const u = new Uint8Array(pic.rgb.length + pic.alpha.length); u.set(pic.rgb); u.set(pic.alpha, pic.rgb.length); return u; }
+// Sharp scaling repeats pixels, for pixel art. Smooth scaling blends them.
+function sizeTo(px, sw, sh, dw, dh, sharp) {
+  if (sw == dw && sh == dh) return Uint8ClampedArray.from(px);
+  if (!sharp) return resize(px, sw, sh, dw, dh);
+  const out = new Uint8ClampedArray(dw * dh * 4);
+  for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) { const k = (Math.floor((y + .5) * sh / dh) * sw + Math.floor((x + .5) * sw / dw)) * 4, o = (y * dw + x) * 4; out[o] = px[k]; out[o + 1] = px[k + 1]; out[o + 2] = px[k + 2]; out[o + 3] = px[k + 3]; }
+  return out;
+}
+// The picture of an image or a shape, at the widget's size.
 function pictureOf(w) {
-  const src = w.image && w.image.src;
-  if (!src) return null;
-  const key = w.w + 'x' + w.h + ':' + src.length + ':' + src.slice(-48);
+  const src = w.image && w.image.src, shape = w.type == 'shape';
+  if (!src && !shape) return null;
+  const key = w.w + 'x' + w.h + ':' + (w.colors || '') + (w.pixel ? 'p' : '') + (shape ? [w.shape, w.bg, w.border, w.borderColor, w.thick, w.turn, w.flip, w.points, w.path, w.motion].join() : src.length + ':' + src.slice(-48));
   if (PICS.has(key)) return PICS.get(key);
-  const s = pictureSource(src);
+  const s = shape ? {} : pictureSource(src);
   let v;
   if (s.error) v = {error: s.error};
-  else {
-    const px = resize(s.rgba, s.w, s.h, w.w, w.h), n = w.w * w.h, rgb = new Uint8Array(n * 2);
-    let alpha = null;
-    for (let i = 0; i < n; i++) if (px[i * 4 + 3] < 255) { alpha = new Uint8Array(n); break; }
-    for (let i = 0; i < n; i++) {
-      const c = ((px[i * 4] * 31 + 127) / 255 << 11) | ((px[i * 4 + 1] * 63 + 127) / 255 << 5) | ((px[i * 4 + 2] * 31 + 127) / 255);
-      rgb[i * 2] = c & 255; rgb[i * 2 + 1] = c >> 8;
-      if (alpha) alpha[i] = px[i * 4 + 3];
-    }
-    v = {w: w.w, h: w.h, rgb, alpha};
-  }
-  if (PICS.size > 48) PICS.delete(PICS.keys().next().value);
+  else { const px = shape ? drawShape(w) : sizeTo(s.rgba, s.w, s.h, w.w, w.h, w.pixel); v = packPicture(px, w.w, w.h, fewerColours(w, [px])); }
+  if (PICS.size > 200) PICS.delete(PICS.keys().next().value);
   PICS.set(key, v);
   return v;
 }
+/* ---------------- pictures with few colours ---------------- */
+// LVGL's indexed pictures: the colours first, then 1, 2, 4 or 8 bits for each pixel. A 64 by 64 icon in 16 shades takes
+// 2 KB instead of 12. One palette serves every frame of an animation, so colours do not flicker.
+const COLOURS = [2, 4, 16, 256];
+// A pixel as the display shows it: 16-bit colour, and 16 steps of see-through.
+const shown = (px, k) => { const a = Math.round(px[k + 3] / 17); return a ? a << 16 | Math.round(px[k] * 31 / 255) << 11 | Math.round(px[k + 1] * 63 / 255) << 5 | Math.round(px[k + 2] * 31 / 255) : 0; };
+const unpacked = c => [(c >> 11 & 31) * 255 / 31 + .5 | 0, (c >> 5 & 63) * 255 / 63 + .5 | 0, (c & 31) * 255 / 31 + .5 | 0, (c >> 16) * 17];
+// The palette for a list of pictures, or null when they have more colours than fit and nobody asked for fewer.
+function paletteOf(list, limit) {
+  const count = new Map(), max = limit || 256;
+  for (const px of list) for (let k = 0; k < px.length; k += 4) { const c = shown(px, k); count.set(c, (count.get(c) || 0) + 1); if (!limit && count.size > max) return null; }
+  const to = new Map(), pal = [];
+  if (count.size <= max) [...count.keys()].sort((a, b) => a - b).forEach(c => { to.set(c, pal.length); pal.push(c); });
+  else {
+    // Halves the group with the widest spread of colours until there are enough groups, then averages each one.
+    // Clear pixels keep an entry of their own, and with two colours every pixel is either clear or solid.
+    const clear = [], solid = [];
+    for (const [c, n] of count) { const v = unpacked(c); if (c ? max == 2 && count.has(0) && v[3] < 128 : true) clear.push(c); else { if (max == 2 && count.has(0)) v[3] = 255; solid.push({c, n, v}); } }
+    if (clear.length) { pal.push(0); clear.forEach(c => to.set(c, 0)); }
+    const groups = solid.length ? [solid] : [], room = max - pal.length;
+    const spread = g => { let best = 0, dim = 0; for (let d = 0; d < 4; d++) { let lo = 255, hi = 0; for (const i of g) { lo = Math.min(lo, i.v[d]); hi = Math.max(hi, i.v[d]); } if ((hi - lo) * [3, 4, 2, 4][d] > best) { best = (hi - lo) * [3, 4, 2, 4][d]; dim = d; } } return [best, dim]; };
+    while (groups.length < room) {
+      let at = -1, top = 0, dim = 0;
+      groups.forEach((g, i) => { if (g.length < 2) return; if (!g.spread) g.spread = spread(g); const s = g.spread[0] * Math.sqrt(g.reduce((a, x) => a + x.n, 0)); if (s > top) { top = s; at = i; dim = g.spread[1]; } });
+      if (at < 0) break;
+      const g = groups[at].sort((a, b) => a.v[dim] - b.v[dim]), half = g.reduce((a, x) => a + x.n, 0) / 2; let s = 0, cut = 0;
+      while (cut < g.length - 1 && s + g[cut].n / 2 < half) s += g[cut++].n;
+      cut = Math.max(1, cut); groups.splice(at, 1, g.slice(0, cut), g.slice(cut));
+    }
+    groups.forEach(g => { const n = g.reduce((a, x) => a + x.n, 0), avg = [0, 1, 2, 3].map(d => g.reduce((a, x) => a + x.v[d] * x.n, 0) / n), c = shown(avg, 0); let i = pal.indexOf(c); if (i < 0) { i = pal.length; pal.push(c); } g.forEach(x => to.set(x.c, i)); });
+  }
+  const bits = pal.length <= 2 ? 1 : pal.length <= 4 ? 2 : pal.length <= 16 ? 4 : 8;
+  return {bits, pal, to};
+}
+// One picture ready for LVGL: 16-bit pixels with an optional see-through plane, and the smaller indexed form when it has one.
+function packPicture(px, w, h, p) {
+  const n = w * h, rgb = new Uint8Array(n * 2), clear = new Uint8Array(n); let some = false;
+  for (let i = 0; i < n; i++) {
+    let c, a;
+    if (p) { const v = p.pal[p.to.get(shown(px, i * 4))]; c = v & 65535; a = (v >> 16) * 17; }
+    else { a = px[i * 4 + 3]; c = ((px[i * 4] * 31 + 127) / 255 << 11) | ((px[i * 4 + 1] * 63 + 127) / 255 << 5) | ((px[i * 4 + 2] * 31 + 127) / 255); }
+    rgb[i * 2] = c & 255; rgb[i * 2 + 1] = c >> 8; clear[i] = a; if (a < 255) some = true;
+  }
+  const pic = {w, h, rgb, alpha: some ? clear : null};
+  if (p) {
+    const row = Math.ceil(w * p.bits / 8), head = 4 << p.bits, size = head + row * h;
+    if (size < n * (some ? 3 : 2)) {
+      const u = new Uint8Array(size);
+      p.pal.forEach((c, i) => { const [r, g, b, a] = [(c >> 11 & 31) << 3 | c >> 13 & 7, (c >> 5 & 63) << 2 | c >> 9 & 3, (c & 31) << 3 | c >> 2 & 7, (c >> 16) * 17]; u.set([b, g, r, a], i * 4); });
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = p.to.get(shown(px, (y * w + x) * 4)), bit = x * p.bits; u[head + y * row + (bit >> 3)] |= v << (8 - p.bits - (bit & 7)); }
+      pic.bits = p.bits; pic.packed = u;
+    }
+  }
+  return pic;
+}
+const fewerColours = (w, list) => w.type == 'image' && !w.colors ? null : paletteOf(list, w.colors);
+// The pixels of a finished picture as RGBA, the way the display shows them.
+function picPixels(pic) {
+  const o = new Uint8ClampedArray(pic.w * pic.h * 4);
+  for (let i = 0; i < pic.w * pic.h; i++) { const v = unpacked(pic.rgb[i * 2] | pic.rgb[i * 2 + 1] << 8 | 15 << 16); o.set(v, i * 4); if (pic.alpha) o[i * 4 + 3] = pic.alpha[i]; }
+  return o;
+}
+// How each layout is named: the runtime's number, LVGL 9, LVGL 8 and bytes in a row.
+const picFormat = pic => pic.packed ? {id: 10 + pic.bits, v9: 'I' + pic.bits, v8: 'INDEXED_' + pic.bits + 'BIT', stride: Math.ceil(pic.w * pic.bits / 8)} : pic.alpha ? {id: 1, v9: 'RGB565A8', v8: 'TRUE_COLOR_ALPHA', stride: pic.w * 2} : {id: 0, v9: 'RGB565', v8: 'TRUE_COLOR', stride: pic.w * 2};
+const isPicture = w => w.type == 'image' || w.type == 'shape';
+const goodPicture = w => { const p = isPicture(w) && pictureOf(w); return p && !p.error ? p : null; };
+const goodFrames = w => { const p = w.type == 'animation' && framesOf(w); return p && !p.error ? p : null; };
+
+// An animation's frames at the widget's size. Frames that look the same are kept once, and 'order' says which one to
+// show at each step. 'ms' is how long each step stays.
+const MOVIES = new Map(), MAX_FRAMES = 240;
+const stepTimes = (times, n) => { const t = String(times || '').split(',').map(v => R(+v)).filter(v => v > 0).map(v => clamp(v, 10, 60000)); return Array.from({length: n}, (_, i) => t[i] || t[t.length - 1] || 100); };
+function framesOf(w) {
+  const src = w.image && w.image.src, n = clamp(R(+w.frames || 1), 1, MAX_FRAMES);
+  if (!src && !w.motion) return null;
+  const key = [w.w, w.h, n, w.colors, w.times, w.loops, src ? src.length + src.slice(-64) + w.pixel : [w.motion, w.path, w.fg, w.accent]].join();
+  if (MOVIES.has(key)) return MOVIES.get(key);
+  let v;
+  try {
+    let all;
+    if (src) {
+      const s = pictureSource(src); if (s.error) throw new Error(s.error);
+      const fh = Math.floor(s.h / n); if (!fh) throw new Error('The frames of this animation are missing.');
+      all = Array.from({length: n}, (_, i) => sizeTo(s.rgba.subarray(i * fh * s.w * 4, (i + 1) * fh * s.w * 4), s.w, fh, w.w, w.h, w.pixel));
+    } else all = Array.from({length: n}, (_, i) => drawMotion(w, i / n));
+    const p = fewerColours(w, all), seen = new Map(), pics = [], order = all.map(px => {
+      const pic = packPicture(px, w.w, w.h, p), b = picBytes(pic); let h = 2166136261; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
+      const same = (seen.get(h) || []).find(i => { const o = picBytes(pics[i]); return o.length == b.length && o.every((x, j) => x == b[j]); });
+      if (same != null) return same;
+      pics.push(pic); seen.set(h, [...(seen.get(h) || []), pics.length - 1]); return pics.length - 1;
+    });
+    // Every frame uses one layout, so the player only changes the pointer.
+    if (pics.some(x => x.alpha) && !pics[0].packed) pics.forEach(x => { if (!x.alpha) x.alpha = new Uint8Array(w.w * w.h).fill(255); });
+    v = {w: w.w, h: w.h, pics, order, ms: stepTimes(w.times, n), loops: w.loops || 0};
+  } catch (e) { v = {error: e.message}; }
+  if (MOVIES.size > 120) MOVIES.delete(MOVIES.keys().next().value);
+  MOVIES.set(key, v);
+  return v;
+}
+const moviesKB = m => m.pics.reduce((a, p) => a + picBytes(p).length, 0) / 1024;
+
+/* ---------------- writing PNG ---------------- */
+const CRC = Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+const crc32 = (...parts) => { let c = ~0; for (const u of parts) for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
+const joined = list => { const u = new Uint8Array(list.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of list) { u.set(x, o); o += x.length; } return u; };
+const be32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], ascii = s => Uint8Array.from(s, c => c.charCodeAt(0));
+// Deflate with fixed codes. The browser's own compressor makes smaller files, but this one runs everywhere and at once.
+function deflate(u) {
+  const out = []; let acc = 0, n = 0;
+  const bits = (v, k) => { acc |= v << n; n += k; while (n >= 8) { out.push(acc & 255); acc >>>= 8; n -= 8; } }, rev = (v, k) => { let r = 0; for (let i = 0; i < k; i++) r = r << 1 | v >> i & 1; return r; };
+  const sym = s => s < 144 ? bits(rev(48 + s, 8), 8) : s < 256 ? bits(rev(256 + s, 9), 9) : s < 280 ? bits(rev(s - 256, 7), 7) : bits(rev(s - 88, 8), 8);
+  const LEN = [3], LX = [0], DST = [1], DX = [0]; for (let i = 1; i < 28; i++) { LX.push(i < 8 ? 0 : (i >> 2) - 1); LEN.push(LEN[i - 1] + (1 << LX[i - 1])); } LEN.push(258); LX.push(0); for (let i = 1; i < 30; i++) { DX.push(i < 4 ? 0 : (i >> 1) - 1); DST.push(DST[i - 1] + (1 << DX[i - 1])); }
+  const head = new Int32Array(32768).fill(-1), prev = new Int32Array(u.length), hash = i => (u[i] << 10 ^ u[i + 1] << 5 ^ u[i + 2]) & 32767;
+  bits(3, 3);
+  for (let i = 0; i < u.length;) {
+    let len = 0, dist = 0;
+    if (i + 2 < u.length) {
+      for (let j = head[hash(i)], tries = 48; j >= 0 && i - j <= 32768 && tries--; j = prev[j]) { let l = 0; const m = Math.min(258, u.length - i); while (l < m && u[j + l] == u[i + l]) l++; if (l > len) { len = l; dist = i - j; if (l == m) break; } }
+    }
+    const put = k => { if (k + 2 < u.length) { const h = hash(k); prev[k] = head[h]; head[h] = k; } };
+    if (len > 2) {
+      let a = 28; while (LEN[a] > len) a--; sym(257 + a); if (LX[a]) bits(len - LEN[a], LX[a]);
+      let b = 29; while (DST[b] > dist) b--; bits(rev(b, 5), 5); if (DX[b]) bits(dist - DST[b], DX[b]);
+      for (let k = 0; k < len; k++) put(i + k); i += len;
+    } else { sym(u[i]); put(i); i++; }
+  }
+  sym(256); if (n) bits(0, 8 - n);
+  let a = 1, b = 0; for (let i = 0; i < u.length; i++) { a = (a + u[i]) % 65521; b = (b + a) % 65521; }
+  return joined([[0x78, 0x9C], out, be32((b << 16 | a) >>> 0)]);
+}
+// RGBA pixels as a PNG, with a palette when 256 colours are enough. 'pack' can bring another compressor and may give a promise.
+function encodePNG(px, w, h, pack) {
+  const seen = new Map(), idx = new Uint8Array(w * h); let clear = false;
+  for (let i = 0, k = 0; i < w * h; i++, k += 4) { const a = px[k + 3], c = a ? (px[k] << 24 | px[k + 1] << 16 | px[k + 2] << 8 | a) >>> 0 : 0; if (a < 255) clear = true; let v = seen.get(c); if (v == null) { if (seen.size > 256) continue; v = seen.size; seen.set(c, v); } idx[i] = v; }
+  const few = seen.size <= 256, ch = few ? 1 : clear ? 4 : 3, row = w * ch, raw = new Uint8Array((row + 1) * h), line = new Uint8Array(row), last = new Uint8Array(row);
+  for (let y = 0; y < h; y++) {
+    if (few) { raw.set(idx.subarray(y * w, y * w + w), y * (row + 1) + 1); continue; }
+    for (let x = 0; x < w; x++) for (let c = 0; c < ch; c++) line[x * ch + c] = px[(y * w + x) * 4 + c];
+    let sum = [0, 0, 0]; for (let i = 0; i < row; i++) { const l = i >= ch ? line[i - ch] : 0, m = v => { v &= 255; return v < 128 ? v : 256 - v; }; sum[0] += m(line[i]); sum[1] += m(line[i] - l); sum[2] += m(line[i] - last[i]); }
+    const f = sum.indexOf(Math.min(...sum)), o = y * (row + 1); raw[o] = f;
+    for (let i = 0; i < row; i++) raw[o + 1 + i] = line[i] - (f == 1 ? i >= ch ? line[i - ch] : 0 : f == 2 ? last[i] : 0);
+    last.set(line);
+  }
+  const chunk = (t, d) => { const n = ascii(t); return [be32(d.length), n, d, be32(crc32(n, d))]; }, keys = [...seen.keys()];
+  const done = z => joined([[137, 80, 78, 71, 13, 10, 26, 10], ...chunk('IHDR', Uint8Array.from([...be32(w), ...be32(h), 8, few ? 3 : clear ? 6 : 2, 0, 0, 0])), ...(few ? chunk('PLTE', Uint8Array.from(keys.flatMap(c => [c >>> 24, c >>> 16 & 255, c >>> 8 & 255]))) : []), ...(few && clear ? chunk('tRNS', Uint8Array.from(keys, c => c & 255)) : []), ...chunk('IDAT', z), ...chunk('IEND', new Uint8Array(0))]);
+  const z = (pack || deflate)(raw);
+  return z.then ? z.then(done) : done(z);
+}
+const pngURL = (px, w, h) => 'data:image/png;base64,' + bytesb64(encodePNG(px, w, h));
+
 const hx = c => '0x' + hexv(c);
 // On a dark background LVGL's own light lines and keys stand out too much, so they take a shade of the background.
 // The runtime does the same sums.
@@ -1749,6 +1900,335 @@ const rgbOf = c => [0, 2, 4].map(i => parseInt(hexv(c).slice(i, i + 2), 16));
 const isDark = c => { const [r, g, b] = rgbOf(c); return r * 2 + g * 5 + b < 1024; };
 const shade = c => '#' + rgbOf(c).map(v => (v + ((255 - v) * 28 >> 8)).toString(16).padStart(2, '0')).join('').toUpperCase();
 const cstr = s => JSON.stringify(String(s == null ? '' : s));
+/* ---------------- drawings: shapes, icons and animations ---------------- */
+// Shapes and icons are drawn here, pixel by pixel, so the editor, the website and every export show the same picture.
+// Loops are flat lists of points [x0, y0, x1, y1, ...]. An affine transform is [a, b, c, d, e, f], as in SVG.
+const MOVE = [1, 0, 0, 1, 0, 0];
+const times = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+const turned = (deg, x, y) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [c, s, -s, c, x - c * x + s * y, y - s * x - c * y]; };
+const scaled = (kx, ky, x, y) => [kx, 0, 0, ky, x - kx * x, y - ky * y];
+const moved = (l, m) => { const o = new Array(l.length); for (let i = 0; i < l.length; i += 2) { o[i] = m[0] * l[i] + m[2] * l[i + 1] + m[4]; o[i + 1] = m[1] * l[i] + m[3] * l[i + 1] + m[5]; } return o; };
+const PATH = /^[\s\d.,eEMmLlHhVvCcSsQqTtAaZz+-]*$/;
+// SVG path data to loops. 'fine' is how far a curve may be from its straight pieces, in the path's own units.
+function pathLoops(d, fine) {
+  const t = String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [], out = [];
+  let i = 0, c = '', x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, last = '', L = null;
+  const open = () => { if (!L) { L = [x, y]; out.push(L); } }, isNum = () => i < t.length && !/[A-Za-z]/.test(t[i]), num = () => isNum() ? +t[i++] : NaN;
+  const pieces = span => Math.max(2, Math.min(48, Math.ceil(Math.sqrt(span / (fine * 4)))));
+  const cubic = (x1, y1, x2, y2, x3, y3) => { open(); const n = pieces(Math.hypot(x - 2 * x1 + x2, y - 2 * y1 + y2) + Math.hypot(x1 - 2 * x2 + x3, y1 - 2 * y2 + y3) + .01); for (let k = 1; k <= n; k++) { const u = k / n, v = 1 - u; L.push(v * v * v * x + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u * u * u * x3, v * v * v * y + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u * u * u * y3); } px = x2; py = y2; x = x3; y = y3; };
+  // An arc flag may touch the next number, like "a8,8,0,016,0".
+  const flag = () => { if (!isNum()) return 0; const s = t[i]; if (s.length > 1 && /^[01]/.test(s)) { t[i] = s.slice(1); return +s[0]; } i++; return +s; };
+  const arc = (rx, ry, rot, big, sweep, x2, y2) => {
+    open(); rx = Math.abs(rx); ry = Math.abs(ry);
+    if (!rx || !ry || (x == x2 && y == y2)) { L.push(x2, y2); x = x2; y = y2; return; }
+    const f = rot * Math.PI / 180, cf = Math.cos(f), sf = Math.sin(f), dx = (x - x2) / 2, dy = (y - y2) / 2, xp = cf * dx + sf * dy, yp = -sf * dx + cf * dy, lam = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+    if (lam > 1) { rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
+    const q = Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp) / (rx * rx * yp * yp + ry * ry * xp * xp))) * (big == sweep ? -1 : 1), cxp = q * rx * yp / ry, cyp = -q * ry * xp / rx, cx = cf * cxp - sf * cyp + (x + x2) / 2, cy = sf * cxp + cf * cyp + (y + y2) / 2;
+    const a = Math.atan2((yp - cyp) / ry, (xp - cxp) / rx); let s = Math.atan2((-yp - cyp) / ry, (-xp - cxp) / rx) - a;
+    if (sweep && s < 0) s += 2 * Math.PI; else if (!sweep && s > 0) s -= 2 * Math.PI;
+    const n = Math.max(2, Math.min(96, Math.ceil(Math.abs(s) / Math.max(.05, 2 * Math.acos(Math.max(0, 1 - fine / Math.max(rx, ry)))))));
+    for (let k = 1; k <= n; k++) { const u = a + s * k / n, ex = rx * Math.cos(u), ey = ry * Math.sin(u); L.push(cx + cf * ex - sf * ey, cy + sf * ex + cf * ey); }
+    x = x2; y = y2;
+  };
+  while (i < t.length) {
+    if (/[A-Za-z]/.test(t[i])) c = t[i++]; else if (!c || /[Zz]/.test(c)) break;
+    const rel = c >= 'a', C = c.toUpperCase(), ox = rel ? x : 0, oy = rel ? y : 0;
+    if (C == 'Z') { x = sx; y = sy; L = null; last = C; continue; }
+    if (C == 'M') { x = ox + num(); y = oy + num(); sx = x; sy = y; L = null; open(); c = rel ? 'l' : 'L'; }
+    else if (C == 'L') { open(); x = ox + num(); y = oy + num(); L.push(x, y); }
+    else if (C == 'H') { open(); x = ox + num(); L.push(x, y); }
+    else if (C == 'V') { open(); y = oy + num(); L.push(x, y); }
+    else if (C == 'C') cubic(ox + num(), oy + num(), ox + num(), oy + num(), ox + num(), oy + num());
+    else if (C == 'S') { const a = last == 'C' || last == 'S' ? [2 * x - px, 2 * y - py] : [x, y]; cubic(a[0], a[1], ox + num(), oy + num(), ox + num(), oy + num()); }
+    else if (C == 'Q' || C == 'T') {
+      const qx = C == 'Q' ? ox + num() : last == 'Q' || last == 'T' ? 2 * x - px : x, qy = C == 'Q' ? oy + num() : last == 'Q' || last == 'T' ? 2 * y - py : y, ex = ox + num(), ey = oy + num();
+      cubic(x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y), ex + 2 / 3 * (qx - ex), ey + 2 / 3 * (qy - ey), ex, ey); px = qx; py = qy;
+    }
+    else if (C == 'A') { const rx = num(), ry = num(), rot = num(), big = flag(), sweep = flag(); arc(rx, ry, rot, big, sweep, ox + num(), oy + num()); }
+    last = C;
+    if (!isFinite(x) || !isFinite(y)) break;
+  }
+  return out.filter(l => l.length > 4 && l.every(isFinite));
+}
+// How much of each pixel the loops cover, from exact areas. Loops that run the other way cut holes.
+function fillCover(loops, w, h) {
+  const acc = new Float32Array(w * h + 2), cov = new Float32Array(w * h);
+  const edge = (x0, y0, x1, y1) => {
+    if (y0 == y1) return;
+    const dir = y0 < y1 ? 1 : -1; if (dir < 0) { let t = x0; x0 = x1; x1 = t; t = y0; y0 = y1; y1 = t; }
+    if (y1 <= 0 || y0 >= h) return;
+    const dxdy = (x1 - x0) / (y1 - y0); let x = x0; if (y0 < 0) x -= y0 * dxdy;
+    for (let yy = Math.max(0, Math.floor(y0)); yy < Math.min(h, Math.ceil(y1)); yy++) {
+      const row = yy * w, dy = Math.min(yy + 1, y1) - Math.max(yy, y0), xn = x + dxdy * dy, d = dy * dir;
+      const a = Math.max(0, Math.min(w, Math.min(x, xn))), b = Math.max(0, Math.min(w, Math.max(x, xn))), a0 = Math.floor(a), b1 = Math.ceil(b);
+      if (a0 >= w) { x = xn; continue; }
+      if (b1 <= a0 + 1) { const xm = (a + b) / 2 - a0; acc[row + a0] += d - d * xm; if (a0 + 1 < w) acc[row + a0 + 1] += d * xm; }
+      else {
+        const s = 1 / (b - a), f = a - a0, p = .5 * s * (1 - f) * (1 - f), g = b - b1 + 1, q = .5 * s * g * g, put = (i, v) => { if (i < w) acc[row + i] += v; };
+        put(a0, d * p);
+        if (b1 == a0 + 2) put(a0 + 1, d * (1 - p - q));
+        else { const p1 = s * (1.5 - f); put(a0 + 1, d * (p1 - p)); for (let i = a0 + 2; i < b1 - 1; i++) put(i, d * s); put(b1 - 1, d * (1 - (p1 + (b1 - a0 - 3) * s) - q)); }
+        put(b1, d * q);
+      }
+      x = xn;
+    }
+  };
+  for (const l of loops) { const n = l.length; for (let i = 0; i < n; i += 2) edge(l[i], l[i + 1], l[(i + 2) % n], l[(i + 3) % n]); }
+  for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += acc[y * w + x]; const v = Math.abs(s); cov[y * w + x] = v > 1 ? 1 : v < .002 ? 0 : v; } }
+  return cov;
+}
+// A line with round ends and joints along the loops.
+function strokeCover(loops, w, h, thick, closed) {
+  const cov = new Float32Array(w * h), r = Math.max(.5, thick / 2), soft = Math.min(1, thick);
+  for (const l of loops) {
+    const n = l.length, end = closed ? n : Math.max(2, n - 2);
+    for (let i = 0; i < end; i += 2) {
+      const ax = l[i], ay = l[i + 1], bx = l[(i + 2) % n], by = l[(i + 3) % n], dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+      const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - r - 1)), x1 = Math.min(w, Math.ceil(Math.max(ax, bx) + r + 1)), y0 = Math.max(0, Math.floor(Math.min(ay, by) - r - 1)), y1 = Math.min(h, Math.ceil(Math.max(ay, by) + r + 1));
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const qx = x + .5 - ax, qy = y + .5 - ay, u = len ? Math.max(0, Math.min(1, (qx * dx + qy * dy) / len)) : 0, d = Math.hypot(qx - u * dx, qy - u * dy), c = (r + .5 - d) * soft;
+        if (c > cov[y * w + x]) cov[y * w + x] = c > 1 ? 1 : c;
+      }
+    }
+  }
+  return cov;
+}
+// Lays one colour over the picture where 'cov' says so.
+function paintOn(px, cov, color, alpha) {
+  const [r, g, b] = rgbOf(color);
+  for (let i = 0, k = 0; i < cov.length; i++, k += 4) {
+    const a = cov[i] * alpha; if (a <= 0) continue;
+    const under = px[k + 3] / 255 * (1 - a), all = a + under;
+    px[k] = (r * a + px[k] * under) / all + .5; px[k + 1] = (g * a + px[k + 1] * under) / all + .5; px[k + 2] = (b * a + px[k + 2] * under) / all + .5; px[k + 3] = all * 255 + .5;
+  }
+}
+
+// Shapes, as points between 0 and 1000 in each direction. A polygon and a pen line carry their own points.
+const around = (n, inner, from) => { const o = []; for (let i = 0; i < n * (inner ? 2 : 1); i++) { const a = ((from || 0) + 360 * i / (n * (inner ? 2 : 1)) - 90) * Math.PI / 180, r = inner && i % 2 ? 500 * inner : 500; o.push(500 + r * Math.cos(a), 500 + r * Math.sin(a)); } return o; };
+const SHAPES = {
+  ellipse: ['Ellipse', () => [around(72)]], triangle: ['Triangle', () => [[500, 0, 1000, 1000, 0, 1000]]], right: ['Right triangle', () => [[0, 0, 1000, 1000, 0, 1000]]],
+  diamond: ['Diamond', () => [[500, 0, 1000, 500, 500, 1000, 0, 500]]], pentagon: ['Pentagon', () => [around(5)]], hexagon: ['Hexagon', () => [[250, 0, 750, 0, 1000, 500, 750, 1000, 250, 1000, 0, 500]]], octagon: ['Octagon', () => [around(8, 0, 22.5)]],
+  star: ['Star', () => [around(5, .45)]], burst: ['Burst', () => [around(12, .78)]], heart: ['Heart', () => pathLoops('M500,1000C200,760,0,560,0,300C0,120,130,0,280,0C380,0,460,50,500,130C540,50,620,0,720,0C870,0,1000,120,1000,300C1000,560,800,760,500,1000Z', 2)],
+  drop: ['Drop', () => pathLoops('M500,0C640,220,900,430,900,650A400,350,0,0,1,100,650C100,430,360,220,500,0Z', 2)], cross: ['Plus', () => [[350, 0, 650, 0, 650, 350, 1000, 350, 1000, 650, 650, 650, 650, 1000, 350, 1000, 350, 650, 0, 650, 0, 350, 350, 350]]],
+  arrow: ['Arrow', () => [[0, 320, 560, 320, 560, 0, 1000, 500, 560, 1000, 560, 680, 0, 680]]], chevron: ['Chevron', () => [[0, 0, 620, 0, 1000, 500, 620, 1000, 0, 1000, 380, 500]]], bubble: ['Speech bubble', () => pathLoops('M140,0H860A140,140,0,0,1,1000,140V620A140,140,0,0,1,860,760H480L240,1000V760H140A140,140,0,0,1,0,620V140A140,140,0,0,1,140,0Z', 2)],
+  halfcircle: ['Half circle', () => pathLoops('M0,1000A500,1000,0,0,1,1000,1000Z', 2)], ring: ['Ring', () => null], line: ['Line', () => null], polyline: ['Pen line', () => null], polygon: ['Polygon', () => null], icon: ['Icon', () => null]
+};
+const pointsOf = w => { const n = String(w.points || '').trim().split(/[\s,]+/).map(Number).filter(isFinite); return n.length > 3 ? n.slice(0, n.length & ~1) : w.shape == 'polyline' ? [0, 1000, 330, 200, 660, 700, 1000, 0] : [500, 0, 1000, 380, 810, 1000, 190, 1000, 0, 380]; };
+const LINES = {line: 1, polyline: 1, ring: 1};
+// The corner points of a shape on a 1000 by 1000 sheet.
+const shapeLoops = (kind, w = {shape: kind}) => kind == 'line' ? [w.flip ? [0, 1000, 1000, 0] : [0, 0, 1000, 1000]] : kind == 'ring' ? [around(72)] : kind == 'polyline' || kind == 'polygon' ? [pointsOf(w)] : SHAPES[kind][1]();
+function drawShape(w) {
+  const W = w.w, H = w.h, px = new Uint8ClampedArray(W * H * 4), kind = own(SHAPES, w.shape) ? w.shape : 'ellipse', turn = +w.turn || 0, k = Math.min(W, H);
+  if (kind == 'icon' && own(MOTIONS, w.motion)) return drawMotion({w: W, h: H, motion: w.motion, fg: w.bg == 'transparent' ? '#000000' : w.bg, accent: w.borderColor}, 0);
+  if (kind == 'icon') {
+    const f = k / 256, m = times([f, 0, 0, f, (W - 256 * f) / 2, (H - 256 * f) / 2], turn ? turned(turn, 128, 128) : MOVE);
+    paintOn(px, fillCover(pathLoops(w.path || '', .12 / f).map(l => moved(l, m)), W, H), w.bg == 'transparent' ? '#000000' : w.bg, 1);
+    return px;
+  }
+  const thick = LINES[kind] ? Math.max(1, +w.thick || 6) : Math.max(0, +w.border || 0), pad = Math.min(thick, k) / 2;
+  let loops = shapeLoops(kind, w);
+  // A turned shape still fills its box, so nothing is cut off.
+  if (turn) {
+    const m = turned(turn, 500, 500); loops = loops.map(l => moved(moved(moved(l, [W / 1000, 0, 0, H / 1000, 0, 0]), times([1, 0, 0, 1, W / 2, H / 2], times(turned(turn, 0, 0), [1, 0, 0, 1, -W / 2, -H / 2]))), [1000 / W, 0, 0, 1000 / H, 0, 0]));
+    const xs = loops.flatMap(l => l.filter((_, i) => i % 2 == 0)), ys = loops.flatMap(l => l.filter((_, i) => i % 2)), x0 = Math.min(...xs), y0 = Math.min(...ys), sx = Math.max(...xs) - x0, sy = Math.max(...ys) - y0;
+    loops = loops.map(l => moved(l, [sx > 1 ? 1000 / sx : 1, 0, 0, sy > 1 ? 1000 / sy : 1, sx > 1 ? -x0 * 1000 / sx : 500 - x0, sy > 1 ? -y0 * 1000 / sy : 500 - y0]));
+  }
+  loops = loops.map(l => moved(l, [(W - 2 * pad) / 1000, 0, 0, (H - 2 * pad) / 1000, pad, pad]));
+  // A line in a box thinner than itself runs straight through the middle.
+  if (kind == 'line' && !turn) { if (H <= thick) loops = [[pad, H / 2, W - pad, H / 2]]; else if (W <= thick) loops = [[W / 2, pad, W / 2, H - pad]]; }
+  if (LINES[kind]) paintOn(px, strokeCover(loops, W, H, thick, kind == 'ring'), w.bg == 'transparent' ? '#000000' : w.bg, 1);
+  else {
+    if (hasBg(w)) paintOn(px, fillCover(loops, W, H), w.bg, 1);
+    if (thick) paintOn(px, strokeCover(loops, W, H, thick, true), w.borderColor || '#000000', 1);
+  }
+  return px;
+}
+
+/* ---------------- moving icons ---------------- */
+// Motions that work on any icon. t runs from 0 to 1 and the end meets the start. Each gives a transform and how solid it is.
+const swell = t => (1 - Math.cos(2 * Math.PI * t)) / 2, sine = t => Math.sin(2 * Math.PI * t), eased = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), phase = (t, a, b) => eased((t - a) / (b - a)), MID = 128;
+const EFFECTS = {
+  spin: ['Spin', t => [turned(360 * t, MID, MID)]], turnback: ['Spin back', t => [turned(-360 * t, MID, MID)]], tick: ['Tick', t => [turned(90 * (Math.floor(t * 4) + phase(t * 4 % 1, .5, 1)), MID, MID)]],
+  pulse: ['Pulse', t => [scaled(.82 + .18 * swell(t), .82 + .18 * swell(t), MID, MID)]], beat: ['Heartbeat', t => { const k = .82 + .18 * (Math.max(0, Math.sin(Math.PI * Math.min(1, t / .22))) + .7 * Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, (t - .28) / .22))))); return [scaled(k, k, MID, MID)]; }],
+  bounce: ['Bounce', t => [times([1, 0, 0, 1, 0, 26 - 60 * Math.abs(Math.sin(Math.PI * t))], scaled(.78, .78, MID, MID))]], float: ['Float', t => [times([1, 0, 0, 1, 0, 14 * sine(t)], scaled(.86, .86, MID, MID))]], shake: ['Shake', t => [times([1, 0, 0, 1, t < .6 ? 16 * Math.sin(t / .6 * 6 * Math.PI) * (1 - t / .6) : 0, 0], scaled(.86, .86, MID, MID))]],
+  swing: ['Swing', t => [times(turned(20 * sine(t), MID, 20), scaled(.84, .84, MID, 40))]], wiggle: ['Wiggle', t => [times(turned(t < .6 ? 14 * Math.sin(t / .6 * 6 * Math.PI) * (1 - t / .6) : 0, MID, MID), scaled(.88, .88, MID, MID))]], nod: ['Nod', t => [times([1, 0, 0, 1, 18 * swell(t), 0], scaled(.86, .86, 118, MID))]],
+  fade: ['Fade', t => [MOVE, .15 + .85 * swell(t + .5)]], blink: ['Blink', t => [MOVE, t < .5 ? 1 : 0]], flip: ['Flip', t => [scaled(Math.cos(2 * Math.PI * t) || .001, 1, MID, MID)]], tada: ['Celebrate', t => { const k = .8 + .2 * phase(t, 0, .2) - .2 * phase(t, .8, 1); return [times(turned(t > .2 && t < .8 ? 8 * Math.sin((t - .2) / .6 * 6 * Math.PI) : 0, MID, MID), scaled(k, k, MID, MID))]; }],
+  rise: ['Rise', t => [times([1, 0, 0, 1, 0, 90 * (1 - 2 * t)], scaled(.8, .8, MID, MID)), Math.sin(Math.PI * t)]], drop: ['Fall', t => [times([1, 0, 0, 1, 0, -90 * (1 - 2 * t)], scaled(.8, .8, MID, MID)), Math.sin(Math.PI * t)]], pass: ['Pass by', t => [times([1, 0, 0, 1, 260 * (t < .5 ? eased(t * 2) - 0 : eased(t * 2 - 1) - 1), 0], MOVE)]],
+  reveal: ['Fill up', t => [MOVE, 1, phase(t, 0, .75)]], pop: ['Pop', t => { const k = t < .3 ? 1.1 * eased(t / .3) : t < .42 ? 1.1 - .1 * eased((t - .3) / .12) : t > .88 ? 1 - eased((t - .88) / .12) : 1; return [scaled(.9 * k || .001, .9 * k || .001, MID, MID)]; }]
+};
+// Epixo's own icons, still and moving. One system: a 256 grid, one line weight with round ends, a soft tone inside closed
+// shapes, one accent colour chosen by meaning, and a clear gap where one shape passes another. Motion eases in and out,
+// then rests. Each entry has a name, a group, a drawing, an accent and how many seconds one round takes.
+// p draws: s line, a arc, o circle, r rounded box, body outline with tone, and filled c dot, b box, f shape. 'inside' keeps a fill
+// within an outline, and 'gap' clears room around one. Colour 0 is the icon's colour and 1 its accent.
+const TINT = {blue: '#0A84FF', sky: '#32ADE6', green: '#30B85A', amber: '#FFAE1A', orange: '#FF7A1A', red: '#FF453A', rose: '#FF375F', violet: '#7C6CFF'};
+const spring = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6.5 * t) * Math.cos(9 * t), settle01 = (t, a, b) => spring((t - a) / (b - a)), glide = t => t < 0 ? 0 : t > 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, move01 = (t, a, b) => glide((t - a) / (b - a)), outward = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), shift = (x, y) => [1, 0, 0, 1, x, y], polar = (r, deg, x, y) => [(x == null ? MID : x) + r * Math.cos(deg * Math.PI / 180), (y == null ? MID : y) + r * Math.sin(deg * Math.PI / 180)];
+// A swing that dies away, like something that was touched once.
+const settleSwing = (t, a, b, turns) => { const u = (t - a) / (b - a); return u <= 0 || u >= 1 ? 0 : Math.sin(u * turns * 2 * Math.PI) * Math.pow(1 - u, 1.6); };
+const CLOUD = 'M80,184A42,42,0,0,1,74.6,100.4A58,58,0,0,1,185.6,96.1A44,44,0,0,1,184,184Z', RAINCLOUD = shift(0, -30);
+const DROPLET = 'M128,28C152,60,196,98,196,150A68,68,0,0,1,60,150C60,98,104,60,128,28Z', HEARTS = 'M128,214C96,192,32,148,32,96A50,50,0,0,1,128,76A50,50,0,0,1,224,96C224,148,160,192,128,214Z';
+const BELLS = 'M128,36A62,62,0,0,1,190,98C190,138,202,154,210,168C214,175,209,184,201,184H55C47,184,42,175,46,168C54,154,66,138,66,98A62,62,0,0,1,128,36Z', FLAMES = 'M136,28C140,72,200,96,200,156A72,72,0,0,1,56,156C56,128,70,108,84,94C88,112,98,120,110,120C106,84,116,50,136,28Z';
+const PINS = 'M128,226C100,200,52,154,52,106A76,76,0,0,1,204,106C204,154,156,200,128,226Z', BOLTS = 'M142,30L64,142H120L108,226L192,110H134Z', SMALLBOLT = 'M134,92L104,134H126L120,164L152,122H130Z', SPEAK = 'M36,102H70L118,62V194L70,154H36A8,8,0,0,1,28,146V110A8,8,0,0,1,36,102Z';
+const HAND = 'M104,150V78A18,18,0,0,1,140,78V124L178,132A28,28,0,0,1,200,164L194,200A32,32,0,0,1,162,228H134A34,34,0,0,1,106,214L74,172A17,17,0,0,1,101,151Z', MOON = 'M204,156A84,84,0,1,1,112,42A68,68,0,0,0,204,156Z', SOLE = 'M-20,-6C-32,-40,-22,-74,2,-74C26,-74,32,-42,20,-6Z', HEEL = 'M-17,16H17V26A17,17,0,0,1,-17,26Z';
+const sunRays = (p, x, y, r0, r1, n, turn, a) => { for (let i = 0; i < n; i++) p.s([...polar(r0, 360 / n * i + turn, x, y), ...polar(r1, 360 / n * i + turn, x, y)], 1, a); };
+const sparkle = (p, x, y, r) => { if (r > 1) p.path('M' + x + ',' + (y - r) + 'C' + (x + r * .16) + ',' + (y - r * .16) + ',' + (x + r * .16) + ',' + (y - r * .16) + ',' + (x + r) + ',' + y + 'C' + (x + r * .16) + ',' + (y + r * .16) + ',' + (x + r * .16) + ',' + (y + r * .16) + ',' + x + ',' + (y + r) + 'C' + (x - r * .16) + ',' + (y + r * .16) + ',' + (x - r * .16) + ',' + (y + r * .16) + ',' + (x - r) + ',' + y + 'C' + (x - r * .16) + ',' + (y - r * .16) + ',' + (x - r * .16) + ',' + (y - r * .16) + ',' + x + ',' + (y - r) + 'Z', MOVE, 1); };
+const battery = p => { p.tone([26, 80, 184, 96, 28]); p.r(26, 80, 184, 96, 28); p.s([230, 116, 230, 140]); };
+const wifi = (p, al, c) => { p.c(MID, 194, 12, c || 0, al(0)); [46, 84, 122].forEach((r, i) => p.a(MID, 194, r, 228, 312, c || 0, al(i + 1))); };
+const falling = (p, t, list, len, slant, from, to) => list.forEach(([x, o]) => { const u = (t + o) % 1, y = from + (to - from) * u, a = Math.min(1, u * 5, (1 - u) * 4); p.s([x - slant * u, y, x - slant * u - slant * len / 60, y + len], 1, a); });
+const ring4 = (p, t, a0) => p.a(MID, MID, 92, -90, -90 + 360 * Math.max(.002, move01(t, 0, .32)), 0, a0);
+const MOTIONS = {
+  // Loaders
+  ring: ['Ring', 'Loaders', (p, t) => { p.o(MID, MID, 84, 0, .13, 20); const r = 360 * t - 90 + 24 * sine(t), l = 80 + 34 * swell(t); p.a(MID, MID, 84, r, r + l, 1, 1, 20); }, 'blue', 1.4],
+  arcs: ['Chasing arc', 'Loaders', (p, t) => { const tail = 270 * move01(t, .4, 1), head = 270 * move01(t, 0, .6), r = 450 * t - 90; p.a(MID, MID, 84, r + tail, r + head + 24, 1, 1, 20); }, 'blue', 1.6],
+  dots: ['Three dots', 'Loaders', (p, t) => [0, 1, 2].forEach(i => { const u = swell(t - i * .16); p.c(60 + 68 * i, MID + 12 - 24 * u, 17, i == 1 ? 1 : 0, .35 + .65 * u); }), 'blue', 1.2],
+  spokes: ['Spokes', 'Loaders', (p, t) => { for (let i = 0; i < 8; i++) { const u = ((t * 8 - i) % 8 + 8) % 8 / 8; p.s([...polar(48, 45 * i - 90), ...polar(88, 45 * i - 90)], 0, .14 + .86 * Math.pow(1 - u, 2.2), 20); } }, 'blue', 1],
+  orbit: ['Orbit', 'Loaders', (p, t) => { p.o(MID, MID, 80, 0, .13); for (let i = 5; i >= 0; i--) p.c(...polar(80, 360 * (t + .06 * sine(t)) - 90 - i * 11), 18 - i * 2.2, 1, i ? .5 - i * .08 : 1); p.c(MID, MID, 20, 0); }, 'blue', 1.8],
+  bars: ['Bars', 'Loaders', (p, t) => [0, 1, 2, 3, 4].forEach(i => { const h = 22 + 46 * swell(t - i * .11); p.s([48 + 40 * i, MID - h, 48 + 40 * i, MID + h], i == 2 ? 1 : 0, 1, 20); }), 'blue', 1.2],
+  ripple: ['Ripple', 'Loaders', (p, t) => { [0, .5].forEach(o => { const u = (t + o) % 1; p.o(MID, MID, 24 + 74 * outward(u), 1, Math.pow(1 - u, 1.3)); }); p.c(MID, MID, 17, 0); }, 'blue', 2.4],
+  loadbar: ['Loading bar', 'Loaders', (p, t) => { p.s([38, MID, 218, MID], 0, .13, 24); const a = 38 + 180 * move01(t, .3, .95), b = 38 + 180 * move01(t, .05, .7); if (b - a > .5) p.s([a, MID, b, MID], 1, 1, 24); }, 'blue', 1.6],
+  hourglass: ['Hourglass', 'Loaders', (p, t) => {
+    const m = turned(180 * move01(t, .8, .98), MID, MID), u = Math.min(1, t / .76), glass = 'M76,36H180V64C180,94,144,110,144,128C144,146,180,162,180,192V220H76V192C76,162,112,146,112,128C112,110,76,94,76,64Z';
+    p.path(glass, m, 0, .075); p.inside(glass, m, [60, 56 + 72 * u, 196, 56 + 72 * u, 196, 128, 60, 128], 1); if (u < 1) p.s(moved([MID, 120, MID, 206], m), 1, 1, 8);
+    const g = 46 * Math.sqrt(u); p.inside(glass, m, [60, 220, 68, 220 - g * .55, MID, 220 - g * 1.2, 188, 220 - g * .55, 196, 220], 1); p.path(glass, m, 0, 1, 12); p.s(moved([62, 36, 194, 36], m)); p.s(moved([62, 220, 194, 220], m));
+  }, 'amber', 3],
+  infinity: ['Infinity', 'Loaders', (p, t) => { const at = u => { const a = 2 * Math.PI * u, d = 1 + Math.sin(a) ** 2; return [MID + 100 * Math.cos(a) / d, MID + 135 * Math.sin(a) * Math.cos(a) / d]; }, line = (a, n) => { const l = []; for (let i = 0; i <= n; i++) l.push(...at(a + i / 64)); return l; }; p.s(line(0, 64), 0, .13, 18); p.s(line(t, 18), 1, 1, 18); }, 'blue', 2],
+  squares: ['Squares', 'Loaders', (p, t) => { const at = [[42, 42], [138, 42], [138, 138], [42, 138]], k = Math.floor(t * 4) % 4, u = move01(t * 4 % 1, .1, .9), a = at[k], b = at[(k + 1) % 4]; at.forEach(([x, y]) => p.b(x, y, 76, 76, 20, 0, .13)); p.b(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 76, 76, 20, 1); }, 'blue', 2.4],
+  // Weather
+  sun: ['Sun', 'Weather', (p, t) => { const u = glide(t); p.body(circle(MID, MID, 40), MOVE, 1); sunRays(p, MID, MID, 72 + 3 * sine(t), 92 + 6 * swell(t), 8, 45 * u); }, 'amber', 3],
+  partly: ['Partly cloudy', 'Weather', (p, t) => { const m = shift(-12 + 3 * sine(t), 26); p.body(circle(166, 86, 32), MOVE, 1); sunRays(p, 166, 86, 56, 72, 8, 45 * glide(t)); p.gap(CLOUD, m); p.body(CLOUD, m); }, 'amber', 3],
+  cloud: ['Cloud', 'Weather', (p, t) => { const m = shift(-14 + 4 * sine(t), 18); p.body(CLOUD, [.62, 0, 0, .62, 98 - 6 * sine(t), 4], 1); p.gap(CLOUD, m); p.body(CLOUD, m); }, 'sky', 3],
+  rain: ['Rain', 'Weather', (p, t) => { falling(p, t, [[92, 0], [136, .62], [180, .3]], 20, 10, 176, 214); p.body(CLOUD, RAINCLOUD); }, 'blue', 1.4],
+  downpour: ['Heavy rain', 'Weather', (p, t) => { falling(p, t, [[82, .1], [114, .6], [146, .25], [178, .8], [206, .45]], 34, 16, 170, 206); p.body(CLOUD, RAINCLOUD); }, 'blue', .9],
+  snow: ['Snow', 'Weather', (p, t) => { [[84, 0], [128, .55], [172, .25], [106, .78], [150, .4]].forEach(([x, o], i) => { const u = (t + o) % 1; p.c(x + 6 * sine(u + i / 5), 176 + 52 * u, 8.5, 1, Math.min(1, u * 5, (1 - u) * 4)); }); p.body(CLOUD, RAINCLOUD); }, 'sky', 3],
+  storm: ['Storm', 'Weather', (p, t) => { const m = [.62, 0, 0, .62, 50, 106], on = t < .5 ? 1 - .75 * phase(t, .06, .14) + .75 * phase(t, .16, .22) : 1 - .8 * phase(t, .55, .8) + .8 * phase(t, .9, 1); p.body(CLOUD, RAINCLOUD); p.gap(BOLTS, m, on); p.path(BOLTS, m, 1, on); }, 'amber', 2.8],
+  wind: ['Wind', 'Weather', (p, t) => {
+    const curl = (y, x, r, up, x0) => { const l = []; for (let i = 0; i <= 16; i++) l.push(x0 + (x - x0) * i / 16, y); for (let i = 1; i <= 20; i++) { const a = i / 20 * 1.45 * Math.PI; l.push(x + r * Math.sin(a), y + (up ? -1 : 1) * (r - r * Math.cos(a))); } return l; };
+    [[curl(100, 136, 28, 1, 28), 0, 0], [curl(136, 182, 30, 1, 28), .12, 1], [curl(172, 122, 24, 0, 56), .24, 0]].forEach(([l, o, c]) => { const u = (t + 1 - o) % 1, a = move01(u, .55, .95), b = move01(u, 0, .5), q = cutLine(l, Math.max(.01, b), a); p.s(l, 0, .13); if (q) p.s(q, c); });
+  }, 'sky', 2.6],
+  fog: ['Fog', 'Weather', (p, t) => { p.body(CLOUD, shift(0, -40)); p.s([60 + 10 * sine(t), 182, 196 + 10 * sine(t), 182], 1); p.s([84 - 10 * sine(t), 214, 172 - 10 * sine(t), 214], 1, .55); }, 'sky', 3],
+  night: ['Clear night', 'Weather', (p, t) => { p.body(MOON, shift(-4, 6)); sparkle(p, 178, 66, 24 * (.55 + .45 * swell(t))); sparkle(p, 214, 112, 14 * (.4 + .6 * swell(t + .45))); }, 'amber', 3],
+  sunrise: ['Sunrise', 'Weather', (p, t) => { const y = 12 * swell(t); p.body('M80,176A48,48,0,0,1,176,176Z', shift(0, 0), 1); for (let i = 0; i < 5; i++) p.s([...polar(76 + y * .3, 180 + 45 * i, MID, 176), ...polar(94 + y, 180 + 45 * i, MID, 176)].map((v, k) => k % 2 && (i == 0 || i == 4) ? 176 : v), 1, i == 0 || i == 4 ? 0 : 1); p.s([32, 176, 224, 176]); p.s([72, 210, 184, 210]); }, 'amber', 3],
+  thermometer: ['Thermometer', 'Weather', (p, t) => { const d = 'M84,60A28,28,0,0,1,140,60V140A46,46,0,1,1,84,140Z', y = 150 - 74 * swell(t); p.path(d, MOVE, 0, .075); p.s([112, y, 112, 176], 1, 1, 18); p.c(112, 176, 24, 1); p.path(d, MOVE, 0, 1, 12); [64, 96, 128].forEach((v, i) => p.s([172, v, i == 1 ? 200 : 190, v], 0, y < v + 8 ? 1 : .3)); }, 'red', 3],
+  umbrella: ['Umbrella', 'Weather', (p, t) => { const m = turned(4 * sine(t), MID, 200); falling(p, t, [[60, .1], [196, .6]], 18, 0, 18, 50); p.gap('M36,136A92,92,0,0,1,220,136Z', m); p.body('M36,136A92,88,0,0,1,220,136C208,120,176,120,158.7,136C146,120,110,120,97.3,136C80,120,48,120,36,136Z', m); p.s(moved([MID, 128, MID, 204], m)); p.s(moved(arcLine(108, 204, 20, 0, 170), m)); }, 'blue', 2.4],
+  // Home
+  fan: ['Fan', 'Home', (p, t) => { for (let i = 0; i < 3; i++) p.body('M116,100C96,76,100,28,142,28C184,28,188,72,146,104Z', turned(120 * i + 360 * t, MID, MID)); p.gapC(MID, MID, 34); p.c(MID, MID, 18, 1); }, 'blue', 1.6],
+  bulb: ['Light bulb', 'Home', (p, t) => { const d = 'M100,178C100,158,58,142,58,98A70,70,0,0,1,198,98C198,142,156,158,156,178Z', g = move01(t, .1, .4) - move01(t, .7, .98); p.path(d, MOVE, 1, .12 + .78 * g); p.path(d, MOVE, 0, 1, 12); p.s([104, 206, 152, 206]); p.s([118, 232, 138, 232]); }, 'amber', 3],
+  lock: ['Lock', 'Home', (p, t) => { const u = 1 - settle01(t, .15, .5) + move01(t, .86, 1), y = 92 - 22 * u; p.path('M84,' + (y + 32) + 'V' + (y - 4) + 'A44,44,0,0,1,172,' + (y - 4) + 'V' + (y + 32 - 26 * u), MOVE, 0, 1, 12); p.gapB(48, 112, 160, 112, 28); p.tone([48, 112, 160, 112, 28]); p.r(48, 112, 160, 112, 28); p.c(MID, 160, 13, 1); p.s([MID, 164, MID, 184], 1); }, 'green', 3],
+  door: ['Door', 'Home', (p, t) => { const u = move01(t, .06, .38) - move01(t, .62, .95), x = 184 - 62 * u, l = [72, 36, x, 36 + 20 * u, x, 220 + 4 * u, 72, 220]; p.s([72, 220, 72, 36, 184, 36, 184, 220], 0, u > .02 ? .3 : 0); p.fillGap(l); p.f(l, 0, .075); p.s(l, 0, 1, 12, true); p.c(x - 22, 132 + 4 * u, 10, 1); p.s([32, 220, 224, 220]); }, 'amber', 3],
+  siren: ['Siren', 'Home', (p, t) => { const g = swell(t); p.path('M72,184V136A56,56,0,0,1,184,136V184Z', MOVE, 1, .14 + .7 * g); p.path('M72,184V136A56,56,0,0,1,184,136V184Z', MOVE, 1, 1, 12); p.s([44, 214, 212, 214]); [-150, -120, -90, -60, -30].forEach(d => p.s([...polar(84, d, MID, 136), ...polar(98 + 8 * g, d, MID, 136)], 1, .25 + .75 * g)); }, 'red', 1.4],
+  washer: ['Washing machine', 'Home', (p, t) => { p.tone([44, 28, 168, 200, 30]); p.r(44, 28, 168, 200, 30); p.c(78, 62, 9, 1); p.s([136, 62, 178, 62]); const l = []; for (let i = 0; i <= 32; i++) l.push(64 + 4 * i, 146 + 8 * sine(i / 18 + t) + 5 * sine(t)); p.inside(circle(MID, 146, 46), MOVE, [...l, 192, 220, 64, 220], 1, .9); p.o(MID, 146, 46); }, 'blue', 2.2],
+  flame: ['Heating', 'Home', (p, t) => { const s = sine(t), k = 1 + .025 * sine(t * 2); p.body(FLAMES, [1, 0, -.045 * s, 1, .045 * s * 224, 0]); p.path('M128,132C148,152,162,164,162,184A34,34,0,0,1,94,184C94,164,112,152,128,132Z', times([1, 0, .07 * s, 1, -.07 * s * 214, 0], scaled(k, k, MID, 214)), 1); }, 'orange', 2.4],
+  water: ['Water', 'Home', (p, t) => { const l = [], y = 146 - 10 * sine(t); for (let i = 0; i <= 36; i++) l.push(52 + 152 * i / 36, y + 8 * sine(i / 20 + t)); p.path(DROPLET, MOVE, 0, .075); p.inside(DROPLET, MOVE, [...l, 210, 240, 40, 240], 1, .9); p.path(DROPLET, MOVE, 0, 1, 12); }, 'blue', 2.8],
+  plug: ['Plug in', 'Home', (p, t) => { const y = 10 * (1 - settle01(t, .08, .45)) + 10 * move01(t, .88, 1); p.s([100, 32 + y, 100, 76 + y]); p.s([156, 32 + y, 156, 76 + y]); p.body('M68,80H188V112A60,60,0,0,1,68,112Z', shift(0, y)); p.s([MID, 172 + y, MID, 228], 0, .3); const q = cutLine([MID, 228, MID, 172 + y], move01(t, .35, .65), move01(t, .6, .88)); if (q) p.s(q, 1); }, 'green', 2.8],
+  plant: ['Plant', 'Home', (p, t) => { const m = turned(3.5 * sine(t), MID, 184); p.s(moved([MID, 176, MID, 108], m)); p.body('M128,128C128,84,96,60,44,60C44,104,76,128,128,128Z', m, 1); p.body('M128,104C128,62,158,36,210,36C210,80,178,104,128,104Z', m, 1); p.tone('M76,178H180L170,218A12,12,0,0,1,158,228H98A12,12,0,0,1,86,218Z'); p.path('M76,178H180L170,218A12,12,0,0,1,158,228H98A12,12,0,0,1,86,218Z', MOVE, 0, 1, 12); }, 'green', 3],
+  vacuum: ['Robot vacuum', 'Home', (p, t) => { const a = 50 * (move01(t, .05, .4) - move01(t, .55, .95)) - 25, m = turned(a, MID, MID); p.body(circle(MID, MID, 88)); p.s(moved(arcLine(MID, MID, 62, 205, 335), m)); p.c(...moved([MID, 150], m), 17, 1); }, 'blue', 3],
+  // Connection
+  wifi: ['Wi-Fi search', 'Connection', (p, t) => wifi(p, i => .18 + .82 * (phase(t, .1 + i * .15, .22 + i * .15) - phase(t, .88, 1))), 'blue', 2.2],
+  wifipulse: ['Wi-Fi pulse', 'Connection', (p, t) => wifi(p, i => .25 + .75 * swell(t - i * .14 + .5), 1), 'blue', 2],
+  bluetooth: ['Bluetooth', 'Connection', (p, t) => { p.s([64, 84, 152, 172, 108, 216, 108, 40, 152, 84, 64, 172]); [0, 1].forEach(i => p.a(136, MID, 46 + 34 * i, -30, 30, 1, .15 + .85 * swell(t - i * .18 + .5))); }, 'blue', 2],
+  signal: ['Signal', 'Connection', (p, t) => [0, 1, 2, 3].forEach(i => p.s([50 + 52 * i, 208, 50 + 52 * i, 172 - 40 * i], i == 3 ? 1 : 0, .16 + .84 * (phase(t, .08 + i * .15, .22 + i * .15) - phase(t, .88, 1)), 28)), 'green', 2.4],
+  upload: ['Upload', 'Connection', (p, t) => { const y = 34 - 68 * move01(t, .05, .95), a = Math.min(1, phase(t, 0, .25), 1 - phase(t, .75, 1)); p.s([40, 172, 40, 192, 41, 200, 46, 208, 54, 213, 62, 214, 194, 214, 202, 213, 210, 208, 215, 200, 216, 192, 216, 172]); p.s([MID, 160 + y * .4, MID, 58 + y], 1, a); p.s([88, 98 + y, MID, 58 + y, 168, 98 + y], 1, a); }, 'blue', 1.8],
+  download: ['Download', 'Connection', (p, t) => { const y = -30 + 60 * move01(t, .05, .95), a = Math.min(1, phase(t, 0, .25), 1 - phase(t, .75, 1)); p.s([40, 172, 40, 192, 41, 200, 46, 208, 54, 213, 62, 214, 194, 214, 202, 213, 210, 208, 215, 200, 216, 192, 216, 172]); p.s([MID, 36 + y * .4, MID, 138 + y], 1, a); p.s([88, 98 + y, MID, 138 + y, 168, 98 + y], 1, a); }, 'blue', 1.8],
+  sync: ['Sync', 'Connection', (p, t) => { const r = turned(180 * move01(t, .08, .8), MID, MID); [0, 180].forEach((d, i) => { const m = times(r, turned(d, MID, MID)); p.s(moved(arcLine(MID, MID, 82, 192, 330), m), i ^ (t > .9 ? 0 : 0)); p.s(moved([206, 46, 206, 88, 164, 88], m), i); }); }, 'blue', 2],
+  radar: ['Radar', 'Connection', (p, t) => { const a = 360 * t - 90; p.path(circle(MID, MID, 92), MOVE, 0, .075); for (let i = 0; i < 24; i++) p.f([MID, MID, ...polar(90, a - i * 3), ...polar(90, a - i * 3 - 3.4)], 1, .5 * Math.pow(1 - i / 24, 1.4)); p.o(MID, MID, 92); p.o(MID, MID, 46, 0, .3, 10); p.s([MID, MID, ...polar(84, a)], 1); const h = ((t - .07) % 1 + 1) % 1; p.c(170, 90, 11, 1, h < .06 ? h / .06 : Math.max(0, 1 - h * 1.5)); }, 'green', 3],
+  nfc: ['Tap to pay', 'Connection', (p, t) => [0, 1, 2, 3].forEach(i => p.a(18, MID, 60 + 42 * i, -38 + i * 2, 38 - i * 2, i == 3 ? 1 : 0, .2 + .8 * swell(t - i * .12 + .5))), 'blue', 2],
+  chat: ['Typing', 'Connection', (p, t) => { p.body('M64,40H192A36,36,0,0,1,228,76V152A36,36,0,0,1,192,188H124L82,222A8,8,0,0,1,69,216V188H64A36,36,0,0,1,28,152V76A36,36,0,0,1,64,40Z'); [0, 1, 2].forEach(i => { const u = swell(t - i * .15); p.c(84 + 44 * i, 116 - 7 * u, 11.5, 1, .35 + .65 * u); }); }, 'blue', 1.5],
+  // Power
+  charging: ['Charging', 'Power', (p, t) => { battery(p); p.b(48, 102, 28 + 112 * move01(t, .05, .75), 52, 13, 1, 1 - phase(t, .92, 1)); }, 'green', 2.8],
+  chargebolt: ['Fast charge', 'Power', (p, t) => { battery(p); const g = swell(t); p.b(48, 102, 140, 52, 13, 1, .2 + .15 * g); p.path('M126,88L88,136H114L106,168L148,120H122Z', shift(0, 0), 1, .6 + .4 * g); }, 'green', 2.2],
+  lowbattery: ['Low battery', 'Power', (p, t) => { battery(p); p.b(48, 102, 32, 52, 13, 1, .2 + .8 * swell(t + .5)); }, 'red', 2],
+  bolt: ['Lightning', 'Power', (p, t) => { p.path(BOLTS, MOVE, 1, .18 + .72 * (move01(t, .1, .35) - move01(t, .6, .95))); p.path(BOLTS, MOVE, 1, 1, 12); }, 'amber', 2.4],
+  solar: ['Solar', 'Power', (p, t) => { p.c(190, 58, 18, 1); sunRays(p, 190, 58, 34, 44 + 3 * swell(t), 8, 45 * glide(t)); p.gap('M66,110H190L222,214H34Z', MOVE); p.tone('M66,110H190L222,214H34Z'); const q = .12 + .5 * swell(t); p.f([66, 110, 128, 110, 128, 160, 50, 160], 1, q * .7); p.f([128, 160, 206, 160, 222, 214, 128, 214], 1, q * .7); p.path('M66,110H190L222,214H34Z', MOVE, 0, 1, 12); p.s([52, 160, 204, 160], 0, 1, 10); p.s([MID, 112, MID, 212], 0, 1, 10); }, 'amber', 3],
+  power: ['Power', 'Power', (p, t) => { p.a(MID, 134, 82, -56, 236, 0); p.s([MID, 34, MID, 118], 1, .35 + .65 * swell(t)); }, 'green', 2.4],
+  // Media
+  equalizer: ['Equaliser', 'Media', (p, t) => [[.1, 1, 60], [.55, 2, 84], [.3, 1, 96], [.8, 2, 76], [.45, 1, 54]].forEach(([o, n, h], i) => { const y = 14 + h * swell(t * n + o); p.s([48 + 40 * i, MID - y, 48 + 40 * i, MID + y], i % 2, 1, 18); }), 'rose', 1.6],
+  music: ['Music', 'Media', (p, t) => { const m = turned(4 * sine(t), 70, 200), h = (x, y) => { p.body(circle(x, y, 26), m); }; p.s(moved([98, 190, 98, 66, 206, 42, 206, 166], m)); p.s(moved([98, 104, 206, 80], m), 1); h(72, 190); h(180, 166); }, 'rose', 2.4],
+  record: ['Recording', 'Media', (p, t) => { p.path(circle(MID, MID, 92), MOVE, 0, .075); p.o(MID, MID, 92); p.c(MID, MID, 48 + 4 * swell(t), 1, .55 + .45 * swell(t)); }, 'red', 2],
+  volume: ['Volume', 'Media', (p, t) => { p.body(SPEAK); [0, 1].forEach(i => p.a(112, MID, 50 + 38 * i, -38, 38, 1, .15 + .85 * swell(t - i * .18 + .5))); }, 'blue', 2],
+  mic: ['Listening', 'Media', (p, t) => { const d = 'M92,64A36,36,0,0,1,164,64V120A36,36,0,0,1,92,120Z', y = 132 - 78 * swell(t) * (.75 + .25 * sine(t * 3)); p.path(d, MOVE, 0, .075); p.inside(d, MOVE, [80, y, 176, y, 176, 170, 80, 170], 1, .9); p.path(d, MOVE, 0, 1, 12); p.a(MID, 120, 72, 0, 180); p.s([MID, 192, MID, 226]); }, 'violet', 2.4],
+  disc: ['Record player', 'Media', (p, t) => { p.body(circle(MID, MID, 94)); const m = turned(360 * t, MID, MID); [0, 180].forEach(d => p.s(moved(arcLine(MID, MID, 62, d - 28, d + 28), m), 0, .45, 10)); p.o(MID, MID, 26, 1); p.c(MID, MID, 6, 1); }, 'rose', 2.4],
+  play: ['Play and pause', 'Media', (p, t) => { p.body(circle(MID, MID, 94)); const u = move01(t, .4, .52) - move01(t, .88, 1), k = v => scaled(.6 + .4 * v, .6 + .4 * v, MID, MID); if (u < 1) p.path('M112,92L164,124A5,5,0,0,1,164,132L112,164A5,5,0,0,1,104,160V96A5,5,0,0,1,112,92Z', k(1 - u), 1, 1 - u); if (u > 0) [106, 150].forEach(x => p.s(moved([x, 100, x, 156], k(u)), 1, u, 18)); }, 'blue', 3],
+  // Status
+  check: ['Done', 'Status', (p, t) => { const a = 1 - phase(t, .94, 1), l = cutLine([84, 132, 114, 162, 174, 98], move01(t, .26, .48)); p.path(circle(MID, MID, 92), MOVE, 1, .16 * phase(t, .3, .5) * a); ring4(p, t, a); if (l) p.s(l, 1, a, 18); }, 'green', 3],
+  cross: ['Failed', 'Status', (p, t) => { const a = 1 - phase(t, .94, 1), l = cutLine([96, 96, 160, 160], move01(t, .26, .4)), m = cutLine([160, 96, 96, 160], move01(t, .36, .5)); p.path(circle(MID, MID, 92), MOVE, 1, .16 * phase(t, .3, .5) * a); ring4(p, t, a); if (l) p.s(l, 1, a, 18); if (m) p.s(m, 1, a, 18); }, 'red', 3],
+  warning: ['Warning', 'Status', (p, t) => { const g = .4 + .6 * swell(t + .5); p.body('M106,46A25,25,0,0,1,150,46L228,184A25,25,0,0,1,206,220H50A25,25,0,0,1,28,184Z'); p.s([MID, 98, MID, 142], 1, g, 18); p.c(MID, 178, 11.5, 1, g); }, 'amber', 2],
+  bell: ['Bell', 'Status', (p, t) => { const a = settleSwing(t, .05, .6, 3.5); p.body(BELLS, turned(13 * a, MID, 36)); p.s(moved(arcLine(MID, 200, 24, 25, 155), turned(-9 * a, MID, 60))); const r = 21 * (1 + .12 * settleSwing(t, .05, .6, 3)); p.gapC(188, 66, r + 14); p.c(188, 66, r, 1); }, 'red', 3],
+  heart: ['Heart', 'Status', (p, t) => { const b = u => u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2, k = .93 + .07 * b(t / .24) + .045 * b((t - .24) / .22); p.path(HEARTS, scaled(k, k, MID, 132), 1, .18 + .5 * b(t / .5)); p.path(HEARTS, scaled(k, k, MID, 132), 1, 1, 12); }, 'rose', 1.6],
+  pulseline: ['Heart rate', 'Status', (p, t) => { const l = [20, 136, 74, 136, 98, 72, 132, 196, 158, 112, 172, 136, 236, 136], q = cutLine(l, move01(t, .02, .7), move01(t, .4, .98)); p.s(l, 0, .16); if (q) p.s(q, 1); }, 'rose', 2],
+  search: ['Search', 'Status', (p, t) => { const m = shift(10 * Math.cos(2 * Math.PI * t), 10 * sine(t)); p.body(circle(110, 110, 66), m); p.s(moved([158, 158, 208, 208], m), 0, 1, 18); p.s(moved(arcLine(110, 110, 38, 190, 250), m), 1); }, 'blue', 3],
+  eye: ['Eye', 'Status', (p, t) => { const k = 1 - .94 * (move01(t, .42, .48) - move01(t, .5, .58)); p.body('M20,128C52,82,88,62,128,62S204,82,236,128C204,174,168,194,128,194S52,174,20,128Z', scaled(1, k, MID, MID)); if (k > .3) { p.path(circle(MID, MID, 30), scaled(1, k, MID, MID), 1); } }, 'blue', 3],
+  clock: ['Clock', 'Status', (p, t) => { p.body(circle(MID, MID, 94)); p.s([MID, MID, ...polar(60, 360 * glide(t) - 90)], 1); p.s([MID, MID, ...polar(42, 0)]); }, 'blue', 3],
+  countdown: ['Timer', 'Status', (p, t) => { p.s([106, 24, 150, 24]); p.s([MID, 26, MID, 50]); p.path(circle(MID, 142, 84), MOVE, 0, .075); p.o(MID, 142, 84, 0, .2); p.a(MID, 142, 84, -90, -90 + 359.9 * (1 - t), 1); p.s([MID, 142, ...polar(46, -360 * t - 90, MID, 142)]); p.c(MID, 142, 11, 0); }, 'orange', 3],
+  pin: ['Location', 'Status', (p, t) => { const y = -18 * Math.abs(Math.sin(Math.PI * Math.min(1, t / .5))) * (t < .5 ? 1 : 0); p.body(PINS, shift(0, y)); p.c(MID, 106 + y, 25, 1); }, 'red', 2.6],
+  mail: ['Message', 'Status', (p, t) => { const u = settle01(t, .1, .45) - move01(t, .88, 1); p.tone([28, 64, 200, 140, 30]); p.r(28, 64, 200, 140, 30); p.s([44, 86, 116, 142, 122, 145, MID, 146, 134, 145, 140, 142, 212, 86]); if (u > .02) { p.gapC(212, 66, 22 * u + 14 * Math.min(1, u)); p.c(212, 66, 22 * u, 1); } }, 'red', 3],
+  gear: ['Settings', 'Status', (p, t) => { const l = [], m = turned(45 * move01(t, .1, .75), MID, MID); for (let i = 0; i < 96; i++) { const v = Math.cos(i / 96 * 16 * Math.PI), r = 82 + 13 * Math.tanh(v * 2.6); l.push(...polar(r, i * 3.75)); } p.f(moved(l, m), 0, .075); p.s(moved(l, m), 0, 1, 12, true); p.o(MID, MID, 30, 1); }, 'blue', 2.6],
+  tap: ['Tap here', 'Status', (p, t) => { const d = move01(t, 0, .16) - move01(t, .24, .5), u = outward((t - .14) / .7); if (t > .14 && t < .9) p.o(122, 72, 22 + 34 * u, 1, 1 - phase(t, .4, .88)); const m = shift(0, 12 - 10 * d); p.fillGap(HAND, m); p.body(HAND, m); }, 'blue', 2.2],
+  swipe: ['Swipe', 'Status', (p, t) => { const x = 44 * (2 * move01(t, .12, .72) - 1), a = Math.min(1, phase(t, 0, .075), 1 - phase(t, .82, 1)), m = [.94, 0, 0, .94, x - 6, 18], q = cutLine([64, 60, 192, 60], move01(t, .14, .7), move01(t, .4, .95)); if (q) p.s(q, 1); p.body(HAND, m, 0, a); }, 'blue', 2.4],
+  steps: ['Steps', 'Status', (p, t) => { const foot = (x, y, s, o, c) => { const u = .22 + .78 * swell(t + o), m = times([s * .96, 0, 0, .96, x, y], turned(9, 0, 0)); p.path(SOLE, m, c, u); p.path(HEEL, m, c, u); }; foot(84, 122, -1, .5, 0); foot(172, 170, 1, 0, 1); }, 'green', 1.8],
+  unlock: ['Fingerprint', 'Status', (p, t) => { p.s([MID, 122, MID, 158]); [[32, 168, 184], [62, 178, 168], [92, 150, 140]].forEach(([r, l, q]) => p.path('M' + (MID - r) + ',' + l + 'V122A' + r + ',' + r + ',0,0,1,' + (MID + r) + ',122V' + q, MOVE, 0, 1, 12)); const y = 34 + 180 * swell(t); p.gapB(12, y - 8, 232, 16, 8); p.s([24, y, 232, y], 1); }, 'green', 3],
+  trash: ['Delete', 'Status', (p, t) => { const u = move01(t, .1, .35) - move01(t, .6, .85), m = times(shift(0, -4 * u), turned(-9 * u, 48, 66)); p.body('M62,84H194L184,204A20,20,0,0,1,164,222H92A20,20,0,0,1,72,204Z'); p.s(moved([40, 62, 216, 62], m)); p.s(moved([100, 60, 102, 40, 110, 34, 146, 34, 154, 40, 156, 60], m)); p.s([108, 118, 110, 184], 1); p.s([148, 118, 146, 184], 1); }, 'red', 2.8],
+  confetti: ['Celebrate', 'Status', (p, t) => { p.body('M84,92L164,172L42,218A6,6,0,0,1,38,214Z'); [[-84, 84, 0], [-64, 104, 1], [-45, 78, 0], [-26, 104, 1], [-6, 84, 0]].forEach(([d, r, c], i) => { const u = outward(t * 1.3 - i * .04), a = 1 - phase(t, .72, .98); if (u > 0) { const [x, y] = polar(20 + r * u, d, 124, 132); i % 2 ? sparkle(p, x, y + 8 * u * u, 19 * a) : p.c(x, y + 8 * u * u, 8.5, c, a); } }); }, 'violet', 2.6]
+};
+const circle = (x, y, r) => 'M' + (x - r) + ',' + y + 'A' + r + ',' + r + ',0,1,1,' + (x + r) + ',' + y + 'A' + r + ',' + r + ',0,1,1,' + (x - r) + ',' + y + 'Z';
+// The moment a loop starts at. The first frame, which every still picture shows, looks like the icon at its best.
+const START = {arcs: .5, dots: .35, loadbar: .5, hourglass: .4, check: .75, cross: .75, upload: .45, download: .5, charging: .7, chargebolt: .5, swipe: .45, pulseline: .5, wind: .5, signal: .7, wifi: .8, lock: .7, door: .5, plug: .55, mail: .6, tap: .3, bulb: .55, power: .5, record: .5, siren: .5, thermometer: .5, bolt: .5, countdown: .22, confetti: .5, steps: .25, mic: .5, solar: .5, night: .5, sunrise: .5, nfc: .2, clock: .97, ripple: .3, radar: .4, unlock: .32, snow: .3, umbrella: .3, pop: .6, reveal: .8, rise: .5, drop: .5, fade: .5, warning: 0, lowbattery: 0};
+function arcLine(cx, cy, r, a0, a1) { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 6)), l = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; l.push(cx + r * Math.cos(a), cy + r * Math.sin(a)); } return l; }
+// The part of a line from 'from' to 'to', both between 0 and 1 of its length.
+function cutLine(l, to, from) {
+  let all = 0; for (let i = 2; i < l.length; i += 2) all += Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]);
+  const a = all * (from || 0), b = all * to, o = []; let at = 0;
+  if (b - a < .5) return null;
+  for (let i = 2; i < l.length; i += 2) {
+    const len = Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]), p = u => [l[i - 2] + (l[i] - l[i - 2]) * u, l[i - 1] + (l[i + 1] - l[i - 1]) * u];
+    if (at + len > a && at < b) { if (!o.length) o.push(...p(Math.max(0, (a - at) / len))); o.push(...p(Math.min(1, (b - at) / len))); }
+    at += len;
+  }
+  return o.length > 3 ? o : null;
+}
+// The settings that play one of Epixo's icons at its own speed. More frames look smoother and take more flash.
+const SMOOTH = {low: 12, medium: 24, high: 40};
+function playIcon(name, smooth) { const s = own(MOTIONS, name) ? MOTIONS[name][4] : 1.6, n = Math.min(SMOOTH[smooth] || SMOOTH.medium, Math.round(s * 25)); return {motion: name, frames: n, times: String(Math.round(s * 1000 / n)), colors: 16, ...(own(MOTIONS, name) ? {accent: TINT[MOTIONS[name][3]]} : {})}; }
+// Turns a widget into an icon in the same place. 'pick' holds a motion, or a path and its name, and 'moving' makes it play.
+function setIcon(w, pick) {
+  const d = TYPES[pick.moving ? 'animation' : 'shape'].d, ink = w.type == 'animation' ? w.fg : w.type == 'shape' ? w.bg : d.bg || d.fg, next = {...JSON.parse(JSON.stringify(d))}, same = own(MOTIONS, pick.motion) && pick.motion == w.motion;
+  for (const k of ['id', 'name', 'x', 'y', 'w', 'h', 'opacity', 'hidden', 'locked', 'page', 'group', 'onTap', 'action']) if (w[k] != null) next[k] = w[k];
+  const tint = own(MOTIONS, pick.motion) ? same && (w.type == 'animation' ? w.accent : w.borderColor) || TINT[MOTIONS[pick.motion][3]] : ink;
+  if (pick.moving) Object.assign(next, {type: 'animation', fg: ink, accent: tint}, playIcon(pick.motion), {accent: tint});
+  else Object.assign(next, {type: 'shape', shape: 'icon', bg: ink, borderColor: tint}, pick.motion ? {motion: pick.motion} : null);
+  if (pick.path) Object.assign(next, {path: pick.path, glyph: pick.glyph || ''});
+  if (next.type == 'animation' && w.live) next.live = w.live;
+  for (const k of Object.keys(w)) delete w[k];
+  return Object.assign(w, next);
+}
+function drawMotion(w, t) {
+  if (!w.loops) t = (t + (START[w.motion] || 0)) % 1;
+  const W = w.w, H = w.h, px = new Uint8ClampedArray(W * H * 4), k = Math.min(W, H) / 256, base = [k, 0, 0, k, Math.round((W - 256 * k) / 2), Math.round((H - 256 * k) / 2)], ink = [w.fg || '#000000', w.accent || w.fg || '#000000'];
+  const e = own(EFFECTS, w.motion) && EFFECTS[w.motion], own1 = own(MOTIONS, w.motion) && MOTIONS[w.motion];
+  if (e || !own1) {
+    const [m, a, up] = e ? e[1](t) : [MOVE], cov = fillCover(pathLoops(w.path || '', .12 / k).map(l => moved(l, times(base, m))), W, H);
+    if (up != null) { const y0 = H - H * up; for (let y = 0; y < H; y++) { const v = Math.max(0, Math.min(1, y + 1 - y0)); if (v < 1) for (let x = 0; x < W; x++) cov[y * W + x] *= .18 + .82 * v; } }
+    paintOn(px, cov, ink[0], a == null ? 1 : a);
+    return px;
+  }
+  // Straight lines and boxes sit on whole pixels and lines are whole pixels wide, so small icons stay crisp.
+  const at = l => moved(l, base), c = i => ink[i || 0], al = a => a == null ? 1 : Math.max(0, Math.min(1, a)), thick = v => { const q = (v || 12) * k; return q < 6 ? Math.max(1, Math.round(q + .1)) : q; };
+  const snap = (v, wide) => wide >= 6 ? v : Math.round(wide) % 2 ? Math.floor(v) + .5 : Math.round(v);
+  const line = (l, i, a, v, closed) => { if (al(a) <= 0) return; const q = thick(v), m = at(l); if (m.length == 4) { if (l[0] == l[2]) m[0] = m[2] = snap(m[0], q); if (l[1] == l[3]) m[1] = m[3] = snap(m[1], q); } paintOn(px, strokeCover([m], W, H, q, closed), c(i), al(a)); };
+  const fill = (ls, i, a) => { if (al(a) > 0) paintOn(px, fillCover(ls.map(at), W, H), c(i), al(a)); };
+  const round = (x, y, bw, bh, r) => { r = Math.min(r, bw / 2, bh / 2); return [...arcLine(x + bw - r, y + r, r, -90, 0), ...arcLine(x + bw - r, y + bh - r, r, 0, 90), ...arcLine(x + r, y + bh - r, r, 90, 180), ...arcLine(x + r, y + r, r, 180, 270)]; };
+  const box = (x, y, bw, bh, r, q) => { const f = (v, o) => q == null ? (Math.round(v * k + o) - o) / k : (snap(v * k + o, q) - o) / k, x0 = f(x, base[4]), y0 = f(y, base[5]), x1 = f(x + bw, base[4]), y1 = f(y + bh, base[5]); return round(x0, y0, Math.max(x1 - x0, 1 / k), Math.max(y1 - y0, 1 / k), r); };
+  const loops = (d, m) => (typeof d == 'string' ? pathLoops(d, .2 / k) : [d]).map(l => moved(l, m || MOVE)), clear = (covs, a) => { for (let q = 0; q < px.length / 4; q++) { let v = 0; for (const x of covs) if (x[q] > v) v = x[q]; if (v > 0) px[q * 4 + 3] *= 1 - v * al(a); } }, room = thick() / 2 + Math.max(1, 11 * k);
+  const path = (d, m, i, a, v) => { const ls = loops(d, m); if (v) ls.forEach(l => line(l, i, a, v, /Z$/.test(d))); else fill(ls, i, a); }, gap = (ls, a) => clear([fillCover(ls.map(at), W, H), strokeCover(ls.map(at), W, H, room * 2, true)], a);
+  own1[2]({
+    s: line, f: (l, i, a) => fill([l], i, a), a: (x, y, r, a0, a1, i, a, v) => line(arcLine(x, y, r, a0, a1), i, a, v), o: (x, y, r, i, a, v) => line(arcLine(x, y, r, 0, 354), i, a, v, true), c: (x, y, r, i, a) => { if (r > 0) fill([arcLine(x, y, r, 0, 354)], i, a); },
+    r: (x, y, bw, bh, r, i, a) => line(box(x, y, bw, bh, r, thick()), i, a, 0, true), b: (x, y, bw, bh, r, i, a) => fill([box(x, y, bw, bh, r)], i, a), path,
+    tone: d => fill(typeof d == 'string' ? loops(d) : [box(...d, thick())], 0, .075), body: (d, m, i, a) => { path(d, m, i, .075 * al(a)); path(d, m, i, a, 12); },
+    inside: (d, m, l, i, a) => { const cov = fillCover(loops(d, m).map(at), W, H), q = fillCover([at(moved(l, m || MOVE))], W, H); for (let j = 0; j < cov.length; j++) cov[j] *= q[j]; paintOn(px, cov, c(i), al(a)); },
+    gap: (d, m, a) => gap(loops(d, m), a), gapC: (x, y, r) => clear([fillCover([at(arcLine(x, y, r, 0, 354))], W, H)]), gapB: (x, y, bw, bh, r) => clear([fillCover([at(box(x, y, bw, bh, r))], W, H)]), fillGap: (d, m) => clear([fillCover(loops(d, m).map(at), W, H)])
+  }, t);
+  return px;
+}
+
 function iconFont(w) { const m = Math.min(w.w, w.h); let f = 12; for (const s of w.big ? SIZES : FONTS) if (LH[s] <= m) f = s; return f; }
 // A one-line text field centres its text. The bottom padding takes the odd pixel so the padding, the line and the
 // 2 px border add up to the field's height, which is also the height LVGL's XML loader gives a one-line field.
@@ -1848,7 +2328,9 @@ function scriptWidget(P, s, w) {
   if (t == 'tabs') { p('options', esc(tabNames(w).join('\n'))); if (w.valign == 'bottom') p('bottom', 1); }
   if (t == 'table') { const l = tableLayout(w); p('options', esc(l.rows.map(r => r.join('|')).join('\n'))); p('data', l.cols.join(',')); p('pad', l.top); p('padb', l.bottom); if (l.scroll) p('scroll', 1); }
   if (t == 'textarea') { if (w.oneLine) p('oneLine', 1); if (w.password) p('password', 1); }
-  if (t == 'image') { const pic = pictureOf(w); if (pic && !pic.error) { p('img', pic.w + ',' + pic.h + ',' + (pic.alpha ? 1 : 0)); const b = bytesb64(picBytes(pic)); for (let i = 0; i < b.length; i += 1536) p('imgd', b.slice(i, i + 1536)); } }
+  const data = u => { const b = bytesb64(u); for (let i = 0; i < b.length; i += 1536) p('imgd', b.slice(i, i + 1536)); }, pic = goodPicture(w), film = goodFrames(w);
+  if (pic) { p('img', pic.w + ',' + pic.h + ',' + picFormat(pic).id); data(picBytes(pic)); }
+  if (film) { p('film', film.loops + ',' + film.pics.length); for (const [k, l] of [['order', film.order], ['ms', film.ms]]) for (let i = 0; i < l.length; i += 200) p(k, l.slice(i, i + 200).join(',')); p('img', film.w + ',' + film.h + ',' + picFormat(film.pics[0]).id); data(joined(film.pics.map(picBytes))); }
   if (t == 'chart') p('data', nums(w.data).join(','));
   const size = t == 'icon' ? iconFont(w) : w.font;
   if (t == 'icon') p('icon', w.icon);
@@ -1871,6 +2353,8 @@ function scriptWidget(P, s, w) {
   L.push('E');
   return L.join('\n');
 }
+// Moves widgets on the live preview without building their screen again.
+function moveScript(P, s, ws) { return ws.map(w => { const on = tabOf(s, w), at = on ? tabArea(on.tabs) : {x: 0, y: 0}; return ['M', sid(w.id), w.x - at.x, w.y - at.y].join('\t'); }).join('\n'); }
 function scriptScreen(P, s) { return ['S\t' + sid(s.id) + '\t' + hexv(s.bg), ...s.widgets.map(w => scriptWidget(P, s, w))].join('\n'); }
 // The project as a larger display would show it, for a sharp picture of a small one: bigger letters and shapes, not
 // stretched pixels. It grows up to about 'want' times, as far as the fonts go. Never save or export the result.
@@ -2082,23 +2566,44 @@ function genFontC(f, bytes) {
 // C arrays for every picture. LVGL 9 takes RGB565A8 as is; LVGL 8 needs the colour depth and byte order of lv_conf.h.
 function genImages(P, lv, brief) {
   const out = [], hexes = u => { const L = []; for (let i = 0; i < u.length; i += 24) { if (brief && L.length == 2) { L.push('    /* ' + (u.length - i).toLocaleString('en') + ' more bytes, written out in full when you export */'); break; } L.push('    ' + Array.from(u.subarray(i, i + 24), b => '0x' + (b < 16 ? '0' : '') + b.toString(16)).join(',') + ','); } return L; };
-  P.screens.forEach(s => s.widgets.forEach(w => {
-    if (w.type != 'image') return;
-    const pic = pictureOf(w);
-    if (!pic || pic.error) return;
-    const n = picName(s, w), px = pic.w * pic.h;
+  const write = (n, pic, own) => {
+    const f = picFormat(pic), px = pic.w * pic.h, map = 'static const uint8_t ' + n + '_map[] = {';
     if (lv != 8) {
-      out.push('static const uint8_t ' + n + '_map[] = {', ...hexes(picBytes(pic)), '};', 'const lv_image_dsc_t ' + n + ' = {', '    .header.magic = LV_IMAGE_HEADER_MAGIC,', '    .header.cf = ' + (pic.alpha ? 'LV_COLOR_FORMAT_RGB565A8' : 'LV_COLOR_FORMAT_RGB565') + ',', '    .header.w = ' + pic.w + ',', '    .header.h = ' + pic.h + ',', '    .header.stride = ' + pic.w * 2 + ',', '    .data_size = sizeof(' + n + '_map),', '    .data = ' + n + '_map,', '};', '');
+      out.push(map, ...hexes(picBytes(pic)), '};', own + 'const lv_image_dsc_t ' + n + ' = {', '    .header.magic = LV_IMAGE_HEADER_MAGIC,', '    .header.cf = LV_COLOR_FORMAT_' + f.v9 + ',', '    .header.w = ' + pic.w + ',', '    .header.h = ' + pic.h + ',', '    .header.stride = ' + f.stride + ',', '    .data_size = sizeof(' + n + '_map),', '    .data = ' + n + '_map,', '};', '');
       return;
     }
     const lay = mode => { const per = mode == 32 ? 4 : pic.alpha ? 3 : 2, u = new Uint8Array(px * per); for (let i = 0; i < px; i++) { const lo = pic.rgb[i * 2], hi = pic.rgb[i * 2 + 1], a = pic.alpha ? pic.alpha[i] : 255, o = i * per;
       if (mode == 32) { const c = lo | hi << 8, r = c >> 11, g = c >> 5 & 63, b = c & 31; u[o] = b << 3 | b >> 2; u[o + 1] = g << 2 | g >> 4; u[o + 2] = r << 3 | r >> 2; u[o + 3] = a; }
       else { u[o] = mode == 16 ? lo : hi; u[o + 1] = mode == 16 ? hi : lo; if (pic.alpha) u[o + 2] = a; } } return u; };
-    out.push('#if LV_COLOR_DEPTH == 16 && LV_COLOR_16_SWAP == 0', 'static const uint8_t ' + n + '_map[] = {', ...hexes(lay(16)), '};', '#elif LV_COLOR_DEPTH == 16', 'static const uint8_t ' + n + '_map[] = {', ...hexes(lay(161)), '};', '#elif LV_COLOR_DEPTH == 32', 'static const uint8_t ' + n + '_map[] = {', ...hexes(lay(32)), '};', '#else', '#error "Epixo pictures need LV_COLOR_DEPTH 16 or 32"', '#endif',
-      'const lv_img_dsc_t ' + n + ' = {', '    .header.cf = ' + (pic.alpha ? 'LV_IMG_CF_TRUE_COLOR_ALPHA' : 'LV_IMG_CF_TRUE_COLOR') + ',', '    .header.always_zero = 0,', '    .header.reserved = 0,', '    .header.w = ' + pic.w + ',', '    .header.h = ' + pic.h + ',', '    .data_size = sizeof(' + n + '_map),', '    .data = ' + n + '_map,', '};', '');
+    if (pic.packed) out.push(map, ...hexes(pic.packed), '};');
+    else out.push('#if LV_COLOR_DEPTH == 16 && LV_COLOR_16_SWAP == 0', map, ...hexes(lay(16)), '};', '#elif LV_COLOR_DEPTH == 16', map, ...hexes(lay(161)), '};', '#elif LV_COLOR_DEPTH == 32', map, ...hexes(lay(32)), '};', '#else', '#error "Epixo pictures need LV_COLOR_DEPTH 16 or 32"', '#endif');
+    out.push(own + 'const lv_img_dsc_t ' + n + ' = {', '    .header.cf = LV_IMG_CF_' + f.v8 + ',', '    .header.always_zero = 0,', '    .header.reserved = 0,', '    .header.w = ' + pic.w + ',', '    .header.h = ' + pic.h + ',', '    .data_size = sizeof(' + n + '_map),', '    .data = ' + n + '_map,', '};', '');
+  };
+  let films = false;
+  P.screens.forEach(s => s.widgets.forEach(w => {
+    const pic = goodPicture(w), film = goodFrames(w), n = picName(s, w);
+    if (pic) write(n, pic, '');
+    if (!film) return;
+    films = true;
+    const some = brief ? film.pics.slice(0, 1) : film.pics;
+    some.forEach((x, i) => write(n + '_' + i, x, 'static '));
+    if (some.length < film.pics.length) out.push('/* ' + (film.pics.length - 1) + ' more frames, written out in full when you export */', '');
+    out.push('static const ' + (lv == 8 ? 'lv_img_dsc_t' : 'lv_image_dsc_t') + ' * const ' + n + '_frames[] = {' + film.order.map(i => '&' + n + '_' + i).join(', ') + '};', 'static const uint16_t ' + n + '_ms[] = {' + film.ms.join(', ') + '};', 'static ui_player_t ' + n + '_player = {.frames = ' + n + '_frames, .ms = ' + n + '_ms, .count = ' + film.order.length + ', .loops = ' + film.loops + '};', '');
   }));
+  if (films) out.unshift(...playerC(lv));
   return out;
 }
+// The small player behind every animation. It rests while its screen is not showing.
+const playerC = lv => {
+  const v8 = lv == 8, img = v8 ? 'lv_img' : 'lv_image', now = v8 ? 'lv_scr_act()' : 'lv_screen_active()';
+  return ['typedef struct {', '    const ' + img + '_dsc_t * const * frames;', '    const uint16_t * ms;', '    uint16_t count, loops, at, round;', '    lv_obj_t * obj;', '    lv_timer_t * timer;', '} ui_player_t;', '',
+    'static void ui_player_step(lv_timer_t * timer)', '{', '    ui_player_t * p = (ui_player_t *)' + (v8 ? 'timer->user_data' : 'lv_timer_get_user_data(timer)') + ';', '    if(lv_obj_get_screen(p->obj) != ' + now + ') return;',
+    '    if(p->at + 1 >= p->count && p->loops && ++p->round >= p->loops) {', '        lv_timer_pause(timer);', '        return;', '    }',
+    '    p->at = (uint16_t)((p->at + 1) % p->count);', '    ' + img + '_set_src(p->obj, p->frames[p->at]);', '    lv_timer_set_period(timer, p->ms[p->at]);', '}', '',
+    'static lv_obj_t * ui_player_create(lv_obj_t * parent, ui_player_t * p)', '{', '    p->obj = ' + img + '_create(parent);', '    p->at = p->round = 0;', '    ' + img + '_set_src(p->obj, p->frames[0]);', '    lv_obj_set_user_data(p->obj, p);', '    p->timer = lv_timer_create(ui_player_step, p->ms[0], p);', '    if(p->count < 2) lv_timer_pause(p->timer);', '    return p->obj;', '}', '',
+    'void ui_play(lv_obj_t * animation)', '{', '    ui_player_t * p = (ui_player_t *)lv_obj_get_user_data(animation);', '    if(p->loops && p->round >= p->loops) {', '        p->at = p->round = 0;', '        ' + img + '_set_src(p->obj, p->frames[0]);', '        lv_timer_set_period(p->timer, p->ms[0]);', '    }', '    if(p->count > 1) lv_timer_resume(p->timer);', '}', '',
+    'void ui_pause(lv_obj_t * animation)', '{', '    lv_timer_pause(((ui_player_t *)lv_obj_get_user_data(animation))->timer);', '}', ''];
+};
 // Every font file an export needs, from a function that gives the bytes of a file in fonts/.
 // kind: 'c' for LVGL C and XML, 'py' for MicroPython, 'runtime' for Live Mirror.
 function fontFiles(P, kind, bytesOf) {
@@ -2219,6 +2724,9 @@ function genC(P, opt) {
           A(v + ' = lv_keyboard_create(' + sv + ');'); A('lv_obj_set_align(' + v + ', LV_ALIGN_TOP_LEFT);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), LV_PART_ITEMS);'); A('lv_obj_set_style_text_font(' + v + ', ' + font(w) + ', LV_PART_ITEMS);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', LV_PART_ITEMS);');
           if (isDark(w.accent)) { A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(shade(w.accent)) + '), LV_PART_ITEMS | LV_STATE_CHECKED);'); A('lv_obj_set_style_text_color(' + v + ', lv_color_hex(' + hx(w.fg) + '), LV_PART_ITEMS | LV_STATE_CHECKED);'); }
           break;
+        case 'animation': if (goodFrames(w)) { A(v + ' = ui_player_create(' + sv + ', &' + picName(s, w) + '_player);'); break; }
+        // falls through
+        case 'shape':
         case 'image': {
           const pic = pictureOf(w);
           if (pic && !pic.error) { A(v + ' = ' + API.img + '(' + sv + ');'); A(API.imgSrc + '(' + v + ', &' + picName(s, w) + ');'); }
@@ -2262,9 +2770,10 @@ function genC(P, opt) {
 function fontDecls(P) { const fs = usedFaces(P); return fs.length ? ['/* Fonts. Each one is a ui_font_ file next to this one. */', ...fs.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), ''] : []; }
 function imageDecls(P) {
   const L = [];
-  P.screens.forEach(s => s.widgets.forEach(w => { const pic = w.type == 'image' && pictureOf(w); if (pic && !pic.error) L.push('UI_IMAGE_DECLARE(' + picName(s, w) + ');'); }));
+  P.screens.forEach(s => s.widgets.forEach(w => { if (goodPicture(w)) L.push('UI_IMAGE_DECLARE(' + picName(s, w) + ');'); }));
   return L.length ? ['/* Pictures, ready to pass to lv_image_set_src (lv_img_set_src on LVGL 8). */', '#if LVGL_VERSION_MAJOR >= 9', '#define UI_IMAGE_DECLARE(n) extern const lv_image_dsc_t n', '#else', '#define UI_IMAGE_DECLARE(n) extern const lv_img_dsc_t n', '#endif', ...L, ''] : [];
 }
+const filmDecls = P => P.screens.some(s => s.widgets.some(goodFrames)) ? ['/* Start or stop an animation. One that plays a set number of times starts again from the first frame. */', 'void ui_play(lv_obj_t * animation);', 'void ui_pause(lv_obj_t * animation);', ''] : [];
 const uses = l => l.uses.map(({s, w}) => w.name + ' on ' + ident(s.name)).join(', ');
 function liveDecls(P) {
   const all = liveValues(P);
@@ -2301,6 +2810,7 @@ function liveC(P, API) {
     if (t == 'chart') return ['ui_add_point(' + v + ', whole);'];
     if (t == 'dropdown' || t == 'roller') return ['lv_' + t + '_set_selected(' + v + ', (uint32_t)LV_CLAMP(0, whole, ' + (optionList(w).length - 1) + ')' + (t == 'roller' ? ', LV_ANIM_OFF' : '') + ');'];
     if (t == 'led') return ['if(value != 0) lv_led_on(' + v + ');', 'else lv_led_off(' + v + ');'];
+    if (t == 'animation') return goodFrames(w) ? ['if(value != 0) ui_play(' + v + ');', 'else ui_pause(' + v + ');'] : [];
     return ['if(value != 0) lv_obj_add_state(' + v + ', LV_STATE_CHECKED);', 'else ' + API.clearState + '(' + v + ', LV_STATE_CHECKED);'];
   })];
 }
@@ -2337,7 +2847,7 @@ function genH(P) {
   return ['#ifndef EPIXO_UI_H', '#define EPIXO_UI_H', '', ...INCLUDE_LVGL, '', '#ifdef __cplusplus', 'extern "C" {', '#endif', '',
     '#define UI_SCREEN_COUNT ' + P.screens.length, '',
     ...P.screens.flatMap(s => ['extern lv_obj_t * ui_' + ident(s.name) + ';', ...s.widgets.map(w => 'extern lv_obj_t * ' + vname(s, w) + ';')]), '',
-    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...fontDecls(P), ...imageDecls(P), ...actionDecls(P), ...liveDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
+    'void ui_init(void);', 'lv_obj_t * ui_get_screen(uint32_t index);', '', ...fontDecls(P), ...imageDecls(P), ...filmDecls(P), ...actionDecls(P), ...liveDecls(P), '#ifdef __cplusplus', '}', '#endif', '', '#endif', ''].join('\n');
 }
 
 function livePy(P) {
@@ -2357,6 +2867,7 @@ function livePy(P) {
       else if (t == 'chart') { L.push(v + '_points = [' + nums(w.data).join(', ') + ']', ''); body.push('add_point(' + v + ', ' + v + '_series, ' + v + '_points, whole(value))'); }
       else if (t == 'dropdown' || t == 'roller') body.push(v + '.set_selected(max(0, min(' + (optionList(w).length - 1) + ', whole(value)))' + (t == 'roller' ? ', False' : '') + ')');
       else if (t == 'led') body.push('if value:', '    ' + v + '.on()', 'else:', '    ' + v + '.off()');
+      else if (t == 'animation') body.push(...(goodFrames(w) ? ['if value:', '    ' + v + '_player.play()', 'else:', '    ' + v + '_player.pause()'] : ['pass']));
       else body.push('if value:', '    ' + v + '.add_state(lv.STATE.CHECKED)', 'else:', '    ' + v + '.remove_state(lv.STATE.CHECKED)');
     });
     L.push('def set_' + l.name + '(' + (l.text ? 'text' : 'value') + '):  # ' + uses(l), ...body.map(x => '    ' + x), '');
@@ -2367,10 +2878,14 @@ function genPy(P, opt) {
   opt = opt || {};
   const L = ['import lvgl as lv', ''], c = x => 'lv.color_hex(' + hx(x) + ')', f = w => { const n = fontOf(w); return n.startsWith('lv_') ? 'lv.' + n.slice(3) : n.slice(3); };
   const anyArc = P.screens.some(s => s.widgets.some(w => w.type == 'arc' && w.showValue));
-  if (P.screens.some(s => s.widgets.some(w => w.type == 'image' && pictureOf(w) && !pictureOf(w).error))) L.splice(1, 0, 'import binascii');
+  if (P.screens.some(s => s.widgets.some(w => goodPicture(w) || goodFrames(w)))) L.splice(1, 0, 'import binascii');
   if (actionsOf(P).length) L.push('# Actions. In your own code, set ui.actions["name"] = a function that takes the LVGL event.', 'actions = {}', '', 'def run_action(name):', '    def cb(e):', '        f = actions.get(name)', '        if f:', '            f(e)', '    return cb', '');
   const own = usedFaces(P);
   if (own.length) L.push('# Fonts. Copy the fonts folder to the board next to this file. The MicroPython firmware needs LVGL\'s font loader', '# (lv.binfont_create_from_buffer). Without it, text shows in the built-in Montserrat.', "font_dir = 'fonts/'", '', 'def load_font(name, size):', "    builtin = getattr(lv, 'font_montserrat_' + str(size), lv.font_montserrat_14)", "    if not hasattr(lv, 'binfont_create_from_buffer'):", "        print('This firmware has no LVGL font loader, so', name, 'shows as Montserrat')", '        return builtin', "    with open(font_dir + name + '_' + str(size) + '.bin', 'rb') as f:", '        data = f.read()', '    font = lv.binfont_create_from_buffer(data, len(data))', '    font.fallback = builtin', '    return font', '', ...own.map(f => 'font_' + f.key + " = load_font('" + f.face + "', " + f.size + ')'), '');
+  if (P.screens.some(s => s.widgets.some(w => goodPicture(w) || goodFrames(w)))) L.push('def picture(cf, w, h, stride, text):', '    data = binascii.a2b_base64(text)', "    return lv.image_dsc_t({'header': {'magic': lv.IMAGE_HEADER_MAGIC, 'cf': cf, 'w': w, 'h': h, 'stride': stride}, 'data_size': len(data), 'data': data})", '');
+  if (P.screens.some(s => s.widgets.some(goodFrames))) L.push('# Plays the frames of an animation. It rests while its screen is not showing. Call play() or pause() on it.', 'class Player:', '    def __init__(self, parent, frames, order, ms, loops):', '        self.obj = lv.image(parent)', '        self.frames = frames', '        self.order = order', '        self.ms = ms', '        self.loops = loops', '        self.at = 0', '        self.round = 0', '        self.obj.set_src(frames[order[0]])', '        self.timer = lv.timer_create(self.step, ms[0], None)', '        if len(order) < 2:', '            self.timer.pause()', '',
+    '    def step(self, timer):', '        if self.obj.get_screen() != lv.screen_active():', '            return', '        if self.at + 1 >= len(self.order) and self.loops:', '            self.round += 1', '            if self.round >= self.loops:', '                self.timer.pause()', '                return', '        self.at = (self.at + 1) % len(self.order)', '        self.obj.set_src(self.frames[self.order[self.at]])', '        self.timer.set_period(self.ms[self.at])', '',
+    '    def play(self):', '        if self.loops and self.round >= self.loops:', '            self.at = self.round = 0', '            self.obj.set_src(self.frames[self.order[0]])', '            self.timer.set_period(self.ms[0])', '        if len(self.order) > 1:', '            self.timer.resume()', '', '    def pause(self):', '        self.timer.pause()', '');
   if (anyArc) L.push('def arc_value_cb(arc, label):', '    def cb(e):', '        label.set_text(str(arc.get_value()))', '    return cb', '');
   const sn = s => 'scr_' + ident(s.name).toLowerCase();
   P.screens.forEach(s => L.push(sn(s) + ' = lv.obj()', sn(s) + '.remove_flag(lv.obj.FLAG.SCROLLABLE)', sn(s) + '.set_style_bg_color(' + c(s.bg) + ', 0)', sn(s) + '.set_style_bg_opa(lv.OPA.COVER, 0)', ''));
@@ -2413,9 +2928,10 @@ function genPy(P, opt) {
         case 'roller': A(v + ' = lv.roller(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ', lv.roller.MODE.NORMAL)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.SELECTED)'); A(v + '.set_style_text_color(lv.color_hex(0xFFFFFF), lv.PART.SELECTED)'); A(v + '.set_style_text_font(' + f(w) + ', lv.PART.SELECTED)'); A(v + '.set_selected(' + rollerSel(w) + ', False)'); break;
         case 'textarea': A(v + ' = lv.textarea(' + sv + ')'); A(v + '.set_placeholder_text(' + cstr(w.text) + ')'); if (w.oneLine) A(v + '.set_one_line(True)'); if (w.password) A(v + '.set_password_mode(True)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); if (isDark(w.bg)) A(v + '.set_style_border_color(' + c(shade(w.bg)) + ', 0)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.STATE.FOCUSED)'); A(v + '.set_scrollbar_mode(lv.SCROLLBAR_MODE.OFF)'); if (padOf(w)) { A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); A(v + '.set_style_pad_bottom(' + padBottom(w) + ', 0)'); } break;
         case 'keyboard': A(v + ' = lv.keyboard(' + sv + ')'); A(v + '.set_align(lv.ALIGN.TOP_LEFT)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_color(' + c(w.fg) + ', lv.PART.ITEMS)'); A(v + '.set_style_text_font(' + f(w) + ', lv.PART.ITEMS)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.ITEMS)'); if (isDark(w.accent)) { A(v + '.set_style_bg_color(' + c(shade(w.accent)) + ', lv.PART.ITEMS | lv.STATE.CHECKED)'); A(v + '.set_style_text_color(' + c(w.fg) + ', lv.PART.ITEMS | lv.STATE.CHECKED)'); } break;
-        case 'image': {
-          const pic = pictureOf(w);
-          if (pic && !pic.error) { const n = v + '_picture'; A(n + ' = lv.image_dsc_t({\'header\': {\'magic\': lv.IMAGE_HEADER_MAGIC, \'cf\': lv.COLOR_FORMAT.' + (pic.alpha ? 'RGB565A8' : 'RGB565') + ', \'w\': ' + pic.w + ', \'h\': ' + pic.h + ', \'stride\': ' + pic.w * 2 + '}, \'data_size\': ' + picBytes(pic).length + ', \'data\': binascii.a2b_base64(' + JSON.stringify(opt.brief ? bytesb64(picBytes(pic)).slice(0, 48) + '...' : bytesb64(picBytes(pic))) + ')})'); A(v + ' = lv.image(' + sv + ')'); A(v + '.set_src(' + n + ')'); }
+        case 'animation': case 'shape': case 'image': {
+          const film = goodFrames(w), pic = goodPicture(w), code = x => { const f = picFormat(x), t = bytesb64(picBytes(x)); return 'picture(lv.COLOR_FORMAT.' + f.v9 + ', ' + x.w + ', ' + x.h + ', ' + f.stride + ', ' + JSON.stringify(opt.brief ? t.slice(0, 48) + '...' : t) + ')'; };
+          if (film) { const some = opt.brief ? film.pics.slice(0, 1) : film.pics; A(v + '_player = Player(' + sv + ', ['); some.forEach(x => A('    ' + code(x) + ',')); if (some.length < film.pics.length) A('    # ' + (film.pics.length - 1) + ' more frames, written out in full when you export'); A('], [' + film.order.join(', ') + '], [' + film.ms.join(', ') + '], ' + film.loops + ')'); A(v + ' = ' + v + '_player.obj'); }
+          else if (pic) { A(v + '_picture = ' + code(pic)); A(v + ' = lv.image(' + sv + ')'); A(v + '.set_src(' + v + '_picture)'); }
           else { A(v + ' = lv.obj(' + sv + ')'); A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A(v + '.set_style_bg_color(lv.color_hex(0xE4E6EB), 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_radius(12, 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_icon = lv.label(' + v + ')'); A(v + '_icon.set_text(lv.SYMBOL.IMAGE)'); A(v + '_icon.set_style_text_color(lv.color_hex(0x8D93A1), 0)'); A(v + '_icon.set_style_text_font(lv.font_montserrat_14, 0)'); A(v + '_icon.center()'); }
           break;
         }
@@ -2446,16 +2962,18 @@ function genXML(P) {
     const L = ['<screen>', '\t<view scrollable="false" style_bg_color="' + col(s.bg) + '" style_bg_opa="255">'];
     const bind = w => liveOf(w) && 'live_' + (ident(s.name) + '_' + ident(w.name)).toLowerCase();
     const write = (w, at, tab) => {
-      if (w.type == 'spinner' || w.type == 'led' || w.type == 'image') { skipped.push(s.name + '/' + w.name); return; }
+      if (w.type == 'spinner' || w.type == 'led' || ((isPicture(w) || w.type == 'animation') && !goodPicture(w) && !goodFrames(w))) { skipped.push(s.name + '/' + w.name); return; }
       const pos = 'name="' + ident(w.name).toLowerCase() + '" x="' + (w.x - at.x) + '" y="' + (w.y - at.y) + '" width="' + w.w + '" height="' + w.h + '"';
       const tg = tapOf(P, w), act = actionOf(w);
-      const extra = (bind(w) && w.type != 'chart' ? ' ' + (w.type == 'label' ? 'bind_text' : w.type == 'switch' || w.type == 'checkbox' ? 'bind_checked' : 'bind_value') + '="' + bind(w) + '"' : '') + (w.hidden ? ' hidden="true"' : '') + ((w.opacity == null ? 100 : w.opacity) < 100 ? ' style_opa="' + opaOf(w) + '"' : '') + ((tg || act) && CLICKS[w.type] ? ' clickable="true"' : '');
+      const extra = (bind(w) && w.type != 'chart' && w.type != 'animation' ? ' ' + (w.type == 'label' ? 'bind_text' : w.type == 'switch' || w.type == 'checkbox' ? 'bind_checked' : 'bind_value') + '="' + bind(w) + '"' : '') + (w.hidden ? ' hidden="true"' : '') + ((w.opacity == null ? 100 : w.opacity) < 100 ? ' style_opa="' + opaOf(w) + '"' : '') + ((tg || act) && CLICKS[w.type] ? ' clickable="true"' : '');
       const pad = padOf(w) ? ' style_pad_top="' + padOf(w) + '"' : '';
       const kids = [];
       if (tg) kids.push('\t\t\t<screen_load_event trigger="clicked" screen="' + ident(tg.name).toLowerCase() + '" anim_type="' + ANIMS[animIndex(w.onTap.anim)][2].toLowerCase() + '" duration="300"/>');
       if (act) kids.push('\t\t\t<event_cb trigger="' + ACTION_EVENT[w.type].toLowerCase() + '" callback="ui_action_' + act + '"/>');
       let open = '', pages = null;
       switch (w.type) {
+        case 'image': case 'shape': open = '<lv_image ' + pos + ' src="' + picName(s, w) + '"' + extra; break;
+        case 'animation': open = '<ui_animation ' + pos + ' frames="' + picName(s, w) + '"' + (bind(w) ? ' playing="' + bind(w) + '"' : '') + extra; break;
         case 'tabs': {
           const low = w.valign == 'bottom', edge = low ? ['bottom', 'top'] : ['top', 'bottom'];
           open = '<lv_tabview ' + pos + ' tab_bar_position="' + edge[0] + '" style_bg_opa="0"' + extra;
@@ -2509,7 +3027,7 @@ function liveXML(P) {
     if (w.type == 'chart') return;
     const n = id(s, w); defs.push('static lv_subject_t ' + n + ';');
     if (w.type == 'label') { defs.push('static char ' + n + '_text[' + liveSize(l) + '];'); init.push('    lv_subject_init_string(&' + n + ', ' + n + '_text, NULL, sizeof(' + n + '_text), ' + cstr(w.text) + ');'); }
-    else init.push('    lv_subject_init_int(&' + n + ', ' + (w.type == 'switch' || w.type == 'checkbox' ? +!!w.checked : w.type == 'roller' ? rollerSel(w) : w.type == 'dropdown' ? 0 : R(w.value)) + ');');
+    else init.push('    lv_subject_init_int(&' + n + ', ' + (w.type == 'switch' || w.type == 'checkbox' ? +!!w.checked : w.type == 'roller' ? rollerSel(w) : w.type == 'dropdown' ? 0 : w.type == 'animation' ? 1 : R(w.value)) + ');');
     init.push('    lv_xml_register_subject(NULL, "' + n + '", &' + n + ');');
   }));
   const text = new Set(all.filter(l => l.text).map(l => l.name));
@@ -2519,16 +3037,25 @@ function liveXML(P) {
       const n = id(s, w), t = w.type;
       if (t == 'label') return ['lv_subject_copy_string(&' + n + ', ' + (text.has(liveOf(w)) ? 'text' : liveNumber(w)) + ');'];
       if (t == 'chart') return ['lv_obj_t * ' + n + ' = lv_obj_find_by_name(lv_screen_active(), "' + ident(w.name).toLowerCase() + '");', 'if(' + n + ') ui_add_point(' + n + ', whole);'];
-      return ['lv_subject_set_int(&' + n + ', ' + (t == 'switch' || t == 'checkbox' ? 'value != 0' : t == 'dropdown' || t == 'roller' ? 'LV_CLAMP(0, whole, ' + (optionList(w).length - 1) + ')' : 'LV_CLAMP(' + w.min + ', whole, ' + w.max + ')') + ');'];
+      return ['lv_subject_set_int(&' + n + ', ' + (t == 'switch' || t == 'checkbox' || t == 'animation' ? 'value != 0' : t == 'dropdown' || t == 'roller' ? 'LV_CLAMP(0, whole, ' + (optionList(w).length - 1) + ')' : 'LV_CLAMP(' + w.min + ', whole, ' + w.max + ')') + ');'];
     })};
 }
 function genXMLLoader(P) {
   const xmlLive = liveXML(P);
+  const pics = [], films = [];
+  P.screens.forEach(s => s.widgets.forEach(w => { if (goodPicture(w)) pics.push(picName(s, w)); if (goodFrames(w)) films.push(picName(s, w)); }));
+  // LVGL's XML module has no animation tag, so the loader adds one: <ui_animation frames="...">.
+  const tag = films.length ? ['/* These two are part of the XML module but not of lvgl.h. */', 'void * lv_xml_state_get_parent(lv_xml_parser_state_t * state);', 'void lv_xml_obj_apply(lv_xml_parser_state_t * state, const char ** attrs);', '', 'static const struct { const char * name; const ui_player_t * player; } ui_films[] = {', ...films.map(n => '    {"' + n + '", &' + n + '_player},'), '};', '',
+    'static void ui_player_gone(lv_event_t * e)', '{', '    ui_player_t * p = (ui_player_t *)lv_event_get_user_data(e);', '    lv_timer_delete(p->timer);', '    lv_free(p);', '}', '',
+    'static void ui_player_follow(lv_observer_t * observer, lv_subject_t * subject)', '{', '    lv_obj_t * obj = lv_observer_get_target_obj(observer);', '    if(lv_subject_get_int(subject)) ui_play(obj);', '    else ui_pause(obj);', '}', '',
+    'static void * ui_animation_create(lv_xml_parser_state_t * state, const char ** attrs)', '{', '    lv_obj_t * parent = (lv_obj_t *)lv_xml_state_get_parent(state);', '    const char * name = lv_xml_get_value_of(attrs, "frames"), * playing = lv_xml_get_value_of(attrs, "playing");',
+    '    for(uint32_t i = 0; name && i < sizeof(ui_films) / sizeof(ui_films[0]); i++) {', '        if(strcmp(ui_films[i].name, name)) continue;', '        ui_player_t * p = (ui_player_t *)lv_malloc(sizeof(ui_player_t));', '        if(!p) break;', '        *p = *ui_films[i].player;', '        lv_obj_t * obj = ui_player_create(parent, p);', '        lv_obj_add_event_cb(obj, ui_player_gone, LV_EVENT_DELETE, p);',
+    '        if(playing) lv_subject_add_observer_obj(lv_xml_get_subject(NULL, playing), ui_player_follow, obj, NULL);', '        return obj;', '    }', '    return lv_image_create(parent);', '}', ''] : [];
   const own = usedFaces(P), fonts = [...usedFonts(P).map(f => 'lv_font_montserrat_' + f), ...own.map(f => f.name)], xs = genXML(P), acts = actionsOf(P);
-  return ['#include "lvgl.h"', '', '/* Loads the Epixo XML screens with the LVGL XML module (LV_USE_XML 1). */', '',
+  return [...(films.length ? ['#include <string.h>'] : []), '#include "lvgl.h"', '', '/* Loads the Epixo XML screens with the LVGL XML module (LV_USE_XML 1). */', '',
     ...xs.map(x => 'extern const char epixo_xml_' + x.name + '[];'), ...own.map(f => 'LV_FONT_DECLARE(' + f.name + ');'), '',
     ...(acts.length ? ['#if defined(__GNUC__) || defined(__clang__)', '#define UI_WEAK __attribute__((weak))', '#else', '#define UI_WEAK', '#endif', '', '/* Actions. Write any of these in your own code and it replaces the empty one here. */', ...acts.flatMap(a => ['UI_WEAK void ui_action_' + a + '(lv_event_t * e)', '{', '    LV_UNUSED(e);', '}', ''])] : []),
-    ...xmlLive.defs, 'lv_obj_t * epixo_xml_init(void)', '{', ...xmlLive.init, ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
+    ...filmDecls(P), ...genImages(P, 9), ...tag, ...xmlLive.defs, 'lv_obj_t * epixo_xml_init(void)', '{', ...xmlLive.init, ...pics.map(n => '    lv_xml_register_image(NULL, "' + n + '", &' + n + ');'), ...(films.length ? ['    lv_xml_register_widget("ui_animation", ui_animation_create, lv_xml_obj_apply);'] : []), ...fonts.map(f => '    lv_xml_register_font(NULL, "' + f + '", &' + f + ');'),
     ...acts.map(a => '    lv_xml_register_event_cb(NULL, "ui_action_' + a + '", ui_action_' + a + ');'),
     ...xs.map(x => '    lv_xml_register_component_from_data("' + x.name + '", epixo_xml_' + x.name + ');'),
     '    lv_obj_t * first = lv_xml_create_screen("' + xs[0].name + '");', ...P.screens[0].widgets.filter(w => w.type == 'tabs' && tabSel(w)).map(w => '    lv_tabview_set_active(lv_obj_find_by_name(first, "' + ident(w.name).toLowerCase() + '"), ' + tabSel(w) + ', LV_ANIM_OFF);'), '    lv_screen_load(first);', '    return first;', '}', '', ...xmlLive.setters].join('\n');
@@ -2554,6 +3081,7 @@ function liveYAML(P, pid) {
       else if (t == 'arc') { A('arc', 'value: ' + whole(w.min, w.max)); if (w.showValue) L.push(pad + '- lvgl.label.update:', pad + '    id: ' + id + '_value', pad + '    text:', pad + '      format: "%.0f"', pad + '      args: ["clamp(value, ' + w.min + '.0f, ' + w.max + '.0f)"]'); }
       else if (t == 'bar' || t == 'slider') A(t, 'value: ' + whole(w.min, w.max));
       else if (t == 'dropdown' || t == 'roller') A(t, 'selected_index: ' + whole(0, optionList(w).length - 1));
+      else if (t == 'animation') { if (goodFrames(w)) L.push(pad + '- if:', pad + '    condition:', pad + '      lambda: return value != 0;', pad + '    then:', pad + '      - lvgl.animimg.start: ' + id, pad + '    else:', pad + '      - lvgl.animimg.stop: ' + id); }
       else if (t == 'led') A('led', 'brightness: !lambda "return value != 0 ? 1.0f : 0.0f;"');
       else A('widget', 'state:', '  checked: !lambda return value != 0;');
     };
@@ -2561,6 +3089,13 @@ function liveYAML(P, pid) {
     if (rest.length) { L.push('      - if:', '          condition:', '            lambda: return !std::isnan(value);', '          then:'); rest.forEach(write('            ')); }
   });
   return L;
+}
+// ESPHome shows every frame for the same time, up to 127 of them, so a frame that stays longer is listed more than once.
+function evenSteps(film) {
+  const total = film.ms.reduce((a, b) => a + b, 0), gcd = (a, b) => b ? gcd(b, a % b) : a, unit = Math.max(film.ms.reduce(gcd), total / 127), n = Math.max(1, Math.min(127, R(total / unit)));
+  let i = 0, end = film.ms[0]; const steps = [];
+  for (let k = 0; k < n; k++) { while ((k + .5) * total / n > end && i < film.ms.length - 1) end += film.ms[++i]; steps.push(film.order[i]); }
+  return {steps, ms: total};
 }
 function genYAML(P) {
   const L = ['lvgl:', '  pages:'], q = s => JSON.stringify(String(s == null ? '' : s));
@@ -2570,7 +3105,7 @@ function genYAML(P) {
     L.push('    - id: ' + page(s), '      bg_color: ' + hx(s.bg), '      bg_opa: COVER', '      widgets:');
     const write = (w, at, tab) => {
       if (w.type == 'chart') { skipped.push(w.name); return; }
-      const blank = w.type == 'image' && !(pictureOf(w) && !pictureOf(w).error), T = blank ? 'obj' : {panel: 'obj', icon: 'label'}[w.type] || w.type, I = tab + '            ', A = x => L.push(I + x);
+      const film = goodFrames(w), blank = (isPicture(w) || w.type == 'animation') && !film && !goodPicture(w), T = blank ? 'obj' : {panel: 'obj', icon: 'label', shape: 'image', animation: 'animimg'}[w.type] || w.type, I = tab + '            ', A = x => L.push(I + x);
       L.push(tab + '        - ' + (T == 'tabs' ? 'tabview' : T) + ':');
       A('id: ' + pid(s) + '_' + ident(w.name).toLowerCase()); A('x: ' + (w.x - at.x)); A('y: ' + (w.y - at.y)); A('width: ' + w.w); A('height: ' + w.h);
       switch (w.type) {
@@ -2600,7 +3135,11 @@ function genYAML(P) {
         case 'roller': A('options:'); optionList(w).forEach(o => A('  - ' + q(o))); A('selected_index: ' + rollerSel(w)); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); A('border_width: 0'); A('selected:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: 0xFFFFFF'); A('  text_font: ' + yf(w)); break;
         case 'textarea': A('placeholder_text: ' + q(w.text)); A('one_line: ' + (w.oneLine ? 'true' : 'false')); if (w.password) A('password_mode: true'); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); if (isDark(w.bg)) A('border_color: ' + hx(shade(w.bg))); A('scrollbar_mode: "OFF"'); if (padOf(w)) { A('pad_top: ' + padOf(w)); A('pad_bottom: ' + padBottom(w)); } break;
         case 'keyboard': { const kp = keyboardPairs(s); A('align: TOP_LEFT'); if (kp) A('textarea: ' + pid(s) + '_' + ident(kp.tas[0].name).toLowerCase()); A('bg_color: ' + hx(w.bg)); A('items:'); A('  bg_color: ' + hx(w.accent)); A('  text_color: ' + hx(w.fg)); A('  text_font: ' + yf(w)); A('  radius: ' + w.radius); if (isDark(w.accent)) { A('  checked:'); A('    bg_color: ' + hx(shade(w.accent))); A('    text_color: ' + hx(w.fg)); } break; }
-        case 'image': { const pic = pictureOf(w); if (blank) { A('bg_color: 0xE4E6EB'); A('border_width: 0'); A('radius: 12'); A('scrollable: false'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: "\\U0000' + SYMBOL_HEX.IMAGE + '"'); A('      text_color: 0x8D93A1'); A('      text_font: montserrat_14'); } else { const id = 'img_' + pid(s) + '_' + ident(w.name).toLowerCase(); A('src: ' + id); pics.push({id, file: 'epixo_images/' + id + '.png', w: pic.w, h: pic.h, alpha: !!pic.alpha}); files.push({name: 'epixo_images/' + id + '.png', bytes: b64bytes(PNG_URL.exec(w.image.src)[1])}); } break; }
+        case 'image': case 'shape': case 'animation': { const pic = goodPicture(w); if (blank) { A('bg_color: 0xE4E6EB'); A('border_width: 0'); A('radius: 12'); A('scrollable: false'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: "\\U0000' + SYMBOL_HEX.IMAGE + '"'); A('      text_color: 0x8D93A1'); A('      text_font: montserrat_14'); } else {
+          const id = 'img_' + pid(s) + '_' + ident(w.name).toLowerCase(), add = (id, x, src) => { pics.push({id, file: 'epixo_images/' + id + '.png', w: x.w, h: x.h, alpha: !!x.alpha}); files.push({name: 'epixo_images/' + id + '.png', bytes: src || encodePNG(picPixels(x), x.w, x.h)}); };
+          if (film) { film.pics.forEach((x, i) => add(id + '_' + i, x)); const l = evenSteps(film); A('src: [' + l.steps.map(i => id + '_' + i).join(', ') + ']'); A('duration: ' + l.ms + 'ms'); A('repeat_count: ' + (film.loops || 'forever')); }
+          else { A('src: ' + id); add(id, pic, w.type == 'image' && !w.colors && !w.pixel ? b64bytes(PNG_URL.exec(w.image.src)[1]) : null); }
+        } break; }
       }
       if ((w.opacity == null ? 100 : w.opacity) < 100) A('opa: ' + R(w.opacity) + '%');
       if (w.hidden) A('hidden: true');
@@ -2717,12 +3256,12 @@ function memoryReport(P) {
   const own = usedFaces(P), fonts = [...usedFonts(P), ...own.map(f => f.key)];
   const flashFonts = usedFonts(P).reduce((a, f) => a + (fontKB[f] || 40), 0) + own.reduce((a, f) => a + faceInfo(f.face).kb[SIZES.indexOf(f.size)], 0);
   const nW = P.screens.reduce((a, s) => a + s.widgets.length, 0);
-  const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, roller: 320, textarea: 420, keyboard: 950, tabs: 900, table: 400};
+  const objBytes = {label: 180, button: 330, icon: 180, panel: 150, switch: 170, slider: 210, checkbox: 260, dropdown: 300, arc: 230, bar: 200, chart: 420, spinner: 240, led: 160, image: 160, shape: 160, animation: 260, roller: 320, textarea: 420, keyboard: 950, tabs: 900, table: 400};
   let ram = 0;
   P.screens.forEach(s => { ram += 160; s.widgets.forEach(w => { ram += (objBytes[w.type] || 200) + 60 + (w.text ? String(w.text).length : 0) + (w.type == 'tabs' ? tabNames(w).length * 620 : w.type == 'table' ? tableCells(w).flat().length * 40 : 0); }); });
   const fb = px * 2;
   let pics = 0;
-  P.screens.forEach(s => s.widgets.forEach(w => { const pic = w.type == 'image' && pictureOf(w); if (pic && !pic.error) pics += picBytes(pic).length; }));
+  P.screens.forEach(s => s.widgets.forEach(w => { const pic = goodPicture(w), film = goodFrames(w); if (pic) pics += picBytes(pic).length; if (film) pics += moviesKB(film) * 1024; }));
   return {screens: P.screens.length, widgets: nW, fonts, flashFontsKB: flashFonts, flashImagesKB: Math.ceil(pics / 1024), uiRamKB: Math.ceil(ram / 1024), fullFrameKB: Math.ceil(fb / 1024), partialBufKB: Math.ceil(b.w * Math.ceil(b.h / 10) * 2 / 1024), lvMemKB: Math.max(48, Math.ceil(ram * 1.6 / 1024 / 16) * 16)};
 }
 
@@ -2794,6 +3333,16 @@ function doctor(P, measure) {
         if (w.type == 'label' && lhOf(w) * lines.length > w.h + 2 && w.valign == 'center') add('info', s, w, 'tall', nm + ' is shorter than its text line.', 'fitheight');
       }
       if (w.type == 'chart' && nums(w.data).length < 2) add('warn', s, w, 'chartdata', nm + ' needs at least two values.', null);
+      if (w.type == 'animation') {
+        const film = framesOf(w);
+        if (!film) add('warn', s, w, 'nopicture', nm + ' has no frames yet. Open the studio to draw or import some.', null);
+        else if (film.error) add('error', s, w, 'badpicture', nm + ': ' + film.error, null);
+        else {
+          const fps = 1000 * film.ms.length / film.ms.reduce((a, x) => a + x, 0), kb = moviesKB(film);
+          if (kb > 1024) add('warn', s, w, 'bigfilm', nm + ' takes ' + (kb / 1024).toFixed(1) + ' MB. Use fewer frames, a smaller size or fewer colours so it fits in flash.', null);
+          if (/spi/i.test(b.bus || '') && !/qspi/i.test(b.bus) && w.w * w.h * fps > 2.2e6) add('warn', s, w, 'fastfilm', nm + ' asks for ' + R(fps) + ' frames a second at this size, which is more than the display can take in. Try ' + Math.max(5, Math.floor(2.2e6 / (w.w * w.h))) + '.', null);
+        }
+      }
       if (w.type == 'image') { const pic = pictureOf(w); if (!pic) add('warn', s, w, 'nopicture', nm + ' has no picture yet. Choose one in the inspector.', null); else if (pic.error) add('error', s, w, 'badpicture', nm + ': ' + pic.error, null); }
       if (w.type == 'roller' && optionList(w).filter(o => o.trim()).length < 2) add('warn', s, w, 'choices', nm + ' needs at least two choices.', null);
       if (w.type == 'tabs') {
@@ -2849,7 +3398,7 @@ function applyFix(P, issue, measure) {
    Each tool takes the project, changes it in place and returns plain JSON. */
 
 const HEX = v => /^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toUpperCase() : null;
-const TYPE_ALIAS = {card: 'panel', container: 'panel', obj: 'panel', progress: 'bar', tabview: 'tabs', grid: 'table', text: 'label', toggle: 'switch', gauge: 'arc', dial: 'arc', select: 'dropdown', loader: 'spinner'};
+const TYPE_ALIAS = {picture: 'image', line: 'shape', polygon: 'shape', canvas: 'shape', animimg: 'animation', gif: 'animation', lottie: 'animation', card: 'panel', container: 'panel', obj: 'panel', progress: 'bar', tabview: 'tabs', grid: 'table', text: 'label', toggle: 'switch', gauge: 'arc', dial: 'arc', select: 'dropdown', loader: 'spinner'};
 
 // Turns loose input (from an AI or a file) into safe widget fields. With partial set, only the given fields come back.
 function cleanWidget(b, w, partial) {
@@ -2873,7 +3422,19 @@ function cleanWidget(b, w, partial) {
   for (const k of ['value', 'min', 'max']) if (w[k] !== '' && w[k] != null && isFinite(+w[k])) p[k] = R(+w[k]);
   if (w.page != null) p.page = +w.page >= 0 ? clamp(R(+w.page), 0, MAX_TABS - 1) : null;
   for (const k of ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password']) if (typeof w[k] == 'boolean') p[k] = w[k];
-  if (w.image && typeof w.image.src == 'string' && PNG_URL.test(w.image.src) && w.image.src.length < 900000) p.image = {src: w.image.src};
+  if (w.image && typeof w.image.src == 'string' && PNG_URL.test(w.image.src) && w.image.src.length < PICTURE_LIMIT) p.image = {src: w.image.src};
+  if (type == 'shape' || type == 'animation' || partial) {
+    if (own(SHAPES, w.shape) && (w.shape != 'icon' || w.path || own(MOTIONS, w.motion))) p.shape = w.shape;
+    if (own(MOTIONS, w.motion) || (own(EFFECTS, w.motion) && w.path)) p.motion = w.motion;
+    if (w.points != null) p.points = String(w.points).replace(/[^\d.,\s-]/g, '').slice(0, 2000);
+    if (typeof w.path == 'string' && w.path.length < 12000 && PATH.test(w.path)) p.path = w.path;
+    if (w.turn != null) p.turn = clamp(R(+w.turn || 0), 0, 359);
+    if (w.loops != null) p.loops = clamp(R(+w.loops || 0), 0, 999);
+    if (w.frames != null) p.frames = clamp(R(+w.frames || 1), 2, 60);
+    if (w.times != null) p.times = String(w.times).replace(/[^\d,]/g, '').slice(0, 1000) || '100';
+      }
+  if (type == 'image' || type == 'animation' || partial) { if (COLOURS.includes(+w.colors)) p.colors = +w.colors; if (typeof w.pixel == 'boolean') p.pixel = w.pixel; }
+  if (type == 'shape' && typeof w.flip == 'boolean') p.flip = w.flip;
   if (['left', 'center', 'right'].includes(w.align)) p.align = w.align;
   if (['top', 'center', 'bottom'].includes(w.valign)) p.valign = w.valign;
   if (w.icon != null) p.icon = ICONS[w.icon] ? w.icon : 'home';
@@ -2889,12 +3450,23 @@ function cleanWidget(b, w, partial) {
 const own = (o, k) => typeof k == 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const plain = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x08\x0B-\x1F\x7F\u2028\u2029]/g, '').slice(0, max);
 const words = (v, max) => plain(v, max).replace(/[\n\t<>`]|\*\//g, ' ').trim();
-const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9], page: [0, MAX_TABS - 1]};
-const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password'];
+const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9], page: [0, MAX_TABS - 1], turn: [0, 359], frames: [1, 240], loops: [0, 999]};
+const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password', 'flip', 'pixel'];
 const COLOR = /^#[0-9a-f]{6}$/i;
 const fits = (re, v) => typeof v == 'string' && re.test(v);
 function safeNumber(v, lo, hi, or) { const n = typeof v == 'number' || (typeof v == 'string' && v.trim()) ? +v : NaN; return clamp(isFinite(n) ? n : or, lo, hi); }
 
+const PICTURE_LIMIT = 1200000;
+// The fields of shapes and animations. Each one is checked, because they go into pictures and code.
+function safeArt(w) {
+  const o = {};
+  if (w.type == 'shape') { o.shape = own(SHAPES, w.shape) ? w.shape : 'star'; if (o.shape == 'polygon' || o.shape == 'polyline') o.points = plain(w.points, 4000).replace(/[^\d.,\s-]/g, '') || pointsOf(o).join(','); }
+  if ((w.type == 'shape' && o.shape == 'icon') || (w.type == 'animation' && w.path)) { const p = plain(w.path, 12000); if (PATH.test(p)) o.path = p; const g = plain(w.glyph, 40).replace(/[^a-z0-9-]/g, ''); if (g) o.glyph = g; }
+  if (o.shape == 'icon' && own(MOTIONS, w.motion)) o.motion = w.motion;
+  if (w.type == 'animation') { if (!w.image && (own(MOTIONS, w.motion) || own(EFFECTS, w.motion))) o.motion = w.motion; const t = plain(w.times == null ? '100' : w.times, 2000).replace(/[^\d,]/g, ''); o.times = t || '100'; }
+  if (COLOURS.includes(+w.colors) && (isPicture(w) || w.type == 'animation')) o.colors = +w.colors;
+  return o;
+}
 function safeWidget(w) {
   if (!w || typeof w != 'object' || !own(TYPES, w.type)) return null;
   const d = TYPES[w.type].d, o = {id: fits(/^w\d{1,9}$/, w.id) ? w.id : null, type: w.type, name: ident(plain(w.name, 60)).slice(0, 60).replace(/^_+$/, '') || TYPES[w.type].cn || TYPES[w.type].n.replace(/\W/g, '')};
@@ -2908,7 +3480,10 @@ function safeWidget(w) {
   if (['left', 'center', 'right'].includes(w.align)) o.align = w.align; else if (d.align) o.align = d.align;
   if (['top', 'center', 'bottom'].includes(w.valign)) o.valign = w.valign;
   if (w.type == 'icon') o.icon = own(ICONS, w.icon) ? w.icon : 'home';
-  if (w.image && typeof w.image.src == 'string' && w.image.src.length < 900000 && PNG_URL.test(w.image.src)) o.image = {src: w.image.src};
+  if (w.image && typeof w.image.src == 'string' && w.image.src.length < PICTURE_LIMIT && PNG_URL.test(w.image.src)) o.image = {src: w.image.src};
+  Object.assign(o, safeArt(w));
+  if (w.type == 'animation' && !o.image && !o.motion) o.motion = d.motion;
+  if (w.group) { const g = words(w.group, 40); if (g) o.group = g; }
   if (w.action) { const a = actionName(plain(w.action, 100)); if (a) o.action = a; }
   if (w.live && own(LIVE, w.type)) { const l = actionName(plain(w.live, 100)); if (l) o.live = l; }
   if (w.onTap && typeof w.onTap == 'object' && fits(/^s\d{1,9}$/, w.onTap.to)) o.onTap = {to: w.onTap.to, anim: ANIMS[animIndex(w.onTap.anim)][0]};
@@ -2981,6 +3556,8 @@ function themeWidget(w, t, from) {
   const T = w.type, any = (k, v) => v && from.some(x => hexv(x[k]) == hexv(v)), to = (field, ...keys) => { const k = keys.find(k => any(k, w[field])); if (k) w[field] = t[k]; };
   if (T == 'panel') { to('bg', 'card', 'ink', 'acc', 'track'); to('borderColor', 'track'); }
   if (T == 'label' && hasBg(w)) to('bg', 'card', 'track', 'acc');
+  if (T == 'shape') { to('bg', 'ink', 'ink2', 'acc', 'card', 'track'); to('borderColor', 'ink', 'track', 'acc'); }
+  if (T == 'animation') to('fg', 'ink', 'ink2', 'acc');
   if (T == 'arc' || ['label', 'icon', 'checkbox', 'tabs'].includes(T) && !hasBg(w)) to('fg', 'ink', 'ink2', 'acc', 'bg');
   if (T == 'button') { const quiet = any('card', w.bg) || any('track', w.bg); to('bg', 'card', 'track', 'acc'); if (quiet) to('fg', 'ink'); }
   if (['dropdown', 'chart', 'table', 'tabs', 'roller', 'textarea', 'keyboard'].includes(T)) { to('bg', 'card'); to('fg', 'ink', 'ink2'); }
@@ -3033,7 +3610,7 @@ function findWidget(s, ref) {
   if (!w) throw new Error('No widget called "' + ref + '" on ' + s.name + '. Widgets: ' + (s.widgets.map(x => x.name).join(', ') || 'none'));
   return w;
 }
-const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password', 'page'];
+const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password', 'page', 'shape', 'motion', 'points', 'turn', 'loops', 'flip', 'group'];
 function widgetBrief(P, w) {
   const o = {name: w.name, type: w.type};
   for (const k of FIELDS) if (w[k] != null && w[k] !== '' && !(k == 'opacity' && w[k] == 100) && !((k == 'hidden' || k == 'locked') && !w[k])) o[k] = w[k];
@@ -3075,14 +3652,16 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
   thick: {type: 'integer', description: 'arc and spinner line width, or the height of the bar of a tabs widget.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
   icon: {type: 'string', enum: Object.keys(ICONS)}, options: {type: 'string', description: 'dropdown and roller choices, or tab names, one per line. A roller or tabs widget shows value as the selected index. For a table, one row per line with | between cells.'}, data: {type: 'string', description: 'chart values, comma separated.'},
   shadow: {type: 'boolean'}, border: {type: 'integer'}, borderColor: {type: 'string'}, opacity: {type: 'integer', description: '0 to 100.'}, hidden: {type: 'boolean'}, locked: {type: 'boolean'}, oneLine: {type: 'boolean', description: 'textarea: a single line, like a password or name field.'}, password: {type: 'boolean', description: 'textarea: show dots instead of letters.'},
-  live: {type: 'string', description: 'Name of the reading this widget shows, like "temperature". The export gets ui_set_<name>(value), which updates every widget with that name. In a label the reading replaces the first number and keeps its decimals, so write a sample like "21.5 °C". Works on label, arc, bar, slider, switch, checkbox, led, chart, dropdown and roller. "" removes it.'},
+  shape: {type: 'string', enum: Object.keys(SHAPES), description: 'shape: what to draw. For icon, name the icon in motion; bg is its main colour and borderColor its accent. bg fills it, border and borderColor outline it, and thick is the width of a line, pen line or ring.'}, points: {type: 'string', description: 'shape polygon or polyline: x,y pairs between 0 and 1000 inside the widget, like "0,1000 500,0 1000,1000".'}, turn: {type: 'integer', description: 'shape: degrees clockwise.'}, flip: {type: 'boolean', description: 'shape line: go from the bottom left to the top right.'},
+  motion: {type: 'string', enum: Object.keys(MOTIONS), description: 'animation, or a shape set to icon: which icon to show. On an animation it moves and fg is its main colour and accent its second one. Make it square, 48 to 120 px.'}, loops: {type: 'integer', description: 'animation: how many times it plays. 0 plays for ever.'},
+  live: {type: 'string', description: 'Name of the reading this widget shows, like "temperature". The export gets ui_set_<name>(value), which updates every widget with that name. In a label the reading replaces the first number and keeps its decimals, so write a sample like "21.5 °C". Works on label, arc, bar, slider, switch, checkbox, led, chart, dropdown and roller, and on animation, where 1 plays and 0 pauses it. "" removes it.'},
   action: {type: 'string', description: 'Firmware hook, like "lights_toggle". Runs ui_action_<name>() in C when a button, card, icon or label is tapped, or when a switch, checkbox, slider or dropdown changes. "" removes it.'}}};
 const SCREEN_REF = {type: 'string', description: 'Screen name. Leave out for the open screen.'};
 
 const DESIGN_RULES = 'Design rules for Epixo screens: they run on LVGL on small ESP32 touch displays. Keep every widget inside the screen (and inside the circle on round displays, about 16% margin). ' +
   'Use calm, premium, iOS-like layouts: generous spacing, rounded cards drawn first with widgets on top, one accent colour, large readable text (' + FONTS[0] + ' to ' + FONTS[FONTS.length - 1] + ' px), touch targets at least the size check_design asks for. ' +
   'Fonts: montserrat is built in and costs nothing extra. ' + Object.keys(FACES).map(k => k + ' (' + FACES[k].d + ')').join(', ') + '. A project can also have ownFonts, which only come in the sizes listed: choose one with set_font. Pick one that suits the design with set_font, and at most one more for titles or big numbers through the face field. ' +
-  'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. Use tabs to fit several groups of widgets on one screen: add the tabs widget first, then put widgets inside it with page set, keeping clear of the bar (valign bottom moves the bar to the bottom). Use a table for rows of readings. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. ' +
+  'Text is plain ASCII with no emoji. For typing, pair a textarea with a keyboard across the bottom of the screen. Use a roller to pick one of a few values. Use tabs to fit several groups of widgets on one screen: add the tabs widget first, then put widgets inside it with page set, keeping clear of the bar (valign bottom moves the bar to the bottom). Use a table for rows of readings. An image widget needs a picture the person adds in the editor, so use it only as a placeholder for a logo or photo. Use shape for lines, arrows, stars and other drawings, and animation for one or two moving icons, like charging, rain or wifi, never more on a screen. ' +
   'Give a button, switch, slider or text field an action name (like "fan" or "save_wifi") when it should run firmware code. After building, always call check_design and fix what it reports. Use get_screen to see positions as a text map.';
 
 const AI_TOOLS = [
@@ -3238,7 +3817,7 @@ function partWidgets(P, part) {
 }
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 600000;
-const API = {PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
+const API = {shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
   R, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,
