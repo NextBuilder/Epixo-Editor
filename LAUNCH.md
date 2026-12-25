@@ -66,9 +66,9 @@ Or let Cloudflare publish every push to `main`. In the dashboard, open **Workers
 
 - Root directory: `apps/web`
 - Build command: `npm run cf:build`
-- Deploy command: `npm run deploy`
+- Deploy command: `npx opennextjs-cloudflare deploy`
 
-This also updates the database when a push adds a file to `apps/web/migrations/`.
+This does not update the database. When a push adds a file to `apps/web/migrations/`, run `npx wrangler d1 migrations apply DB --remote` in `apps/web` **before** you push, or pages that need the new tables stop working.
 
 Then check the live site:
 

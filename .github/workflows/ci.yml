@@ -22,8 +22,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
       - name: Check editor scripts parse
         run: for f in apps/editor/*.js; do node --check "$f"; done
+      # The website's own rules are tested here too, and they need its packages.
+      - run: npm ci --ignore-scripts
+        working-directory: apps/web
       - name: Run unit tests
         run: npm test
 

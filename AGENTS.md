@@ -4,7 +4,7 @@ Guidance for anyone changing this codebase.
 
 - Run `npm run check` before every commit. Run `tests/verify.sh` when `apps/editor/core.js`, `runtime/` or `tests/` change.
 - `apps/editor/` has no build step and no framework. Keep it that way. Logic belongs in `core.js` with a test in `tests/unit/`.
-- Never edit a migration that has shipped. Add a new numbered file in `apps/web/migrations/`.
+- Never edit a migration that has shipped. Add a new numbered file in `apps/web/migrations/`, and apply it to the live database before pushing: publishing does not.
 - Never commit secrets or local settings files.
 - A project from anywhere outside the open editor goes through `cleanProject` in `core.js` before it is shown, exported or shared. A new widget field must be added there too.
 - Keep the security model intact: same-origin checks on every change, rate limits, Zod validation of every input, the Content Security Policy, hashed session tokens, and no test sign-in on HTTPS.
