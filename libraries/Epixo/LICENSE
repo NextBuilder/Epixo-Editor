@@ -1,0 +1,21 @@
+Epixo Library Licence
+
+Copyright (c) 2026 Kishan Pratap Singh (Next Builder). All rights reserved.
+
+You may use, copy, modify and compile this library, and distribute it in
+source or compiled form, as part of firmware or software that shows a user
+interface on a device. This includes personal and commercial products, and
+it costs nothing.
+
+You may not use it to build a product that competes with Epixo, such as
+another graphics library, UI editor or design tool, and you may not
+distribute it on its own.
+
+Fonts, icons and tables from other projects keep their own licences. They are
+listed in extras/licenses.
+
+Keep this notice with any copy of the source files.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

@@ -1,0 +1,13 @@
+{
+  "name": "Epixo",
+  "version": "1.0.0",
+  "description": "Graphics, components, icons, fonts and animation for TFT, OLED, AMOLED and e-paper displays",
+  "keywords": ["display", "tft", "oled", "amoled", "epaper", "graphics", "gui", "ui", "icons", "fonts", "animation"],
+  "homepage": "https://epixo.nextbuilderdiy.workers.dev/library",
+  "license": "LicenseRef-Epixo",
+  "authors": [{ "name": "Kishan Pratap Singh", "maintainer": true }],
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32", "espressif8266", "raspberrypi", "ststm32", "atmelavr", "atmelsam", "teensy"],
+  "headers": "Epixo.h",
+  "export": { "exclude": ["extras/tests"] }
+}

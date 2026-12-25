@@ -74,3 +74,15 @@ fs.copyFileSync(path.join(src, "core.js"), path.join(root, "src", "data", "epixo
 fs.writeFileSync(path.join(root, "src", "data", "core.json"), JSON.stringify(data));
 fs.writeFileSync(path.join(root, "src", "data", "editor.json"), JSON.stringify({ base: `/editor/${v}/` }));
 console.log(`editor synced, ${data.boards.length} boards, ${data.templates.length} templates`);
+
+// The library, ready to install from a zip file. Its own tests stay here.
+const JSZip = require("jszip"), library = path.resolve(root, "..", "..", "libraries", "Epixo"), zip = new JSZip(), day = new Date("2026-01-01T00:00:00Z");
+const skip = ["extras/tests", "extras/tools/build-assets.js", "extras/tools/faces.json", "extras/tools/faces.py"];
+for (const f of fs.readdirSync(library, { recursive: true, withFileTypes: true })) {
+  const full = path.join(f.parentPath, f.name), name = path.relative(library, full).split(path.sep).join("/");
+  if (f.isFile() && !skip.some(s => name === s || name.startsWith(s + "/"))) zip.file(`Epixo/${name}`, fs.readFileSync(full), { date: day, createFolders: false });
+}
+const packed = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 9 } });
+fs.mkdirSync(path.join(root, "public", "library"), { recursive: true });
+fs.writeFileSync(path.join(root, "public", "library", "Epixo.zip"), packed);
+console.log(`library zipped, ${(packed.length / 1e6).toFixed(1)} MB`);

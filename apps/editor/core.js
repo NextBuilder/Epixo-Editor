@@ -2221,6 +2221,7 @@ function cutLine(l, to, from) {
     if (at + len > a && at < b) { if (!o.length) o.push(...p(Math.max(0, (a - at) / len))); o.push(...p(Math.min(1, (b - at) / len))); }
     at += len;
   }
+  o.cut = [l, to, from || 0];
   return o.length > 3 ? o : null;
 }
 // The settings that play one of Epixo's icons at its own speed. More frames look smoother and take more flash.

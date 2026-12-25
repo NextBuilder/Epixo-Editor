@@ -7,6 +7,7 @@ node_modules/
 .wrangler/
 engine/build/
 apps/web/public/editor/
+apps/web/public/library/
 apps/web/src/data/
 next-env.d.ts
 *.tsbuildinfo

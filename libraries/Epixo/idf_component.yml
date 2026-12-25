@@ -1,0 +1,5 @@
+version: "1.0.0"
+description: Graphics, components, icons, fonts and animation for TFT, OLED, AMOLED and e-paper displays
+url: https://epixo.nextbuilderdiy.workers.dev/library
+dependencies:
+  idf: ">=5.0"

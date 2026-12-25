@@ -1,0 +1,68 @@
+name: Library
+
+on:
+  push:
+    branches: [main]
+    paths: ["libraries/**", "apps/editor/studio/epixo.js", ".github/workflows/library.yml"]
+  pull_request:
+    paths: ["libraries/**", "apps/editor/studio/epixo.js", ".github/workflows/library.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drawing:
+    name: Drawing, components and drivers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-avr avr-libc simavr gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib qemu-system-arm
+      - name: Every component, picture, guide, driver and example
+        run: libraries/Epixo/extras/tests/run.sh
+      - name: The same pixels on emulated 8-bit and 32-bit chips
+        run: libraries/Epixo/extras/tests/emulate.sh
+
+  boards:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Arduino Mega 2560, core: "arduino:avr", board: "arduino:avr:mega" }
+          - { name: ESP32, core: "esp32:esp32", board: "esp32:esp32:esp32", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json" }
+          - { name: ESP32-S3, core: "esp32:esp32", board: "esp32:esp32:esp32s3", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json" }
+          - { name: ESP32-C3, core: "esp32:esp32", board: "esp32:esp32:esp32c3", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json", sketches: "Hello ChargingStation" }
+          - { name: ESP32 with core 2, core: "esp32:esp32@2.0.17", board: "esp32:esp32:esp32", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json", sketches: "Hello ChargingStation WatchFace" }
+          - { name: ESP8266, core: "esp8266:esp8266", board: "esp8266:esp8266:nodemcuv2", url: "https://arduino.esp8266.com/stable/package_esp8266com_index.json" }
+          - { name: Raspberry Pi Pico, core: "rp2040:rp2040", board: "rp2040:rp2040:rpipico", url: "https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json" }
+          - { name: STM32 Nucleo F446RE, core: "STMicroelectronics:stm32", board: "STMicroelectronics:stm32:Nucleo_64:pnum=NUCLEO_F446RE", url: "https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json" }
+          - { name: STM32 Blue Pill, core: "STMicroelectronics:stm32", board: "STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103CB", url: "https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json" }
+          - { name: On top of other libraries, core: "esp32:esp32", board: "esp32:esp32:esp32", url: "https://espressif.github.io/arduino-esp32/package_esp32_index.json", libraries: "TFT_eSPI,LovyanGFX,U8g2,GxEPD2,Adafruit SSD1306,Adafruit ST7735 and ST7789 Library,GFX Library for Arduino", sketches: "OtherLibraries/WithTFT_eSPI OtherLibraries/WithLovyanGFX OtherLibraries/WithU8g2 OtherLibraries/WithGxEPD2 OtherLibraries/WithAdafruit OtherLibraries/WithAdafruitOled OtherLibraries/WithArduino_GFX" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the board
+        env:
+          ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: ${{ matrix.url }}
+          CORE: ${{ matrix.core }}
+          LIBRARIES: ${{ matrix.libraries }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/v1.5.0/install.sh | BINDIR="$HOME/bin" sh -s 1.5.0
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/arduino-cli" core update-index
+          "$HOME/bin/arduino-cli" core install "$CORE"
+          if [ -n "$LIBRARIES" ]; then echo "$LIBRARIES" | tr ',' '\n' | while read -r l; do "$HOME/bin/arduino-cli" lib install "$l"; done; fi
+      - name: Compile the examples
+        env:
+          BOARD: ${{ matrix.board }}
+          SKETCHES: ${{ matrix.sketches }}
+        run: libraries/Epixo/extras/tests/boards.sh "$BOARD" $SKETCHES
