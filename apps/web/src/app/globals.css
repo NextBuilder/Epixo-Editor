@@ -310,9 +310,8 @@ select.row-input {
 .prose-epx ol { list-style: decimal }
 .prose-epx li + li { margin-top: 0.4rem }
 .prose-epx li::marker { color: var(--color-mist) }
-.prose-epx pre { margin: 0 0 1.4rem; padding: 18px 20px; border-radius: 16px; background: #1D1D1F; color: #F5F5F7; font-family: var(--font-mono); font-size: 14px; line-height: 1.65; overflow-x: auto; letter-spacing: 0 }
-.prose-epx code { font-family: var(--font-mono); font-size: 0.86em; letter-spacing: 0 }
-.prose-epx :not(pre) > code { background: var(--color-fill); padding: 0.12rem 0.4rem; border-radius: 6px; color: var(--color-ink) }
+.prose-epx > :has(> pre) { margin: 1.4rem 0 2.4rem }
+.prose-epx :not(pre) > code { font-family: var(--font-mono); font-size: 0.86em; letter-spacing: 0; background: var(--color-fill); padding: 0.12rem 0.4rem; border-radius: 6px; color: var(--color-ink) }
 .prose-epx table { width: 100%; font-size: 15px; border-collapse: collapse; margin: 0 0 1.4rem }
 .prose-epx th, .prose-epx td { text-align: left; padding: 10px 12px 10px 0; box-shadow: inset 0 -0.5px 0 var(--color-line-strong) }
 .prose-epx th { color: var(--color-mist); font-weight: 500; font-size: 13px }

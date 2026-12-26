@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CodeWindow } from "@/components/code-window";
 
 export type Doc = { slug: string; title: string; summary: string; group: string; body: ReactNode };
 
@@ -71,12 +72,12 @@ export const DOCS: Doc[] = [
         <p>Export builds a zip with the parts you tick. Every part comes with a README that explains how to use it.</p>
         <h2>LVGL C</h2>
         <p><code>ui/ui.c</code>, <code>ui/ui.h</code> and a matching <code>lv_conf.h</code>. Choose LVGL 8.4, 9.2 to 9.4, or 9.6 in the code panel. Call <code>ui_init()</code> once your display and touch drivers are running. To show readings and react to taps, see <a href="/docs/firmware">Connecting your firmware</a>.</p>
-        <pre>{`#include "ui.h"
+        <CodeWindow name="main.cpp" code={`#include "ui.h"
 
 void setup() {
   // start your display and touch driver first
   ui_init();
-}`}</pre>
+}`} />
         <h2>Fonts</h2>
         <p>Montserrat is part of LVGL. Every other font you use comes as its own <code>ui_font_</code> file next to <code>ui.c</code>, one per size, so compile them with your project. Each takes about 4 to 45 KB of flash, and the Device panel shows the total. They are all free to use in products under the SIL Open Font License.</p>
         <p>To use your own, open the font menu and choose <strong>Add your font</strong>. Epixo draws its letters at the sizes your text uses and puts those in the project. The font file itself stays in your browser, so it is not shared with the project. Check that its licence lets you use it in your product.</p>
@@ -108,16 +109,16 @@ void setup() {
           <li>Press <strong>Try it</strong> and move the reading by hand to see your screens follow.</li>
         </ol>
         <p>The export then has one function for each reading. Call it whenever your sensor has a new value:</p>
-        <pre>{`void loop() {
+        <CodeWindow name="main.cpp" code={`void loop() {
   ui_set_temperature(sensor.readTemperature());
   ui_set_status("Online");
-}`}</pre>
+}`} />
         <p>In a label, the reading takes the place of the first number and keeps its decimals, so <code>21.5 °C</code> becomes <code>23.0 °C</code>. A label without a number takes text instead. If the sensor gives no reading (<code>NAN</code>), the label shows <code>--</code>. A chart adds the reading as its newest point.</p>
         <h2>Change anything else</h2>
         <p>Every widget is a global in <code>ui.h</code>, named <code>ui_&lt;Screen&gt;_&lt;Widget&gt;</code>. Rename a widget in the editor to give it a clear name, like <code>Temperature</code>.</p>
-        <pre>{`lv_label_set_text_fmt(ui_Home_Temperature, "%d C", reading);
+        <CodeWindow name="main.cpp" code={`lv_label_set_text_fmt(ui_Home_Temperature, "%d C", reading);
 lv_arc_set_value(ui_Home_Dial, reading);
-lv_obj_add_state(ui_Home_Fan, LV_STATE_CHECKED);`}</pre>
+lv_obj_add_state(ui_Home_Fan, LV_STATE_CHECKED);`} />
         <p>Call LVGL only from the task that runs <code>lv_timer_handler()</code>, or take the LVGL lock first.</p>
         <h2>Run your code on a tap</h2>
         <ol>
@@ -125,13 +126,13 @@ lv_obj_add_state(ui_Home_Fan, LV_STATE_CHECKED);`}</pre>
           <li>Under <strong>Run code</strong>, type a name such as <code>fan</code>.</li>
           <li>Write <code>ui_action_fan</code> in a file of your own. Buttons call it when tapped. Switches, sliders and dropdowns call it when they change.</li>
         </ol>
-        <pre>{`#include "ui.h"
+        <CodeWindow name="actions.c" code={`#include "ui.h"
 
 void ui_action_fan(lv_event_t * e)
 {
     lv_obj_t * fan = (lv_obj_t *)lv_event_get_target(e);
     digitalWrite(FAN_PIN, lv_obj_has_state(fan, LV_STATE_CHECKED));
-}`}</pre>
+}`} />
         <p>Keep your actions out of <code>ui.c</code>. Epixo writes an empty version of each one there, marked weak, so the project builds before you write yours, and a new export never overwrites your code. Press Try it to see which action a tap runs. The export README lists a starter for every action in your project.</p>
         <h2>Other formats</h2>
         <ul>
@@ -227,12 +228,12 @@ void ui_action_fan(lv_event_t * e)
     body: (
       <>
         <p>The MicroPython export targets lv_micropython builds with LVGL 9. It was checked by running every test project on lv_micropython with LVGL 9.3 and comparing the pixels with the editor.</p>
-        <pre>{`import ui   # builds every screen and loads the first one
+        <CodeWindow name="main.py" code={`import ui   # builds every screen and loads the first one
 
 def fan(e):
     print("Fan switched")
 
-ui.actions["fan"] = fan   # runs when the widget named fan changes`}</pre>
+ui.actions["fan"] = fan   # runs when the widget named fan changes`} />
         <h2>Fonts</h2>
         <p>Montserrat always works. The other fonts need firmware built with LVGL&apos;s font loader (<code>lv.binfont_create_from_buffer</code>), which the standard lv_micropython build leaves out. Without it your screens still run, and that text shows in Montserrat.</p>
         <h2>Known difference</h2>
@@ -248,8 +249,8 @@ ui.actions["fan"] = fan   # runs when the widget named fan changes`}</pre>
     body: (
       <>
         <p>The ESPHome export is an <code>lvgl:</code> block with fonts, pages and widgets. Paste it into your device YAML under your display and touchscreen setup.</p>
-        <pre>{`packages:
-  ui: !include esphome/epixo_ui.yaml`}</pre>
+        <CodeWindow name="device.yaml" code={`packages:
+  ui: !include esphome/epixo_ui.yaml`} />
         <p>ESPHome downloads your fonts from Google Fonts when it compiles, so the computer that builds it needs internet. It draws the letters itself, so they can look slightly different from the canvas. If you use a font of your own, keep its file in the <code>fonts</code> folder from the ZIP.</p>
         <p>Every test project passes <code>esphome config</code>. Charts are left out because ESPHome&apos;s LVGL component has no chart widget. Screen changes from button taps are included, and each action becomes a script you can fill in.</p>
       </>
@@ -263,8 +264,8 @@ ui.actions["fan"] = fan   # runs when the widget named fan changes`}</pre>
     body: (
       <>
         <p>LVGL 9.4 added an XML module that builds screens from XML at run time. Epixo exports one file per screen and a small C loader that registers the fonts and screens.</p>
-        <pre>{`// each XML file embedded as a C string, e.g. epixo_xml_home[]
-lv_obj_t * first = epixo_xml_init();   // registers fonts and screens, loads the first`}</pre>
+        <CodeWindow name="main.c" code={`// each XML file embedded as a C string, e.g. epixo_xml_home[]
+lv_obj_t * first = epixo_xml_init();   // registers fonts and screens, loads the first`} />
         <p>Turn on <code>LV_USE_XML</code> in <code>lv_conf.h</code>, and embed each XML file as a C string named <code>epixo_xml_</code> plus the screen name, or load them from a file system. Every test project loads and renders pixel-identical in LVGL 9.4.</p>
         <p>LVGL 9.4 opens every set of tabs from XML on the first tab. The loader sets the right tab on your first screen. On other screens, call <code>lv_tabview_set_active</code> after you create them.</p>
       </>
@@ -278,13 +279,13 @@ lv_obj_t * first = epixo_xml_init();   // registers fonts and screens, loads the
     body: (
       <>
         <p>The editor canvas and Live Mirror firmware share one C file, <code>epixo_rt.c</code>. It reads a script with one command per line and fields separated by tabs.</p>
-        <pre>{`X                              reset
+        <CodeWindow name="script.txt" code={`X                              reset
 S  <screen id>  <RRGGBB>       create or replace a screen
 W  <type> <id> <x> <y> <w> <h> start a widget
 P  <key>  <value>              set a property
 E                              build the widget
 L  <screen id> [anim]          load a screen
-K  <screen id>                 delete a screen`}</pre>
+K  <screen id>                 delete a screen`} />
         <p>The runtime compiles on LVGL 8.4 and 9.x, so the same script works in the browser and on the board.</p>
       </>
     ),

@@ -1,13 +1,19 @@
 const COLOURS = { keyword: "text-[#FF7AB2]", call: "text-[#67B7FF]", type: "text-[#5DD8FF]", comment: "text-[#7F8C98]", text: "text-[#FF8170]", number: "text-[#D9C97C]", plain: "" };
 type Kind = keyof typeof COLOURS;
 
-// The first pattern that fits wins. `named` is a variable right after its type, which would otherwise look like a call.
-const PARTS = /(?<comment>\/\/.*)|(?<keyword>#include|\b(?:void|int|float|bool|const|return|if|else)\b)|(?<text>"[^"\n]*"|(?<=#include )<[^>\n]+>)|(?<plain>epx::font::\w+)|(?<type>epx::[A-Z]\w*|\blv_\w+_t\b)|(?<named>(?<=epx::[A-Z]\w*(?:<>)? )\w+)|(?<call>(?:epx::)?\b[a-z]\w*(?=\())|(?<number>\b\d+\b)/g;
+// How each kind of file is coloured, by its ending. The first pattern that fits wins.
+// In C, `named` is a variable right after its type, which would otherwise look like a call.
+const C = /(?<comment>\/\/.*)|(?<keyword>#include|\b(?:void|int|float|bool|const|return|if|else)\b)|(?<text>"[^"\n]*"|(?<=#include )<[^>\n]+>)|(?<plain>epx::font::\w+)|(?<type>epx::[A-Z]\w*|\blv_\w+_t\b)|(?<named>(?<=epx::[A-Z]\w*(?:<>)? )\w+)|(?<call>(?:epx::)?\b[a-z]\w*(?=\())|(?<number>\b\d+\b)/g;
+const PARTS: Record<string, RegExp> = {
+  py: /(?<comment>#.*)|(?<keyword>\b(?:import|from|def|return|if|else|for|in)\b)|(?<text>"[^"\n]*")|(?<call>\b[a-z]\w*(?=\())|(?<number>\b\d+\b)/g,
+  yaml: /(?<comment>#.*)|(?<type>^ *[\w-]+(?=:))|(?<keyword>!\w+)|(?<text>(?<=!include )\S+)/gm,
+  txt: /(?<keyword>^[A-Z]\b)|(?<type><[^>\n]+>|\[\w+\])/gm,
+};
 
-function colour(code: string) {
+function colour(code: string, parts: RegExp) {
   const out: React.ReactNode[] = [];
   let at = 0;
-  for (const m of code.matchAll(PARTS)) {
+  for (const m of code.matchAll(parts)) {
     const kind = Object.keys(m.groups!).find(k => m.groups![k] !== undefined) as Kind;
     if (!COLOURS[kind]) continue;
     out.push(code.slice(at, m.index), <span key={m.index} className={COLOURS[kind]}>{m[0]}</span>);
@@ -23,7 +29,7 @@ export function CodeWindow({ name, code }: { name: string; code: string }) {
         <span className="size-3 rounded-full bg-[#FF5F57]" /><span className="size-3 rounded-full bg-[#FEBC2E]" /><span className="size-3 rounded-full bg-[#28C840]" />
         <span className="ml-3 [font-family:ui-monospace,Menlo,Consolas,monospace] text-[12px] text-[#98989D]">{name}</span>
       </div>
-      <pre tabIndex={0} aria-label={name} className="overflow-x-auto p-5 [font-family:ui-monospace,Menlo,Consolas,monospace] text-[13px] leading-[1.7] text-[#E5E5EA] sm:text-[14px]"><code className="[font-family:inherit]">{colour(code)}</code></pre>
+      <pre tabIndex={0} aria-label={name} className="overflow-x-auto p-5 [font-family:ui-monospace,Menlo,Consolas,monospace] text-[13px] leading-[1.7] text-[#E5E5EA] sm:text-[14px]"><code className="[font-family:inherit]">{colour(code, PARTS[name.split(".").pop()!] ?? C)}</code></pre>
     </div>
   );
 }
