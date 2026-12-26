@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Device } from "./device";
+import { Glass } from "./device";
+import { FilmImg } from "./motion/film";
 
 export function ScreenGallery({ images, w, h, round, title }: { images: string[]; w: number; h: number; round: boolean; title: string }) {
   const [i, setI] = useState(0);
@@ -9,9 +10,9 @@ export function ScreenGallery({ images, w, h, round, title }: { images: string[]
   return (
     <div>
       <div className="stage flex min-h-[360px] items-center justify-center rounded-[28px] px-6 py-14 sm:px-14">
-        <Device w={w} h={h} round={round} width={round ? "min(62%, 420px)" : wide ? "100%" : `min(${Math.min(66, (w / h) * 78)}%, 360px)`}>
-          {images[i] && <img key={images[i]} src={images[i]} alt={`${title}, screen ${i + 1}`} className="scale-in block size-full object-cover" />}
-        </Device>
+        <Glass w={w} h={h} round={round} width={round ? "min(62%, 420px)" : wide ? "100%" : `min(${Math.min(66, (w / h) * 78)}%, 360px)`}>
+          {images[i] && <FilmImg key={images[i]} src={images[i]} alt={`${title}, screen ${i + 1}`} />}
+        </Glass>
       </div>
       {images.length > 1 && (
         <div className="mt-4 flex justify-center gap-2.5 overflow-x-auto pb-1" role="tablist" aria-label="Screens">

@@ -130,7 +130,7 @@ for (const [bk, b0, rot] of boards) {
   for (let k = 0; k < faces.length; k += 4) {
     const s = E.mkScreen(p, 'Fonts ' + (k / 4 + 1), '#F2F3F7');
     faces.slice(k, k + 4).forEach((face, i) => {
-      const y = i * 178 + 6, size = E.FONTS[(k + i) % E.FONTS.length], big = E.FONTS[E.FONTS.length - 1 - (k + i)];
+      const y = i * 178 + 6, size = E.FONTS[(k + i) % E.FONTS.length], big = E.FONTS[E.FONTS.length - 1 - (k + i) % E.FONTS.length];
       add(s, 'label', {x: 10, y, w: 620, h: 60, text: 'AVATAR To Yes. ' + face, font: big, face, align: 'left', valign: 'center'});
       add(s, 'label', {x: 10, y: y + 62, w: 620, h: 54, text: ' !"#$%&\'()*+,-./0123456789:;<=>?@[\\]^_`{|}~', font: size, face, align: 'center', valign: 'top', bg: '#FFFFFF', radius: 8});
       add(s, 'label', {x: 10, y: y + 120, w: 620, h: 50, text: 'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ', font: size, face, valign: 'bottom'});

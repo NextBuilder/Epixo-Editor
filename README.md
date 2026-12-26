@@ -63,7 +63,7 @@ Name the reading a widget shows, like `temperature`, and every export gets one f
 
 ### Fonts with character
 
-Pick from 18 fonts for your screens, from clean Inter and Poppins to the slanted Exo 2 Italic, up to 96 px for one big reading, and a futuristic Orbitron. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
+Pick from 22 fonts for your screens, from clean Inter and Geist to the elegant Fraunces and the futuristic Orbitron. Eleven of them go up to 96 px for one big reading. Set one font for the whole project and another for a big number. Only the fonts and sizes you use go into your firmware, and all of them are free to use in products.
 
 Have a brand font? Add a TTF, OTF or WOFF file and design with it straight away. The file stays in your browser; the project only holds the letters at the sizes you use.
 
@@ -172,7 +172,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] "Which export do I need?" chooser
 - [x] Pictures, rollers, text fields and keyboards
 - [x] Actions that call your firmware code
-- [x] 17 device fonts in 19 sizes, with five larger ones for readings
+- [x] 21 device fonts in 19 sizes, with five larger ones for readings
 - [x] Tabs and tables
 - [x] Your own font files
 - [x] Live data bindings from sensors

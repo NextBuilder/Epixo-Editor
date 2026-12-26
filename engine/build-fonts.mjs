@@ -20,6 +20,10 @@ const FONTS = {
   poppins: ["Poppins", "Poppins", 500, "poppins", "5.3.1", "friendly and geometric"],
   manrope: ["Manrope", "Manrope", 600, "manrope", "5.3.2", "modern and calm"],
   outfit: ["Outfit", "Outfit", 500, "outfit", "5.3.1", "clean and stylish"],
+  geist: ["Geist", "Geist", 600, "geist", "5.3.1", "sharp and precise"],
+  urbanist: ["Urbanist", "Urbanist", 600, "urbanist", "5.3.1", "light and elegant"],
+  sora: ["Sora", "Sora", 600, "sora", "5.3.1", "wide and confident"],
+  jakarta: ["Plus Jakarta Sans", "Plus Jakarta Sans", 700, "plus-jakarta-sans", "5.3.1", "warm and modern"],
   nunito: ["Nunito", "Nunito", 700, "nunito", "5.3.1", "soft and rounded"],
   space_grotesk: ["Space Grotesk", "Space Grotesk", 500, "space-grotesk", "5.3.1", "technical with character"],
   barlow_condensed: ["Barlow Condensed", "Barlow Condensed", 500, "barlow-condensed", "5.3.1", "narrow, fits more text"],
@@ -60,9 +64,8 @@ const lvFonts = path.resolve(here, "../vendor/lvgl-v9.2.2/scripts/built_in_font"
 await Promise.all(E.BIG.map(size => promisify(execFile)(process.execPath, [path.join(work, "node_modules/lv_font_conv/lv_font_conv.js"),
   "--font", path.join(lvFonts, "Montserrat-Medium.ttf"), "-r", "0x20-0x7E,0xB0,0x2022", "--font", path.join(lvFonts, "FontAwesome5-Solid+Brands+Regular.woff"), "-r", Object.values(E.SYMBOL_HEX).map(h => "0x" + h).join(","),
   "--size", size, "--bpp", 4, "--format", "bin", "--no-compress", "-o", path.join(out, `montserrat_${size}.bin`)])));
-const slanted = FONTS.exo_italic;
-await Promise.all(E.HUGE.map(size => promisify(execFile)(process.execPath, [path.join(work, "node_modules/lv_font_conv/lv_font_conv.js"), "--font", path.join(work, "node_modules/@fontsource", slanted[3], "files", `${slanted[3]}-latin-${slanted[2]}-${slanted[6]}.woff`),
-  "--symbols", E.NUMBERS + "|()[]{}gjpqy$@", "--size", size, "--bpp", 4, "--format", "bin", "--no-compress", "-o", path.join(out, `exo_italic_${size}.bin`)])));
+await Promise.all(E.LARGE.flatMap(id => E.HUGE.map(size => { const [, , weight, pkg, , , style = "normal"] = FONTS[id]; return promisify(execFile)(process.execPath, [path.join(work, "node_modules/lv_font_conv/lv_font_conv.js"), "--font", path.join(work, "node_modules/@fontsource", pkg, "files", `${pkg}-latin-${weight}-${style}.woff`),
+  "--symbols", E.NUMBERS + "|()[]{}gjpqy$@", "--size", size, "--bpp", 4, "--format", "bin", "--no-compress", "-o", path.join(out, `${id}_${size}.bin`)]); })));
 if (process.argv.includes("--big")) process.exit();
 
 let free = os.cpus().length;

@@ -21,9 +21,14 @@ export function Device({ w, h, round, width, children, className = "", style }: 
   );
 }
 
+// Only the lit screen, for people's projects: a fine edge and the soft shadow of a room.
+export function Glass({ w, h, round, width, children }: { w: number; h: number; round?: boolean; width: number | string; children: ReactNode }) {
+  return <div className={`glass ${round ? "rounded-full" : "rounded-[clamp(8px,3.4%,18px)]"}`} style={{ width, aspectRatio: round ? 1 : w / h }}>{children}</div>;
+}
+
 export function deviceWidth(w: number, h: number, round: boolean, scale = 1) {
   const r = w / h;
   if (round) return `${Math.round(60 * scale)}%`;
   if (r > 1.15) return `${Math.round(84 * scale)}%`;
-  return `${Math.round(Math.min(58, r * 66) * scale)}%`;
+  return `${Math.round(Math.min(56, r * 61) * scale)}%`;
 }

@@ -5,6 +5,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Four new fonts for your screens: Geist, Urbanist, Sora and Plus Jakarta Sans. Eleven fonts now go up to 96 px. All four are in every export, and Geist and Plus Jakarta Sans Bold join the Epixo library.
+- Projects in the community can move: a short film plays when a screen comes into view, and again when you point at it. It stays still for people who ask for less motion.
+- See one kind of display at a time on a profile: colour, AMOLED, round, wide, OLED or e-paper.
 - Every template is redesigned to look like a finished product: bold gauges with straight ends, two-part tiles for ports, colour that fades, and large slanted readings. On round displays the gauge follows the edge of the glass.
 - Four new templates: EV Charger, E-bike Dash, Air Quality and Espresso Machine. The Power Bank now has pages for its ports and its health.
 - Panels and buttons can fade from one colour to another, gauges can have straight ends, and charts can have a line of any thickness without dots. All of it is in every export.
@@ -120,6 +123,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Exporting C code for a design with a very large picture no longer fails.
+- In the LVGL XML export, a text field on one line keeps its height when the text is taller than the field.
+- A full-screen picture on a round display, and text on top of a picture, no longer give a false warning.
 - Arduino exports for displays on four data lines (QSPI) no longer swap the two halves of each colour the wrong way.
 - Profiles without a sidebar use the full width, and the tick sits close to names that were stored with a space at the end.
 - Saving never overwrites newer work. When the same project changed in another tab, on another device or by a teammate, the editor asks whether to keep your version as a copy.

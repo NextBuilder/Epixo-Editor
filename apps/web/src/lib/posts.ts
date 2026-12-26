@@ -59,7 +59,7 @@ export async function listPosts(o: { q?: string; brand?: string; board?: string;
         ? "(p.likes * 3 + p.remixes * 5) DESC, p.created_at DESC"
         : "p.featured_at IS NULL, p.featured_at DESC, ((p.likes * 3 + p.remixes * 5 + p.comments * 2 + p.views * 0.05 + 1) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2)) DESC";
   const sql = `SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT ? OFFSET ?`;
-  args.push(Math.min(o.limit ?? 24, 60), o.offset ?? 0);
+  args.push(Math.min(o.limit ?? 24, 120), o.offset ?? 0);
   try {
     return await all<PostRow>(sql, ...args);
   } catch {

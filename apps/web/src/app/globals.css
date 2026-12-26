@@ -194,6 +194,8 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 .card-hover:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px) }
 .stage { background: var(--color-stage); border-radius: 22px }
 
+.glass { position: relative; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--color-line), 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 16px -8px rgb(16 24 40 / 0.16), 0 20px 32px -18px rgb(16 24 40 / 0.24) }
+
 /* The live screens of the library page: only the lit glass, with a fine edge, a contact shadow and the soft shadow of a room. */
 .lcd { position: relative; overflow: hidden; border-radius: 28px; background: #fff; box-shadow: 0 0 0 0.5px rgb(16 24 40 / 0.14), 0 1px 1px rgb(16 24 40 / 0.05), 0 6px 14px -4px rgb(16 24 40 / 0.08), 0 28px 56px -18px rgb(16 24 40 / 0.2) }
 .lcd::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.7); pointer-events: none }

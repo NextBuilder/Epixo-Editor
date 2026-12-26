@@ -8,7 +8,7 @@ const LIBRARY = 'https://epixo.nextbuilderdiy.workers.dev/library';
 // The editor's fonts by their names in the library: [header, font].
 const FONTS = {
   '': ['Montserrat', 'MontserratMedium'], montserrat_bold: ['Montserrat', 'MontserratBold'], inter: ['Inter', 'InterMedium'], inter_bold: ['Inter', 'InterBold'], poppins: ['Poppins', 'PoppinsMedium'],
-  manrope: ['Manrope', 'ManropeSemiBold'], outfit: ['Outfit', 'OutfitMedium'], nunito: ['Nunito', 'NunitoBold'], space_grotesk: ['SpaceGrotesk', 'SpaceGroteskMedium'], barlow_condensed: ['BarlowCondensed', 'BarlowCondensedMedium'],
+  manrope: ['Manrope', 'ManropeSemiBold'], outfit: ['Outfit', 'OutfitMedium'], nunito: ['Nunito', 'NunitoBold'], geist: ['Geist', 'GeistSemiBold'], urbanist: ['Urbanist', 'UrbanistSemiBold'], sora: ['Sora', 'SoraSemiBold'], jakarta: ['PlusJakartaSans', 'PlusJakartaSansBold'], space_grotesk: ['SpaceGrotesk', 'SpaceGroteskMedium'], barlow_condensed: ['BarlowCondensed', 'BarlowCondensedMedium'],
   rajdhani: ['Rajdhani', 'RajdhaniSemiBold'], exo_italic: ['Exo2Italic', 'Exo2ItalicSemiBold'], oswald: ['Oswald', 'OswaldMedium'], bebas_neue: ['BebasNeue', 'BebasNeue'], orbitron: ['Orbitron', 'OrbitronSemiBold'],
   jetbrains_mono: ['JetBrainsMono', 'JetBrainsMonoMedium'], fraunces: ['Fraunces', 'FrauncesSemiBold'], instrument_serif: ['InstrumentSerif', 'InstrumentSerif']
 };

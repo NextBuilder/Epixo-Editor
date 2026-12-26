@@ -138,6 +138,27 @@ test("the readings font goes up to 96 px, and other fonts stop at 48", () => {
   assert.equal(E.mkW(p, "label", { font: 96 }).font, 48);
 });
 
+test("every large font has its files and keeps its size", () => {
+  const p = E.blank(ROUND);
+  for (const face of E.LARGE) {
+    assert.equal(E.mkW(p, "label", { font: 96, face }).font, 96, face);
+    for (const size of [56, 64, 72, 80, 96, 144, 192]) assert.ok(fs.existsSync(new URL(`../../apps/editor/fonts/${face}_${size}.bin`, import.meta.url)), `${face} ${size}`);
+  }
+});
+
+test("a picture hides nothing from the check for readable text", () => {
+  const find = below => {
+    const p = E.blank(ROUND), s = E.mkScreen(p, "Home"), b = p.board;
+    p.screens = [s]; s.bg = "#FFFFFF";
+    if (below) s.widgets.push(E.mkW(p, "image", { x: 0, y: 0, w: b.w, h: b.h }));
+    s.widgets.push(E.mkW(p, "label", { x: b.w / 2 - 50, y: b.h / 2 - 20, w: 100, h: 40, text: "18", fg: "#FAFAFA" }));
+    return E.doctor(p).map(f => f.code);
+  };
+  assert.ok(find(false).includes("contrast"));
+  assert.ok(!find(true).includes("contrast"));
+  assert.ok(!find(true).includes("round"));
+});
+
 test("an italic font is asked for as italic in ESPHome", () => {
   const p = E.blank(ROUND), s = E.mkScreen(p, "Home");
   s.widgets.push(E.mkW(p, "label", { x: 0, y: 0, w: 200, h: 60, text: "45.0W", font: 24, face: "exo_italic" }));
@@ -355,6 +376,12 @@ test("PNG pictures decode exactly, with every row filter", async () => {
       else assert.deepEqual([...d.rgba.slice(k, k + 4)], ct == 2 ? [...want.slice(0, 3), 255] : want);
     }
   }
+});
+
+test("a picture as large as the largest display can be exported", async () => {
+  const p = E.blank(ROUND), s = E.mkScreen(p, "Home"), src = await pngURL(1600, 1200, 6, (x, y) => [x & 255, y & 255, 128, 255]);
+  s.widgets.push(E.mkW(p, "image", { x: 0, y: 0, w: 1600, h: 1200, image: { src } }));
+  for (const lvgl of [8, 9]) assert.ok(E.genC(p, { lvgl }).length > 1e7);
 });
 
 test("image widgets export pixels for LVGL 8 and 9, MicroPython and ESPHome", async () => {

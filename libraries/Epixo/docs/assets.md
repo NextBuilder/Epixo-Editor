@@ -14,7 +14,7 @@ Fonts are stored as outlines, so one font draws at every size, also between whol
 
 | | |
 |---|---|
-| Everyday | Inter, Roboto, RobotoCondensed, Poppins, Montserrat, Outfit, Manrope, Rubik, Nunito, DMSans, SpaceGrotesk, PlusJakartaSans, Lexend, Figtree, Urbanist, Sora, Barlow, BarlowCondensed |
+| Everyday | Inter, Roboto, RobotoCondensed, Poppins, Montserrat, Outfit, Manrope, Rubik, Nunito, DMSans, SpaceGrotesk, PlusJakartaSans, Geist, Lexend, Figtree, Urbanist, Sora, Barlow, BarlowCondensed |
 | Technical | JetBrainsMono, SpaceMono, Oxanium, Orbitron, Exo2, Rajdhani, ChakraPetch, BebasNeue, Teko, Oswald |
 | With serifs | Fraunces, InstrumentSerif |
 | Slanted | Exo2Italic |

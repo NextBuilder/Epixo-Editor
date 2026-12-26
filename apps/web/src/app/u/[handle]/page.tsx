@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/link";
 import { Clock, LayoutGrid, MapPin, Wallet } from "@/components/icons";
-import { FeaturedPost, PostGrid } from "@/components/post-card";
+import { FeaturedPost, PostCard } from "@/components/post-card";
+import { Work } from "@/components/profile/work";
+import { screenKinds } from "@/lib/data";
 import { Tick } from "@/components/tick";
 import { Avatar, tone } from "@/components/avatar";
 import { Empty } from "@/components/empty";
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params }: Props) {
   const m = await getMaker((await params).handle);
   if (!m) notFound();
-  const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 60 }), currentUser().catch(() => null)]);
+  const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 120 }), currentUser().catch(() => null)]);
   const isMe = me?.id === m.id, staff = await staffOf(me);
   const badges = await all<BadgeLook>("SELECT b.id, b.name, b.icon, b.color, b.note FROM user_badges x JOIN badges b ON b.id = x.badge_id WHERE x.user_id = ? ORDER BY x.created_at, b.name", m.id).catch(() => []);
   const following = me && !isMe ? !!(await first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, m.id).catch(() => null)) : false;
@@ -131,9 +133,9 @@ export default async function ProfilePage({ params }: Props) {
         <section>
           {posts.length > 0 ? (
             <>
-              <h2 className="t-title">Projects</h2>
+              <h2 className="t-title text-center">Projects</h2>
               {pinned && <div className="mt-8"><FeaturedPost p={pinned} label="Pinned" own /></div>}
-              {rest.length > 0 && <div className={pinned ? "mt-14" : "mt-8"}><PostGrid posts={rest} own /></div>}
+              {rest.length > 0 && <Work items={rest.map((p, i) => ({ id: p.id, kinds: screenKinds(p), card: <PostCard p={p} i={i} own /> }))} />}
             </>
           ) : (
             <Empty icon={<LayoutGrid size={26} />} title={isMe ? "Your work will live here" : "No projects yet"} body={isMe ? "Publish from the editor and it appears on your profile." : `${firstName} has not published anything yet.`} action={isMe ? ["/editor", "Open the editor"] : undefined} />
