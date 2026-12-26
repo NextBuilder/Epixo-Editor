@@ -10,6 +10,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Panels and buttons can fade from one colour to another, gauges can have straight ends, and charts can have a line of any thickness without dots. All of it is in every export.
 - The library draws a page larger or smaller with `screen.scale()`, and everything stays sharp. New example: a power bank with four pages. All other examples have a new look.
 - The library page shows its examples as live screens with nothing around them, drawn with every pixel your screen has.
+- The example sketch on the library page is shown in a coloured code window, like the one on the homepage.
 - The charger, power bank and watch examples of the library have a light look, and charging ports are easier to read on light screens.
 - Export a whole design as a sketch for the Epixo library, for all supported displays: screens, taps, live values, own fonts, pictures and movement. Each sketch comes with the start-up code of the display and a file for PlatformIO. The code panel shows it too, and the studio has it for a single drawing.
 - A page for the library at `/library`, with its example sketches running live in the browser.

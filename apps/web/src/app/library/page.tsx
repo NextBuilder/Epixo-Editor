@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "@/components/link";
 import { ArrowRight } from "@/components/icons";
 import { LibraryInstall } from "@/components/library-install";
+import { CodeWindow } from "@/components/code-window";
 import { LibraryScreen } from "@/components/library-screen";
 import library from "@/data/library.json";
 import { SITE } from "@/lib/site";
@@ -101,7 +102,7 @@ export default function LibraryPage() {
             <p className="mt-6 max-w-md text-[17px] leading-relaxed">Prefer to draw it? The editor exports your design as a sketch for this library.</p>
             <a href="/editor" className="mt-8 inline-flex items-center gap-1 text-[17px] text-signal hover:underline">Open the editor <ArrowRight size={16} /></a>
           </div>
-          <pre data-reveal tabIndex={0} aria-label="Example sketch" className="overflow-x-auto card p-6 font-mono text-[13px] leading-[1.7] sm:text-[14px]"><code>{SKETCH}</code></pre>
+          <div data-reveal style={{ "--i": 1 } as CSSProperties}><CodeWindow name="sketch.ino" code={SKETCH} /></div>
         </div>
       </section>
 

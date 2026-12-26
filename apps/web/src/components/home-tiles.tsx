@@ -1,5 +1,6 @@
 import Link from "@/components/link";
 import { ArrowRight, Check, Sparkles, Usb } from "@/components/icons";
+import { CodeWindow } from "@/components/code-window";
 import { Device } from "@/components/device";
 
 const LINE_UP = [
@@ -69,26 +70,17 @@ export function HomeTiles() {
     </div>
   );
 }
-const KW = "text-[#FF7AB2]", FN = "text-[#67B7FF]", TY = "text-[#5DD8FF]", CM = "text-[#7F8C98]", ST = "text-[#FF8170]";
 
-export function FirmwareCode() {
-  return (
-    <div className="overflow-hidden rounded-[22px] bg-[#1C1C1E] shadow-[0_0_0_0.5px_rgb(255_255_255/0.12),0_30px_80px_-30px_rgb(0_0_0/0.8)]">
-      <div className="flex items-center gap-2 px-4 py-3 shadow-[inset_0_-0.5px_0_rgb(255_255_255/0.1)]">
-        <span className="size-3 rounded-full bg-[#FF5F57]" /><span className="size-3 rounded-full bg-[#FEBC2E]" /><span className="size-3 rounded-full bg-[#28C840]" />
-        <span className="ml-3 [font-family:ui-monospace,Menlo,Consolas,monospace] text-[12px] text-[#98989D]">actions.c</span>
-      </div>
-      <pre className="overflow-x-auto p-5 [font-family:ui-monospace,Menlo,Consolas,monospace] text-[13px] leading-[1.7] text-[#E5E5EA] sm:text-[14px]"><code className="[font-family:inherit]">
-        <span className={KW}>#include</span> <span className={ST}>&quot;ui.h&quot;</span>{"\n\n"}
-        <span className={CM}>{"// Runs when the Fan switch changes"}</span>{"\n"}
-        <span className={KW}>void</span> <span className={FN}>ui_action_fan</span>(<span className={TY}>lv_event_t</span> * e){"\n"}
-        {"{\n"}
-        {"    "}<span className={TY}>lv_obj_t</span> * sw = <span className={FN}>lv_event_get_target</span>(e);{"\n"}
-        {"    "}<span className={FN}>digitalWrite</span>(FAN_PIN, <span className={FN}>lv_obj_has_state</span>(sw, LV_STATE_CHECKED));{"\n"}
-        {"}\n\n"}
-        <span className={CM}>{"// Show a reading anywhere in your firmware"}</span>{"\n"}
-        <span className={FN}>lv_label_set_text_fmt</span>(ui_Home_Temperature, <span className={ST}>&quot;%d C&quot;</span>, temp);
-      </code></pre>
-    </div>
-  );
+const ACTIONS = `#include "ui.h"
+
+// Runs when the Fan switch changes
+void ui_action_fan(lv_event_t * e)
+{
+    lv_obj_t * sw = lv_event_get_target(e);
+    digitalWrite(FAN_PIN, lv_obj_has_state(sw, LV_STATE_CHECKED));
 }
+
+// Show a reading anywhere in your firmware
+lv_label_set_text_fmt(ui_Home_Temperature, "%d C", temp);`;
+
+export const FirmwareCode = () => <CodeWindow name="actions.c" code={ACTIONS} />;
