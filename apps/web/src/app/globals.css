@@ -194,45 +194,14 @@ dd, td, .tabular { font-variant-numeric: tabular-nums }
 .card-hover:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px) }
 .stage { background: var(--color-stage); border-radius: 22px }
 
-/* Products on the library page. Machined edges come from a light rim inside and a dark one outside, never from a blur. */
-.pd { position: relative; display: grid; width: fit-content; max-width: 100% }
-.pd-body { position: relative; background: linear-gradient(100deg, #4A4C51 0, #2A2B2F 7%, #232428 50%, #1D1E21 93%, #3C3E42 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1.5px 0 rgb(255 255 255 / 0.22), 0 0 0 1px #0C0C0E, 0 2px 4px rgb(0 0 0 / 0.2), 0 44px 56px -34px rgb(0 0 0 / 0.55) }
-.pd-glass { overflow: hidden; background: #000; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgb(255 255 255 / 0.09) }
-.pd i { display: block }
-.pd .c, .pd .a { background: #08080A; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 0 rgb(255 255 255 / 0.1) }
-.pd .c { width: 30px; height: 10px; border-radius: 5px }
-.pd .a { width: 36px; height: 15px; border-radius: 2.5px; background: linear-gradient(#08080A 50%, #1F6FE5 50%) }
-.pd-mark { display: block; text-align: center; font: 600 15px/1 var(--font-display); letter-spacing: -0.02em; color: #8A8C92 }
+/* The live screens of the library page: only the lit glass, with a fine edge, a contact shadow and the soft shadow of a room. */
+.lcd { position: relative; overflow: hidden; border-radius: 28px; background: #fff; box-shadow: 0 0 0 0.5px rgb(16 24 40 / 0.14), 0 1px 1px rgb(16 24 40 / 0.05), 0 6px 14px -4px rgb(16 24 40 / 0.08), 0 28px 56px -18px rgb(16 24 40 / 0.2) }
+.lcd::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.7); pointer-events: none }
+.lcd-round { border-radius: 999px }
+.lcd-paper { border-radius: 8px }
+.lcd-oled { padding: 14px; box-sizing: content-box; border-radius: 16px; background: #060709 }
+.lcd-oled::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.16) }
 
-.pd-bank { width: 263px }
-.pd-bank .pd-body { padding: 24px 24px 30px; border-radius: 38px }
-.pd-bank .pd-glass { border-radius: 20px }
-.pd-bank .pd-mark { margin-top: 34px }
-.pd-ports { display: flex; justify-content: center; gap: 22px; margin: 0 26px -1px; height: 5px; border-radius: 5px 5px 0 0; background: #3A3C40; overflow: hidden }
-.pd-ports i { height: 5px !important; border-radius: 3px 3px 0 0 !important; box-shadow: none !important }
-.pd-key { position: absolute; right: -4px; top: 128px; width: 4px; height: 52px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #17181A, #4B4D52) }
-
-.pd-desk { width: 332px }
-.pd-desk .pd-body { padding: 24px 24px 22px; border-radius: 34px; background: linear-gradient(#FDFDFE, #E3E5E9 70%, #CFD2D8); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.1), 0 40px 50px -34px rgb(0 0 0 / 0.5) }
-.pd-desk .pd-glass { border-radius: 16px }
-.pd-sockets { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 22px }
-
-.pd-watch { width: 292px; padding: 74px 0 }
-.pd-watch .pd-body { z-index: 1; padding: 18px; border-radius: 999px; background: linear-gradient(135deg, #6A6D73, #2A2B2E 32%, #1B1C1F 62%, #55585E) }
-.pd-watch .pd-body::before { content: ""; position: absolute; inset: 5px; border-radius: 999px; background: #000 }
-.pd-watch .pd-body > * { position: relative }
-.pd-strap { position: absolute; left: 21%; right: 21%; top: 0; height: 130px; border-radius: 20px 20px 0 0; background: linear-gradient(90deg, #17181A, #34363A 22%, #2B2C30 78%, #131416); -webkit-mask: linear-gradient(transparent, #000 34%); mask: linear-gradient(transparent, #000 34%) }
-.pd-strap.b { top: auto; bottom: 0; transform: scaleY(-1) }
-.pd-crown { position: absolute; right: -9px; top: 50%; width: 12px; height: 34px; margin-top: -17px; border-radius: 0 5px 5px 0; background: repeating-linear-gradient(#6C6F75 0 2px, #2B2C2F 2px 4px) }
-
-.pd-dial .pd-body { padding: 26px; border-radius: 999px; background: conic-gradient(from 20deg, #F7F8FA, #B9BDC5, #F4F5F7, #A9ADB6, #F9FAFB, #C3C7CE, #F7F8FA); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 1px rgb(0 0 0 / 0.14), 0 2px 4px rgb(0 0 0 / 0.14), 0 40px 50px -30px rgb(0 0 0 / 0.5) }
-.pd-dial .pd-body::before { content: ""; position: absolute; inset: 17px; border-radius: 999px; background: #0B0B0D }
-.pd-dial .pd-body > * { position: relative }
-
-.pd-panel .pd-body { padding: 13px; border-radius: 24px }
-.pd-panel .pd-body > div > div { border-radius: 12px }
-.pd-panel.white .pd-body { background: linear-gradient(#FFFFFF, #E6E8EC); box-shadow: inset 0 0 0 1px #FFF, 0 0 0 1px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.1), 0 36px 46px -30px rgb(0 0 0 / 0.45) }
-.pd-panel.white .pd-body > div > div { border-radius: 4px }
 .glass {
   background: color-mix(in srgb, var(--color-paper) 78%, transparent);
   backdrop-filter: saturate(180%) blur(20px);

@@ -127,14 +127,15 @@ void PortRow::set(Fix watts, int decimals) {
 }
 void PortRow::draw(Canvas& c) {
   const Theme& t = theme();
+  bool dark = t.back.light() < 60;
   int left = r_.w * 42 / 100, h = r_.h, k = within(on_.get().nearest(), 0, 255);
   Fix r = least(Fix(t.round), Fix(h) * Fix(0.16)), z = Fix(h) * Fix(0.56);
-  Color a = own_ ? a_ : t.accent2, b = own_ ? b_ : t.accent2, off = mix(t.card, t.track, 90);
+  Color a = own_ ? a_ : t.accent2, b = own_ ? b_ : t.accent2, off = mix(t.card, t.track, dark ? 90 : 160);
   bool on = goal_.v != 0;
   if (t.mono) { c.frame(0, 0, r_.w, h, r, 1, t.ink); if (on) c.rect(left, 0, r_.w - left, h, 0, r, r, 0, t.ink); else c.vline(left, 0, h, t.ink); }
   else {
     c.rect(0, 0, left, h, r, 0, 0, r, off);
-    c.rect(left, 0, r_.w - left, h, 0, r, r, 0, mix(off, t.back, 70));
+    c.rect(left, 0, r_.w - left, h, 0, r, r, 0, dark ? mix(off, t.back, 70) : off);
     if (k) c.rect(left, 0, r_.w - left, h, 0, r, r, 0, linear(left, 0, r_.w, 0, a, b).fade(uint8_t(k)));
   }
   Color quiet = t.mono ? t.ink : t.soft;
@@ -152,7 +153,7 @@ void PortRow::draw(Canvas& c) {
   }
   char v[20] = "--W";
   if (on) { char* e = write(v, watts_, decimals_); *e++ = 'W'; *e = 0; }
-  Color ink = !on ? quiet : t.mono ? t.back : mix(a, b, 128).light() > 100 ? Color(0x05090C) : Color(0xFFFFFF);
+  Color ink = !on ? quiet : t.mono ? t.back : mix(a, b, 128).light() > 145 ? Color(0x05090C) : Color(0xFFFFFF);
   TextStyle st(font_ ? *font_ : on ? *t.digits : *t.strong, z, ink, Align::Center);
   Fix room = r_.w - left - h * 3 / 10, w = Canvas::measure(v, st).w;
   if (w > room && !t.mono) st.size = z * (room / w);

@@ -14,9 +14,9 @@
 
 epx::SpiBus bus(PIN_CS, PIN_DC, PIN_RST);
 epx::ST7789 display(bus, 172, 320);
-epx::Screen<> screen(display, epx::midnightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
+epx::Screen<> screen(display, epx::lightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
 
-const uint32_t GREEN = 0x34E27A, BLUE = 0x1FC8FF, GREY = 0x8E96A3;
+const uint32_t GREEN = 0x1DB35B, BLUE = 0x0A84FF, GREY = 0x7A808A;
 
 // A quiet name at the left and its reading at the right, with a thin line above.
 struct Fact : epx::Widget {
@@ -27,7 +27,7 @@ struct Fact : epx::Widget {
   void draw(epx::Canvas& c) override {
     c.hline(0, 0, r_.w, theme().line);
     c.text(name, epx::Rect(0, 1, r_.w, r_.h), epx::TextStyle(epx::font::InterMedium, 13, GREY));
-    c.text(text, epx::Rect(0, 1, r_.w, r_.h), epx::TextStyle(epx::font::InterSemiBold, 14, 0xFFFFFF, epx::Align::Right));
+    c.text(text, epx::Rect(0, 1, r_.w, r_.h), epx::TextStyle(epx::font::InterSemiBold, 14, theme().ink, epx::Align::Right));
   }
 };
 
@@ -82,29 +82,30 @@ void nextPage() {
 void setup() {
   screen.begin();
   for (epx::Page* p : pages) p->on([](epx::Widget&) { nextPage(); });
+  for (epx::Page* p : pages) p->back(0xFFFFFF);
   bolt.color(GREEN);
   radio.color(BLUE);
-  level.thick(12).flat();
-  level.colors(0x0E9C49, 0x4BF58C);
+  level.thick(12);
+  level.colors(0x14A552, 0x45DC83);
   percent.size(54, 20);
   state.size(14).color(GREY);
   portsName.size(14).color(GREY);
   total.size(44, 20);
-  for (epx::PortRow* p : {&c1, &c2, &a1, &in}) p->font(epx::font::BarlowCondensedSemiBold);
-  in.color(GREEN);
+  for (epx::PortRow* p : {&c1, &c2, &a1, &in}) p->font(epx::font::BarlowCondensedSemiBold).colors(0x0A6CFF, 0x1E90FF);
+  in.colors(0x12984A, 0x22B863);
   healthName.size(14).color(GREY);
-  safe.color(0x07160D).corners(8).outline(GREEN, 1.5);
+  safe.color(0xE9F8EF).corners(14);
   shield.color(GREEN);
   heat.size(36, 18);
   verdict.strong().size(13).color(GREEN);
   scale.range(0, 60);
-  scale.colors(0x0E9C49, 0x4BF58C);
+  scale.colors(0x14A552, 0x45DC83);
   scale.pieces(12).corners(1);
   cold.size(12).color(GREY);
   hot.size(12).color(GREY);
   day.size(15).color(GREY);
   hours.size(104);
-  minutes.size(104).color(epx::linear(0, 0, 0, 88, 0x5CE1FF, 0x0A5CFF));
+  minutes.size(104).color(epx::linear(0, 0, 0, 88, 0x3FB4FF, 0x0A5CFF));
   left.set(86);
   leftText.strong().size(14);
   hours.set(10);

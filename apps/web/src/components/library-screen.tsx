@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import library from "@/data/library.json";
-import { Device } from "./device";
 
 type Demos = {
   memory: WebAssembly.Memory;
@@ -31,19 +30,19 @@ function demos() {
 
 const STEP = 16, MOST = 1100;
 
-type Props = { demo: number; w: number; h: number; round?: boolean; mono?: boolean; bare?: boolean; size: number; label: string };
+type Props = { demo: number; w: number; h: number; round?: boolean; mono?: boolean; size: number; label: string; className?: string };
 
 // One of the library's example sketches, running as it does on a board. `size` is about how wide it should be on the page.
 // Colour screens are drawn with every pixel the visitor's screen has. Displays of one colour (`mono`) keep their own pixels,
 // each covering a whole number of pixels here. Either way nothing is stretched, so nothing blurs.
-export function LibraryScreen({ demo, w, h, round, mono, bare, size, label }: Props) {
+export function LibraryScreen({ demo, w, h, round, mono, size, label, className = "" }: Props) {
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), pixels = useRef(w), resized = useRef(() => {});
   const [width, setWidth] = useState<number>();
 
   useEffect(() => {
     const el = box.current!;
     const fit = () => {
-      const dpr = devicePixelRatio, room = Math.min(size, el.clientWidth / (bare ? 1 : round ? 1.09 : 1.052)), most = Math.floor(room * dpr + 0.02);
+      const dpr = devicePixelRatio, room = Math.min(size, el.clientWidth), most = Math.floor(room * dpr + 0.02);
       const px = mono ? w * Math.max(1, Math.floor(most / w)) : Math.min(MOST, most);
       pixels.current = mono ? w : px;
       setWidth(mono && most < w ? room : mono || px == most ? px / dpr : room);
@@ -53,7 +52,7 @@ export function LibraryScreen({ demo, w, h, round, mono, bare, size, label }: Pr
     watch.observe(el);
     addEventListener("resize", fit);
     return () => { watch.disconnect(); removeEventListener("resize", fit); };
-  }, [w, size, round, mono, bare]);
+  }, [w, size, mono]);
 
   useEffect(() => {
     const el = cv.current!, ctx = el.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,13 +114,11 @@ export function LibraryScreen({ demo, w, h, round, mono, bare, size, label }: Pr
     };
   }, [demo, w, h]);
 
-  const rim = round ? 0.09 : 0.052;
-  const screen = <canvas ref={cv} width={w} height={h} role="img" aria-label={label} className="block size-full cursor-pointer touch-pan-y" style={{ imageRendering: mono ? "pixelated" : undefined }} />;
   return (
     <div ref={box} className="flex w-full justify-center">
-      {bare ? <div className={`overflow-hidden bg-black ${round ? "rounded-full" : ""}`} style={{ width: width ?? "100%", aspectRatio: w / h }}>{screen}</div> : (
-        <Device w={w} h={h} round={round} width={width ? width * (1 + rim) : `min(100%, ${size * (1 + rim)}px)`} style={{ padding: width ? width * rim / 2 : undefined }}>{screen}</Device>
-      )}
+      <div className={`lcd ${round ? "lcd-round" : ""} ${className}`} style={{ width: width ?? `min(100%, ${size}px)`, aspectRatio: w / h }}>
+        <canvas ref={cv} width={w} height={h} role="img" aria-label={label} className="block size-full cursor-pointer touch-pan-y" style={{ imageRendering: mono ? "pixelated" : undefined }} />
+      </div>
     </div>
   );
 }

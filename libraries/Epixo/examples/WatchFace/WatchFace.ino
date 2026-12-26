@@ -19,9 +19,9 @@
 
 epx::QspiBus bus(PIN_CS, PIN_SCK, PIN_D0, PIN_D1, PIN_D2, PIN_D3, PIN_RST);
 epx::CO5300 display(bus, 466, 466);
-epx::Screen<466 * 24> screen(display, epx::midnightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
+epx::Screen<466 * 24> screen(display, epx::lightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
 
-const uint32_t RED = 0xFF3B5C, BLUE = 0x22D3FF, GREEN = 0x34E27A;
+const uint32_t RED = 0xFF3355, BLUE = 0x0A84FF, GREEN = 0x1FBF63;
 
 // Sixty marks around the glass that fill up with the seconds.
 struct Bezel : epx::Widget {
@@ -35,7 +35,7 @@ struct Bezel : epx::Widget {
       bool big = i % 5 == 0;
       epx::Canvas::State s = c.save();
       c.transform(epx::Matrix::turn(i * 6, 233, 233));
-      if (c.sees(epx::Rect(228, 4, 10, 28))) c.rect(big ? 230.5 : 231.5, 8, big ? 5 : 3, big ? 20 : 12, 1.5, i <= now ? (big ? 0xFFFFFF : BLUE) : 0x2A313B);
+      if (c.sees(epx::Rect(228, 4, 10, 28))) c.rect(big ? 230.5 : 231.5, 8, big ? 5 : 3, big ? 20 : 12, 1.5, i <= now ? (big ? 0x1D1D1F : BLUE) : 0xD6DAE0);
       c.restore(s);
     }
   }
@@ -51,10 +51,10 @@ struct Dial : epx::Widget {
   void set(int percent, const char* t) { strcpy(text, t); part.to(percent, 900); dirty(); }
   void tick(uint32_t t) override { if (part.step(t)) dirty(); }
   void draw(epx::Canvas& c) override {
-    c.arc(46, 46, 46, 8, 135, 405, epx::Paint(color).fade(60));
+    c.arc(46, 46, 46, 8, 135, 405, epx::Paint(color).fade(38));
     if (part.get() > epx::Fix(0)) c.arc(46, 46, 46, 8, 135, epx::Fix(135) + part.get() * epx::Fix(2.7), color);
     c.icon(icon, 35, 20, 22, color);
-    c.text(text, epx::Rect(0, 42, 92, 30), epx::TextStyle(epx::font::InterSemiBold, 21, 0xFFFFFF, epx::Align::Center));
+    c.text(text, epx::Rect(0, 42, 92, 30), epx::TextStyle(epx::font::InterSemiBold, 21, theme().ink, epx::Align::Center));
   }
 };
 
@@ -69,9 +69,10 @@ Dial charge(face, 290, 298, epx::iconSolid::Lightning, BLUE);
 
 void setup() {
   screen.begin();
-  day.strong().size(24).color(0x9AA3B0);
+  face.back(0xFFFFFF);
+  day.strong().size(24).color(0x7A808A);
   hours.size(150);
-  minutes.size(150).color(epx::linear(0, 20, 0, 130, 0x6BE6FF, 0x0A5CFF));
+  minutes.size(150).color(epx::linear(0, 20, 0, 130, 0x3FB4FF, 0x0A5CFF));
   hours.set(10);
   steps.set(64, "6.4k");
   charge.set(82, "82%");

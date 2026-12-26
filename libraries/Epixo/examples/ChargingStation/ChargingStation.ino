@@ -13,36 +13,40 @@
 
 epx::SpiBus bus(PIN_CS, PIN_DC, PIN_RST);
 epx::ST7789 display(bus, 240, 320);
-epx::Screen<> screen(display, epx::midnightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
+epx::Screen<> screen(display, epx::lightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
 
 epx::Page home(screen);
-epx::Gauge gauge(home, 14, 16, 150, 150, 390);
-epx::IconView bolt(home, 80, 42, 18, epx::iconSolid::Lightning);
-epx::Number watts(home, 34, 70, 110, 50, "W");
-epx::Label caption(home, 29, 130, 120, 16, "Total output", epx::Align::Center);
-epx::Label heatName(home, 14, 186, 90, 16, "Temperature");
-epx::Label heatText(home, 94, 186, 70, 16, "", epx::Align::Right);
-epx::Progress heat(home, 14, 210, 150, 14);
-epx::PortRow c1(home, 180, 16, 126, 46, "C1");
-epx::PortRow c2(home, 180, 70, 126, 46, "C2");
-epx::PortRow c3(home, 180, 124, 126, 46, "C3");
-epx::PortRow a1(home, 180, 178, 126, 46, "A");
+epx::Card total(home, 10, 10, 160, 158);
+epx::Card inside(home, 10, 176, 160, 54);
+epx::Gauge gauge(home, 21, 25, 138, 150, 390);
+epx::IconView bolt(home, 81, 47, 18, epx::iconSolid::Lightning);
+epx::Number watts(home, 35, 71, 110, 48, "W");
+epx::Label caption(home, 30, 133, 120, 16, "Total output", epx::Align::Center);
+epx::Label heatName(home, 22, 184, 90, 16, "Temperature");
+epx::Label heatText(home, 88, 184, 70, 16, "", epx::Align::Right);
+epx::Progress heat(home, 22, 207, 136, 12);
+epx::PortRow c1(home, 180, 10, 130, 49, "C1");
+epx::PortRow c2(home, 180, 67, 130, 49, "C2");
+epx::PortRow c3(home, 180, 124, 130, 49, "C3");
+epx::PortRow a1(home, 180, 181, 130, 49, "A");
 
 void setup() {
   screen.begin();
   screen.rotate(1);
+  home.back(0xE6E9EF);
   gauge.range(0, 160);
-  gauge.thick(13).flat();
-  gauge.colors(0x0A5CFF, 0x22E0FF);
-  bolt.color(0x22E0FF);
-  watts.size(46, 17);
+  for (epx::Card* k : {&total, &inside}) k->corners(16).shadow(10, 16);
+  gauge.thick(13);
+  gauge.colors(0x0A5CFF, 0x2FB8FF);
+  bolt.color(0x0A84FF);
+  watts.size(43, 16);
   caption.soft().size(13);
   heatName.soft().size(13);
   heatText.strong().size(13);
   heat.range(0, 80);
-  heat.pieces(20).corners(1);
-  heat.colors(0x0E9C49, 0x4BF58C);
-  for (epx::PortRow* p : {&c1, &c2, &c3, &a1}) p->font(epx::font::BarlowCondensedSemiBold);
+  heat.pieces(18).corners(1);
+  heat.colors(0x1FA855, 0x3ED67C);
+  for (epx::PortRow* p : {&c1, &c2, &c3, &a1}) p->font(epx::font::BarlowCondensedSemiBold).colors(0x0A6CFF, 0x1E90FF);
 }
 
 void loop() {
