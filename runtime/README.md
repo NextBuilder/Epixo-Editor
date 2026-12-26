@@ -32,14 +32,16 @@ Widget types are `label`, `button`, `panel`, `tabs`, `icon`, `image`, `switch`, 
 | Property | Value |
 |---|---|
 | `text`, `options`, `data`, `icon` | Text, with `\n` for a new line |
-| `fg`, `bg`, `accent`, `borderColor` | Colour as `RRGGBB` |
+| `fg`, `bg`, `bg2`, `accent`, `borderColor` | Colour as `RRGGBB` |
 | `face` | Name of a font you registered, such as `inter`. Leave it out for Montserrat. |
 | `font`, `align`, `pad`, `padb`, `radius`, `thick`, `border`, `value`, `min`, `max`, `opacity` | Whole numbers |
-| `checked`, `showValue`, `shadow`, `hidden`, `oneLine`, `password`, `scroll`, `bottom` | `0` or `1` |
+| `checked`, `showValue`, `flat`, `shadow`, `hidden`, `oneLine`, `password`, `scroll`, `bottom` | `0` or `1` |
 | `tabs`, `page` | Puts a widget on a tab: the id of the `tabs` widget, and the tab counted from 0. Its position is then measured from the page. |
 | `tapTo`, `tapAnim` | Screen to open when tapped, and the animation |
 | `img` | Picture size and format: `<width>,<height>,<1 if it has an alpha plane>` |
 | `imgd` | The next piece of the picture in base64: LVGL's RGB565 plane, then the alpha plane. Repeat until it is all sent. |
+
+A `panel` or `button` with `bg2` fades from `bg` at the top to `bg2` at the bottom. `flat` gives an `arc` straight ends and a `chart` a plain line without dots. `thick` sets the width of that line.
 
 For `tabs`, `options` holds the names, `value` the open tab, `thick` the height of the bar, and `bottom` puts the bar below. For a `table`, `options` holds one row per line with `|` between the cells, `data` the column widths, `pad` and `padb` the space above and below the text, and `scroll` lets it scroll.
 

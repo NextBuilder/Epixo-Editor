@@ -1,10 +1,11 @@
-// A desk charger: total power on a glowing gauge, and one tile for each port.
+// A desk charger: total power on a gauge, one tile for each port and the temperature inside.
 #include <Epixo.h>
 #include <epixo/displays/SpiBus.h>
 #include <epixo/displays/ST7789.h>
+#include <epixo/fonts/BarlowCondensed.h>
+#include <epixo/fonts/Exo2Italic.h>
 #include <epixo/fonts/Inter.h>
-#include <epixo/fonts/Numbers.h>
-#include <epixo/icons/Bold.h>
+#include <epixo/icons/Solid.h>
 
 #define PIN_CS 5
 #define PIN_DC 16
@@ -12,32 +13,36 @@
 
 epx::SpiBus bus(PIN_CS, PIN_DC, PIN_RST);
 epx::ST7789 display(bus, 240, 320);
-epx::Screen<> screen(display, epx::midnightTheme(epx::font::Inter, epx::font::InterSemiBold, epx::font::VoltBold));
+epx::Screen<> screen(display, epx::midnightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
 
 epx::Page home(screen);
-epx::Backdrop light(home, epx::Backdrop::Aurora, 0x0A3CFF, 0x00B4C8);
-epx::Gauge gauge(home, 12, 22, 176);
-epx::IconView bolt(home, 87, 52, 26, epx::iconBold::Lightning);
-epx::Number watts(home, 34, 84, 132, 52, "W", 1);
-epx::Label caption(home, 40, 144, 120, 18, "Total output", epx::Align::Center);
-epx::PortRow c1(home, 200, 16, 108, 40, "C1");
-epx::PortRow c2(home, 200, 64, 108, 40, "C2");
-epx::PortRow c3(home, 200, 112, 108, 40, "C3");
-epx::PortRow a1(home, 200, 160, 108, 40, "A1");
-epx::LevelBar heat(home, 16, 208, 172, 20);
-epx::Pill state(home, 200, 210, 108, 22, "Safe temp", 0x2BE38F);
-
-const epx::Stop HEAT[] = {{0, 0x2BE38F}, {140, 0xFFD040}, {255, 0xFF5A4F}};
+epx::Gauge gauge(home, 14, 16, 150, 150, 390);
+epx::IconView bolt(home, 80, 42, 18, epx::iconSolid::Lightning);
+epx::Number watts(home, 34, 70, 110, 50, "W");
+epx::Label caption(home, 29, 130, 120, 16, "Total output", epx::Align::Center);
+epx::Label heatName(home, 14, 186, 90, 16, "Temperature");
+epx::Label heatText(home, 94, 186, 70, 16, "", epx::Align::Right);
+epx::Progress heat(home, 14, 210, 150, 14);
+epx::PortRow c1(home, 180, 16, 126, 46, "C1");
+epx::PortRow c2(home, 180, 70, 126, 46, "C2");
+epx::PortRow c3(home, 180, 124, 126, 46, "C3");
+epx::PortRow a1(home, 180, 178, 126, 46, "A");
 
 void setup() {
   screen.begin();
   screen.rotate(1);
   gauge.range(0, 160);
-  watts.lean(8).size(42, 18);
+  gauge.thick(13).flat();
+  gauge.colors(0x0A5CFF, 0x22E0FF);
+  bolt.color(0x22E0FF);
+  watts.size(46, 17);
   caption.soft().size(13);
-  bolt.color(0x45F0FF).motion(epx::Motion::Pulse, 1600);
-  heat.range(20, 90);
-  heat.through(HEAT);
+  heatName.soft().size(13);
+  heatText.strong().size(13);
+  heat.range(0, 80);
+  heat.pieces(20).corners(1);
+  heat.colors(0x0E9C49, 0x4BF58C);
+  for (epx::PortRow* p : {&c1, &c2, &c3, &a1}) p->font(epx::font::BarlowCondensedSemiBold);
 }
 
 void loop() {
@@ -52,7 +57,9 @@ void loop() {
     a1.set(p4);
     gauge.set(p1 + p2 + p3 + p4);
     watts.set(p1 + p2 + p3 + p4);
-    heat.set(36 + random(12));
+    int inside = 36 + random(8);
+    heat.set(inside);
+    heatText.print("%d°C", inside);
   }
   screen.update();
 }

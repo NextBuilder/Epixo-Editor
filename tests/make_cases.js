@@ -49,7 +49,7 @@ for (const [bk, b0, rot] of boards) {
 {
   const b = E.BOARDS.find(x => x.name == 'ESP32-S3-Touch-LCD-4.3');
   const p = E.blank(b); p.name = 'kitchen sink';
-  const s1 = E.mkScreen(p, 'Main', '#F2F3F7'), s2 = E.mkScreen(p, 'Second Page', '#101418'), s3 = E.mkScreen(p, '3rd', '#FFF4EE');
+  const s1 = E.mkScreen(p, 'Main', '#F2F3F7'), s2 = E.mkScreen(p, 'Second Page', '#101418'), s3 = E.mkScreen(p, '3rd', '#FFF4EE'), finish = E.mkScreen(p, 'Finish', '#000000');
   const add = (s, t, pr) => { const w = E.mkW(p, t, pr); s.widgets.push(w); return w; };
   add(s1, 'panel', {x: 10, y: 10, w: 380, h: 220, radius: 30, border: 3, borderColor: '#FF0000', shadow: true});
   add(s1, 'label', {x: 20, y: 20, w: 200, h: 40, text: 'Left "quoted"\\ text', font: 22, align: 'left', valign: 'center'});
@@ -72,6 +72,11 @@ for (const [bk, b0, rot] of boards) {
   add(s1, 'spinner', {x: 600, y: 330, w: 70, h: 70, thick: 8});
   add(s1, 'led', {x: 700, y: 330, w: 30, h: 30, checked: false, accent: '#FF0000'});
   add(s1, 'led', {x: 740, y: 330, w: 30, h: 30, checked: true});
+  add(finish, 'panel', {x: 20, y: 20, w: 240, h: 140, radius: 20, bg: '#1FD0FF', bg2: '#0A5CFF', shadow: false});
+  add(finish, 'button', {x: 280, y: 20, w: 200, h: 60, text: 'Start', radius: 14, bg: '#34E27A', bg2: '#0B8F4A', fg: '#001018'});
+  add(finish, 'arc', {x: 20, y: 200, w: 200, h: 200, value: 64, thick: 22, flat: true, accent: '#34E27A', bg: '#0C2A18', fg: '#FFFFFF'});
+  add(finish, 'arc', {x: 240, y: 200, w: 120, h: 120, value: 30, thick: 10, flat: true, showValue: false});
+  add(finish, 'chart', {x: 400, y: 200, w: 340, h: 180, data: '3,6,4,9,7,12,8', flat: true, thick: 5, bg: '#14181E', accent: '#1FD0FF'});
   for (const ic of Object.keys(E.ICONS)) { const i = Object.keys(E.ICONS).indexOf(ic); add(s2, 'icon', {x: 10 + (i % 14) * 56, y: 10 + Math.floor(i / 14) * 60, w: 48, h: 48, icon: ic, fg: '#FFFFFF'}); }
   add(s2, 'label', {x: 10, y: 200, w: 760, h: 60, text: 'Back home', font: 48, fg: '#FFFFFF', onTap: {to: s1.id, anim: 'move_right'}});
   for (const f of E.FONTS) { const i = E.FONTS.indexOf(f); add(s3, 'label', {x: 10 + (i % 4) * 195, y: 10 + Math.floor(i / 4) * 90, w: 190, h: 80, text: 'Aa ' + f, font: f, align: 'center'}); }

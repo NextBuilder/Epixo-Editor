@@ -166,6 +166,11 @@ void Stage::rotate(uint8_t quarters) {
   fit();
 }
 
+void Stage::scale(Fix times) {
+  zoom_ = most(times, Fix(0.25f));
+  fit();
+}
+
 // The display may have a new size.
 void Stage::fit() {
   count_ = 0;
@@ -192,6 +197,14 @@ static int32_t area(const Rect& r) { return int32_t(r.w) * r.h; }
 void Stage::dirty(const Rect& part) {
   Rect r = part.both(area());
   if (r.empty()) return;
+  if (zoom_ != Fix(1)) {
+    int32_t z = zoom_.v;
+    int l = int(r.x * z >> 8), t = int(r.y * z >> 8);
+    r = Rect(l, t, int((r.right() * z + 255) >> 8) - l, int((r.bottom() * z + 255) >> 8) - t);
+    // What is left over at the edge of the display belongs to the last part.
+    if (part.right() >= width()) r.w = d_.width() - r.x;
+    if (part.bottom() >= height()) r.h = d_.height() - r.y;
+  }
   int kx = d_.stepX(), ky = d_.stepY(), sx = d_.shiftX(), sy = d_.shiftY(), l = (most(int(r.x), 0) + sx) / kx * kx - sx, t = (most(int(r.y), 0) + sy) / ky * ky - sy;
   r = Rect(l, t, least((r.right() + sx + kx - 1) / kx * kx - sx, d_.width()) - l, least((r.bottom() + sy + ky - 1) / ky * ky - sy, d_.height()) - t);
   // Parts that touch, or nearly do, are cheaper to draw as one.
@@ -204,8 +217,7 @@ void Stage::dirty(const Rect& part) {
     int32_t least_ = INT32_MAX;
     for (uint8_t i = 0; i < count_; i++) { int32_t more = epx::area(parts_[i].around(r)) - epx::area(parts_[i]); if (more < least_) { least_ = more; best = i; } }
     r = parts_[best].around(r);
-    parts_[best] = parts_[--count_];
-    dirty(r);
+    parts_[best] = r;
     return;
   }
   parts_[count_++] = r;
@@ -238,10 +250,12 @@ void Stage::strip(const Rect& band, const Painter& p) {
   if (d_.mono()) {
     memset(buffer_, 0, size_t(band.w) * ((band.h + 7) / 8));
     c.aim(reinterpret_cast<uint8_t*>(buffer_), band);
+    if (zoom_ != Fix(1)) c.transform(Matrix(zoom_.v * 256, 0, 0, zoom_.v * 256, 0, 0));
     p.paint(c);
     d_.push(band, reinterpret_cast<const uint8_t*>(buffer_));
   } else {
     c.aim(buffer_, band, spare_, spareSize_);
+    if (zoom_ != Fix(1)) c.transform(Matrix(zoom_.v * 256, 0, 0, zoom_.v * 256, 0, 0));
     p.paint(c);
     d_.push(band, buffer_);
   }
@@ -275,7 +289,7 @@ void Stage::scene(Canvas& c) {
   if (!page_) return;
   if (!from_) page_->draw(c);
   else {
-    int32_t w = d_.width(), h = d_.height(), t = way_.get().v;  // 0 to 256000
+    int32_t w = width(), h = height(), t = way_.get().v;  // 0 to 256000
     auto at = [&](Page* p, int32_t x, int32_t y) { Canvas::State s = c.save(); c.move(Fix::raw(x & ~255), Fix::raw(y & ~255)); c.clip(Rect(0, 0, int(w), int(h))); p->draw(c); c.restore(s); };
     int32_t px = int32_t(int64_t(w) * 256L * t / 256000), py = int32_t(int64_t(h) * 256L * t / 256000), W = w * 256L, H = h * 256L;
     switch (go_) {
@@ -366,6 +380,7 @@ void Stage::hand(uint32_t t) {
   if (!touch_) return;
   int x = x_, y = y_;
   bool down = touch_->read(x, y);
+  if (down && zoom_ != Fix(1)) { x = int(int32_t(x) * 256 / zoom_.v); y = int(int32_t(y) * 256 / zoom_.v); }
   if (down) { used_ = t; }
   if (from_) { down_ = down; held_ = nullptr; return; }
   if (down && !down_) {
@@ -407,8 +422,8 @@ void Stage::hand(uint32_t t) {
     int dx = x_ - sx_, dy = y_ - sy_;
     if (held_) { Widget* w = held_; send(Touch::Up); if (!dragged_ && since_ && held_ == w) send(Touch::Click); held_ = nullptr; }
     else if (dragged_ && page_ && page_->swiped_ && !ask_) {
-      if (size(dx) > size(dy) * 2 && size(dx) > d_.width() / 6) page_->swiped_(dx < 0 ? Press::Left : Press::Right);
-      else if (size(dy) > size(dx) * 2 && size(dy) > d_.height() / 6) page_->swiped_(dy < 0 ? Press::Up : Press::Down);
+      if (size(dx) > size(dy) * 2 && size(dx) > width() / 6) page_->swiped_(dx < 0 ? Press::Left : Press::Right);
+      else if (size(dy) > size(dx) * 2 && size(dy) > height() / 6) page_->swiped_(dy < 0 ? Press::Up : Press::Down);
     }
   }
 }

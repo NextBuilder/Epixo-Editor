@@ -14,11 +14,29 @@ const nameOf = (b: Row) => `${pixels(b)}${b.round ? " round" : ""}`;
 
 const FEW = 8;
 
+// Neighbours show different templates, each one that suits the shape of the display.
+const ROUND = ["charger", "thermostat", "ride", "clock", "coffee", "ev", "air", "fitness"];
+const WIDE = ["home", "charger", "weather", "ride", "energy", "ev", "music", "coffee"];
+const TALL = ["charger", "home", "weather", "music", "ev", "fitness", "air"];
+const PICKS = new Map<Row[], Map<string, string>>();
+function picksFor(all: Row[]) {
+  let m = PICKS.get(all);
+  if (!m) {
+    const seen = new Map<string[], number>();
+    PICKS.set(all, m = new Map(byBrand(all).flatMap(g => g.kinds.flatMap(([, list]) => list)).map(b => {
+      const from = b.round ? ROUND : b.w >= b.h ? WIDE : TALL, n = seen.get(from) ?? 0;
+      seen.set(from, n + 1);
+      return [b.id, from[n % from.length]];
+    })));
+  }
+  return m;
+}
+
 // Every display, each showing a template drawn at its own size and in the colours it can show.
 function AllDisplays({ all, kinds, pick }: { all: Row[]; kinds: Kind[]; pick: (id: string) => void }) {
   const of = useDisplays(all, kinds);
   const [open, setOpen] = useState<string[]>([]);
-  const groups = byBrand(of.shown);
+  const groups = byBrand(of.shown), picks = picksFor(all);
   return (
     <section aria-label="All displays" className="mt-8">
       <DisplayFilter of={of} kinds={kinds} />
@@ -36,7 +54,7 @@ function AllDisplays({ all, kinds, pick }: { all: Row[]; kinds: Kind[]; pick: (i
                 <li key={b.id}>
                   <button onClick={() => pick(b.id)} className="group block w-full text-left" aria-label={`Templates for ${b.brand} ${b.name}, ${nameOf(b)}`}>
                     <span className="press stage hover-device flex aspect-square items-center justify-center p-4">
-                      <TemplateStill board={screenOf(b)} template={b.round ? "charger" : "home"} width={b.round ? "78%" : `${Math.round(Math.min(92, (b.w / b.h) * 84))}%`} />
+                      <TemplateStill board={screenOf(b)} template={picks.get(b.id) ?? "home"} width={b.round ? "78%" : `${Math.round(Math.min(92, (b.w / b.h) * 84))}%`} />
                     </span>
                     <span className="mt-3 block px-1 text-[15px] font-medium leading-snug group-hover:text-signal"><Named kind={boardTick(b)}>{b.name}</Named></span>
                     <span className="mt-0.5 block px-1 text-[13px] tabular-nums text-mist">{nameOf(b)}</span>

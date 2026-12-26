@@ -80,17 +80,21 @@ void Gauge::draw(Canvas& c) {
   Fix r = Fix::raw(r_.w * 128L), w = width(), end = from_ + (to_ - from_) * part();
   bool full = (to_ - from_).v >= 360 * 256L;
   shown_ = end;
-  if (t.mono) {
-    // A thin line shows the rest of the way.
-    if (full) c.ring(r, r, r - w / Fix(2) + Fix(0.5), 1, t.ink); else c.arc(r, r, r - w / Fix(2) + Fix(0.5), 1, from_, to_, t.ink);
-  } else if (full) c.ring(r, r, r, w, t.track); else c.arc(r, r, r, w, from_, to_, t.track);
   // On a full ring the colours leave a little room before the start, so its round end keeps the first colour.
   Fix room = full ? (w / Fix(2) + Fix(blur())) * Fix(115) / r : Fix(0);
   Paint p = sweep(r, r, from_, most(to_ - room, from_ + Fix(1)), a(), b());
   if (stops_) { p.stops = stops_; p.count = count_; }
+  if (t.mono) {
+    // A thin line shows the rest of the way.
+    if (full) c.ring(r, r, r - w / Fix(2) + Fix(0.5), 1, t.ink); else c.arc(r, r, r - w / Fix(2) + Fix(0.5), 1, from_, to_, t.ink);
+  } else {
+    // On dark screens the empty part is the same colour with the light off.
+    Paint rest = t.back.light() < 60 ? p.fade(60) : Paint(t.track);
+    if (full) c.ring(r, r, r, w, rest); else c.arc(r, r, r, w, from_, to_, rest, cap_);
+  }
   if (part().v > 0) {
     if (int g = blur()) c.glowArc(r, r, r, w, from_, end, g, p.fade(110));
-    c.arc(r, r, r, w, from_, end, t.mono ? Paint(t.ink) : p);
+    c.arc(r, r, r, w, from_, end, t.mono ? Paint(t.ink) : p, full && part() >= Fix(1) ? Cap::Round : cap_);
   }
   for (int i = 0; i <= ticks_ && ticks_; i++) {
     if (full && i == ticks_) break;

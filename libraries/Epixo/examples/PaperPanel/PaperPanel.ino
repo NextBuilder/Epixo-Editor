@@ -15,22 +15,25 @@ epx::EPaper290 display(bus, PIN_BUSY);
 epx::Screen<> screen(display, epx::paperTheme(epx::font::Inter, epx::font::InterSemiBold));
 
 epx::Page home(screen);
-epx::Label room(home, 12, 10, 160, 20, "Bedroom");
-epx::Battery battery(home, 260, 12, 26, 13);
-epx::Number temperature(home, 12, 36, 150, 56, "°", 1, epx::Align::Left);
-epx::IconView dropIcon(home, 180, 44, 20, epx::iconBold::Drop);
-epx::Number humidity(home, 206, 42, 80, 24, "%", 0, epx::Align::Left);
-epx::IconView airIcon(home, 180, 74, 20, epx::iconBold::Wind);
-epx::Number air(home, 206, 72, 80, 24, "ppm", 0, epx::Align::Left);
-epx::Progress comfort(home, 12, 106, 272, 10);
+epx::Label room(home, 14, 11, 160, 18, "Bedroom");
+epx::Battery battery(home, 256, 13, 27, 13);
+epx::Number temperature(home, 12, 34, 160, 66, "°", 1, epx::Align::Left);
+epx::Card line(home, 178, 42, 1, 74);
+epx::IconView dropIcon(home, 192, 42, 22, epx::iconBold::Drop);
+epx::Number humidity(home, 220, 40, 66, 26, "%", 0, epx::Align::Left);
+epx::IconView airIcon(home, 192, 82, 22, epx::iconBold::Wind);
+epx::Number air(home, 220, 80, 66, 26, "ppm", 0, epx::Align::Left);
+epx::Progress comfort(home, 14, 108, 150, 8);
 
 void setup() {
   screen.begin();
   screen.rotate(1);
-  room.strong();
-  temperature.size(52, 34);
-  humidity.size(22, 13);
-  air.size(22, 13);
+  room.strong().size(16);
+  temperature.size(62, 38);
+  humidity.size(24, 13);
+  air.size(24, 13);
+  line.color(0x000000).corners(0);
+  comfort.pieces(19).corners(0);
   battery.set(70);
 }
 

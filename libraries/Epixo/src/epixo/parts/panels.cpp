@@ -127,40 +127,36 @@ void PortRow::set(Fix watts, int decimals) {
 }
 void PortRow::draw(Canvas& c) {
   const Theme& t = theme();
-  int left = r_.w * 44 / 100, h = r_.h, k = within(on_.get().nearest(), 0, 255);
-  Fix r = least(Fix(t.round), Fix(h) * Fix(0.3)), z = Fix(h) * Fix(0.5);
-  Color a = own_ ? a_ : t.accent2, b = own_ ? b_ : t.accent;
+  int left = r_.w * 42 / 100, h = r_.h, k = within(on_.get().nearest(), 0, 255);
+  Fix r = least(Fix(t.round), Fix(h) * Fix(0.16)), z = Fix(h) * Fix(0.56);
+  Color a = own_ ? a_ : t.accent2, b = own_ ? b_ : t.accent2, off = mix(t.card, t.track, 90);
   bool on = goal_.v != 0;
   if (t.mono) { c.frame(0, 0, r_.w, h, r, 1, t.ink); if (on) c.rect(left, 0, r_.w - left, h, 0, r, r, 0, t.ink); else c.vline(left, 0, h, t.ink); }
   else {
-    c.rect(0, 0, left - 1, h, r, 2, 2, r, mix(t.card, t.track, 90));
-    c.rect(left + 1, 0, r_.w - left - 1, h, 2, r, r, 2, mix(t.card, t.track, 90));
-    if (k) c.rect(left + 1, 0, r_.w - left - 1, h, 2, r, r, 2, linear(left, 0, r_.w, 0, a, b).fade(uint8_t(k)));
+    c.rect(0, 0, left, h, r, 0, 0, r, off);
+    c.rect(left, 0, r_.w - left, h, 0, r, r, 0, mix(off, t.back, 70));
+    if (k) c.rect(left, 0, r_.w - left, h, 0, r, r, 0, linear(left, 0, r_.w, 0, a, b).fade(uint8_t(k)));
   }
   Color quiet = t.mono ? t.ink : t.soft;
-  TextStyle s(*t.strong, Fix(h) * Fix(0.42), on ? t.ink : quiet);
-  Fix wide = Canvas::measure(name_, s).w, free = Fix(left) - Fix(h) * Fix(0.62);
+  TextStyle s(font_ ? *font_ : *t.strong, Fix(h) * Fix(font_ ? 0.52 : 0.42), on ? t.mono ? t.ink : a : quiet);
+  Fix wide = Canvas::measure(name_, s).w, free = Fix(left) - Fix(h) * Fix(0.76);
   if (wide > free) s.size = s.size * free / wide;
-  c.text(name_, Rect(h / 5, 0, left, h), s);
+  c.text(name_, Rect(h * 22 / 100, 0, left, h), s);
   if (on) {
-    // The arrow travels the way the power flows.
-    Fix ax = Fix(left) - Fix(h) * Fix(0.24), s = z * Fix(0.3), mid = Fix::raw(h * 128L);
-    int32_t way = goal_.v > 0 ? -1 : 1;
-    Canvas::State st = c.save();
-    c.clip(Rect(0, h / 6, left, h - h / 3));
-    Fix y = mid + (still ? Fix(0) : Fix::raw(way * (int32_t(run_ >> 8) - 128) * h / 2));
-    uint8_t f = uint8_t(still || t.mono ? 255 : 255 - size(int32_t(run_ >> 8) - 128) * 3 / 2);
-    c.stroke([&](Pen& p) { p.move(ax, y - s * Fix(way)); p.line(ax, y + s * Fix(way)); }, z * Fix(0.13), Paint(t.mono ? t.ink : a).fade(f));
-    c.stroke([&](Pen& p) { p.move(ax - s * Fix(0.7), y + s * Fix(way) * Fix(0.3)); p.line(ax, y + s * Fix(way)); p.line(ax + s * Fix(0.7), y + s * Fix(way) * Fix(0.3)); }, z * Fix(0.13), Paint(t.mono ? t.ink : a).fade(f));
-    c.restore(st);
+    // The arrow points the way the power flows, and drifts along with it.
+    Fix ax = Fix(left) - Fix(h) * Fix(0.3), q = Fix(h) * Fix(0.17), mid = Fix::raw(h * 128L);
+    int32_t way = goal_.v > 0 ? -1 : 1, at = still ? 0 : int32_t(run_ >> 8) - 128;
+    Fix y = mid + Fix::raw(way * at * h / 7);
+    uint8_t f = uint8_t(t.mono ? 255 : 255 - size(at) * 5 / 4);
+    c.stroke([&](Pen& p) { p.move(ax, y - q * Fix(way)); p.line(ax, y + q * Fix(way)); p.move(ax - q * Fix(0.75), y + q * Fix(way) * Fix(0.25)); p.line(ax, y + q * Fix(way)); p.line(ax + q * Fix(0.75), y + q * Fix(way) * Fix(0.25)); }, most(Fix(h) * Fix(0.07), Fix(1)), Paint(t.mono ? t.ink : a).fade(f), Cap::Flat);
   }
   char v[20] = "--W";
   if (on) { char* e = write(v, watts_, decimals_); *e++ = 'W'; *e = 0; }
-  Color ink = !on ? quiet : t.mono ? t.back : mix(a, b, 128).light() > 120 ? Color(0x04121A) : Color(0xFFFFFF);
-  TextStyle st(on ? *t.digits : *t.strong, z, ink, Align::Right);
-  Fix room = r_.w - left - h * 2 / 5, w = Canvas::measure(v, st).w;
+  Color ink = !on ? quiet : t.mono ? t.back : mix(a, b, 128).light() > 100 ? Color(0x05090C) : Color(0xFFFFFF);
+  TextStyle st(font_ ? *font_ : on ? *t.digits : *t.strong, z, ink, Align::Center);
+  Fix room = r_.w - left - h * 3 / 10, w = Canvas::measure(v, st).w;
   if (w > room && !t.mono) st.size = z * (room / w);
-  c.text(v, Rect(left, 0, r_.w - left - h / 5, h), st);
+  c.text(v, Rect(left, 0, r_.w - left, h), st);
 }
 
 /* ---- tabs and menus ---- */

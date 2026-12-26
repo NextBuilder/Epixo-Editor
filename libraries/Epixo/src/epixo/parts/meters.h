@@ -48,6 +48,8 @@ class Gauge : public Meter {
  public:
   Gauge(Group& in, int x, int y, int size, Fix from = 135, Fix to = 405) : Meter(in, x, y, size, size), from_(from), to_(to) {}
   Gauge& thick(Fix t) { thick_ = t; dirty(); return *this; }
+  // Straight ends instead of round ones.
+  Gauge& flat(bool on = true) { cap_ = on ? Cap::Flat : Cap::Round; dirty(); return *this; }
   Gauge& glow(int blur) { glow_ = int8_t(blur); dirty(); return *this; }
   // Colours for parts of the range, such as green, amber and red. They replace the gradient.
   template <size_t N> Gauge& through(const Stop (&stops)[N]) { stops_ = stops; count_ = uint8_t(N); dirty(); return *this; }
@@ -75,6 +77,7 @@ class Gauge : public Meter {
   const Stop* stops_ = nullptr;
   uint8_t count_ = 0, ticks_ = 0, big_ = 0;
   int8_t glow_ = -1;
+  Cap cap_ = Cap::Round;
   bool needle_ = false, knob_ = false;
 };
 

@@ -5,6 +5,11 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Every template is redesigned to look like a finished product: bold gauges with straight ends, two-part tiles for ports, colour that fades, and large slanted readings. On round displays the gauge follows the edge of the glass.
+- Four new templates: EV Charger, E-bike Dash, Air Quality and Espresso Machine. The Power Bank now has pages for its ports and its health.
+- Panels and buttons can fade from one colour to another, gauges can have straight ends, and charts can have a line of any thickness without dots. All of it is in every export.
+- The library draws a page larger or smaller with `screen.scale()`, and everything stays sharp. New example: a power bank with four pages. All other examples have a new look.
+- The library page shows its examples inside a power bank, a desk charger, a watch and a wall dial, drawn with every pixel your screen has.
 - Export a whole design as a sketch for the Epixo library, for all supported displays: screens, taps, live values, own fonts, pictures and movement. Each sketch comes with the start-up code of the display and a file for PlatformIO. The code panel shows it too, and the studio has it for a single drawing.
 - A page for the library at `/library`, with its example sketches running live in the browser.
 - The Epixo library: our own graphics library for Arduino, PlatformIO and ESP-IDF, in `libraries/Epixo`. It has 43 components, 1,431 icons in three styles, 77 icons that move, fonts for many languages, gradients, light, layers, springs, keyframes and page transitions. It draws on TFT, OLED, AMOLED and e-paper displays, on its own or on top of TFT_eSPI, LovyanGFX, Arduino_GFX, Adafruit GFX, U8g2 and GxEPD2, and runs on ESP32, ESP8266, Raspberry Pi Pico, STM32 and Arduino Mega.

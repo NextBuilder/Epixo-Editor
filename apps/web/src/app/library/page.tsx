@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "@/components/link";
 import { ArrowRight } from "@/components/icons";
 import { LibraryInstall } from "@/components/library-install";
+import { DeskCharger, Panel, PowerBank, WallDial, Watch } from "@/components/library-products";
 import { LibraryScreen } from "@/components/library-screen";
 import library from "@/data/library.json";
 import { SITE } from "@/lib/site";
@@ -45,6 +47,16 @@ const FACTS = [
   ["Memory", "From 2 KB on an Arduino Mega to about 64 KB on an ESP32"],
 ] as const;
 
+function Tile({ name, text, className, children }: { name: string; text: string; className: string; children: ReactNode }) {
+  return (
+    <div className={`stage flex flex-col items-center px-5 pb-14 pt-11 text-center ${className}`} data-reveal>
+      <h2 className="t-name">{name}</h2>
+      <p className="mt-2 max-w-[19rem] text-balance text-[17px] text-graphite">{text}</p>
+      <div className="my-auto flex w-full justify-center pt-10">{children}</div>
+    </div>
+  );
+}
+
 export default function LibraryPage() {
   return (
     <>
@@ -56,35 +68,28 @@ export default function LibraryPage() {
           <a href={`${SOURCE}#readme`} className="btn btn-link btn-lg inline-flex items-center gap-1">Read the guide <ArrowRight size={17} /></a>
         </div>
         <p className="mt-4 text-[13px] text-mist">Version {library.version}, {library.size}</p>
-        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] items-center gap-10 sm:mt-16 lg:grid-cols-[340px_minmax(0,1fr)_270px]">
-          <LibraryScreen demo={0} w={320} h={240} size={320} label="A charger that shows the power of each port" />
-          <LibraryScreen demo={1} w={466} h={466} round size={420} label="A watch face with activity rings" />
-          <LibraryScreen demo={2} w={240} h={240} round size={280} label="A round thermostat" />
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] place-items-center gap-x-6 gap-y-16 sm:mt-20 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="order-2 lg:order-1"><DeskCharger /></div>
+          <div className="order-1 lg:order-2"><PowerBank /></div>
+          <div className="order-3"><Watch /></div>
         </div>
-        <p className="mt-10 text-[14px] text-mist">These are the example sketches, running here. Tap and turn them.</p>
+        <p className="mt-12 text-[14px] text-mist">Live examples from the library. Touch them.</p>
       </section>
 
-      <section className="wrap grid gap-5 pt-24 sm:pt-32 lg:grid-cols-2">
-        <div className="stage flex flex-col items-center px-5 pb-12 pt-10 text-center" data-reveal>
-          <h2 className="t-name">Touch screens</h2>
-          <p className="mt-2 max-w-sm text-[17px] text-graphite">Pages, tabs, lists and switches that move under your finger.</p>
-          <div className="mt-9 w-full"><LibraryScreen demo={3} w={240} h={320} size={250} label="A smart home panel with three pages" /></div>
-        </div>
-        <div className="stage flex flex-col items-center px-5 pb-12 pt-10 text-center" data-reveal>
-          <h2 className="t-name">Live data</h2>
-          <p className="mt-2 max-w-sm text-[17px] text-graphite">Send a number. Charts, rings and digits glide to it.</p>
-          <div className="mt-9 w-full"><LibraryScreen demo={4} w={240} h={320} size={250} label="A weather station with a temperature chart" /></div>
-        </div>
-        <div className="stage flex flex-col items-center px-5 pb-12 pt-10 text-center" data-reveal>
-          <h2 className="t-name">OLED</h2>
-          <p className="mt-2 max-w-sm text-[17px] text-graphite">Pixel fonts and crisp shapes on 128 by 64.</p>
-          <div className="my-auto w-full pt-9"><LibraryScreen demo={5} w={128} h={64} size={384} label="A greenhouse monitor on a small OLED" /></div>
-        </div>
-        <div className="stage flex flex-col items-center px-5 pb-12 pt-10 text-center" data-reveal>
-          <h2 className="t-name">E-paper</h2>
-          <p className="mt-2 max-w-sm text-[17px] text-graphite">Draws only what changed, and knows when to clean the panel.</p>
-          <div className="my-auto w-full pt-9"><LibraryScreen demo={6} w={296} h={128} size={300} label="A bedroom climate display on e-paper" /></div>
-        </div>
+      <section className="wrap grid gap-5 pt-24 sm:pt-32 lg:grid-cols-6">
+        <Tile className="lg:col-span-3" name="Made to be turned" text="Knobs, gestures and springs, on round displays too."><WallDial /></Tile>
+        <Tile className="lg:col-span-3" name="Made to be touched" text="Pages, tabs, lists and switches that move under your finger.">
+          <Panel tone="white" width={240}><LibraryScreen bare demo={3} w={240} h={320} size={240} label="A smart home panel with three pages" /></Panel>
+        </Tile>
+        <Tile className="lg:col-span-2" name="Live data" text="Send a number. Charts and digits glide to it.">
+          <Panel width={210}><LibraryScreen bare demo={4} w={240} h={320} size={210} label="A weather station with a temperature chart" /></Panel>
+        </Tile>
+        <Tile className="lg:col-span-2" name="OLED" text="Pixel fonts and crisp shapes on 128 by 64.">
+          <Panel width={256}><LibraryScreen bare mono demo={5} w={128} h={64} size={256} label="A greenhouse monitor on a small OLED" /></Panel>
+        </Tile>
+        <Tile className="lg:col-span-2" name="E-paper" text="Draws only what changed, and cleans the panel when needed.">
+          <Panel tone="white" width={296}><LibraryScreen bare mono demo={6} w={296} h={128} size={296} label="A bedroom climate display on e-paper" /></Panel>
+        </Tile>
       </section>
 
       <section className="section-dark mt-24 py-24 sm:mt-32 sm:py-32">

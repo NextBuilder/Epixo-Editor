@@ -60,7 +60,7 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | Component | What it is | Useful settings |
 |---|---|---|
 | `Progress(page, x, y, w, h)` | A bar | `busy` `pieces(8)` `corners(4)` |
-| `Gauge(page, x, y, size, from, to)` | An arc that fills | `thick` `glow` `ticks(20, 5)` `needle` `through(stops)` and `knob()` to turn it into a dial |
+| `Gauge(page, x, y, size, from, to)` | An arc that fills | `thick` `flat` `glow` `ticks(20, 5)` `needle` `through(stops)` and `knob()` to turn it into a dial |
 | `Ring(page, x, y, size)` | A full ring | the same |
 | `Donut(page, x, y, size)` | Several values in one ring | `set(slices)` |
 | `LevelBar(page, x, y, w, h)` | Zones with a marker, such as battery health | `zones` `through` |
@@ -68,7 +68,7 @@ Settings return the component, so they chain: `title.strong().size(20).color(0x0
 | `Signal(page, x, y, w, h)` | Bars | `rssi(WiFi.RSSI())` |
 | `Chart<60>(page, x, y, w, h)` | The last sixty points as `Line`, `Area`, `Bars` or `Dots` | `add` `range` `grid` `tip` |
 | `Clock(page, x, y, size)` | A clock with hands | `set(h, m, s)` `numbers` |
-| `PortRow(page, x, y, w, h, "C1")` | A charging port | `set(45.5)` gives power, `set(-20)` takes it, `set(0)` is off |
+| `PortRow(page, x, y, w, h, "C1")` | A charging port | `set(45.5)` gives power, `set(-20)` takes it, `set(0)` is off, `color` and `font` change its look |
 | `Spinner(page, x, y, size)` | Something is going on | `Arc` `Dots` `Rays` |
 
 `range(from, to)`, `set(value)` and `colors(a, b)` work on every bar, gauge and ring.
@@ -106,4 +106,15 @@ epx::Theme look = epx::midnightTheme(epx::font::Inter, epx::font::InterSemiBold,
                     .colors(0x1C8CFF, 0x45F0FF).rounded(20).sized(18);
 ```
 
-The three fonts are for text, for titles and buttons, and for big numbers. `lightTheme` suits most screens. `darkTheme` and `midnightTheme` suit dim rooms, chargers and AMOLED. `monoTheme` is for one-colour OLED and `paperTheme` for e-paper.
+The three fonts are for text, for titles and buttons, and for big numbers. `lightTheme` suits most screens. `darkTheme` and `midnightTheme` suit dim rooms, chargers and AMOLED. `monoTheme` is for one-colour OLED and `paperTheme` for e-paper. `.glowing()` lights up gauges and numbers.
+
+## The same page on a sharper display
+
+```cpp
+void setup() {
+  screen.scale(2);   // a page made for 240 x 240 fills 480 x 480
+  screen.begin();
+}
+```
+
+Everything is drawn again at the new size, so text, curves and glow stay sharp. Positions, sizes and touch keep the numbers you wrote, and `screen.width()` gives the size of the page.

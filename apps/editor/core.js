@@ -128,7 +128,7 @@ const TYPES = {
   arc:{n:'Arc',g:'data',lv:'lv_arc',i:'<path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/>',d:{w:150,h:150,accent:C.acc,bg:C.track,value:70,min:0,max:100,thick:14,showValue:true,fg:C.ink,font:32}},
   bar:{n:'Progress',g:'data',lv:'lv_bar',i:'<path d="M224,96H184V56a8,8,0,0,0-8-8H56V40a8,8,0,0,0-16,0V216a8,8,0,0,0,16,0v-8h88a8,8,0,0,0,8-8V160h72a8,8,0,0,0,8-8V104A8,8,0,0,0,224,96ZM168,64V96H56V64ZM136,192H56V160h80Zm80-48H56V112H216Z"/>',d:{w:220,h:12,accent:C.green,bg:C.track,value:45,min:0,max:100,radius:6}},
   chart:{n:'Chart',g:'data',lv:'lv_chart',i:'<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0v94.37L90.73,98a8,8,0,0,1,10.07-.38l58.81,44.11L218.73,90a8,8,0,1,1,10.54,12l-64,56a8,8,0,0,1-10.07.38L96.39,114.29,40,163.63V200H224A8,8,0,0,1,232,208Z"/>',d:{w:300,h:150,accent:C.acc,bg:C.card,data:'12,18,15,26,22,30,27,35',radius:16}},
-  table:{n:'Table',g:'data',lv:'lv_table',i:'<path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/>',d:{w:300,h:176,options:'Room | Temp | Fan\nBedroom | 21 C | Off\nKitchen | 24 C | On\nOffice | 22 C | Off',bg:C.card,fg:C.ink,borderColor:C.track,font:16,radius:16}},
+  table:{n:'Table',g:'data',lv:'lv_table',i:'<path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/>',d:{w:300,h:176,options:'Room | Temp | Fan\nBedroom | 21 C | Off\nKitchen | 24° | On\nOffice | 22 C | Off',bg:C.card,fg:C.ink,borderColor:C.track,font:16,radius:16}},
   spinner:{n:'Spinner',g:'data',lv:'lv_spinner',i:'<path d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/>',d:{w:56,h:56,accent:C.acc,bg:C.track,thick:6}},
   led:{n:'LED',g:'data',lv:'lv_led',i:'<path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/>',d:{w:26,h:26,accent:C.green,checked:true}},
   image:{n:'Picture',cn:'Image',g:'art',lv:'lv_image',i:'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>',d:{w:120,h:120}},
@@ -200,7 +200,7 @@ const ANIMS = [['move_left','Slide left','MOVE_LEFT'],['move_right','Slide right
 const animIndex = a => Math.max(0, ANIMS.findIndex(x => x[0] === a));
 
 const THEMES = [
-  {n:'Black',bg:'#000000',card:'#090B0E',ink:'#FFFFFF',ink2:'#98A0AE',acc:'#0AA5FF',track:'#2A3039'},
+  {n:'Black',bg:'#000000',card:'#14181E',ink:'#FFFFFF',ink2:'#98A0AE',acc:'#0AA5FF',track:'#2A313B'},
   {n:'Daylight',bg:'#EFF3F7',card:'#FFFFFF',ink:'#0E1525',ink2:'#5E6678',acc:'#0A6CFF',track:'#DEE3EA'},
   {n:'Midnight',bg:'#0B0D12',card:'#1A1D24',ink:'#F4F5F8',ink2:'#8D93A1',acc:'#3D8BFF',track:'#2A2E37'},
   {n:'Graphite',bg:'#1C1C1E',card:'#2C2C2E',ink:'#FFFFFF',ink2:'#98989F',acc:'#FF9F0A',track:'#3A3A3C'},
@@ -1020,6 +1020,7 @@ function inkFor(c, inks, thin) {
   return far(best) < 75 || THEMES.some(t => hexv(t.acc) == hexv(c)) ? INKS[best] : null;
 }
 function oneColour(w, look, inks = []) {
+  delete w.bg2;
   const k = ONE_COLOUR[look], ink = (c, thin) => inkFor(c, inks, thin), disc = w.radius && w.radius * 2 >= Math.min(w.w, w.h) - 1;
   const solid = w.type == 'panel' ? (disc ? [C.ink, DARK.ink].some(c => hexv(c) == hexv(w.bg)) : hueOf(w.bg) != null) : w.type == 'button' || w.type == 'keyboard';
   const fill = ['panel', 'label', 'button', 'shape'].includes(w.type) && hasBg(w) ? ink(w.bg) : null;
@@ -1028,7 +1029,7 @@ function oneColour(w, look, inks = []) {
   if (w.accent) w.accent = w.type == 'keyboard' ? k.off : ink(w.accent, true) || (w.type == 'roller' && look == 'dark' ? k.track : k.on);
   if (w.type == 'keyboard') { w.bg = k.track; w.fg = k.on; }
   if (w.borderColor) w.borderColor = w.type == 'shape' && ink(w.borderColor, true) || k.on;
-  if (w.type == 'panel') { w.shadow = false; w.border = solid || fill ? 0 : 1; }
+  if (w.type == 'panel') { w.shadow = false; w.border = solid || fill || !w.radius && Math.min(w.w, w.h) < 12 ? 0 : 1; }
   return w;
 }
 function oneColourScreen(s, look, inks) {
@@ -1048,20 +1049,26 @@ const tintOf = b => b && b.look && TINTS[b.colours] || '';
 
 /* ---------------- templates ----------------
    A template lays itself out for the screen it lands on. u is one percent of the short side, and text never goes below
-   12 px, so every piece is measured first and placed second. The look is smooth cards with thin outlines, readings in one
-   number font, and colour only where it means something. It is light, except on OLED and AMOLED displays: their black
-   pixels are switched off, so the same design in black looks best there. */
-const DARK = {...THEMES.find(t => t.n == 'Black'), dark: true, pick: '#2A3039', green: '#2BDD66', orange: '#FF9F0A', red: '#FF453A', pink: '#FF375F', cyan: '#32D3FF',
-  sun: ['#3D2200', '#8A4B00', '#FF9F0A'], art: ['#04284A', '#0A4C8C', '#0A7BE0', '#32D3FF'], rings: ['#FF2D55', '#8FE82A', '#1EDCE8']};
+   12 px, so every piece is measured first and placed second. The look is that of a good charger or watch: crisp edges,
+   readings in one number font, gauges with straight ends, and colour only where it means something. It is light, except
+   for gadgets whose screens are black by nature, and on OLED and AMOLED displays, which switch black pixels off. */
+const DARK = {...THEMES.find(t => t.n == 'Black'), dark: true, pick: '#2A313B', green: '#34E27A', orange: '#FF9F0A', red: '#FF453A', pink: '#FF375F', cyan: '#32D3FF',
+  sun: ['#3D2200', '#8A4B00', '#FF9F0A'], art: ['#04284A', '#0A4C8C', '#0A7BE0', '#32D3FF'], rings: ['#FF2D55', '#8FE82A', '#1EDCE8'],
+  fill: {red: '#DE242B', pink: '#D91D4C'}, deep: {acc: '#0A6CFF', green: '#12B05A', orange: '#FF6A00', red: '#B5121B', pink: '#B00F3A', cyan: '#0A9BEA'}, sky: ['#0B3A86', '#04142F']};
 const LIGHT = {...THEMES.find(t => t.n == 'Daylight'), dark: false, pick: '#0A6CFF', green: '#12A150', orange: '#E86A00', red: '#E5352B', pink: '#E8284F', cyan: '#0A93C2',
-  sun: ['#FFEFD2', '#FFD48A', '#FF9F0A'], art: ['#E3F0FF', '#A9D2FF', '#4B9DFF', '#0A6CFF'], rings: ['#F0224B', '#3C9A00', '#0095AD']};
+  sun: ['#FFEFD2', '#FFD48A', '#FF9F0A'], art: ['#E3F0FF', '#A9D2FF', '#4B9DFF', '#0A6CFF'], rings: ['#F0224B', '#3C9A00', '#0095AD'],
+  fill: {green: '#34E27A', orange: '#FFB020', cyan: '#32D3FF', red: '#DE242B', pink: '#D91D4C'}, deep: {acc: '#0048D9', green: '#12B05A', orange: '#FF8A00', red: '#B5121B', pink: '#B00F3A', cyan: '#0A9BEA'}, sky: ['#0A3F9E', '#1757B8']};
 const MEANING = k => [k.green, k.orange, k.red, k.pink, k.cyan, ...k.sun.slice(0, 2), ...k.art.slice(0, 3), ...k.rings].map(hexv);
 const likesDark = b => !!b && (b.look ? b.look == 'dark' : /OLED/.test(b.panel));
 let K = LIGHT; // The colours of the template being laid out.
 const DIGITS = 'exo_italic';
 // The unlit part of a dial is a faint shade of its colour.
 const dim = (c, dark = K.dark) => '#' + rgbOf(c).map(v => R(dark ? v * .2 + 8 : v * .16 + 214).toString(16).padStart(2, '0')).join('').toUpperCase();
-const onFill = (c, k = K) => k.dark ? k.bg : contrast('#FFFFFF', c) >= 3 ? '#FFFFFF' : k.ink;
+const blend = (a, b, k) => '#' + rgbOf(a).map((v, i) => R(v + (rgbOf(b)[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
+// A fill that runs from a colour to a deeper one, bright enough or dark enough for the text on it.
+const fade = c => { const k = Object.keys(K.deep).find(k => K[k] == c); return k ? {bg: K.fill[k] || c, bg2: K.deep[k]} : {bg: c}; };
+const onFill = c => { c = fade(c).bg; return contrast('#FFFFFF', c) >= 4.5 ? '#FFFFFF' : K.dark ? K.bg : K.ink; };
+const inkOn = (c, k) => k.dark ? k.bg : contrast('#FFFFFF', c) >= 3 ? '#FFFFFF' : k.ink;
 function box(W, H, round) {
   const u = Math.min(W, H) / 100;
   if (round) { const m = Math.min(W, H) * .16; return {x: m, y: m, w: W - 2 * m, h: H - 2 * m, u}; }
@@ -1086,8 +1093,8 @@ function fitIn(face, w, want, options) {
     if (wide(sizes[i], t) <= w || low == 12 && t == options[options.length - 1]) return {text: t, face, font: sizes[i], w: Math.min(R(w), wide(sizes[i], t)), h: lineHeight(sizes[i], face), ok: wide(sizes[i], t) <= w + 1};
   }
 }
-function put(A, t, x, y, w, fg, align) { A.push(['label', {x, y, w, h: t.h, text: t.text, font: t.font, ...(t.face && {face: t.face}), fg, align: align || 'left'}]); }
-function card(A, c, u, o) { A.push(['panel', {...c, radius: curve(c, u), bg: K.card, shadow: false, border: Math.max(1, R(u * .28)), borderColor: K.track, ...o}]); }
+function put(A, t, x, y, w, fg, align, live) { A.push(['label', {x, y, w, h: t.h, text: t.text, font: t.font, ...(t.face && {face: t.face}), fg, align: align || 'left', ...(live && {live})}]); }
+function card(A, c, u, o) { A.push(['panel', {...c, radius: curve(c, u), bg: K.card, shadow: false, border: 0, ...(K.glass && K.glass(c)), ...o}]); }
 // Tops for pieces stacked in a column: the room left over goes between them, up to a limit, and the rest around them.
 function column(y, h, heights, most) {
   const n = heights.length, sum = heights.reduce((a, b) => a + b, 0), gap = clamp((h - sum) / (n + 1), 0, most);
@@ -1121,27 +1128,40 @@ function header(A, b, title, sub, o) {
 function rowParts(c, u, it, icon) {
   const p = edge({h: c.h * 1.4}, u) + 1, gap = Math.max(5, R(u * 2.4)), size = Math.min(u * 4.8, c.h * .4), names = [].concat(it.name), o = {x: c.x + p, end: c.x + c.w - p};
   const least = Math.min(...names.map(n => fitText(999, 12, n).w));
-  if (it.tile) { o.th = R(Math.min(c.h * .7, u * 12)); o.tile = R(Math.max(9, o.th * .3)); o.end -= o.tile - Math.min(p - 2, (c.h - o.th) / 2 > p ? 0 : p - (c.h - o.th) / 2); }
-  if (icon && it.icon) { o.icon = R(clamp(c.h * .5, 14, u * 10)); o.at = o.x; o.x += o.icon + gap; }
+  if (icon && it.icon) { o.icon = R(clamp(c.h * .58, 14, u * 11)); o.at = o.x; o.x += o.icon + gap; }
   if (it.on != null) { o.sh = R(clamp(c.h * .5, 12, c.w < 105 ? 12 : c.w < 120 ? 14 : Math.max(18, u * 7.5))); o.sw = R(o.sh * 1.75); o.end -= o.sw; o.swx = o.end; o.end -= gap; }
   if (it.value) {
     const fits = v => o.end - v.w - gap - o.x >= least, all = [].concat(it.value).map(t => (/\d/.test(t) ? fitNumber : fitText)(o.end - o.x, size, t));
-    o.value = all.find(fits) || all[all.length - 1]; o.end -= o.value.w; o.vx = o.end; o.end -= gap + (o.tile || 0);
+    o.value = all.find(fits) || all[all.length - 1]; o.end -= o.value.w; o.vx = o.end; o.end -= gap;
   }
   o.name = fitText(o.end - o.x, size, ...names);
   o.sub = it.sub && fitText(999, o.name.font * .82, it.sub);
   o.fits = o.end - o.x >= least;
-  if (o.tile && !o.fits) return rowParts(c, u, {...it, tile: null}, icon);
   o.two = !!o.sub && o.sub.w <= o.end - o.x && c.h >= o.name.h + o.sub.h + 14;
   return o;
+}
+// An icon in white on a small square of its colour. Too small for that, the icon itself is coloured.
+function chip(A, x, y, z, icon, colour) {
+  const solid = z >= 20 && !K.mono, i = solid ? R(z * .62) : z;
+  if (solid) A.push(['panel', {x, y, w: z, h: z, radius: R(z * .28), shadow: false, ...fade(colour)}]);
+  A.push(['icon', {x: R(x + (z - i) / 2), y: R(y + (z - i) / 2), w: i, h: i, icon, fg: solid ? onFill(colour) : colour}]);
+}
+// A port: its name on a faint cell of its colour, and its power on a bright one.
+function port(A, c, u, it, size, icon) {
+  const g = Math.max(2, R(c.h * .06)), left = R(c.w * .44), radius = R(Math.min(c.h * .2, u * 4)), right = {x: c.x + left + g, y: c.y, w: c.w - left - g, h: c.h}, room = left - (icon ? R(c.h * .84) : 8), t = it.tile, ink = K.mono ? K.ink : K.dark ? t : blend(t, K.ink, .45);
+  A.push(['panel', {x: c.x, y: c.y, w: left, h: c.h, radius, bg: K.mono ? K.card : dim(t), shadow: false}]);
+  A.push(['panel', {...right, radius, shadow: false, ...fade(t)}]);
+  const n = fitText(room, size.name, ...[].concat(it.name)), v = fitNumber(right.w - 8, size.value, ...[].concat(it.value)), z = R(c.h * .42);
+  put(A, n, R(c.x + (icon ? c.h * .22 : 4)), R(c.y + (c.h - n.h) / 2), room, ink, icon ? 'left' : 'center');
+  if (icon) A.push(['icon', {x: R(c.x + left - z - c.h * .16), y: R(c.y + (c.h - z) / 2), w: z, h: z, icon: it.icon, fg: ink}]);
+  A.push(['label', {x: right.x + 4, y: R(c.y + (c.h - v.h) / 2), w: right.w - 8, h: v.h, text: v.text, font: v.font, ...(v.face && {face: v.face}), fg: onFill(t), align: 'center', ...(it.live && {live: it.live})}]);
 }
 function row(A, c, u, it, icon = true, two = false) {
   const o = rowParts(c, u, it, icon), y = R(c.y + (c.h - o.name.h - (two ? o.sub.h : 0)) / 2);
   card(A, c, u, {onTap: it.tap || null});
-  if (o.icon) A.push(['icon', {x: o.at, y: c.y + (c.h - o.icon) / 2, w: o.icon, h: o.icon, icon: it.icon, fg: K[it.color] || it.color || K.acc}]);
+  if (o.icon) chip(A, o.at, R(c.y + (c.h - o.icon) / 2), o.icon, it.icon, K[it.color] || it.color || K.acc);
   if (o.sw) A.push(['switch', {x: o.swx, y: c.y + (c.h - o.sh) / 2, w: o.sw, h: o.sh, checked: it.on, ...(it.action && {action: it.action})}]);
-  if (o.value && o.tile) A.push(['label', {x: o.vx - o.tile, y: R(c.y + (c.h - o.th) / 2), w: o.value.w + o.tile * 2, h: o.th, text: o.value.text, font: o.value.font, ...(o.value.face && {face: o.value.face}), bg: it.tile, fg: onFill(it.tile), radius: R(o.th * .22), align: 'center'}]);
-  else if (o.value) put(A, o.value, o.vx, R(c.y + (c.h - o.value.h) / 2), o.value.w, it.fg || it.tile || K.ink, 'right');
+  if (o.value) put(A, o.value, o.vx, R(c.y + (c.h - o.value.h) / 2), o.value.w, it.fg || K.ink, 'right', it.live);
   put(A, o.name, o.x, y, o.end - o.x, it.value ? K.ink2 : K.ink);
   if (two) put(A, o.sub, o.x, y + o.name.h, o.end - o.x, K.ink2);
 }
@@ -1150,15 +1170,27 @@ function list(A, x, y, w, h, u, items, cols, low, high) {
   cols = cols || 1;
   const gap = Math.max(4, u * 2), least = Math.max(26, u * (low || 11)), n = clamp(Math.floor((h + gap) / (least + gap)), 1, Math.ceil(items.length / cols)), rh = Math.min((h - gap * (n - 1)) / n, u * (high || 56));
   const cs = cells(x, y, w, rh * n + gap * (n - 1), cols, n, gap).slice(0, items.length), icon = cs.every((c, i) => rowParts(c, u, items[i], true).fits), two = cs.every((c, i) => rowParts(c, u, items[i], icon).two);
-  cs.forEach((c, i) => row(A, c, u, items[i], icon, two));
+  if (items[0].tile) {
+    const c = cs[0], size = {name: Math.min(u * 6, c.h * .44), value: Math.min(u * 8.5, c.h * .6)}, all = items.slice(0, cs.length).map(it => [].concat(it.name)), room = R(c.w * .44);
+    const fits = (pick, less) => all.every(n => fitText(room - less, Math.max(12, size.name * .8), pick(n)).ok), whole = n => n[0], brief = n => n[n.length - 1], side = R(c.h * .84);
+    const [name, arrow] = c.h >= 24 && fits(whole, side) ? [whole, true] : fits(whole, 8) ? [whole, false] : [brief, c.h >= 24 && fits(brief, side)];
+    cs.forEach((c, i) => port(A, c, u, {...items[i], name: name(all[i])}, size, arrow));
+  } else cs.forEach((c, i) => row(A, c, u, items[i], icon, two));
   return rh * n + gap * (n - 1);
 }
-function dial(A, x, y, z, o) { A.push(['arc', {x, y, w: z, h: z, thick: Math.max(4, z * .085), ...digits(z), showValue: z >= 40, ...(o.accent && {bg: dim(o.accent)}), ...o}]); }
+function dial(A, x, y, z, o) {
+  const {text, icon, ...arc} = o, thick = Math.max(4, z * .1);
+  A.push(['arc', {x, y, w: z, h: z, thick, flat: true, ...digits(z), showValue: z >= 40 && !text, ...(o.accent && {bg: dim(o.accent)}), ...arc}]);
+  if (!text || z < 40) return;
+  const t = fitNumber(R((z - thick * 2) * .8), z * .3, text, text.replace(/\D+$/, '')), at = R(y + (z - t.h) / 2), i = R(z * .11), w = R((z - thick * 2) * .84);
+  put(A, t, R(x + (z - w) / 2), at, w, K.ink, 'center', o.live);
+  if (icon && z >= 120) A.push(['icon', {x: R(x + (z - i) / 2), y: R(at - i * .95), w: i, h: i, icon, fg: o.accent}]);
+}
 // A large dial with a word in its open end. k is the height of what sits there.
 function ring(A, x, y, z, k, word, o) {
   const t = fitText(z * .5, z * .085, ...word), y0 = R(y + Math.min(z * .67, z * .9 - k / 2 - t.h - 3)), f = digits(z);
-  dial(A, x, y, z, {thick: Math.max(5, z * .075), ...o});
-  if (o.showValue === false || y0 >= y + z / 2 + lineHeight(f.font, f.face) * .4) put(A, t, R(x + z * .25), y0, R(z * .5), K.ink2, 'center');
+  dial(A, x, y, z, o);
+  if (o.showValue === false || y0 >= y + z / 2 + lineHeight(f.font, f.face) * .42) put(A, t, R(x + z * .25), y0, R(z * .5), K.ink2, 'center');
 }
 const digits = z => z * .3 >= 16 ? {font: F(z * .32, DIGITS), face: DIGITS} : {font: F(z * .25)};
 // A reading as a card: dial above its name, or beside it when the card is wide.
@@ -1178,7 +1210,64 @@ function gauge(A, c, u, names, sub, o) {
 }
 // Circles inside one another, from the outside in: a sun, or the artwork of a song.
 function orb(A, x, y, z, colours) { colours.forEach((bg, i) => { const d = R(z * (1 - i / Math.max(3, colours.length) * .82)); A.push(['panel', {x: R(x + (z - d) / 2), y: R(y + (z - d) / 2), w: d, h: d, radius: d / 2, bg, shadow: false}]); }); }
+// The artwork of a song: a striped sun going down over a violet sky.
+function cover(A, x, y, z) {
+  const [top, low] = ['#2B1A78', '#FF5C7C'], d = R(z * .56), sx = R(x + (z - d) / 2), sy = R(y + z * .24);
+  A.push(['panel', {x, y, w: z, h: z, radius: z * .1, shadow: false, bg: top, bg2: low}]);
+  if (K.mono) return orb(A, R(x + z * .2), R(y + z * .2), R(z * .6), [K.bg, K.ink, K.bg]);
+  A.push(['panel', {x: sx, y: sy, w: d, h: d, radius: d / 2, shadow: false, bg: '#FFE07A', bg2: '#FF8A5C'}]);
+  for (let i = 0; i < 4; i++) { const at = sy + d * (.5 + i * .13), h = Math.max(1, R(d * (.02 + i * .014))); A.push(['panel', {x: sx, y: R(at), w: d, h, radius: 0, shadow: false, bg: blend(top, low, (at - y) / z)}]); }
+}
 function slider(A, x, y, w, u, value, accent) { const h = Math.max(4, R(u * 1.8)); A.push(['slider', {x: x + h / 2 + 5, y: y + 5, w: w - h - 10, h, value, accent}]); return h + 10; }
+// A bar cut into short pieces by thin lines of the colour behind it.
+function segments(A, x, y, w, h, value, accent, back, more) {
+  const n = clamp(Math.round(w / (h * 1.5)), 5, 24), g = Math.max(2, R(h * .22));
+  A.push(['bar', {x, y, w, h, value, accent, bg: K.dark ? K.ink : K.track, radius: Math.min(3, R(h * .2)), ...more}]);
+  for (let i = 1; i < n; i++) A.push(['panel', {x: R(x + i * w / n - g / 2), y, w: g, h, radius: 0, bg: back, shadow: false}]);
+}
+// A card with a reading over a segmented bar.
+function meter(A, c, u, it) {
+  const p = edge({h: c.h * 1.2}, u), w = c.w - p * 2, bh = Math.max(5, R(c.h * .22)), v = fitNumber(w * .3, Math.min(u * 6, c.h * .36), it.value), t = fitText(w - v.w - 6, Math.min(u * 4.6, c.h * .3), ...it.name), ys = column(c.y, c.h, [Math.max(t.h, v.h), bh], u * 3);
+  card(A, c, u);
+  put(A, t, c.x + p, R(ys[0] + (Math.max(t.h, v.h) - t.h) / 2), R(w - v.w - 6), K.ink2); put(A, v, R(c.x + p + w - v.w), R(ys[0] + (Math.max(t.h, v.h) - v.h) / 2), v.w, it.color, 'right', it.live);
+  segments(A, c.x + p, ys[1], w, bh, it.level, it.color, K.card, it.live && {live: it.live});
+}
+// On a round screen the gauge follows the edge, the reading fills the middle and one more thing sits in the opening.
+function bezel(A, D, word, o) {
+  const {text, icon, ...arc} = o, z = R(D * .94), i = R(D * .1), v = fitNumber(D * .66, D * .3, text), t = fitText(D * .5, D * .075, ...word), y = R(D * .435 - v.h / 2), x = R((D - z) / 2);
+  A.push(['arc', {x, y: x, w: z, h: z, thick: Math.max(4, D * .06), flat: true, showValue: false, bg: dim(o.accent), ...arc}]);
+  if (icon && D >= 160) A.push(['icon', {x: R((D - i) / 2), y: R(y - i * .92), w: i, h: i, icon, fg: o.accent}]);
+  put(A, v, R(D * .17), y, R(D * .66), K.ink, 'center', o.live);
+  put(A, t, R(D * .25), y + v.h, R(D * .5), K.ink2, 'center');
+}
+// One gauge, its readings and a meter or button below: the face of most gadgets.
+function gadget(W, H, rd, o) {
+  const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), tiles = !!o.items[0].tile;
+  const foot = c => o.press ? A.push(['button', {...c, text: o.press[0], font: F(Math.min(u * 5.4, c.h * .42)), ...fade(o.press[1]), fg: onFill(o.press[1]), radius: R(c.h * (tiles ? .2 : .5)), action: o.press[2]}]) : meter(A, c, u, o.meter);
+  if (rd) {
+    const w = R(W * .56), h = R(Math.max(24, W * .13));
+    bezel(A, W, o.word, o.ring);
+    list(A, (W - w) / 2, W * .7, w, h, u, o.items.slice(0, 1), 1, 9);
+    return A;
+  }
+  if (land) {
+    const z = R(Math.min(b.h, b.w * (long(W, H) ? .36 : .47))), x = R(b.x + z + u * 6), w = R(b.x + b.w - x), t = fitText(w, u * 7, ...o.title), s = fitText(w, u * 4.4, ...o.sub), cols = long(W, H) && w > 300 ? 2 : 1, g = Math.max(4, u * 3);
+    ring(A, b.x, R(b.y + (b.h - z) / 2 + z * .05), z, 0, o.word, o.ring);
+    const head = t.h + s.h, fh = R(Math.max(o.press ? 30 : 38, u * (o.press ? 15 : 19))), low = b.h - head - fh - g * 2 >= Math.max(27, u * 12) * (cols > 1 ? 2 : 3), room = b.h - head - g - (low ? fh + g : 0);
+    put(A, t, x, b.y, w, K.ink); put(A, s, x, b.y + t.h, w, K.ink2);
+    list(A, x, b.y + head + g, w, room, u, o.items, cols, 11);
+    if (low) foot({x, y: R(b.y + b.h - fh), w, h: fh});
+    return A;
+  }
+  const t = fitText(b.w, u * 6, ...o.title), tall = H > W * 1.25, cols = tall || b.w < 180 ? 1 : 2, least = Math.max(28, u * 13), z = R(Math.min(b.w, (b.h - t.h - least * (tall ? 2.4 : 1) - u * 4) / .9)), left = b.h - t.h - z * .9 - u * 6, n = clamp(Math.floor(left / least), 1, Math.ceil(o.items.length / cols));
+  const fh = R(Math.max(o.press ? 30 : 40, u * (o.press ? 15 : 20))), low = tall && left - fh - u * 4 >= least * Math.min(3, n), lh = clamp(left - (low ? fh + u * 4 : 0), least, n * u * (H > W * 3 ? 40 : 20));
+  const ys = column(b.y, b.h, [t.h, z * .9, lh, ...(low ? [fh] : [])], u * 9 * airy(W, H)), last = o.items[o.items.length - 1];
+  put(A, t, b.x, ys[0], b.w, K.ink, 'center');
+  ring(A, R(b.x + (b.w - z) / 2), ys[1], z, 0, o.word, o.ring);
+  list(A, b.x, ys[2], b.w, lh, u, cols > 1 ? (n == 1 ? [o.items[0], last] : o.items).map(p => ({...p, name: [].concat(p.name).pop(), value: [].concat(p.value).pop()})) : o.items.slice(0, n), cols, 9);
+  if (low) foot({x: b.x, y: ys[3], w: b.w, h: fh});
+  return A;
+}
 const keyFont = z => z >= 18 ? {font: F(z * .9, DIGITS), face: DIGITS} : {font: F(z * .85)};
 const long = (W, H) => W > H * 2;
 const airy = (W, H) => clamp(H / W / 1.8, 1, 3); // How much further apart things sit on a very tall screen.
@@ -1196,24 +1285,25 @@ const SETTINGS = [
 
 const HOME = [
   (A, c, u) => {
-    const o = {value: 22, min: 16, max: 30, accent: K.orange};
-    if (c.h < 44) return row(A, c, u, {name: 'Climate', value: '22 C'});
+    const o = {value: 22, min: 16, max: 30, accent: K.orange, text: '22°'};
+    if (c.h < 44) return row(A, c, u, {name: 'Climate', value: '22°'});
     gauge(A, c, u, ['Climate'], ['Heating'], o);
   },
   (A, c, u) => {
     if (c.h < 44) return row(A, c, u, {name: 'Lights', on: true, tap: '@Lights'});
     const p = edge(c, u), sh = R(clamp(u * 7, 16, c.h * .4)), sw = R(sh * 1.75), z = R(Math.max(16, u * 9)), wide = c.w > c.h * 1.35, room = c.w - p * 2 - (wide ? sw + p : 0);
     const t = fitText(room, u * 4.8, 'Lights'), s = fitText(room, u * 4, '4 of 6 on', '4 on'), tall = c.h >= p * 2 + z + t.h + s.h + 4;
-    card(A, c, u, {onTap: '@Lights'});
-    if (tall || wide) A.push(['switch', {x: c.x + c.w - p - sw, y: tall ? c.y + p : R(c.y + (c.h - sh) / 2), w: sw, h: sh, checked: true}]);
-    if (tall && c.w >= z + sw + p * 2 + 4) A.push(['icon', {x: c.x + p, y: c.y + p, w: z, h: z, icon: 'charge', fg: K.orange}]);
+    const on = fade(K.orange), ink = onFill(K.orange);
+    card(A, c, u, {...on, onTap: '@Lights'});
+    if (tall || wide) A.push(['switch', {x: c.x + c.w - p - sw, y: tall ? c.y + p : R(c.y + (c.h - sh) / 2), w: sw, h: sh, checked: true, accent: '#7A3300'}]);
+    if (tall && c.w >= z + sw + p * 2 + 4) A.push(['icon', {x: c.x + p, y: c.y + p, w: z, h: z, icon: 'charge', fg: ink}]);
     const y = tall ? c.y + c.h - p - t.h - s.h : R(c.y + (c.h - t.h - s.h) / 2);
-    put(A, t, c.x + p, y, room, K.ink); put(A, s, c.x + p, y + t.h, room, K.ink2);
+    put(A, t, c.x + p, y, room, ink); put(A, s, c.x + p, y + t.h, room, ink);
   },
   (A, c, u) => {
     if (c.h < 44) return row(A, c, u, {name: 'Energy', value: ['12.4 kWh', '12 kWh', '12.4']});
     const p = edge(c, u), wide = c.w > c.h * 1.35, room = wide ? R((c.w - p * 3) * .5) : c.w - p * 2, t = fitText(room, u * 4, 'Energy today', 'Energy'), v = fitNumber(room, u * 8.5, '12.4 kWh', '12 kWh');
-    const plot = {bg: K.card, radius: 0, accent: K.green, data: '4,6,5,9,7,11,10,13'};
+    const plot = {bg: K.card, radius: 0, accent: K.green, flat: true, thick: clamp(R(u * .9), 2, 8), data: '4,6,5,9,7,11,10,13'};
     card(A, c, u);
     if (wide ? !t.ok || !v.ok : c.h - p * 3 - t.h - v.h < 18) {
       const all = c.w - p * 2, name = fitText(all, u * 4, 'Energy today', 'Energy'), sum = fitNumber(all, u * 8.5, '12.4 kWh', '12 kWh'), at = R(c.y + (c.h - name.h - sum.h) / 2);
@@ -1238,11 +1328,15 @@ const HOME = [
 
 // Screens too small for the full layout show one reading: a picture, a value, its name and a bar.
 const MINI = {
-  home: ['Home', 'home', ['22 C'], ['Living room', 'Living'], 46],
-  thermostat: ['Thermostat', 'home', ['22 C'], ['Heating', 'Heat'], 43],
+  home: ['Home', 'home', ['22°'], ['Living room', 'Living'], 46],
+  ev: ['Charging', 'charge', ['64%'], ['11 kW', 'On'], 64],
+  ride: ['Ride', 'gps', ['27 km/h', '27'], ['82% battery', '82%'], 60],
+  air: ['Air', 'eye', ['92'], ['Fresh air', 'Fresh'], 92],
+  coffee: ['Brew', 'charge', ['93°'], ['Ready to brew', 'Ready'], 81],
+  thermostat: ['Thermostat', 'home', ['22°'], ['Heating', 'Heat'], 43],
   charger: ['Power', 'battery', ['89%'], ['Charging', 'On'], 89],
   clock: ['Clock', 'bell', ['10:09', '10'], ['Thu 14 Jan', 'Thursday', 'Thu'], 0],
-  weather: ['Weather', null, ['28 C'], ['Partly sunny', 'Sunny'], 62],
+  weather: ['Weather', null, ['28°'], ['Partly sunny', 'Sunny'], 62],
   music: ['Player', 'audio', ['Midnight', '1:12'], ['Next Builder', 'Playing', 'Song'], 35],
   fitness: ['Activity', 'charge', ['430 cal', '430'], ['Move goal', 'Move'], 72],
   energy: ['Energy', 'battery', ['3.2 kW', '3.2'], ['Solar now', 'Solar'], 76],
@@ -1291,14 +1385,20 @@ const TPL = {
   }},
   thermostat: {n: 'Thermostat', d: 'Big arc dial with plus and minus', build(W, H, rd) {
     const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H);
-    const facts = [{name: ['Humidity', 'Humid'], value: '45%'}, {name: 'Outside', value: '9 C'}, {name: ['Schedule', 'Until'], value: ['Until 22:00', '22:00']}, {name: 'Fan', value: 'Auto'}];
-    const button = (text, x, y, w, h) => A.push(['button', {x, y, w, h, radius: h / 2, text, bg: K.track, fg: K.ink, font: F(Math.min(h, w) * .5)}]);
-    const face = (x, y, z, k) => ring(A, x, y, z, k, ['Heating', 'Heat'], {value: 22, min: 16, max: 30, accent: K.orange});
+    const facts = [{name: ['Humidity', 'Humid'], value: '45%'}, {name: 'Outside', value: '9°'}, {name: ['Schedule', 'Until'], value: ['Until 22:00', '22:00']}, {name: 'Fan', value: 'Auto'}];
+    const button = (text, x, y, w, h) => A.push(['button', {x, y, w, h, radius: h / 2, text, bg: K.dark ? K.track : K.card, fg: K.ink, font: F(Math.min(h, w) * .5)}]);
+    const face = (x, y, z, k) => ring(A, x, y, z, k, ['Heating', 'Heat'], {value: 22, min: 16, max: 30, accent: K.orange, text: '22°'});
+    if (rd) {
+      const k = R(Math.max(24, W * .15)), y = R(W * .72);
+      bezel(A, W, ['Heating', 'Heat'], {value: 22, min: 16, max: 30, accent: K.orange, text: '22°', icon: 'home'});
+      button('-', R(W * .46 - k), y, k, k); button('+', R(W * .54), y, k, k);
+      return [{name: 'Thermostat', w: A}];
+    }
     if (land) {
       // The dial's open end hangs below the middle, so it sits a little lower than centred.
       const z = R(Math.min(b.h, b.w * (long(W, H) ? .36 : .5))), x = b.x + z + u * 6, more = long(W, H) && b.w - z > 330, w = R(more ? (b.x + b.w - x - u * 6) * .5 : b.x + b.w - x);
       face(b.x, R(b.y + (b.h - z) / 2 + z * .05), z, 0);
-      const t = fitText(w, u * 6.5, 'Living room', 'Living'), s = fitText(w, u * 4.4, 'Warming up to 22 C', 'Set to 22 C', '22 C'), k = R(Math.max(30, u * 15)), fh = more ? 0 : b.h - t.h - s.h - k - u * 8, n = clamp(Math.floor(fh / Math.max(32, u * 14)), 0, 2), lh = n * Math.max(30, R(u * 12)) + (n - 1) * Math.max(4, u * 2);
+      const t = fitText(w, u * 6.5, 'Living room', 'Living'), s = fitText(w, u * 4.4, 'Warming up to 22°', 'Set to 22°', '22°'), k = R(Math.max(30, u * 15)), fh = more ? 0 : b.h - t.h - s.h - k - u * 8, n = clamp(Math.floor(fh / Math.max(32, u * 14)), 0, 2), lh = n * Math.max(30, R(u * 12)) + (n - 1) * Math.max(4, u * 2);
       const ys = column(b.y, b.h, n ? [t.h + s.h, lh, k] : [t.h + s.h, k], u * 9), by = ys[ys.length - 1], g = Math.max(6, R(u * 3)), bw = R((w - g) / 2);
       put(A, t, x, ys[0], w, K.ink); put(A, s, x, ys[0] + t.h, w, K.ink2);
       if (n) list(A, x, ys[1], w, lh, u, facts.slice(0, n), 1, 11);
@@ -1315,33 +1415,45 @@ const TPL = {
     if (rows.length) list(A, b.x, ys[2], b.w, fh, u, rows, 1, 9);
     return [{name: 'Thermostat', w: A}];
   }},
-  charger: {n: 'Power Bank', d: 'Charge level, power at every port and temperature', build(W, H, rd) {
-    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), charge = {value: 89, min: 0, max: 100, accent: K.green, live: 'battery'};
-    const ports = [['USB-C1', 'C1', '45.0W', K.acc], ['USB-C2', 'C2', '45.0W', K.acc], ['USB-A', 'A', '22.5W', K.acc], ['Input', 'In', '150W', K.green]].map(([name, short, value, tile], i) => ({name: [name, short], value, tile, icon: i < 3 ? 'up' : 'charge', color: tile}));
-    if (land) {
-      const z = R(Math.min(b.h, b.w * (long(W, H) ? .36 : .46))), x = b.x + z + u * 6, w = R(b.x + b.w - x), t = fitText(w, u * 6.5, 'Power bank', 'Power'), s = fitText(w, u * 4.4, '2 h 10 min left', '2 h left'), cols = long(W, H) && w > 300 ? 2 : 1;
-      ring(A, b.x, R(b.y + (b.h - z) / 2 + z * .05), z, 0, ['Charging', 'On'], charge);
-      const head = t.h + s.h, heat = fitText(w * .7, u * 4.2, 'Battery temperature', 'Temperature', 'Temp'), hh = heat.h + 4 + Math.max(4, R(u * 2.2)), warm = b.h - head - hh - u * 8 >= Math.max(30, u * 13) * (cols > 1 ? 2 : 4), room = b.h - head - u * 4 - (warm ? hh + u * 4 : 0);
-      put(A, t, x, b.y, w, K.ink); put(A, s, x, b.y + t.h, w, K.ink2);
-      list(A, x, b.y + head + u * 4, w, room, u, ports, cols, 11);
-      if (warm) { const y = R(b.y + b.h - hh); put(A, heat, x, y, R(w * .7), K.ink2); put(A, fitNumber(w * .28, Math.min(u * 4.2, 45), '28 C'), R(x + w * .72), y, R(w * .28), K.ink, 'right'); A.push(['bar', {x, y: y + heat.h + 4, w, h: hh - heat.h - 4, value: 46, accent: K.green, radius: (hh - heat.h - 4) / 2}]); }
-      return [{name: 'Power', w: A}];
-    }
-    const t = fitText(b.w, u * 5.4, 'Power bank', 'Power'), tall = H > W * 1.25, cols = tall || b.w < 180 ? 1 : 2, least = Math.max(28, u * 13), z = R(Math.min(b.w, (b.h - (rd ? 0 : t.h) - least * (tall ? 2.4 : 1) - u * 4) / .9)), left = b.h - (rd ? 0 : t.h) - z * .9 - u * 6, n = clamp(Math.floor(left / least), 1, 4 / cols), lh = clamp(left, least, n * u * (H > W * 3 ? 40 : 20));
-    const ys = column(b.y, b.h, rd ? [z * .9, lh] : [t.h, z * .9, lh], u * 9 * airy(W, H)), at = rd ? 0 : 1;
-    if (!rd) put(A, t, b.x, ys[0], b.w, K.ink2, 'center');
-    ring(A, R(b.x + (b.w - z) / 2), ys[at], z, 0, ['Charging', 'On'], charge);
-    list(A, b.x, ys[at + 1], b.w, lh, u, cols > 1 ? (n == 1 ? [ports[0], ports[3]] : ports).map(p => ({...p, name: p.name[1], value: p.value.replace('.0', '')})) : ports.slice(0, n), cols, 9);
-    return [{name: 'Power', w: A}];
+  charger: {n: 'Power Bank', d: 'Charge, power at every port and battery health', dark: true, build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, end = b.y + b.h, g = Math.max(5, u * 2.6), P = [], S = [];
+    const ports = [['USB-C1', 'C1', '45.0W', '45W', K.acc], ['USB-C2', 'C2', '45.0W', '45W', K.acc], ['USB-A', 'A', '22.5W', '22W', K.orange], ['Input', 'In', '150W', '150', K.green]].map(([name, short, value, brief, tile], i) => ({name: [name, short], value: [value, brief], tile, icon: i < 3 ? 'up' : 'charge', live: name.toLowerCase().replace('-', '_') + '_power'}));
+    const A = gadget(W, H, rd, {title: ['Power bank', 'Power'], sub: ['2 h 10 min left', '2 h left'], word: ['Charging', 'On'], ring: {value: 89, min: 0, max: 100, accent: K.green, text: '89%', icon: 'charge', live: 'battery', onTap: '@Ports'}, items: ports, meter: {name: ['Safe temperature', 'Temperature', 'Temp'], value: '28°', level: 46, color: K.green, live: 'temperature'}});
+    // Every port as a large tile. Tapping goes on to the battery's health, and the arrow back.
+    const t2 = rd ? b.y : header(P, b, ['Total output', 'Output'], '112.5 W', {back: '@Power'}), [cols, rows] = rd ? [2, 2] : split(b.w, end - t2, g, 4, 62, 52);
+    cells(b.x, t2, b.w, end - t2, cols, rows, g).forEach((c, i) => {
+      const {name, value, tile, icon, live} = ports[rows * cols < 4 && i == rows * cols - 1 ? 3 : i], p = edge(c, u), n = fitText(c.w - p * 2, Math.min(u * 6, c.h * .24), ...name), v = fitNumber(c.w - p * 2, Math.min(u * 14, c.h * .4), ...value), z = R(Math.min(u * 8, c.h * .22)), ys = column(c.y, c.h, [n.h, v.h], c.h * .2);
+      P.push(['panel', {...c, radius: curve(c, u), shadow: false, ...fade(tile), onTap: '@Health'}]);
+      put(P, n, c.x + p, ys[0], c.w - p * 2, onFill(tile)); put(P, v, c.x + p, ys[1], c.w - p * 2, onFill(tile), 'left', live);
+      if (c.w - p * 2 - n.w > z + 4) P.push(['icon', {x: c.x + c.w - p - z, y: R(ys[0] + (n.h - z) / 2), w: z, h: z, icon, fg: onFill(tile)}]);
+    });
+    const t3 = rd ? b.y : header(S, b, ['Battery health', 'Battery'], ['Good for years to come', 'Good'], {back: '@Power'}), mh = R(Math.max(40, u * 20)), facts = [{name: 'Health', value: '98%', fg: K.green}, {name: ['Full charges', 'Cycles'], value: '214'}, {name: 'Capacity', value: ['20 Ah', '20']}, {name: 'Voltage', value: ['16.4 V', '16.4']}], low = end - t3 - mh - g >= 60;
+    list(S, b.x, t3, b.w, end - t3 - (low ? mh + g : 0), u, facts, twoUp(W, H) ? 2 : 1, 11, 110);
+    if (low) meter(S, {x: R(b.x), y: R(end - mh), w: R(b.w), h: mh}, u, {name: ['Safe temperature', 'Temperature', 'Temp'], value: '28°', level: 46, color: K.green, live: 'temperature'});
+    return [{name: 'Power', w: A}, {name: 'Ports', w: P}, {name: 'Health', w: S}];
   }},
-  clock: {n: 'Clock', d: 'Time, date and the day at a glance', build(W, H, rd) {
-    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), facts = [{name: 'Alarm', value: '06:30', icon: 'bell', color: K.acc}, {name: 'Outside', value: '28 C', icon: 'tint', color: K.cyan}, {name: 'Battery', value: '76%', icon: 'battery', color: K.green}, {name: 'Steps', value: '6430', icon: 'charge', color: K.orange}];
+  ev: {n: 'EV Charger', d: 'Charging power, range and a stop button', dark: true, build: (W, H, rd) => [{name: 'Charging', w: gadget(W, H, rd, {title: ['Garage charger', 'Garage'], sub: ['Full at 06:40', 'Until 06:40'], word: ['Charging', 'On'], ring: {value: 64, min: 0, max: 100, accent: K.acc, text: '64%', icon: 'charge', live: 'battery'},
+    items: [{name: ['Power', 'kW'], value: ['11.0 kW', '11 kW', '11'], live: 'power'}, {name: 'Range', value: '312 km'}, {name: 'Added', value: ['28.4 kWh', '28.4']}, {name: ['Current', 'Amp'], value: ['16 A', '16']}].map((it, i) => ({...it, icon: ['charge', 'gps', 'plus', 'refresh'][i], color: ['acc', 'green', 'cyan', 'orange'][i]})), press: ['Stop charging', K.red, 'stop_charging']})}]},
+  ride: {n: 'E-bike Dash', d: 'Speed, assist and battery at a glance', dark: true, build: (W, H, rd) => [{name: 'Ride', w: gadget(W, H, rd, {title: ['Evening ride', 'Ride'], sub: ['12.6 km in 34 min', '12.6 km'], word: ['km/h'], ring: {value: 27, min: 0, max: 45, accent: K.cyan, text: '27', live: 'speed'},
+    items: [{name: ['Assist', 'Aid'], value: 'Turbo', tile: K.orange, icon: 'charge'}, {name: ['Motor', 'Out'], value: ['240W', '240'], tile: K.cyan, icon: 'up'}, {name: ['Range', 'Km'], value: ['48 km', '48'], tile: K.acc, icon: 'gps'}], meter: {name: ['Battery'], value: '82%', level: 82, color: K.green, live: 'battery'}})}]},
+  air: {n: 'Air Quality', d: 'Fresh air score, CO2 and fine dust', build: (W, H, rd) => [{name: 'Air', w: gadget(W, H, rd, {title: ['Living room', 'Room'], sub: ['Fresh, nothing to do', 'Fresh air', 'Fresh'], word: ['Good'], ring: {value: 92, min: 0, max: 100, accent: K.green, text: '92', live: 'air_score'},
+    items: [{name: 'CO2', value: ['612 ppm', '612'], icon: 'refresh', color: 'acc'}, {name: 'PM2.5', value: '4', icon: 'eye', color: 'orange'}, {name: ['Humidity', 'Humid'], value: '46%', icon: 'tint', color: 'cyan'}], meter: {name: ['Room temperature', 'Temperature', 'Temp'], value: '22°', level: 54, color: K.acc, live: 'temperature'}})}]},
+  coffee: {n: 'Espresso Machine', d: 'Boiler heat, shot timer and brew button', build: (W, H, rd) => [{name: 'Brew', w: gadget(W, H, rd, {title: ['Double espresso', 'Espresso', 'Coffee'], sub: ['Ready to brew', 'Ready'], word: ['Boiler'], ring: {value: 93, min: 20, max: 110, accent: K.orange, text: '93°', live: 'boiler'},
+    items: [{name: 'Dose', value: '18 g', icon: 'download', color: 'orange'}, {name: ['Shot time', 'Time'], value: '27 s', icon: 'refresh', color: 'acc'}, {name: ['Pressure', 'Bar'], value: ['9 bar', '9'], icon: 'charge', color: 'red'}, {name: ['Water tank', 'Water'], value: '80%', icon: 'tint', color: 'cyan'}], press: ['Brew', K.orange, 'brew']})}]},
+  clock: {n: 'Clock', d: 'Time, date and the day at a glance', dark: true, build(W, H, rd) {
+    const b = box(W, H, rd), u = b.u, A = [], land = wideOf(W, H), facts = [{name: 'Alarm', value: '06:30', icon: 'bell', color: K.acc}, {name: 'Outside', value: '28°', icon: 'tint', color: K.cyan}, {name: 'Battery', value: '76%', icon: 'battery', color: K.green}, {name: 'Steps', value: '6430', icon: 'charge', color: K.orange}];
     // Hours over minutes, inside a ring of seconds when there is room for one.
     const face = (x, y, w, h) => {
-      const z = Math.min(w, h), v = fitNumber(z * .5, z * .34, '10'), hoop = z >= v.h * 2.6, step = v.h, top = R(y + (h - step - v.h) / 2);
-      if (hoop) dial(A, R(x + (w - z) / 2), R(y + (h - z) / 2 + z * .03), z, {value: 36, min: 0, max: 60, accent: K.acc, thick: Math.max(3, z * .04), showValue: false, live: 'seconds'});
+      const z = Math.min(w, h), v = fitNumber(z * .5, z * .31, '10'), hoop = z >= v.h * 2.6, step = v.h, top = R(y + (h - step - v.h) / 2);
+      if (hoop) dial(A, R(x + (w - z) / 2), R(y + (h - z) / 2 + z * .03), z, {value: 36, min: 0, max: 60, accent: K.acc, thick: Math.max(4, z * .05), showValue: false, live: 'seconds'});
       put(A, v, x, top, w, K.ink, 'center'); put(A, {...v, text: '09'}, x, top + step, w, K.acc, 'center');
     };
+    if (rd) {
+      const z = R(W * .94), x = R((W - z) / 2), v = fitNumber(W * .5, W * .27, '10'), y = R(W * .46 - v.h * .96), d = fitText(W * .5, W * .07, 'Thu 14 January', 'Thu 14 Jan', 'Thu');
+      A.push(['arc', {x, y: x, w: z, h: z, value: 36, min: 0, max: 60, accent: K.acc, bg: dim(K.acc), thick: Math.max(4, W * .035), flat: true, showValue: false, live: 'seconds'}]);
+      put(A, v, R(W * .25), y, R(W * .5), K.ink, 'center'); put(A, {...v, text: '09'}, R(W * .25), y + v.h, R(W * .5), K.acc, 'center'); put(A, d, R(W * .25), R(W * .82 - d.h / 2), R(W * .5), K.ink2, 'center');
+      return [{name: 'Clock', w: A}];
+    }
     if (land) {
       const z = R(Math.min(b.h, b.w * (long(W, H) ? .34 : .46))), x = b.x + z + u * 7, w = R(b.x + b.w - x), t = fitText(w, u * 7, 'Thursday', 'Thu'), s = fitText(w, u * 4.8, '14 January', '14 Jan'), room = b.h - t.h - s.h - u * 6, n = clamp(Math.floor(room / Math.max(30, u * 16)), 0, 3), cols = long(W, H) && w > 300 ? 2 : 1, lh = Math.min(room, n * u * 19);
       const ys = column(b.y, b.h, n ? [t.h + s.h, lh] : [t.h + s.h], u * 9);
@@ -1358,9 +1470,12 @@ const TPL = {
     return [{name: 'Clock', w: A}];
   }},
   weather: {n: 'Weather', d: 'Today, sun and the days ahead', build(W, H, rd) {
+    const [sky, dusk] = K.sky, at = y => blend(sky, dusk, clamp(y / H, 0, 1)), glass = c => K.mono ? {} : {bg: blend(at(c.y + c.h / 2), '#FFFFFF', .11)};
+    if (!K.mono) K = {...K, bg: sky, ink: '#FFFFFF', ink2: '#E3EEFF', acc: '#FFFFFF', sun: [blend(sky, '#FFFFFF', .16), '#FFD48A', '#FFB020'], glass};
     const b = box(W, H, rd), u = b.u, A = [], side = long(W, H), end = b.y + b.h, gap = Math.max(6, u * 4), w = side ? R(b.w * .4) : b.w;
-    const days = [['Fri', '29 / 21', '29'], ['Sat', '30 / 22', '30'], ['Sun', '27 / 20', '27'], ['Mon', '26 / 19', '26'], ['Tue', '28 / 20', '28'], ['Wed', '31 / 23', '31'], ['Thu', '30 / 22', '30']];
-    const t = fitText(w * .6, u * 4.8, 'Today'), v = fitNumber(w * .6, u * 15, '28 C'), s = fitText(w, u * 4.4, 'Partly sunny, feels like 31', 'Feels like 31', 'Sunny'), hum = fitText(w, u * 4.2, 'Humidity 62%'), bar = Math.max(4, R(u * 2.2)), hh = hum.h + bar + 4, th = t.h + v.h + s.h;
+    if (!K.mono) A.push(['panel', {x: 0, y: 0, w: W, h: H, radius: 0, shadow: false, bg: sky, bg2: dusk, locked: true}]);
+    const days = [['Fri', '29° / 21°', '29°'], ['Sat', '30° / 22°', '30°'], ['Sun', '27° / 20°', '27°'], ['Mon', '26° / 19°', '26°'], ['Tue', '28° / 20°', '28°'], ['Wed', '31° / 23°', '31°'], ['Thu', '30° / 22°', '30°']];
+    const t = fitText(w * .6, u * 4.8, 'Today'), v = fitNumber(w * .6, u * 17, '28°'), s = fitText(w, u * 4.4, 'Partly sunny, feels like 31°', 'Feels like 31°', 'Sunny'), hum = fitText(w, u * 4.2, 'Humidity 62%'), bar = Math.max(4, R(u * 2.2)), hh = hum.h + bar + 4, th = t.h + v.h + s.h;
     // Days sit side by side, or one under another on an upright screen.
     const tallCards = side && b.h > u * 75 && W < H * 3, upright = H > W * 1.15 || tallCards, cols = upright ? 1 : clamp(Math.floor(((side ? b.w - w - gap * 2 : b.w) + gap) / (Math.max(46, u * 12) + gap)), 3, side ? 5 : 4), low = upright ? 3 * Math.max(28, u * 13) : LH[12] * 2 + 12;
     const wet = b.h - th - hh - gap * 2 >= (side ? 0 : low), y0 = side ? R(b.y + (b.h - th - (wet ? hh + gap : 0)) / 2) : b.y;
@@ -1370,7 +1485,7 @@ const TPL = {
     const hy = side ? R(y0 + th + gap) : R(end - hh);
     if (wet) { put(A, hum, b.x, hy, w, K.ink2); A.push(['bar', {x: b.x, y: hy + hum.h + 4, w, h: bar, value: 62, accent: K.acc, radius: bar / 2}]); }
     const x = side ? b.x + w + gap * 2 : b.x, top = side ? b.y : y0 + th + gap, fw = b.x + b.w - x, fh = (side || !wet ? end : hy - gap) - top;
-    if (upright) { list(A, x, top, fw, fh, u, days.map(([name, value]) => ({name, value})), 1, 13); return [{name: 'Weather', w: A}]; }
+    if (upright) { list(A, x, top, fw, fh, u, days.map(([name, value, high]) => ({name, value: [value, high]})), 1, 13); return [{name: 'Weather', w: A}]; }
     cells(x, top, fw, fh, cols, 1, Math.max(5, u * 2)).forEach((c, i) => {
       const d = fitText(c.w - 4, u * 4.2, days[i][0]), hi = fitNumber(c.w - 4, u * 4.6, days[i][1], days[i][2]), z = R(Math.min(c.w * .4, u * 11, c.h - d.h - hi.h - u * 6)), art = z >= 14, ys = column(c.y, c.h, art ? [d.h, z, hi.h] : [d.h, hi.h], u * 5), x = R(c.x + (c.w - z) / 2);
       card(A, c, u);
@@ -1395,8 +1510,7 @@ const TPL = {
     if (!land) parts.unshift(z);
     if (n) parts.push(lh);
     const ys = column(b.y, b.h, parts, u * 14), at = land ? 0 : 1, ay = land ? R(b.y + (b.h - z) / 2) : ys[0], ax = land ? b.x : R(b.x + (b.w - z) / 2);
-    card(A, {x: ax, y: ay, w: z, h: z}, u, {radius: z * .1});
-    orb(A, R(ax + z * .12), R(ay + z * .12), R(z * .76), K.art);
+    cover(A, ax, ay, z);
     put(A, t, x, ys[at], w, K.ink, align);
     if (who) put(A, s, x, ys[at] + t.h, w, K.ink2, align);
     slider(A, x, ys[at + 1], w, u, 35, K.acc);
@@ -1409,7 +1523,7 @@ const TPL = {
     if (n) list(A, b.x, ys[at + 3], b.w, lh, u, songs.slice(0, n), 1, 11);
     return [{name: 'Player', w: A}];
   }},
-  fitness: {n: 'Activity Rings', d: 'Three concentric rings with goals', build(W, H, rd) {
+  fitness: {n: 'Activity Rings', d: 'Three concentric rings with goals', dark: true, build(W, H, rd) {
     const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], goals = [['Move', '430 / 600 CAL', 72], ['Exercise', '16 / 30 MIN', 54], ['Stand', '7 / 8 HRS', 88]].map(([name, text, value], i) => [name, text, K.rings[i], value]);
     const cols = long(W, H) && H < 220 && b.w - b.h > 420 ? 3 : 1, fit = land ? R(Math.min(b.h, b.w * .54)) : 0, x = land ? b.x + fit + u * 8 : b.x, w = R((b.x + b.w - x - (cols - 1) * u * 6) / cols), align = land ? 'left' : 'center';
     const vals = goals.map(g => fitNumber(w, u * 7, g[1])), v = {...vals[0], font: Math.min(...vals.map(t => t.font))}, small = fitText(w, u * 4.2, 'Exercise');
@@ -1433,13 +1547,13 @@ const TPL = {
     let x = b.x, y = top, w = b.w;
     if (rows) {
       const lw = side ? R(b.w * .34) : b.w, lh = side ? end - top : Math.min((end - top) * .46, 3 * u * 20);
-      const used = list(A, b.x, top, lw, lh, u, stats.map(([name, value, tile, icon]) => ({name: name == 'Battery' ? [name, 'Batt'] : name, value, tile, icon, color: tile})), 1, 9);
+      const used = list(A, b.x, top, lw, lh, u, stats.map(([name, value, tile, icon]) => ({name: [name, {Solar: 'Sun', Usage: 'Use', Battery: 'Bat'}[name]], value, tile, icon, color: tile})), 1, 9);
       if (side) { x += lw + g; w -= lw + g; } else y = top + used + g;
     } else {
       const cw = (b.w - g * (stats.length - 1)) / stats.length, p = clamp(u * 3.2, 5, cw * .12), t = fitText(cw - p * 2, u * 4, 'Battery'), v = fitNumber(cw - p * 2, u * 8.5, '3.2 kW'), sh = Math.max(t.h + v.h + p * 2, Math.min(u * 24, (end - top) * .3));
       cells(b.x, top, b.w, sh, stats.length, 1, g).forEach((c, i) => {
         const ys = column(c.y, c.h, [t.h, v.h], u);
-        card(A, c, u, {bg: stats[i][2], border: 0});
+        card(A, c, u, fade(stats[i][2]));
         put(A, {...t, text: stats[i][0]}, R(c.x + p), ys[0], R(c.w - p * 2), onFill(stats[i][2])); put(A, {...v, text: stats[i][1][0]}, R(c.x + p), ys[1], R(c.w - p * 2), onFill(stats[i][2]));
       });
       y = top + sh + g;
@@ -1447,7 +1561,7 @@ const TPL = {
     const c = {x, y, w, h: end - y}, p = edge(c, u), t = fitText(w - p * 2, u * 4, 'Last 12 hours', '12 hours'), th = c.h - p * 2 - t.h > 26 ? t.h + p * .6 : 0;
     card(A, c, u);
     if (th) put(A, t, x + p, R(y + p), w - p * 2, K.ink2);
-    A.push(['chart', {x: x + p, y: R(y + p + th), w: w - p * 2, h: c.h - p * 2 - th, radius: 0, bg: K.card, accent: K.green, data: '1,2,4,7,9,10,11,10,8,6,3,2'}]);
+    A.push(['chart', {x: x + p, y: R(y + p + th), w: w - p * 2, h: c.h - p * 2 - th, radius: 0, bg: K.card, accent: K.green, flat: true, thick: clamp(R(u * 1.1), 2, 10), data: '1,2,4,7,9,10,11,10,8,6,3,2'}]);
     return [{name: 'Energy', w: A}];
   }},
   settings: {n: 'Settings List', d: 'Rows with icons and switches', build(W, H, rd) {
@@ -1458,7 +1572,7 @@ const TPL = {
   wifi: {n: 'Wi-Fi Setup', d: 'Pick a network, type the password, join', build(W, H, rd) {
     const b = box(W, H, rd), u = b.u, land = wideOf(W, H), A = [], nets = 'Guest\nHome 5G\nOffice\nWorkshop', ink = {bg: K.card, fg: K.ink, accent: K.acc}, pickInk = {...ink, accent: K.pick};
     const pick = (x, y, w, h) => A.push(['roller', {x, y, w, h, options: nets, value: 1, font: F(clamp(h / 5, 12, u * 5)), ...pickInk, radius: u * 3.5, action: 'pick_network'}]);
-    const join = (x, y, w, h) => A.push(['button', {x, y, w, h, text: 'Join', font: F(Math.min(u * 5, h * .45)), bg: K.acc, fg: '#FFFFFF', radius: h / 2, action: 'join_wifi'}]);
+    const join = (x, y, w, h) => A.push(['button', {x, y, w, h, text: 'Join', font: F(Math.min(u * 5, h * .45)), ...fade(K.acc), fg: onFill(K.acc), radius: h / 2, action: 'join_wifi'}]);
     const secret = (x, y, w, h) => A.push(['textarea', {x, y, w, h, text: 'Password', oneLine: true, password: true, font: F(Math.min(u * 4.5, h * .42)), ...ink, radius: u * 3, action: 'join_wifi'}]);
     // Round, short and narrow screens have no room for a keyboard, so they pick a network and join.
     if (rd || H < 300 || W < 230) {
@@ -1484,14 +1598,14 @@ const TPL = {
     const bar = R(Math.max(u * (rd ? 15 : 11), 30)), x0 = rd ? bx - 1 : 0, w0 = rd ? bw + 2 : W, th = Math.floor(rd ? b.y + b.h : H) - top, g = Math.max(5, R(u * 3)), low = top + th - bar - g, page = n => ({push: ([t, o]) => A.push([t, {...o, page: n}])});
     A.push(['tabs', {x: x0, y: top, w: w0, h: th, options: w0 < 165 ? 'Now\nAll\nSet' : 'Now\nRooms\nControl', valign: 'bottom', thick: bar, font: F(Math.min(u * 4.4, w0 * .05)), bg: rd ? 'transparent' : K.card}]);
     const [cols, rows] = rd ? [2, 1] : split(bw, low - top, g, 4, 62, 34);
-    cells(bx, top, bw, low - top, cols, rows, g).forEach((c, i) => { const [name, value, accent, max, live, sub] = [['Air', 24, K.orange, 40, 'temperature', 'Warm'], ['Humidity', 58, K.acc, 100, 'humidity', 'Good'], ['Soil', 41, K.green, 100, 'soil', 'Moist'], ['Light', 72, K.cyan, 100, 'light', 'Bright']][i]; gauge(page(0), c, u, name == 'Humidity' ? [name, 'Humid'] : [name], [sub], {value, min: 0, max, accent, live}); });
-    let lines = ['Room | Temp | Soil', 'North | 24 C | 41%', 'South | 26 C | 38%', 'Nursery | 28 C | 63%', 'Store | 19 C | -'];
+    cells(bx, top, bw, low - top, cols, rows, g).forEach((c, i) => { const [name, value, accent, max, live, sub, unit] = [['Air', 24, K.orange, 40, 'temperature', 'Warm', '°'], ['Humidity', 58, K.acc, 100, 'humidity', 'Good', '%'], ['Soil', 41, K.green, 100, 'soil', 'Moist', '%'], ['Light', 72, K.cyan, 100, 'light', 'Bright', '%']][i]; gauge(page(0), c, u, name == 'Humidity' ? [name, 'Humid'] : [name], [sub], {value, min: 0, max, accent, live, text: value + unit}); });
+    let lines = ['Room | Temp | Soil', 'North | 24° | 41%', 'South | 26° | 38%', 'Nursery | 28° | 63%', 'Store | 19° | -'];
     lines = lines.slice(0, clamp(Math.floor((low - top) / 26), 2, 5));
     if (bw < 220) lines = lines.map(r => r.split(' | ').slice(0, 2).join(' | '));
     const table = {x: bx, y: top, w: bw, h: low - top, options: lines.join('\n'), radius: R(u * 4)};
     table.font = FONTS.filter(f => f <= Math.min(u * 6, (low - top) / lines.length * .42)).reverse().find(f => !tableLayout({...table, font: f}).scroll) || FONTS[0];
     // A very narrow screen gets the same readings as rows.
-    if (tableLayout(table).wraps) list(page(1), bx, top, bw, low - top, u, [['North', '24 C'], ['South', '26 C'], ['Nursery', '28 C'], ['Store', '19 C']].map(([name, value]) => ({name, value})));
+    if (tableLayout(table).wraps) list(page(1), bx, top, bw, low - top, u, [['North', '24°'], ['South', '26°'], ['Nursery', '28°'], ['Store', '19°']].map(([name, value]) => ({name, value})));
     else page(1).push(['table', table]);
     list(page(2), bx, top, bw, low - top, u, [{name: 'Fan', sub: 'Low speed', on: true, action: 'fan'}, {name: 'Pump', sub: 'Off', on: false, action: 'pump'}, {name: ['Grow light', 'Lamp'], sub: 'Until 20:00', on: true, action: 'grow_light'}, {name: ['Roof vent', 'Vent'], sub: 'Closed', on: false, action: 'vent'}], long(W, H) ? 2 : 1, 14);
     return [{name: 'Greenhouse', w: A}];
@@ -1512,7 +1626,7 @@ const TPL = {
     if (!tiny) for (let i = 0; i < 4; i++) A.push(['panel', {x: R(x0 + i * d * 1.9), y: dy, w: d, h: d, radius: d / 2, shadow: false, bg: i < 2 ? K.ink : K.track}]);
     A.push(['led', {x: R(x0 + dots + d * 1.6), y: dy, w: d, h: d, accent: K.red, checked: true}]);
     const keys = side ? ['1', '2', '3', '4', '5', 'C', '6', '7', '8', '9', '0', 'OK'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
-    cells(tiny ? kx - 3 : kx, ky, tiny ? kw + 6 : kw, kh, cols, rows, g).forEach((c, i) => { const k = keys[i]; A.push(['button', {...c, text: k, radius: Math.min(c.w, c.h) * .3, bg: k == 'OK' ? K.green : k == 'C' ? K.card : K.track, fg: k == 'OK' ? onFill(K.green) : K.ink, ...keyFont(Math.min(c.h * .48, c.w * .4, u * 9))}]); });
+    cells(tiny ? kx - 3 : kx, ky, tiny ? kw + 6 : kw, kh, cols, rows, g).forEach((c, i) => { const k = keys[i]; A.push(['button', {...c, text: k, radius: Math.min(c.w, c.h) * .3, ...(k == 'OK' ? fade(K.green) : {bg: k == 'C' ? (K.dark ? K.card : K.track) : K.dark ? K.track : K.card}), fg: k == 'OK' ? onFill(K.green) : K.ink, ...keyFont(Math.min(c.h * .48, c.w * .4, u * 9))}]); });
     return [{name: 'Keypad', w: A}];
   }}
 };
@@ -1571,8 +1685,11 @@ function fitWidget(w) {
   w.font = sizes[i];
 }
 function fitTemplate(ws) { ws.forEach(w => { if ((w.type == 'label' || w.type == 'button' || w.type == 'checkbox') && w.text) fitWidget(w); if (w.type == 'arc' && w.showValue) fitWidget(w); }); }
+// An arc is round itself, so its corners may lie outside a round screen.
+const insideRound = (w, W, H) => Math.hypot(w.x + w.w / 2 - W / 2, w.y + w.h / 2 - H / 2) + Math.min(w.w, w.h) / 2 <= Math.min(W, H) / 2;
 function roundFit(w, W, H) {
   const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 2;
+  if (w.type == 'arc' && insideRound(w, W, H)) return true;
   for (let i = 0; i < 80; i++) {
     const far = [[w.x, w.y], [w.x + w.w, w.y], [w.x, w.y + w.h], [w.x + w.w, w.y + w.h]].some(([x, y]) => Math.hypot(x - cx, y - cy) > r);
     if (!far) return true;
@@ -1583,7 +1700,8 @@ function roundFit(w, W, H) {
   return false;
 }
 function addTemplate(p, key, W, H, rd) {
-  K = p.board && p.board.look || likesDark(p.board) ? DARK : LIGHT;
+  const one = p.board && p.board.look;
+  K = {...(one || likesDark(p.board) || TPL[key].dark ? DARK : LIGHT), mono: !!one};
   const out = isMini(W, H) ? mini(key, W, H) : TPL[key].build(W, H, rd), look = p.board && p.board.look;
   const made = out.map(o => ({o, s: mkScreen(p, o.name, K.bg)}));
   const map = {};
@@ -1591,8 +1709,8 @@ function addTemplate(p, key, W, H, rd) {
   made.forEach(m => {
     m.s.widgets = m.o.w.map(([t, pr]) => {
       const tap = pr.onTap;
-      const given = {...pr, onTap: null}, w = mkW(p, t, given);
-      if (!look) dress(m.s, w, Object.fromEntries(['bg', 'fg', 'accent', 'border', 'borderColor', 'shadow'].filter(k => k in pr).map(k => [k, pr[k]])));
+      const given = {...(t == 'panel' && {border: 0}), ...pr, onTap: null}, w = mkW(p, t, given);
+      if (!look) dress(m.s, w, Object.fromEntries(['bg', 'bg2', 'fg', 'accent', 'border', 'borderColor', 'shadow'].filter(k => k in given).map(k => [k, given[k]])));
       if (tap && map[tap]) w.onTap = {to: map[tap], anim: 'move_left'};
       return w;
     });
@@ -2280,6 +2398,8 @@ function padOf(w) {
   return 0;
 }
 const opaOf = w => Math.floor((255 * w.opacity + 50) / 100);
+// A panel or button can fade from one colour at the top to another at the bottom.
+const gradOf = w => (w.type == 'panel' || w.type == 'button') && w.bg2 && w.bg2 != 'transparent' && hasBg(w) && w.bg2 != w.bg ? w.bg2 : '';
 const hasBg = w => w.bg && w.bg !== 'transparent';
 const alignIdx = a => a === 'center' ? 1 : a === 'right' ? 2 : 0;
 const optionList = w => String(w.options || '').split('\n');
@@ -2377,6 +2497,7 @@ function scriptWidget(P, s, w) {
   if (w.fg) p('fg', hexv(w.fg));
   if (t == 'label') { if (hasBg(w)) p('bg', hexv(w.bg)); }
   else if (w.bg && w.bg !== 'transparent') p('bg', hexv(w.bg));
+  if (gradOf(w)) p('bg2', hexv(w.bg2));
   if (w.accent) p('accent', hexv(w.accent));
   if (w.borderColor) p('borderColor', hexv(w.borderColor));
   if (t == 'label') p('align', alignIdx(w.align));
@@ -2384,6 +2505,7 @@ function scriptWidget(P, s, w) {
   if (pad && t == 'textarea') p('padb', padBottom(w));
   for (const k of ['radius', 'thick', 'border', 'value', 'min', 'max']) if (w[k] != null) p(k, k == 'value' && t == 'roller' ? rollerSel(w) : t == 'tabs' && k == 'value' ? tabSel(w) : t == 'tabs' && k == 'thick' ? barOf(w) : R(+w[k]));
   for (const k of ['checked', 'showValue', 'shadow']) if (w[k] != null) p(k, w[k] ? 1 : 0);
+  if (w.flat) p('flat', 1);
   if (w.big) p('grow', R(w.big * 100));
   p('opacity', R(w.opacity == null ? 100 : w.opacity));
   if (w.hidden) p('hidden', 1);
@@ -2403,12 +2525,14 @@ function enlarge(P, want) {
   const top = w => w.type == 'icon' ? 96 : faceOf(w) && w.face.startsWith('own_') ? w.font : sizes(w).slice(-1)[0];
   const words = all.filter(size), most = Math.min(8, ...words.map(w => top(w) / size(w))), big = Math.max(0, ...words.map(size));
   const steps = (big ? [...SIZES, ...HUGE].map(s => s / big) : [1.5, 2, 3, 4]).filter(k => k > 1.1 && k <= most + .001);
-  const k = want < 1.1 ? 1 : steps.find(k => k >= want) || steps[steps.length - 1] || 1;
+  // A picture size is good when every text has a letter size close to it.
+  const near = (w, k) => sizes(w).filter(s => s <= w.font * k + .01).pop() || w.font, good = steps.filter(k => words.every(w => w.type == 'icon' || near(w, k) > size(w) * k * .81)), from = good.length ? good : steps;
+  const k = want < 1.1 ? 1 : from.find(k => k >= want) || from[from.length - 1] || 1;
   if (k == 1) return P;
   const at = v => R(v * k), grow = w => {
     const o = {...w, big: k, x: at(w.x), y: at(w.y), w: at(w.x + w.w) - at(w.x), h: at(w.y + w.h) - at(w.y)};
     for (const f of ['radius', 'thick', 'border']) if (w[f]) o[f] = at(w[f]);
-    if (w.font && size(w)) o.font = sizes(w).filter(s => s <= w.font * k + .01).pop() || w.font;
+    if (w.font && size(w)) o.font = near(w, k);
     return o;
   };
   return {...P, board: {...P.board, w: at(P.board.w), h: at(P.board.h)}, screens: P.screens.map(s => ({...s, widgets: s.widgets.map(grow)}))};
@@ -2467,7 +2591,7 @@ function usedFaces(P) {
     const face = faceOf(w); if (!face || !w.font || (w.type == 'arc' && !w.showValue)) return;
     const key = face + '_' + w.font, f = m.get(key) || {face, size: w.font, key, name: fontName(face, w.font), symbols: false};
     const adv = faceInfo(face).adv;
-    if (SYMBOLS_IN[w.type] || [...String(w.type == 'roller' ? w.options : w.text || '')].some(c => { const n = c.codePointAt(0); return n > 32 && !adv[n - 32]; })) f.symbols = true;
+    if (SYMBOLS_IN[w.type] || [...String(w.type == 'roller' ? w.options : w.text || '')].some(c => { const n = c.codePointAt(0); return n > 32 && !adv[n - 32] && (faceInfo(face).own || !CHARS.includes(n)); })) f.symbols = true;
     m.set(key, f);
   }));
   return [...m.values()].sort((a, b) => a.key < b.key ? -1 : 1);
@@ -2598,7 +2722,7 @@ function genFontC(f, bytes) {
   else if (k) L.push(...list('uint8_t', 'kern_left', k.left), ...list('uint8_t', 'kern_right', k.right), ...list('int8_t', 'kern_values', k.values), 'static const lv_font_fmt_txt_kern_classes_t kern = {', '    .class_pair_values = kern_values,', '    .left_class_mapping = kern_left,', '    .right_class_mapping = kern_right,', '    .left_class_cnt = ' + k.rows + ',', '    .right_class_cnt = ' + k.cols + ',', '};', '');
   L.push('#if LVGL_VERSION_MAJOR == 8', 'static lv_font_fmt_txt_glyph_cache_t cache;', '#endif', '',
     'static const lv_font_fmt_txt_dsc_t font_dsc = {', '    .glyph_bitmap = bitmaps,', '    .glyph_dsc = glyphs,', '    .cmaps = maps,', '    .kern_dsc = ' + (k ? '&kern' : 'NULL') + ',', '    .kern_scale = ' + (k ? d.kernScale : 0) + ',', '    .cmap_num = ' + d.maps.length + ',', '    .bpp = ' + d.bpp + ',', '    .kern_classes = ' + (k && !k.pairs ? 1 : 0) + ',', '    .bitmap_format = 0,', '#if LVGL_VERSION_MAJOR == 8', '    .cache = &cache,', '#endif', '};', '',
-    'const lv_font_t ' + f.name + ' = {', '    .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,', '    .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,', '    .line_height = ' + d.lineHeight + ',', '    .base_line = ' + d.baseLine + ',', '    .subpx = LV_FONT_SUBPX_NONE,', '    .underline_position = ' + d.underPos + ',', '    .underline_thickness = ' + d.underThick + ',', '    .dsc = &font_dsc,', ...(f.symbols ? ['    .fallback = &lv_font_montserrat_' + f.size + ','] : []), '};', '');
+    'const lv_font_t ' + f.name + ' = {', '    .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,', '    .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,', '    .line_height = ' + d.lineHeight + ',', '    .base_line = ' + d.baseLine + ',', '    .subpx = LV_FONT_SUBPX_NONE,', '    .underline_position = ' + d.underPos + ',', '    .underline_thickness = ' + d.underThick + ',', '    .dsc = &font_dsc,', ...(f.symbols ? ['    .fallback = &lv_font_montserrat_' + Math.min(f.size, 48) + ','] : []), '};', '');
   return L.join('\n');
 }
 
@@ -2707,10 +2831,12 @@ function genC(P, opt) {
         case 'button':
           A(v + ' = ' + API.btn + '(' + sv + ');'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_shadow_width(' + v + ', 0, 0);');
           A('lv_obj_t * ' + v + '_label = lv_label_create(' + v + ');'); A('lv_label_set_text(' + v + '_label, ' + cstr(w.text) + ');'); A('lv_obj_set_style_text_color(' + v + '_label, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_label, ' + font(w) + ', 0);'); A('lv_obj_center(' + v + '_label);');
+          if (gradOf(w)) { A('lv_obj_set_style_bg_grad_color(' + v + ', lv_color_hex(' + hx(w.bg2) + '), 0);'); A('lv_obj_set_style_bg_grad_dir(' + v + ', LV_GRAD_DIR_VER, 0);'); }
           break;
         case 'panel':
           A(v + ' = lv_obj_create(' + sv + ');'); A(API.rmflag + '(' + v + ', LV_OBJ_FLAG_SCROLLABLE);'); A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_pad_all(' + v + ', 0, 0);');
           A('lv_obj_set_style_border_width(' + v + ', ' + (w.border || 0) + ', 0);'); if (w.border) A('lv_obj_set_style_border_color(' + v + ', lv_color_hex(' + hx(w.borderColor) + '), 0);');
+          if (gradOf(w)) { A('lv_obj_set_style_bg_grad_color(' + v + ', lv_color_hex(' + hx(w.bg2) + '), 0);'); A('lv_obj_set_style_bg_grad_dir(' + v + ', LV_GRAD_DIR_VER, 0);'); }
           if (w.shadow) { A('lv_obj_set_style_shadow_width(' + v + ', 24, 0);'); A(API.ofsY + '(' + v + ', 6, 0);'); A('lv_obj_set_style_shadow_color(' + v + ', lv_color_hex(0x101828), 0);'); A('lv_obj_set_style_shadow_opa(' + v + ', 20, 0);'); }
           else A('lv_obj_set_style_shadow_width(' + v + ', 0, 0);');
           break;
@@ -2726,6 +2852,7 @@ function genC(P, opt) {
         case 'arc':
           A(v + ' = lv_arc_create(' + sv + ');'); A('lv_arc_set_rotation(' + v + ', 135);'); A('lv_arc_set_bg_angles(' + v + ', 0, 270);'); A('lv_arc_set_range(' + v + ', ' + w.min + ', ' + w.max + ');'); A('lv_arc_set_value(' + v + ', ' + R(w.value) + ');'); A('lv_obj_remove_style(' + v + ', NULL, LV_PART_KNOB);');
           A('lv_obj_set_style_arc_width(' + v + ', ' + w.thick + ', LV_PART_MAIN);'); A('lv_obj_set_style_arc_width(' + v + ', ' + w.thick + ', LV_PART_INDICATOR);'); A('lv_obj_set_style_arc_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), LV_PART_MAIN);'); A('lv_obj_set_style_arc_color(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_PART_INDICATOR);');
+          if (w.flat) { A('lv_obj_set_style_arc_rounded(' + v + ', false, LV_PART_MAIN);'); A('lv_obj_set_style_arc_rounded(' + v + ', false, LV_PART_INDICATOR);'); }
           if (w.showValue) { A('lv_obj_t * ' + v + '_value = lv_label_create(' + v + ');'); A('lv_label_set_text_fmt(' + v + '_value, "%d", ' + R(w.value) + ');'); A('lv_obj_set_style_text_color(' + v + '_value, lv_color_hex(' + hx(w.fg) + '), 0);'); A('lv_obj_set_style_text_font(' + v + '_value, ' + font(w) + ', 0);'); A('lv_obj_center(' + v + '_value);'); A('lv_obj_add_event_cb(' + v + ', ui_arc_value_cb, LV_EVENT_VALUE_CHANGED, ' + v + '_value);'); }
           break;
         case 'checkbox':
@@ -2740,7 +2867,7 @@ function genC(P, opt) {
         case 'chart': {
           const vs = nums(w.data), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs);
           A(v + ' = lv_chart_create(' + sv + ');'); A('lv_chart_set_type(' + v + ', LV_CHART_TYPE_LINE);'); A('lv_chart_set_point_count(' + v + ', ' + vs.length + ');'); A('lv_chart_set_range(' + v + ', LV_CHART_AXIS_PRIMARY_Y, ' + lo + ', ' + hi + ');'); A('lv_chart_set_div_line_count(' + v + ', 3, 0);');
-          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_width(' + v + ', 0, 0);'); if (isDark(w.bg)) A('lv_obj_set_style_line_color(' + v + ', lv_color_hex(' + hx(shade(w.bg)) + '), 0);'); A('lv_chart_series_t * ' + v + '_series = lv_chart_add_series(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_CHART_AXIS_PRIMARY_Y);');
+          A('lv_obj_set_style_bg_color(' + v + ', lv_color_hex(' + hx(w.bg) + '), 0);'); A('lv_obj_set_style_radius(' + v + ', ' + w.radius + ', 0);'); A('lv_obj_set_style_border_width(' + v + ', 0, 0);'); if (isDark(w.bg)) A('lv_obj_set_style_line_color(' + v + ', lv_color_hex(' + hx(shade(w.bg)) + '), 0);'); if (w.flat) A('lv_obj_set_style_size(' + v + ', ' + (v8 ? '0' : '0, 0') + ', LV_PART_INDICATOR);'); if (w.thick) { A('lv_obj_set_style_line_width(' + v + ', ' + w.thick + ', LV_PART_ITEMS);'); A('lv_obj_set_style_line_rounded(' + v + ', true, LV_PART_ITEMS);'); } A('lv_chart_series_t * ' + v + '_series = lv_chart_add_series(' + v + ', lv_color_hex(' + hx(w.accent) + '), LV_CHART_AXIS_PRIMARY_Y);');
           vs.forEach(n => A('lv_chart_set_next_value(' + v + ', ' + v + '_series, ' + n + ');'));
           break;
         }
@@ -2951,17 +3078,18 @@ function genPy(P, opt) {
           break;
         }
         case 'label': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); if (w.align == 'center' || w.align == 'right') A(v + '.set_style_text_align(lv.TEXT_ALIGN.' + w.align.toUpperCase() + ', 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); if (hasBg(w)) { A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_bg_opa(lv.OPA.COVER, 0)'); A(v + '.set_style_radius(' + (w.radius || 0) + ', 0)'); A(v + '.set_style_pad_hor(8, 0)'); } break;
-        case 'button': A(v + ' = lv.button(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_label = lv.label(' + v + ')'); A(v + '_label.set_text(' + cstr(w.text) + ')'); A(v + '_label.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_label.set_style_text_font(' + f(w) + ', 0)'); A(v + '_label.center()'); break;
-        case 'panel': A(v + ' = lv.obj(' + sv + ')'); A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_pad_all(0, 0)'); A(v + '.set_style_border_width(' + (w.border || 0) + ', 0)'); if (w.border) A(v + '.set_style_border_color(' + c(w.borderColor) + ', 0)'); if (w.shadow) { A(v + '.set_style_shadow_width(24, 0)'); A(v + '.set_style_shadow_offset_y(6, 0)'); A(v + '.set_style_shadow_color(lv.color_hex(0x101828), 0)'); A(v + '.set_style_shadow_opa(20, 0)'); } else A(v + '.set_style_shadow_width(0, 0)'); break;
+        case 'button': A(v + ' = lv.button(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); if (gradOf(w)) { A(v + '.set_style_bg_grad_color(' + c(w.bg2) + ', 0)'); A(v + '.set_style_bg_grad_dir(lv.GRAD_DIR.VER, 0)'); } A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_shadow_width(0, 0)'); A(v + '_label = lv.label(' + v + ')'); A(v + '_label.set_text(' + cstr(w.text) + ')'); A(v + '_label.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_label.set_style_text_font(' + f(w) + ', 0)'); A(v + '_label.center()'); break;
+        case 'panel': A(v + ' = lv.obj(' + sv + ')'); A(v + '.remove_flag(lv.obj.FLAG.SCROLLABLE)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); if (gradOf(w)) { A(v + '.set_style_bg_grad_color(' + c(w.bg2) + ', 0)'); A(v + '.set_style_bg_grad_dir(lv.GRAD_DIR.VER, 0)'); } A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_pad_all(0, 0)'); A(v + '.set_style_border_width(' + (w.border || 0) + ', 0)'); if (w.border) A(v + '.set_style_border_color(' + c(w.borderColor) + ', 0)'); if (w.shadow) { A(v + '.set_style_shadow_width(24, 0)'); A(v + '.set_style_shadow_offset_y(6, 0)'); A(v + '.set_style_shadow_color(lv.color_hex(0x101828), 0)'); A(v + '.set_style_shadow_opa(20, 0)'); } else A(v + '.set_style_shadow_width(0, 0)'); break;
         case 'switch': A(v + ' = lv.switch(' + sv + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); if (w.checked) A(v + '.add_state(lv.STATE.CHECKED)'); break;
         case 'slider': A(v + ' = lv.slider(' + sv + ')'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ', False)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); A(v + '.set_style_bg_color(lv.color_hex(0xFFFFFF), lv.PART.KNOB)'); break;
         case 'bar': A(v + ' = lv.bar(' + sv + ')'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ', False)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.MAIN)'); A(v + '.set_style_radius(' + w.radius + ', lv.PART.INDICATOR)'); break;
         case 'arc': A(v + ' = lv.arc(' + sv + ')'); A(v + '.set_rotation(135)'); A(v + '.set_bg_angles(0, 270)'); A(v + '.set_range(' + w.min + ', ' + w.max + ')'); A(v + '.set_value(' + R(w.value) + ')'); A(v + '.remove_style(None, lv.PART.KNOB)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.MAIN)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.INDICATOR)'); A(v + '.set_style_arc_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_arc_color(' + c(w.accent) + ', lv.PART.INDICATOR)');
+          if (w.flat) for (const part of ['MAIN', 'INDICATOR']) A(v + '.set_style_arc_rounded(False, lv.PART.' + part + ')');
           if (w.showValue) { A(v + '_value = lv.label(' + v + ')'); A(v + '_value.set_text("' + R(w.value) + '")'); A(v + '_value.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '_value.set_style_text_font(' + f(w) + ', 0)'); A(v + '_value.center()'); A(v + '.add_event_cb(arc_value_cb(' + v + ', ' + v + '_value), lv.EVENT.VALUE_CHANGED, None)'); } break;
         case 'checkbox': A(v + ' = lv.checkbox(' + sv + ')'); A(v + '.set_text(' + cstr(w.text) + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); A(v + '.set_style_border_color(' + c(w.accent) + ', lv.PART.INDICATOR | lv.STATE.CHECKED)'); if (w.checked) A(v + '.add_state(lv.STATE.CHECKED)'); break;
         case 'icon': A(v + ' = lv.label(' + sv + ')'); A(v + '.set_text(lv.SYMBOL.' + (ICONS[w.icon] || ICONS.home)[1] + ')'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_text_align(lv.TEXT_ALIGN.CENTER, 0)'); if (padOf(w)) A(v + '.set_style_pad_top(' + padOf(w) + ', 0)'); break;
         case 'dropdown': A(v + ' = lv.dropdown(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ')'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); break;
-        case 'chart': { const vs = nums(w.data), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs); A(v + ' = lv.chart(' + sv + ')'); A(v + '.set_type(lv.chart.TYPE.LINE)'); A(v + '.set_point_count(' + vs.length + ')'); A(v + '.set_axis_range(lv.chart.AXIS.PRIMARY_Y, ' + lo + ', ' + hi + ')'); A(v + '.set_div_line_count(3, 0)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); if (isDark(w.bg)) A(v + '.set_style_line_color(' + c(shade(w.bg)) + ', 0)'); A(v + '_series = ' + v + '.add_series(' + c(w.accent) + ', lv.chart.AXIS.PRIMARY_Y)'); A('for value in [' + vs.join(', ') + ']:'); A('    ' + v + '.set_next_value(' + v + '_series, value)'); break; }
+        case 'chart': { const vs = nums(w.data), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs); A(v + ' = lv.chart(' + sv + ')'); A(v + '.set_type(lv.chart.TYPE.LINE)'); A(v + '.set_point_count(' + vs.length + ')'); A(v + '.set_axis_range(lv.chart.AXIS.PRIMARY_Y, ' + lo + ', ' + hi + ')'); A(v + '.set_div_line_count(3, 0)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); if (isDark(w.bg)) A(v + '.set_style_line_color(' + c(shade(w.bg)) + ', 0)'); if (w.flat) A(v + '.set_style_size(0, 0, lv.PART.INDICATOR)'); if (w.thick) { A(v + '.set_style_line_width(' + w.thick + ', lv.PART.ITEMS)'); A(v + '.set_style_line_rounded(True, lv.PART.ITEMS)'); } A(v + '_series = ' + v + '.add_series(' + c(w.accent) + ', lv.chart.AXIS.PRIMARY_Y)'); A('for value in [' + vs.join(', ') + ']:'); A('    ' + v + '.set_next_value(' + v + '_series, value)'); break; }
         case 'spinner': A('# lv.spinner is not exposed by the MicroPython binding, so this is a matching arc'); A(v + ' = lv.arc(' + sv + ')'); A(v + '.set_bg_angles(0, 360)'); A(v + '.set_angles(270, 10)'); A(v + '.remove_style(None, lv.PART.KNOB)'); A(v + '.remove_flag(lv.obj.FLAG.CLICKABLE)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.MAIN)'); A(v + '.set_style_arc_width(' + w.thick + ', lv.PART.INDICATOR)'); A(v + '.set_style_arc_color(' + c(w.bg) + ', lv.PART.MAIN)'); A(v + '.set_style_arc_color(' + c(w.accent) + ', lv.PART.INDICATOR)'); break;
         case 'led': A(v + ' = lv.led(' + sv + ')'); A(v + '.set_color(' + c(w.accent) + ')'); A(w.checked ? v + '.on()' : v + '.off()'); break;
         case 'roller': A(v + ' = lv.roller(' + sv + ')'); A(v + '.set_options(' + cstr(w.options) + ', lv.roller.MODE.NORMAL)'); A(v + '.set_style_bg_color(' + c(w.bg) + ', 0)'); A(v + '.set_style_text_color(' + c(w.fg) + ', 0)'); A(v + '.set_style_text_font(' + f(w) + ', 0)'); A(v + '.set_style_radius(' + w.radius + ', 0)'); A(v + '.set_style_border_width(0, 0)'); A(v + '.set_style_bg_color(' + c(w.accent) + ', lv.PART.SELECTED)'); A(v + '.set_style_text_color(lv.color_hex(0xFFFFFF), lv.PART.SELECTED)'); A(v + '.set_style_text_font(' + f(w) + ', lv.PART.SELECTED)'); A(v + '.set_selected(' + rollerSel(w) + ', False)'); break;
@@ -3029,19 +3157,19 @@ function genXML(P) {
           break;
         }
         case 'label': open = '<lv_label ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"' + (w.align == 'center' || w.align == 'right' ? ' style_text_align="' + w.align + '"' : '') + pad + (hasBg(w) ? ' style_bg_color="' + col(w.bg) + '" style_bg_opa="255" style_radius="' + (w.radius || 0) + '" style_pad_left="8" style_pad_right="8"' : '') + extra; break;
-        case 'button': open = '<lv_button ' + pos + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_shadow_width="0"' + extra; kids.unshift('\t\t\t<lv_label text="' + xa(w.text) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
-        case 'panel': open = '<lv_obj ' + pos + ' scrollable="false" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_pad_all="0" style_border_width="' + (w.border || 0) + '"' + (w.border ? ' style_border_color="' + col(w.borderColor) + '"' : '') + (w.shadow ? ' style_shadow_width="24" style_shadow_offset_y="6" style_shadow_color="0x101828" style_shadow_opa="20"' : ' style_shadow_width="0"') + extra; break;
+        case 'button': open = '<lv_button ' + pos + ' style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_shadow_width="0"' + (gradOf(w) ? ' style_bg_grad_color="' + col(w.bg2) + '" style_bg_grad_dir="ver"' : '') + extra; kids.unshift('\t\t\t<lv_label text="' + xa(w.text) + '" align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
+        case 'panel': open = '<lv_obj ' + pos + ' scrollable="false" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_pad_all="0" style_border_width="' + (w.border || 0) + '"' + (gradOf(w) ? ' style_bg_grad_color="' + col(w.bg2) + '" style_bg_grad_dir="ver"' : '') + (w.border ? ' style_border_color="' + col(w.borderColor) + '"' : '') + (w.shadow ? ' style_shadow_width="24" style_shadow_offset_y="6" style_shadow_color="0x101828" style_shadow_opa="20"' : ' style_shadow_width="0"') + extra; break;
         case 'switch': open = '<lv_switch ' + pos + ' style_bg_color="' + col(w.bg) + '" style_bg_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
         case 'slider': open = '<lv_slider ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_bg_color:knob="0xFFFFFF"' + extra; break;
         case 'bar': open = '<lv_bar ' + pos + ' min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_bg_color="' + col(w.bg) + '" style_bg_color:indicator="' + col(w.accent) + '" style_radius="' + w.radius + '" style_radius:indicator="' + w.radius + '"' + extra; break;
-        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label ' + (bind(w) ? 'bind_text="' + bind(w) + '" bind_text-fmt="%d"' : 'text="' + R(w.value) + '"') + ' align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
+        case 'arc': open = '<lv_arc ' + pos + ' rotation="135" bg_start_angle="0" bg_end_angle="270" min_value="' + w.min + '" max_value="' + w.max + '" value="' + R(w.value) + '" style_arc_width="' + w.thick + '" style_arc_width:indicator="' + w.thick + '" style_arc_color="' + col(w.bg) + '" style_arc_color:indicator="' + col(w.accent) + '"' + (w.flat ? ' style_arc_rounded="false" style_arc_rounded:indicator="false"' : '') + extra; kids.unshift('\t\t\t<remove_style selector="knob"/>'); if (w.showValue) kids.push('\t\t\t<lv_label ' + (bind(w) ? 'bind_text="' + bind(w) + '" bind_text-fmt="%d"' : 'text="' + R(w.value) + '"') + ' align="center" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '"/>'); break;
         case 'checkbox': open = '<lv_checkbox ' + pos + ' text="' + xa(w.text) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_bg_color:indicator:checked="' + col(w.accent) + '" style_border_color:indicator:checked="' + col(w.accent) + '"' + (w.checked ? ' checked="true"' : '') + extra; break;
         case 'icon': open = '<lv_label ' + pos + ' text="&#x' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + ';" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_text_align="center"' + pad + extra; break;
         case 'dropdown': open = '<lv_dropdown ' + pos + ' options="' + xa(w.options) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '"' + extra; break;
         case 'roller': open = '<lv_roller ' + pos + ' options="' + xa(w.options) + '" selected="' + rollerSel(w) + '" style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '" style_border_width="0" style_bg_color:selected="' + col(w.accent) + '" style_text_color:selected="0xFFFFFF" style_text_font:selected="' + fontOf(w) + '"' + extra; break;
         case 'textarea': open = '<lv_textarea ' + (w.oneLine ? 'one_line="true" ' : '') + pos + ' placeholder_text="' + xa(w.text) + '"' + (w.password ? ' password_mode="true"' : '') + ' style_bg_color="' + col(w.bg) + '" style_text_color="' + col(w.fg) + '" style_text_font="' + fontOf(w) + '" style_radius="' + w.radius + '"' + (isDark(w.bg) ? ' style_border_color="' + col(shade(w.bg)) + '"' : '') + ' style_border_color:focused="' + col(w.accent) + '" scrollbar_mode="off"' + (padOf(w) ? ' style_pad_top="' + padOf(w) + '" style_pad_bottom="' + padBottom(w) + '"' : '') + extra; break;
         case 'keyboard': open = '<lv_keyboard ' + pos + ' align="top_left" style_bg_color="' + col(w.bg) + '" style_bg_color:items="' + col(w.accent) + '" style_text_color:items="' + col(w.fg) + '" style_text_font:items="' + fontOf(w) + '" style_radius:items="' + w.radius + '"' + (isDark(w.accent) ? ' style_bg_color:items:checked="' + col(shade(w.accent)) + '" style_text_color:items:checked="' + col(w.fg) + '"' : '') + extra; break;
-        case 'chart': { const vs = nums(w.data); open = '<lv_chart ' + pos + ' type="line" point_count="' + vs.length + '" hor_div_line_count="3" ver_div_line_count="0" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_border_width="0"' + (isDark(w.bg) ? ' style_line_color="' + col(shade(w.bg)) + '"' : '') + extra; kids.unshift('\t\t\t<lv_chart-axis axis="primary_y" min_value="' + Math.min(0, ...vs) + '" max_value="' + Math.max(1, ...vs) + '"/>', '\t\t\t<lv_chart-series color="0x' + hexv(w.accent) + '" axis="primary_y" values="' + vs.join(' ') + '"/>'); break; }
+        case 'chart': { const vs = nums(w.data); open = '<lv_chart ' + pos + ' type="line" point_count="' + vs.length + '" hor_div_line_count="3" ver_div_line_count="0" style_bg_color="' + col(w.bg) + '" style_radius="' + w.radius + '" style_border_width="0"' + (isDark(w.bg) ? ' style_line_color="' + col(shade(w.bg)) + '"' : '') + (w.flat ? ' style_width:indicator="0" style_height:indicator="0"' : '') + (w.thick ? ' style_line_width:items="' + w.thick + '" style_line_rounded:items="true"' : '') + extra; kids.unshift('\t\t\t<lv_chart-axis axis="primary_y" min_value="' + Math.min(0, ...vs) + '" max_value="' + Math.max(1, ...vs) + '"/>', '\t\t\t<lv_chart-series color="0x' + hexv(w.accent) + '" axis="primary_y" values="' + vs.join(' ') + '"/>'); break; }
       }
       const tag = open.slice(1, open.indexOf(' '));
       const put = (...x) => L.push(...x.map(y => tab + y));
@@ -3160,12 +3288,12 @@ function genYAML(P) {
         case 'table': { const l = tableLayout(w); A('rows:'); l.rows.forEach(row => A('  - [' + row.map(q).join(', ') + ']')); A('columns:'); l.cols.forEach(c => A('  - width: ' + c)); if (!l.scroll) A('scrollable: false'); A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('border_width: 0'); A('shadow_width: 0'); A('items:'); A('  bg_opa: TRANSP'); A('  text_color: ' + hx(w.fg)); A('  text_font: ' + yf(w)); A('  border_color: ' + hx(w.borderColor)); A('  border_width: 1'); A('  border_side: BOTTOM'); A('  pad_left: ' + CELL_PAD); A('  pad_right: ' + CELL_PAD); A('  pad_top: ' + l.top); A('  pad_bottom: ' + l.bottom); break; }
         case 'label': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); if (w.align == 'center' || w.align == 'right') A('text_align: ' + w.align.toUpperCase()); if (padOf(w)) A('pad_top: ' + padOf(w)); if (hasBg(w)) { A('bg_color: ' + hx(w.bg)); A('bg_opa: COVER'); A('radius: ' + (w.radius || 0)); A('pad_left: 8'); A('pad_right: 8'); } break;
         case 'icon': A('text: "\\U0000' + SYMBOL_HEX[(ICONS[w.icon] || ICONS.home)[1]] + '"'); A('text_color: ' + hx(w.fg)); A('text_font: montserrat_' + iconFont(w)); A('text_align: CENTER'); if (padOf(w)) A('pad_top: ' + padOf(w)); break;
-        case 'button': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('shadow_width: 0'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: ' + q(w.text)); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); break;
-        case 'panel': A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('pad_all: 0'); A('border_width: ' + (w.border || 0)); if (w.border) A('border_color: ' + hx(w.borderColor)); A('scrollable: false'); if (w.shadow) { A('shadow_width: 24'); A('shadow_ofs_y: 6'); A('shadow_color: 0x101828'); A('shadow_opa: 8%'); } else A('shadow_width: 0'); break;
+        case 'button': A('bg_color: ' + hx(w.bg)); if (gradOf(w)) { A('bg_grad_color: ' + hx(w.bg2)); A('bg_grad_dir: VER'); } A('radius: ' + w.radius); A('shadow_width: 0'); A('widgets:'); A('  - label:'); A('      align: CENTER'); A('      text: ' + q(w.text)); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); break;
+        case 'panel': A('bg_color: ' + hx(w.bg)); if (gradOf(w)) { A('bg_grad_color: ' + hx(w.bg2)); A('bg_grad_dir: VER'); } A('radius: ' + w.radius); A('pad_all: 0'); A('border_width: ' + (w.border || 0)); if (w.border) A('border_color: ' + hx(w.borderColor)); A('scrollable: false'); if (w.shadow) { A('shadow_width: 24'); A('shadow_ofs_y: 6'); A('shadow_color: 0x101828'); A('shadow_opa: 8%'); } else A('shadow_width: 0'); break;
         case 'switch': A('bg_color: ' + hx(w.bg)); A('state:'); A('  checked: ' + (w.checked ? 'true' : 'false')); A('indicator:'); A('  checked:'); A('    bg_color: ' + hx(w.accent)); break;
         case 'slider': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('bg_color: ' + hx(w.bg)); A('indicator:'); A('  bg_color: ' + hx(w.accent)); A('knob:'); A('  bg_color: 0xFFFFFF'); break;
         case 'bar': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('bg_color: ' + hx(w.bg)); A('radius: ' + w.radius); A('indicator:'); A('  bg_color: ' + hx(w.accent)); A('  radius: ' + w.radius); break;
-        case 'arc': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('rotation: 135'); A('start_angle: 0'); A('end_angle: 270'); A('arc_width: ' + w.thick); A('arc_color: ' + hx(w.bg)); A('indicator:'); A('  arc_width: ' + w.thick); A('  arc_color: ' + hx(w.accent)); A('knob:'); A('  bg_opa: TRANSP'); A('  pad_all: 0');
+        case 'arc': A('min_value: ' + w.min); A('max_value: ' + w.max); A('value: ' + R(w.value)); A('rotation: 135'); A('start_angle: 0'); A('end_angle: 270'); A('arc_width: ' + w.thick); A('arc_color: ' + hx(w.bg)); if (w.flat) A('arc_rounded: false'); A('indicator:'); A('  arc_width: ' + w.thick); A('  arc_color: ' + hx(w.accent)); if (w.flat) A('  arc_rounded: false'); A('knob:'); A('  bg_opa: TRANSP'); A('  pad_all: 0');
           if (w.showValue) { A('widgets:'); A('  - label:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      align: CENTER'); A('      text: "' + R(w.value) + '"'); A('      text_color: ' + hx(w.fg)); A('      text_font: ' + yf(w)); A('on_value:'); A('  - lvgl.label.update:'); A('      id: ' + pid(s) + '_' + ident(w.name).toLowerCase() + '_value'); A('      text:'); A('        format: "%d"'); A('        args: [ "(int) x" ]'); } break;
         case 'checkbox': A('text: ' + q(w.text)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('state:'); A('  checked: ' + (w.checked ? 'true' : 'false')); A('indicator:'); if (faceOf(w)) A('  text_font: montserrat_' + w.font); A('  checked:'); A('    bg_color: ' + hx(w.accent)); A('    border_color: ' + hx(w.accent)); break;
         case 'dropdown': A('options:'); String(w.options).split('\n').forEach(o => A('  - ' + q(o))); A('bg_color: ' + hx(w.bg)); A('text_color: ' + hx(w.fg)); A('text_font: ' + yf(w)); A('radius: ' + w.radius); if (faceOf(w)) { A('indicator:'); A('  text_font: montserrat_' + w.font); } break;
@@ -3203,7 +3331,7 @@ function genYAML(P) {
 function usedFonts(P) {
   const s = new Set();
   P.screens.forEach(sc => sc.widgets.forEach(w => { if (w.type == 'icon') s.add(iconFont(w)); else if (w.font && !faceOf(w) && (w.type != 'arc' || w.showValue)) s.add(w.font); }));
-  usedFaces(P).forEach(f => { if (f.symbols) s.add(f.size); });
+  usedFaces(P).forEach(f => { if (f.symbols) s.add(Math.min(f.size, 48)); });
   s.add(14);
   return [...s].sort((a, b) => a - b);
 }
@@ -3351,7 +3479,7 @@ function doctor(P, measure) {
       if (b.round && w.type != 'panel') {
         const cx = b.w / 2, cy = b.h / 2, r = Math.min(b.w, b.h) / 2;
         const corners = [[w.x, w.y], [w.x + w.w, w.y], [w.x, w.y + w.h], [w.x + w.w, w.y + w.h]];
-        if (corners.some(([x, y]) => Math.hypot(x - cx, y - cy) > r + 1)) add('warn', s, w, 'round', nm + ' pokes outside the round display.', 'shrinkround');
+        if (!(w.type == 'arc' && insideRound(w, P.board.w, P.board.h)) && corners.some(([x, y]) => Math.hypot(x - cx, y - cy) > r + 1)) add('warn', s, w, 'round', nm + ' pokes outside the round display.', 'shrinkround');
       }
       if (b.touch && (INTERACTIVE[w.type] || (w.onTap && w.onTap.to))) {
         const hit = w.type == 'slider' ? Math.max(w.h * 3, 24) : w.type == 'switch' ? Math.sqrt(w.w * w.h) : w.type == 'tabs' ? Math.min(barOf(w), w.w / tabNames(w).length) : Math.min(w.w, w.h);
@@ -3450,7 +3578,8 @@ function cleanWidget(b, w, partial) {
   if (!partial || w.x != null) p.x = n(w.x, -b.w, b.w);
   if (!partial || w.y != null) p.y = n(w.y, -b.h, b.h);
   if (!partial) { p.x = clamp(p.x, 0, b.w - p.w); p.y = clamp(p.y, 0, b.h - p.h); if (SQUARE[type]) p.w = p.h = Math.min(p.w, p.h); }
-  for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (HEX(w[k])) p[k] = HEX(w[k]);
+  for (const k of ['fg', 'bg', 'bg2', 'accent', 'borderColor']) if (HEX(w[k])) p[k] = HEX(w[k]);
+  if (w.bg2 === '' || w.bg2 === 'none') p.bg2 = '';
   if (w.bg === 'transparent' || w.bg === 'none') p.bg = 'transparent';
   for (const k of ['text', 'options', 'data']) if (w[k] != null) p[k] = (Array.isArray(w[k]) ? w[k].join(k == 'options' ? '\n' : ',') : String(w[k])).replace(/[^\x20-\x7E\n]/g, '').slice(0, k == 'options' ? 600 : 160);
   if (w.face != null) p.face = faceInfo(w.face) ? w.face : 'montserrat';
@@ -3460,7 +3589,7 @@ function cleanWidget(b, w, partial) {
   if (w.border != null) p.border = clamp(R(+w.border || 0), 0, 12);
   for (const k of ['value', 'min', 'max']) if (w[k] !== '' && w[k] != null && isFinite(+w[k])) p[k] = R(+w[k]);
   if (w.page != null) p.page = +w.page >= 0 ? clamp(R(+w.page), 0, MAX_TABS - 1) : null;
-  for (const k of ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password']) if (typeof w[k] == 'boolean') p[k] = w[k];
+  for (const k of ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password', 'flat']) if (typeof w[k] == 'boolean') p[k] = w[k];
   if (w.image && typeof w.image.src == 'string' && PNG_URL.test(w.image.src) && w.image.src.length < PICTURE_LIMIT) p.image = {src: w.image.src};
   if (type == 'shape' || type == 'animation' || partial) {
     if (own(SHAPES, w.shape) && (w.shape != 'icon' || w.path || own(MOTIONS, w.motion))) p.shape = w.shape;
@@ -3490,7 +3619,7 @@ const own = (o, k) => typeof k == 'string' && Object.prototype.hasOwnProperty.ca
 const plain = (v, max) => String(v == null ? '' : v).replace(/[\x00-\x08\x0B-\x1F\x7F\u2028\u2029]/g, '').slice(0, max);
 const words = (v, max) => plain(v, max).replace(/[\n\t<>`]|\*\//g, ' ').trim();
 const NUM_FIELDS = {x: [-9999, 9999], y: [-9999, 9999], w: [1, 9999], h: [1, 9999], radius: [0, 9999], thick: [0, 999], border: [0, 999], opacity: [0, 100], value: [-1e9, 1e9], min: [-1e9, 1e9], max: [-1e9, 1e9], page: [0, MAX_TABS - 1], turn: [0, 359], frames: [1, 240], loops: [0, 999]};
-const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password', 'flip', 'pixel'];
+const FLAG_FIELDS = ['checked', 'showValue', 'shadow', 'hidden', 'locked', 'oneLine', 'password', 'flip', 'pixel', 'flat'];
 const COLOR = /^#[0-9a-f]{6}$/i;
 const fits = (re, v) => typeof v == 'string' && re.test(v);
 function safeNumber(v, lo, hi, or) { const n = typeof v == 'number' || (typeof v == 'string' && v.trim()) ? +v : NaN; return clamp(isFinite(n) ? n : or, lo, hi); }
@@ -3517,6 +3646,7 @@ function safeWidget(w) {
   const d = TYPES[w.type].d, o = {id: fits(/^w\d{1,9}$/, w.id) ? w.id : null, type: w.type, name: ident(plain(w.name, 60)).slice(0, 60).replace(/^_+$/, '') || TYPES[w.type].cn || TYPES[w.type].n.replace(/\W/g, '')};
   for (const k in NUM_FIELDS) if (w[k] != null || 'xywh'.includes(k) || d[k] != null) o[k] = safeNumber(w[k], ...NUM_FIELDS[k], d[k] != null ? d[k] : k == 'opacity' ? 100 : 0);
   for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (w[k] != null || d[k] != null) { const v = fits(COLOR, w[k]) || (k == 'bg' && w[k] === 'transparent') ? w[k] : d[k]; if (v) o[k] = v; }
+  if (fits(COLOR, w.bg2)) o.bg2 = w.bg2;
   for (const k of ['text', 'options', 'data']) if (w[k] != null || d[k] != null) o[k] = plain(w[k] == null ? d[k] : w[k], 4000);
   if (o.data) o.data = o.data.replace(/[^\d.,eE+\s-]/g, '');
   for (const k of FLAG_FIELDS) if (w[k] != null) o[k] = !!w[k];
@@ -3601,7 +3731,7 @@ function applyTheme(s, t) {
   s.widgets.forEach((w, i) => {
     themeWidget(w, t, now ? [now] : [...THEMES, C]);
     const under = !hasBg(w) && (w.type == 'label' || w.type == 'icon') && s.widgets.slice(0, i).reverse().find(o => o.type == 'panel' && hasBg(o) && w.x >= o.x && w.y >= o.y && w.x + w.w <= o.x + o.w && w.y + w.h <= o.y + o.h);
-    if (under && hueOf(under.bg) != null && contrast(w.fg, under.bg) < 4.5) w.fg = onFill(under.bg, {...(isDark(t.bg) ? DARK : LIGHT), ...t});
+    if (under && hueOf(under.bg) != null && contrast(w.fg, under.bg) < 4.5) w.fg = inkOn(under.bg, {...(isDark(t.bg) ? DARK : LIGHT), ...t});
   });
 }
 function themeWidget(w, t, from) {
@@ -3624,7 +3754,8 @@ function themeWidget(w, t, from) {
   if (T == 'roller' && (any('acc', w.accent) || any('track', w.accent))) w.accent = isDark(t.card) ? t.track : t.acc;
   else to('accent', 'acc', 'track');
   if (faint) w.bg = dim(w.accent, dark);
-  if (T == 'label' && hasBg(w) && w.bg != old) w.fg = onFill(w.bg, {...now, ...t});
+  if (w.bg2 && w.bg != old) delete w.bg2;
+  if (T == 'label' && hasBg(w) && w.bg != old) w.fg = inkOn(w.bg, {...now, ...t});
 }
 // A new widget on a dark screen starts in the dark theme. Colours it was given stay.
 function dress(s, w, given) {
@@ -3665,7 +3796,7 @@ function findWidget(s, ref) {
   if (!w) throw new Error('No widget called "' + ref + '" on ' + s.name + '. Widgets: ' + (s.widgets.map(x => x.name).join(', ') || 'none'));
   return w;
 }
-const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password', 'page', 'shape', 'motion', 'points', 'turn', 'loops', 'flip', 'group'];
+const FIELDS = ['x', 'y', 'w', 'h', 'text', 'font', 'face', 'fg', 'bg', 'bg2', 'accent', 'radius', 'value', 'min', 'max', 'checked', 'showValue', 'flat', 'thick', 'align', 'valign', 'icon', 'options', 'data', 'shadow', 'border', 'borderColor', 'opacity', 'hidden', 'locked', 'action', 'oneLine', 'password', 'page', 'shape', 'motion', 'points', 'turn', 'loops', 'flip', 'group'];
 function widgetBrief(P, w) {
   const o = {name: w.name, type: w.type};
   for (const k of FIELDS) if (w[k] != null && w[k] !== '' && !(k == 'opacity' && w[k] == 100) && !((k == 'hidden' || k == 'locked') && !w[k])) o[k] = w[k];
@@ -3701,10 +3832,10 @@ const WIDGET_SCHEMA = {type: 'object', description: 'A widget. type, x, y, w, h 
   text: {type: 'string', description: 'label, button, checkbox, and the hint a textarea shows while empty. Plain ASCII, \\n for a new line.'},
   font: {type: 'integer', enum: SIZES, description: 'Text size in px. Sizes above 48 need the face ' + LARGE.join(' or ') + '.'},
   face: {type: 'string', enum: ['montserrat', ...Object.keys(FACES)], description: 'Font for this widget. Leave out to use the project font.'},
-  fg: {type: 'string', description: 'Text or icon colour, #RRGGBB.'}, bg: {type: 'string', description: 'Fill or track colour, #RRGGBB or "transparent".'}, accent: {type: 'string', description: 'Indicator colour for switch, slider, arc, bar, checkbox, chart, spinner, led.'},
-  radius: {type: 'integer'}, value: {type: 'number'}, min: {type: 'number'}, max: {type: 'number'}, checked: {type: 'boolean'}, showValue: {type: 'boolean', description: 'arc: draw the number in the middle.'},
+  fg: {type: 'string', description: 'Text or icon colour, #RRGGBB.'}, bg: {type: 'string', description: 'Fill or track colour, #RRGGBB or "transparent".'}, bg2: {type: 'string', description: 'panel and button: a second colour, #RRGGBB. The fill runs from bg at the top to bg2 at the bottom. "" removes it.'}, accent: {type: 'string', description: 'Indicator colour for switch, slider, arc, bar, checkbox, chart, spinner, led.'},
+  radius: {type: 'integer'}, value: {type: 'number'}, min: {type: 'number'}, max: {type: 'number'}, checked: {type: 'boolean'}, showValue: {type: 'boolean', description: 'arc: draw the number in the middle.'}, flat: {type: 'boolean', description: 'arc: straight ends instead of round ones. chart: a plain line without dots.'},
   page: {type: 'integer', description: 'The tab this widget is on: 0 for the first. Place the widget inside the area of a tabs widget added before it. Leave out for the open tab, -1 to take it off.'},
-  thick: {type: 'integer', description: 'arc and spinner line width, or the height of the bar of a tabs widget.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
+  thick: {type: 'integer', description: 'arc, spinner and chart line width, or the height of the bar of a tabs widget.'}, align: {type: 'string', enum: ['left', 'center', 'right']}, valign: {type: 'string', enum: ['top', 'center', 'bottom']},
   icon: {type: 'string', enum: Object.keys(ICONS)}, options: {type: 'string', description: 'dropdown and roller choices, or tab names, one per line. A roller or tabs widget shows value as the selected index. For a table, one row per line with | between cells.'}, data: {type: 'string', description: 'chart values, comma separated.'},
   shadow: {type: 'boolean'}, border: {type: 'integer'}, borderColor: {type: 'string'}, opacity: {type: 'integer', description: '0 to 100.'}, hidden: {type: 'boolean'}, locked: {type: 'boolean'}, oneLine: {type: 'boolean', description: 'textarea: a single line, like a password or name field.'}, password: {type: 'boolean', description: 'textarea: show dots instead of letters.'},
   shape: {type: 'string', enum: Object.keys(SHAPES), description: 'shape: what to draw. For icon, name the icon in motion; bg is its main colour and borderColor its accent. bg fills it, border and borderColor outline it, and thick is the width of a line, pen line or ring.'}, points: {type: 'string', description: 'shape polygon or polyline: x,y pairs between 0 and 1000 inside the widget, like "0,1000 500,0 1000,1000".'}, turn: {type: 'integer', description: 'shape: degrees clockwise.'}, flip: {type: 'boolean', description: 'shape line: go from the bottom left to the top right.'},
@@ -3835,7 +3966,7 @@ function spreadWidgets(ws, axis) {
   for (const w of list) { if (w != last) w[at] = R(pos); pos += w[len] + gap; }
 }
 // Copies looks, never content or position, and only what the other widget can show.
-const LOOKS = ['fg', 'bg', 'accent', 'borderColor', 'font', 'align', 'valign', 'radius', 'thick', 'border', 'shadow', 'opacity'];
+const LOOKS = ['fg', 'bg', 'bg2', 'accent', 'borderColor', 'flat', 'font', 'align', 'valign', 'radius', 'thick', 'border', 'shadow', 'opacity'];
 function copyLook(from, to) {
   if (from.font && to.font && to.type != 'icon' && from.type != 'icon') setWidgetFace(to, faceOf(from));
   for (const k of LOOKS) if (from[k] != null && (k == 'opacity' || k in to || k in TYPES[to.type].d)) to[k] = from[k];
@@ -3843,7 +3974,7 @@ function copyLook(from, to) {
 // Every colour a project uses, most used first.
 function usedColors(P) {
   const n = new Map(), add = v => { if (/^#[0-9a-f]{6}$/i.test(v || '')) { v = v.toUpperCase(); n.set(v, (n.get(v) || 0) + 1); } };
-  for (const s of P.screens) { add(s.bg); for (const w of s.widgets) for (const k of ['fg', 'bg', 'accent', 'borderColor']) if (k in w && (k != 'borderColor' || w.border)) add(w[k]); }
+  for (const s of P.screens) { add(s.bg); for (const w of s.widgets) for (const k of ['fg', 'bg', 'bg2', 'accent', 'borderColor']) if (k in w && (k != 'borderColor' || w.border)) add(w[k]); }
   return [...n].sort((a, b) => b[1] - a[1]).map(c => c[0]);
 }
 
@@ -3872,7 +4003,7 @@ function partWidgets(P, part) {
 }
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 1500000;
-const API = {goodPicture, goodFrames, picPixels, optionList, rollerSel, opaOf, hasBg, shade, tapOf, keyboardPairs, vname, ANIM_OF: a => ANIMS[animIndex(a)][0], measureText, byteSwap, LAYERS_LIMIT, shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, unpacked, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
+const API = {gradOf, goodPicture, goodFrames, picPixels, optionList, rollerSel, opaOf, hasBg, shade, tapOf, keyboardPairs, vname, ANIM_OF: a => ANIMS[animIndex(a)][0], measureText, byteSwap, LAYERS_LIMIT, shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, unpacked, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
   R, MADE_BY, clamp, FONTS, SIZES, BIG, HUGE, NUMBERS, sizesOf, LH, FACES, faceOf, lineHeight, readFont, usedFaces, genFontC, genFontTable, fontFiles, CHARS, faceInfo, packFont, packKern, cleanFonts: safeFonts, ownFile, useOwnFonts, snapOwn, setFace, setWidgetFace, F, ADV, measureText, fitWidget, C, ICONS, SYMBOL_HEX, TYPES, SQUARE, TAPPABLE, ANIMS, THEMES, BOARDS, BUSES, boardPins, isVerified, isReady, KINDS, kindsOf, groupOf, riseScript, madeOf, worksWith, boardMatch, oneColourScreen, inksOf, tintOf, dress, byteSwap, TPL,
   blank, uniqueName, uniqueWidgetName, nameKey, mkW, mkScreen, addTemplate, defaultProject, boardDims, withRotation,
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,

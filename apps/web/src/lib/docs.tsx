@@ -296,7 +296,7 @@ K  <screen id>                 delete a screen`}</pre>
     summary: "What we test before every release, and what we have not tested yet.",
     body: (
       <>
-        <p>The test suite builds 127 projects: 12 templates on 10 displays, one project that uses every other widget and option, one that uses every font, one with an added font, one with live readings, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
+        <p>The test suite builds 168 projects: 16 templates on 10 displays, one project that uses every other widget and option, one that uses every font, one with an added font, one with live readings, two with tabs and tables, and one with pictures, rollers, text fields and a keyboard on a small screen. Each one is exported in every format and checked with the real tool.</p>
         <ul>
           <li>C for LVGL 8.4, 9.2, 9.4 and 9.6: compiled with <code>gcc -Wall -Wextra -Werror</code>, rendered, compared byte for byte with the editor. 127 of 127 identical on each version.</li>
           <li>LVGL XML: loaded by LVGL 9.4&apos;s XML module with the exported loader, rendered and compared. 127 of 127 identical. Pictures are not part of the XML export yet, so they stay in the C files.</li>

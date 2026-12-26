@@ -53,6 +53,7 @@ test_examples() {
   xargs -P "$(nproc)" -L1 bash -c 'one_example "$@"' _ <<'LIST'
 Hello -DTFT=240,280,240,320,0,20,0 2400
 ChargingStation -DTFT=240,320,240,320,0,0,0 2400
+PowerBank -DTFT=172,320,240,320,34,0,0 2400
 RoundThermostat -DTFT=240,240,240,240,0,0,0 1500
 SmartHome -DTFT=240,320,240,320,0,0,0x40 1500
 WeatherStation -DTFT=240,320,240,320,0,0,0 1500

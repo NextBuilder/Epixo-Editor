@@ -13,6 +13,8 @@ class PageDisplay : public Display {
     if (!px) px = new uint32_t[size_t(w_) * size_t(h_)]();
     return true;
   }
+  // As many pixels as the page has for it, so nothing is stretched.
+  void resize(int w, int h) { delete[] px; w_ = int16_t(w); h_ = int16_t(h); px = new uint32_t[size_t(w) * size_t(h)](); }
   void rotate(uint8_t q) override { if (q & 1) { int16_t w = w_; w_ = h_; h_ = w; } }
   void push(const Rect& r, uint16_t* p) override {
     for (int y = 0; y < r.h; y++) for (int x = 0; x < r.w; x++) { Color c = from565(*p++); set(r.x + x, r.y + y, c.r, c.g, c.b); }

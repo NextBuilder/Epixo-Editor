@@ -54,10 +54,10 @@ typedef struct {
     char data[512];
     char icon[24];
     char face[24];
-    uint32_t fg, bg, accent, border_color;
-    int has_fg, has_bg, has_accent, has_border_color;
+    uint32_t fg, bg, bg2, accent, border_color;
+    int has_fg, has_bg, has_bg2, has_accent, has_border_color;
     int font, align, pad, pad_bottom, radius, thick, border, value, min, max;
-    int checked, show_value, shadow, opacity, hidden, tap_to, tap_anim, one_line, password;
+    int checked, show_value, flat, shadow, opacity, hidden, tap_to, tap_anim, one_line, password;
     int bottom, scroll, tabs, page, grow;
     uint8_t * img;
     uint32_t img_len, img_cap;
@@ -581,7 +581,7 @@ static void ep_grow(lv_obj_t * v, const char * t)
     if(strcmp(t, "roller") == 0) EP_GROW(text_line_space, 0);
     else if(strcmp(t, "chart") == 0) {
         EP_GROW(line_width, 0);
-        EP_GROW(line_width, LV_PART_ITEMS);
+        if(!P.thick) EP_GROW(line_width, LV_PART_ITEMS);
         EP_GROW(width, LV_PART_INDICATOR);
         EP_GROW(height, LV_PART_INDICATOR);
     }
@@ -704,6 +704,10 @@ static void ep_build(void)
     else if(strcmp(t, "button") == 0) {
         v = lv_button_create(s);
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
+        if(P.has_bg2) {
+            lv_obj_set_style_bg_grad_color(v, lv_color_hex(P.bg2), 0);
+            lv_obj_set_style_bg_grad_dir(v, LV_GRAD_DIR_VER, 0);
+        }
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_shadow_width(v, 0, 0);
         lv_obj_t * l = lv_label_create(v);
@@ -718,6 +722,10 @@ static void ep_build(void)
         lv_obj_set_style_bg_color(v, lv_color_hex(P.bg), 0);
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_pad_all(v, 0, 0);
+        if(P.has_bg2) {
+            lv_obj_set_style_bg_grad_color(v, lv_color_hex(P.bg2), 0);
+            lv_obj_set_style_bg_grad_dir(v, LV_GRAD_DIR_VER, 0);
+        }
         lv_obj_set_style_border_width(v, P.border, 0);
         if(P.border) lv_obj_set_style_border_color(v, lv_color_hex(P.border_color), 0);
         if(P.shadow) {
@@ -762,6 +770,10 @@ static void ep_build(void)
         lv_obj_set_style_arc_width(v, P.thick, LV_PART_INDICATOR);
         lv_obj_set_style_arc_color(v, lv_color_hex(P.bg), LV_PART_MAIN);
         lv_obj_set_style_arc_color(v, lv_color_hex(P.accent), LV_PART_INDICATOR);
+        if(P.flat) {
+            lv_obj_set_style_arc_rounded(v, false, LV_PART_MAIN);
+            lv_obj_set_style_arc_rounded(v, false, LV_PART_INDICATOR);
+        }
         if(P.show_value) {
             lv_obj_t * l = lv_label_create(v);
             lv_label_set_text_fmt(l, "%d", P.value);
@@ -808,6 +820,17 @@ static void ep_build(void)
         lv_obj_set_style_radius(v, P.radius, 0);
         lv_obj_set_style_border_width(v, 0, 0);
         if(ep_dark(P.bg)) lv_obj_set_style_line_color(v, ep_shade(P.bg), 0);
+        if(P.flat) {
+#if LVGL_VERSION_MAJOR < 9
+            lv_obj_set_style_size(v, 0, LV_PART_INDICATOR);
+#else
+            lv_obj_set_style_size(v, 0, 0, LV_PART_INDICATOR);
+#endif
+        }
+        if(P.thick) {
+            lv_obj_set_style_line_width(v, P.thick, LV_PART_ITEMS);
+            lv_obj_set_style_line_rounded(v, true, LV_PART_ITEMS);
+        }
         lv_chart_series_t * ser = lv_chart_add_series(v, lv_color_hex(P.accent), LV_CHART_AXIS_PRIMARY_Y);
         for(int i = 0; i < n; i++) lv_chart_set_next_value(v, ser, vals[i]);
     }
@@ -946,6 +969,7 @@ static void ep_prop(const char * k, const char * val)
     else if(!strcmp(k, "icon")) ep_unescape(P.icon, val, sizeof(P.icon));
     else if(!strcmp(k, "fg")) { P.fg = ep_hex(val); P.has_fg = 1; }
     else if(!strcmp(k, "bg")) { P.bg = ep_hex(val); P.has_bg = 1; }
+    else if(!strcmp(k, "bg2")) { P.bg2 = ep_hex(val); P.has_bg2 = 1; }
     else if(!strcmp(k, "accent")) { P.accent = ep_hex(val); P.has_accent = 1; }
     else if(!strcmp(k, "borderColor")) { P.border_color = ep_hex(val); P.has_border_color = 1; }
     else if(!strcmp(k, "font")) P.font = ep_atoi(val);
@@ -961,6 +985,7 @@ static void ep_prop(const char * k, const char * val)
     else if(!strcmp(k, "max")) P.max = ep_atoi(val);
     else if(!strcmp(k, "checked")) P.checked = ep_atoi(val);
     else if(!strcmp(k, "showValue")) P.show_value = ep_atoi(val);
+    else if(!strcmp(k, "flat")) P.flat = ep_atoi(val);
     else if(!strcmp(k, "shadow")) P.shadow = ep_atoi(val);
     else if(!strcmp(k, "opacity")) P.opacity = ep_atoi(val);
     else if(!strcmp(k, "hidden")) P.hidden = ep_atoi(val);

@@ -191,7 +191,7 @@ function make(project, fileOf) {
       let type = w.type;
       switch (w.type) {
         case 'panel': {
-          put('Card', [x, y, W, H]); set(`color(${hex(w.bg)})`, `corners(${Math.min(w.radius || 0, R(m / 2))})`, ...(w.border ? [`outline(${hex(w.borderColor)}, ${w.border})`] : []), ...(w.shadow ? ['shadow(18, 20)'] : [])); break;
+          put('Card', [x, y, W, H]); set(E.gradOf(w) ? `color(epx::linear(0, 0, 0, ${H}, ${hex(w.bg)}, ${hex(w.bg2)}))` : `color(${hex(w.bg)})`, `corners(${Math.min(w.radius || 0, R(m / 2))})`, ...(w.border ? [`outline(${hex(w.borderColor)}, ${w.border})`] : []), ...(w.shadow ? ['shadow(18, 20)'] : [])); break;
         }
         case 'label': {
           if (E.hasBg(w)) board(v + '_back');
@@ -219,12 +219,12 @@ function make(project, fileOf) {
         }
         case 'bar': put('Progress', [x, y, W, H]); set(`corners(${Math.min(w.radius || 0, R(m / 2))})`); set(`range(${w.min}, ${w.max})`); set(`color(${hex(w.accent)})`); set(`set(${R(w.value)}, 0)`); theme({back: s.bg, track: w.bg, ink: w.accent}); break;
         case 'arc': {
-          put('Gauge', [cx, cy, m]); set(`thick(${w.thick})`); set(`range(${w.min}, ${w.max})`); set(`color(${hex(w.accent)})`); set(`set(${R(w.value)}, 0)`); theme({back: s.bg, track: w.bg, ink: w.accent});
+          put('Gauge', [cx, cy, m]); set(`thick(${w.thick})`, ...(w.flat ? ['flat()'] : [])); set(`range(${w.min}, ${w.max})`); set(`color(${hex(w.accent)})`); set(`set(${R(w.value)}, 0)`); theme({back: s.bg, track: w.bg, ink: w.accent});
           if (w.showValue) { put('Number', [cx, cy, m, m], v + '_value'); S.push(`${v}_value.font(${font}).size(${w.font}).color(${hex(w.fg)});`, `${v}_value.set(${R(w.value)}, 0);`); if (w.hidden) S.push(`${v}_value.hide();`); if (pale) { glow.push(`epx::Mover fade_${v}_value(${v}_value);`); S.push(`fade_${v}_value.alpha.set(${E.opaOf(w)});`); } } break;
         }
         case 'chart': {
           const vs = E.nums(w.data), n = Math.max(2, vs.length), in1 = Math.min(12, R(m / 8));
-          board(v + '_back'); put(`Chart<${n}>`, [x + in1, y + in1, W - 2 * in1, H - 2 * in1]); set(...(live ? [] : [`range(${Math.min(0, ...vs)}, ${Math.max(1, ...vs)})`]), `color_(${hex(w.accent)})`, 'grid(3)', 'smooth(false)', 'thick(3)'); S[S.length - 1] = S[S.length - 1].replace(/color_\((0x[0-9A-F]{6})\)/, 'colors($1, $1)');
+          board(v + '_back'); put(`Chart<${n}>`, [x + in1, y + in1, W - 2 * in1, H - 2 * in1]); set(...(live ? [] : [`range(${Math.min(0, ...vs)}, ${Math.max(1, ...vs)})`]), `color_(${hex(w.accent)})`, 'grid(3)', 'smooth(false)', `thick(${w.thick || 3})`); S[S.length - 1] = S[S.length - 1].replace(/color_\((0x[0-9A-F]{6})\)/, 'colors($1, $1)');
           vs.forEach((n, i) => S.push(`${v}.put(${i}, ${n});`)); theme({ink: w.accent}); break;
         }
         case 'dropdown': put('Dropdown', [x, y, W, H, list(rows), 0]); set(`corners(${Math.min(w.radius || 0, R(H / 2))})`); theme({}); break;

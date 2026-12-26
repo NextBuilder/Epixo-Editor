@@ -90,11 +90,14 @@ class PortRow : public Widget {
   // Above 0 it gives power, below 0 it takes power, and 0 is off.
   void set(Fix watts, int decimals = 1);
   PortRow& colors(Color a, Color b) { a_ = a; b_ = b; own_ = true; dirty(); return *this; }
+  PortRow& color(Color c) { return colors(c, c); }
+  PortRow& font(const Font& f) { font_ = &f; dirty(); return *this; }
   void tick(uint32_t t) override { bool a = watts_.step(t); if (on_.step(t) || a) dirty(); if (goal_.v && !still) { uint16_t p = phase(t, 1400); if (p >> 11 != run_ >> 11) { run_ = p; dirty(Rect(0, 0, r_.w * 45 / 100, r_.h)); } } }
   void draw(Canvas& c) override;
 
  private:
   const char* name_;
+  const Font* font_ = nullptr;
   Value watts_, on_;
   Fix goal_;
   Color a_, b_;

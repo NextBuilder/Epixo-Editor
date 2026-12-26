@@ -913,3 +913,54 @@ test("brands and manufacturers are kept apart", () => {
   assert.equal(found.boards[0].brand, "Arduino");
   assert.equal(found.boards[0].manufacturer, "Arduino S.r.l.");
 });
+
+test("a fade and straight ends survive cleaning, reach every export, and follow the look", () => {
+  const p = E.blank({ w: 320, h: 240 });
+  p.screens.push(E.mkScreen(p, "Home"));
+  const make = (type, o) => p.screens[0].widgets.push(E.mkW(p, type, { x: 10, y: 10, ...o }));
+  make("panel", { bg2: "#405060" }); make("button", { bg: "#0A84FF", bg2: "#0050C8" }); make("arc", { flat: true }); make("chart", { flat: true, thick: 5 });
+  assert.deepEqual(E.cleanProject(JSON.parse(JSON.stringify(p))).screens[0].widgets, p.screens[0].widgets);
+  const bad = JSON.parse(JSON.stringify(p));
+  bad.screens[0].widgets[0].bg2 = "red;}"; bad.screens[0].widgets[2].flat = "yes";
+  const clean = E.cleanProject(bad).screens[0].widgets;
+  assert.ok(!/red/.test(JSON.stringify(clean)) && clean[2].flat !== "yes");
+  for (const lvgl of [8, 9]) assert.match(E.genC(p, { lvgl }), /set_style_bg_grad_color\(/);
+  assert.match(E.genPy(p), /set_style_bg_grad_color\(/); assert.match(JSON.stringify(E.genXML(p)), /bg_grad_color/); for (const code of [E.genC(p), E.genPy(p), JSON.stringify(E.genXML(p))]) assert.match(code, /line_width[^;]{0,24}5/);
+  assert.match(E.genYAML(p).yaml, /bg_grad_color/);
+  const script = E.scriptScreen(p, p.screens[0]);
+  assert.match(script, /\tbg2\t/); assert.match(script, /\tflat\t1/);
+  E.applyTheme(p.screens[0], E.THEMES[2]);
+  assert.ok(!p.screens[0].widgets[0].bg2);
+});
+
+test("templates suit their display: black where it belongs, light elsewhere, and a gauge along the edge of round screens", () => {
+  const first = (key, b) => { const p = E.blank(b); return [p, E.addTemplate(p, key, b.w, b.h, !!b.round)[0]]; };
+  for (const key of Object.keys(E.TPL)) for (const b of [{ w: 320, h: 240 }, { w: 172, h: 320 }, { w: 240, h: 240, round: true }, { w: 800, h: 480 }]) {
+    const [p, s] = first(key, { ...b });
+    assert.equal(E.contrast(s.bg, "#FFFFFF") > 4.5, !!E.TPL[key].dark || key == "weather", `${key} ${s.bg}`);
+    assert.ok(!E.doctor(p).some(i => i.level == "error"), key);
+  }
+  for (const key of ["charger", "ev", "ride", "air", "coffee", "thermostat"]) {
+    const [, s] = first(key, { w: 240, h: 240, round: true }), a = s.widgets.find(w => w.type == "arc");
+    assert.ok(a.w > 216 && a.flat && Math.abs(a.x * 2 + a.w - 240) <= 1, key);
+  }
+});
+
+test("a big number with a degree sign needs no other font", () => {
+  const p = E.blank({ w: 480, h: 480 }); p.screens.push(E.mkScreen(p, "Home"));
+  p.screens[0].widgets.push(E.mkW(p, "label", { x: 0, y: 0, w: 300, h: 120, text: "93\u00B0", font: 96, face: "exo_italic" }));
+  assert.equal(E.usedFaces(p)[0].symbols, false);
+  assert.ok(E.usedFonts(p).every(f => f <= 48));
+});
+
+test("an added font that may lack a degree sign keeps a font behind it", () => {
+  const p = E.blank(ROUND);
+  E.mkScreen(p, "Home");
+  p.fonts = { [OWN_ID]: ownFont(24) };
+  E.useOwnFonts(p);
+  const w = E.mkW(p, "label", { text: "21 \u00B0C", font: 24, face: OWN_ID });
+  p.screens[0].widgets.push(w);
+  assert.equal(E.usedFaces(p)[0].symbols, true);
+  w.text = "21 C";
+  assert.equal(E.usedFaces(p)[0].symbols, false);
+});

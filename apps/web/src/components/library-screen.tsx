@@ -8,8 +8,11 @@ type Demos = {
   memory: WebAssembly.Memory;
   _initialize(): void;
   demo_start(i: number, ms: number): void;
+  demo_size(i: number, w: number): void;
   demo_loop(i: number, ms: number, down: number, x: number, y: number): number;
   demo_pixels(i: number): number;
+  demo_width(i: number): number;
+  demo_height(i: number): number;
 };
 let loading: Promise<Demos> | undefined;
 // How far each sketch has come, so it carries on when the page opens again.
@@ -26,32 +29,48 @@ function demos() {
   return loading;
 }
 
-const STEP = 16;
+const STEP = 16, MOST = 1100;
+
+type Props = { demo: number; w: number; h: number; round?: boolean; mono?: boolean; bare?: boolean; size: number; label: string };
 
 // One of the library's example sketches, running as it does on a board. `size` is about how wide it should be on the page.
-export function LibraryScreen({ demo, w, h, round, size, label }: { demo: number; w: number; h: number; round?: boolean; size: number; label: string }) {
-  const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number>(), [sharp, setSharp] = useState(false);
+// Colour screens are drawn with every pixel the visitor's screen has. Displays of one colour (`mono`) keep their own pixels,
+// each covering a whole number of pixels here. Either way nothing is stretched, so nothing blurs.
+export function LibraryScreen({ demo, w, h, round, mono, bare, size, label }: Props) {
+  const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), pixels = useRef(w), resized = useRef(() => {});
+  const [width, setWidth] = useState<number>();
 
-  // Every pixel of the display covers a whole number of pixels here, so nothing blurs.
   useEffect(() => {
     const el = box.current!;
     const fit = () => {
-      const rim = round ? 1.09 : 1.052, room = Math.min(size, el.clientWidth / rim), k = devicePixelRatio * room / w;
-      setSharp(k >= 1);
-      setWidth(k >= 1 ? w * Math.floor(k + 0.02) / devicePixelRatio : room);
+      const dpr = devicePixelRatio, room = Math.min(size, el.clientWidth / (bare ? 1 : round ? 1.09 : 1.052)), most = Math.floor(room * dpr + 0.02);
+      const px = mono ? w * Math.max(1, Math.floor(most / w)) : Math.min(MOST, most);
+      pixels.current = mono ? w : px;
+      setWidth(mono && most < w ? room : mono || px == most ? px / dpr : room);
+      resized.current();
     };
     const watch = new ResizeObserver(fit);
     watch.observe(el);
-    return () => watch.disconnect();
-  }, [w, size, round]);
+    addEventListener("resize", fit);
+    return () => { watch.disconnect(); removeEventListener("resize", fit); };
+  }, [w, size, round, mono, bare]);
 
   useEffect(() => {
     const el = cv.current!, ctx = el.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let e: Demos | undefined, raf = 0, seen = false, dead = false, last = 0, busyUntil = 0, down = 0, downAt = 0, up: ReturnType<typeof setTimeout> | undefined, x = 0, y = 0;
 
     const step = () => { const t = (clocks.get(demo) ?? 1000) + STEP; clocks.set(demo, t); return e!.demo_loop(demo, t, down, x, y); };
-    const paint = () => ctx.putImageData(new ImageData(new Uint8ClampedArray(e!.memory.buffer, e!.demo_pixels(demo), w * h * 4).slice(), w, h), 0, 0);
+    const paint = () => {
+      const W = e!.demo_width(demo), H = e!.demo_height(demo);
+      if (el.width != W || el.height != H) { el.width = W; el.height = H; }
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(e!.memory.buffer, e!.demo_pixels(demo), W * H * 4).slice(), W, H), 0, 0);
+    };
+    const fit = () => {
+      if (!e || !clocks.has(demo) || e.demo_width(demo) == pixels.current) return;
+      e.demo_size(demo, pixels.current);
+      step();
+      paint();
+    };
     const frame = (t: number) => {
       raf = 0;
       let left = Math.min(64, last ? t - last : STEP), changed = 0;
@@ -65,14 +84,16 @@ export function LibraryScreen({ demo, w, h, round, size, label }: { demo: number
       try { e = await demos(); } catch { return; }
       if (dead) return;
       if (!clocks.has(demo)) { clocks.set(demo, 1000); e.demo_start(demo, 1000); }
+      fit();
       // Without motion, show the screen once everything has arrived.
       if (calm) for (let i = 0; i < 150; i++) step(); else step();
       paint();
       go();
     };
+    resized.current = fit;
     const io = new IntersectionObserver(([n]) => { seen = n.isIntersecting; last = 0; if (seen && !e) start(); else go(); }, { rootMargin: "200px" });
     io.observe(el);
-    const at = (ev: PointerEvent) => { const r = el.getBoundingClientRect(); x = Math.floor((ev.clientX - r.left) / r.width * w); y = Math.floor((ev.clientY - r.top) / r.height * h); };
+    const at = (ev: PointerEvent) => { const r = el.getBoundingClientRect(); x = Math.floor((ev.clientX - r.left) / r.width * el.width); y = Math.floor((ev.clientY - r.top) / r.height * el.height); };
     const press = (ev: PointerEvent) => { clearTimeout(up); at(ev); down = 1; downAt = performance.now(); el.setPointerCapture(ev.pointerId); go(); };
     const move = (ev: PointerEvent) => { if (down) at(ev); };
     // A quick tap still lasts long enough for the sketch to see it.
@@ -85,6 +106,7 @@ export function LibraryScreen({ demo, w, h, round, size, label }: { demo: number
     document.addEventListener("visibilitychange", wake);
     return () => {
       dead = true;
+      resized.current = () => {};
       clearTimeout(up);
       cancelAnimationFrame(raf);
       io.disconnect();
@@ -94,11 +116,12 @@ export function LibraryScreen({ demo, w, h, round, size, label }: { demo: number
   }, [demo, w, h]);
 
   const rim = round ? 0.09 : 0.052;
+  const screen = <canvas ref={cv} width={w} height={h} role="img" aria-label={label} className="block size-full cursor-pointer touch-pan-y" style={{ imageRendering: mono ? "pixelated" : undefined }} />;
   return (
     <div ref={box} className="flex w-full justify-center">
-      <Device w={w} h={h} round={round} width={width ? width * (1 + rim) : `min(100%, ${size * (1 + rim)}px)`} style={{ padding: width ? width * rim / 2 : undefined }}>
-        <canvas ref={cv} width={w} height={h} role="img" aria-label={label} className="block size-full cursor-pointer touch-pan-y" style={{ imageRendering: sharp ? "pixelated" : "auto" }} />
-      </Device>
+      {bare ? <div className={`overflow-hidden bg-black ${round ? "rounded-full" : ""}`} style={{ width: width ?? "100%", aspectRatio: w / h }}>{screen}</div> : (
+        <Device w={w} h={h} round={round} width={width ? width * (1 + rim) : `min(100%, ${size * (1 + rim)}px)`} style={{ padding: width ? width * rim / 2 : undefined }}>{screen}</Device>
+      )}
     </div>
   );
 }

@@ -5,8 +5,8 @@
 #endif
 #include <epixo/displays/CO5300.h>
 #include <epixo/displays/DmaBus.h>
+#include <epixo/fonts/Exo2Italic.h>
 #include <epixo/fonts/Inter.h>
-#include <epixo/fonts/Numbers.h>
 #include <epixo/icons/Solid.h>
 
 #define PIN_CS 12
@@ -19,28 +19,62 @@
 
 epx::QspiBus bus(PIN_CS, PIN_SCK, PIN_D0, PIN_D1, PIN_D2, PIN_D3, PIN_RST);
 epx::CO5300 display(bus, 466, 466);
-epx::Screen<466 * 24> screen(display, epx::midnightTheme(epx::font::Inter, epx::font::InterSemiBold, epx::font::VoltBold));
+epx::Screen<466 * 24> screen(display, epx::midnightTheme(epx::font::InterMedium, epx::font::InterSemiBold, epx::font::Exo2ItalicSemiBoldDigits));
+
+const uint32_t RED = 0xFF3B5C, BLUE = 0x22D3FF, GREEN = 0x34E27A;
+
+// Sixty marks around the glass that fill up with the seconds.
+struct Bezel : epx::Widget {
+  int now = -1;
+  explicit Bezel(epx::Group& in) : Widget(in, 0, 0, 466, 466) {}
+  // Only the mark that changes is drawn again.
+  void mark(int i) { int x = 233 + int(219 * cosf((i - 15) * 0.10472f)), y = 233 + int(219 * sinf((i - 15) * 0.10472f)); dirty(epx::Rect(x - 16, y - 16, 32, 32)); }
+  void set(int s) { if (s == now) return; if (s < now || now < 0) dirty(); else for (int i = now; i <= s; i++) mark(i); now = s; }
+  void draw(epx::Canvas& c) override {
+    for (int i = 0; i < 60; i++) {
+      bool big = i % 5 == 0;
+      epx::Canvas::State s = c.save();
+      c.transform(epx::Matrix::turn(i * 6, 233, 233));
+      if (c.sees(epx::Rect(228, 4, 10, 28))) c.rect(big ? 230.5 : 231.5, 8, big ? 5 : 3, big ? 20 : 12, 1.5, i <= now ? (big ? 0xFFFFFF : BLUE) : 0x2A313B);
+      c.restore(s);
+    }
+  }
+};
+
+// A small dial with an icon and a reading.
+struct Dial : epx::Widget {
+  const epx::Icon& icon;
+  epx::Color color;
+  epx::Value part;
+  char text[8] = "";
+  Dial(epx::Group& in, int x, int y, const epx::Icon& i, uint32_t k) : Widget(in, x, y, 92, 92), icon(i), color(k), part(0) {}
+  void set(int percent, const char* t) { strcpy(text, t); part.to(percent, 900); dirty(); }
+  void tick(uint32_t t) override { if (part.step(t)) dirty(); }
+  void draw(epx::Canvas& c) override {
+    c.arc(46, 46, 46, 8, 135, 405, epx::Paint(color).fade(60));
+    if (part.get() > epx::Fix(0)) c.arc(46, 46, 46, 8, 135, epx::Fix(135) + part.get() * epx::Fix(2.7), color);
+    c.icon(icon, 35, 20, 22, color);
+    c.text(text, epx::Rect(0, 42, 92, 30), epx::TextStyle(epx::font::InterSemiBold, 21, 0xFFFFFF, epx::Align::Center));
+  }
+};
 
 epx::Page face(screen);
-epx::Ring move(face, 23, 23, 420);
-epx::Ring stand(face, 57, 57, 352);
-epx::Label day(face, 133, 118, 200, 30, "Thursday 25", epx::Align::Center);
-epx::Number clock1(face, 83, 160, 300, 110);
-epx::IconView heart(face, 158, 300, 34, epx::iconSolid::Heart);
-epx::Number beats(face, 200, 296, 140, 42, "bpm", 0, epx::Align::Left);
+Bezel bezel(face);
+epx::Label day(face, 133, 74, 200, 30, "Thu 25", epx::Align::Center);
+epx::Number hours(face, 68, 136, 156, 150, "", 0, epx::Align::Right);
+epx::Number minutes(face, 242, 136, 156, 150, "", 0, epx::Align::Left);
+Dial pulse(face, 84, 298, epx::iconSolid::Heart, RED);
+Dial steps(face, 187, 334, epx::iconSolid::Footprints, GREEN);
+Dial charge(face, 290, 298, epx::iconSolid::Lightning, BLUE);
 
 void setup() {
   screen.begin();
-  move.thick(26);
-  move.colors(0xFF2D6B, 0xFF7A9C);
-  stand.thick(26);
-  stand.colors(0x00C8FF, 0x7CF5FF);
-  day.color(0x8A919C).size(24);
-  clock1.time().size(108).lean(6);
-  heart.color(0xFF2D6B).motion(epx::Motion::Beat, 1000);
-  beats.size(40, 20);
-  move.set(76, 1400);
-  stand.set(58, 1400);
+  day.strong().size(24).color(0x9AA3B0);
+  hours.size(150);
+  minutes.size(150).color(epx::linear(0, 20, 0, 130, 0x6BE6FF, 0x0A5CFF));
+  hours.set(10);
+  steps.set(64, "6.4k");
+  charge.set(82, "82%");
 }
 
 void loop() {
@@ -48,8 +82,13 @@ void loop() {
   if (millis() >= next) {
     next = millis() + 1000;
     // Read your own clock and pulse sensor here.
-    clock1.set(long(10 * 60 + 9 + millis() / 60000));
-    beats.set(68 + random(6));
+    uint32_t s = 2540 + millis() / 1000;
+    minutes.set(int(s / 60 % 60), 0);
+    bezel.set(int(s % 60));
+    int beats = 68 + random(6);
+    char b[8];
+    epx::write(b, beats, 0);
+    pulse.set(beats * 100 / 160, b);
   }
   screen.update();
 }

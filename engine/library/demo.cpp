@@ -14,6 +14,8 @@
 #include <epixo/touch/FT6236.h>
 #include <epixo/inputs/Knob.h>
 #include <epixo/inputs/PushButton.h>
+#include <epixo/fonts/BarlowCondensed.h>
+#include <epixo/fonts/Exo2Italic.h>
 #include <epixo/fonts/Inter.h>
 #include <epixo/fonts/Numbers.h>
 #include <epixo/fonts/Pixel.h>
@@ -53,13 +55,24 @@ namespace paper {
 #include "PaperPanel/PaperPanel.ino"
 }
 
-struct Demo { void (*setup)(); void (*loop)(); epx::PageDisplay& display; epx::Stage& stage; };
-#define DEMO(n) {n::setup, n::loop, n::display, n::screen}
-static Demo demos[] = {DEMO(charging), DEMO(watch), DEMO(thermostat), DEMO(home), DEMO(weather), DEMO(oled), DEMO(paper)};
+namespace bank {
+#include "PowerBank/PowerBank.ino"
+}
+
+struct Demo { void (*setup)(); void (*loop)(); epx::PageDisplay& display; epx::Stage& stage; int w, h; };
+#define DEMO(n) {n::setup, n::loop, n::display, n::screen, 0, 0}
+static Demo demos[] = {DEMO(charging), DEMO(watch), DEMO(thermostat), DEMO(home), DEMO(weather), DEMO(oled), DEMO(paper), DEMO(bank)};
 static epx::PageTouch finger;
 
 #define EXPORT(name) __attribute__((export_name(#name))) extern "C"
-EXPORT(demo_start) void demo_start(int i, uint32_t ms) { now = ms; demos[i].setup(); demos[i].stage.input(finger); }
+EXPORT(demo_start) void demo_start(int i, uint32_t ms) { now = ms; Demo& d = demos[i]; d.stage.input(finger); d.setup(); d.w = d.display.width(); d.h = d.display.height(); }
+// Draws the screen with this many pixels from side to side. Displays of one colour keep their own pixels.
+EXPORT(demo_size) void demo_size(int i, int w) {
+  Demo& d = demos[i];
+  if (d.display.mono() || w == d.display.width()) return;
+  d.display.resize(w, (d.h * w + d.w / 2) / d.w);
+  d.stage.scale(epx::Fix(w) / epx::Fix(d.w));
+}
 // One turn of loop(). Says whether anything on the glass changed.
 EXPORT(demo_loop) int demo_loop(int i, uint32_t ms, int down, int x, int y) {
   now = ms;

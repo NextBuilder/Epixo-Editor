@@ -40,7 +40,7 @@ export function HomeTiles() {
           <p className="ml-auto max-w-[85%] rounded-[20px] rounded-br-[6px] bg-signal px-4 py-2.5 text-white">A thermostat for my round display.</p>
           <div className="flex items-end gap-2">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#5E5CE6,#BF5AF2)] text-white"><Sparkles size={14} weight="fill" /></span>
-            <div className="rounded-[24px] rounded-bl-[6px] bg-fill p-3.5"><Picture name="thermostat" w={466} h={466} round width="168px" /></div>
+            <div className="overflow-hidden rounded-[24px] rounded-bl-[6px] bg-fill p-3.5"><Picture name="thermostat" w={466} h={466} round width="168px" /></div>
           </div>
         </div>
       </Tile>

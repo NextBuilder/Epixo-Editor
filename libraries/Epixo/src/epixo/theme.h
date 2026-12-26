@@ -18,6 +18,7 @@ struct Theme {
   Theme colors(Color a, Color b) const { Theme t = *this; t.accent = a; t.accent2 = b; return t; }
   Theme sized(int px) const { Theme t = *this; t.size = uint8_t(px); return t; }
   Theme rounded(int px) const { Theme t = *this; t.round = uint8_t(px); return t; }
+  Theme glowing(bool on = true) const { Theme t = *this; t.glow = on; return t; }
 };
 
 // White and light grey, the everyday look.
@@ -30,9 +31,9 @@ inline Theme darkTheme(const Font& text, const Font& strong, const Font& digits)
   return Theme{0x111113, 0x1E1E21, 0xF5F5F7, 0x98989F, 0x2E2E33, 0x303036, 0x0A84FF, 0x64D2FF, 0x32D74B, 0xFFB340, 0xFF6961, 0xFFFFFF, &text, &strong, &digits, 16, 16, false, false};
 }
 inline Theme darkTheme(const Font& text, const Font& strong) { return darkTheme(text, strong, strong); }
-// Black with light that glows, for chargers, power banks and AMOLED.
+// Black with bright colours and crisp edges, for chargers, power banks and AMOLED.
 inline Theme midnightTheme(const Font& text, const Font& strong, const Font& digits) {
-  return Theme{0x000000, 0x12161B, 0xFFFFFF, 0x8A919C, 0x242A32, 0x1C222A, 0x1C8CFF, 0x45F0FF, 0x2BE38F, 0xFFB020, 0xFF5A4F, 0x00131C, &text, &strong, &digits, 16, 16, true, false};
+  return Theme{0x000000, 0x14181E, 0xFFFFFF, 0x8E96A3, 0x252B34, 0x1B2129, 0x0A5CFF, 0x1FD0FF, 0x34E27A, 0xFFB020, 0xFF5A4F, 0x001018, &text, &strong, &digits, 16, 10, false, false};
 }
 inline Theme midnightTheme(const Font& text, const Font& strong) { return midnightTheme(text, strong, strong); }
 // One colour on a dark display, such as SSD1306 and SH1106.

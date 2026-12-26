@@ -24,28 +24,28 @@ static const char* const THEMES[] = {"light", "midnight", "mono", "paper"};
 typedef std::function<void(int)> Drive;
 typedef std::function<Drive(Stage&, Page&)> Build;
 
-static void twin(const char* name, const Build& build, int frames = 60, bool mono = true) {
+static void twin(const char* name, const Build& build, int frames = 60, bool mono = true, Fix scale = 1) {
+  const int W = 240 * scale.v / 256, H = 200 * scale.v / 256;
   for (int look = 0; look < (mono ? 4 : 2); look++) {
     bool one = themes[look].mono;
-    MemoryDisplay da(240, 200, one), db(240, 200, one);
-    static uint8_t ra[sizeof(Screen<517, 1>)], rb[sizeof(Screen<240 * 200, 1>)];
+    MemoryDisplay da(W, H, one), db(W, H, one);
+    static uint8_t ra[sizeof(Screen<517, 1>)], rb[sizeof(Screen<600 * 500, 1>)];
     Stage& a = *new (ra) Screen<517, 1>(da, themes[look]);
-    Stage& b = *new (rb) Screen<240 * 200, 1>(db, themes[look]);
+    Stage& b = *new (rb) Screen<600 * 500, 1>(db, themes[look]);
+    a.scale(scale); b.scale(scale);
     Page pa(a), pb(b);
     a.begin(); b.begin();
     Drive fa = build(a, pa), fb = build(b, pb);
-    long whole = 0;
     for (int i = 0; i < frames; i++) {
       clockNow() += 33;
       if (fa) { fa(i); fb(i); }
       a.update();
       b.dirty();
       b.update();
-      whole += 240 * 200;
       if (da.px != db.px) {
         size_t at = 0, n = 0;
         for (size_t k = da.px.size(); k--;) if (da.px[k] != db.px[k]) { at = k; n++; }
-        printf("FAIL %s, %s, frame %d: %zu pixels differ, first at %zu, %zu\n", name, THEMES[look], i, n, at % 240, at / 240);
+        printf("FAIL %s, %s, frame %d: %zu pixels differ, first at %zu, %zu\n", name, THEMES[look], i, n, at % size_t(W), at / size_t(W));
         failures++;
         break;
       }
@@ -108,6 +108,14 @@ static void look() {
   twin("text field", [](Stage& s, Page& p) { auto a = make<TextField>(p, 20, 20, 200, 40, "Name"); auto k = make<Keyboard>(p, 0, 80, 240, 120, *a); return Drive([a, k, &s](int i) { if (i == 3) s.focus(a.get()); if (i > 5 && i < 30) a->type(i % 5 ? "k" : " "); if (i == 40) a->secret(); }); });
   twin("QR code", [](Stage&, Page& p) { auto a = make<QrCode>(p, 20, 20, 150, "https://epixo.nextbuilderdiy.workers.dev"); return Drive([a](int i) { if (i == 3) a->wifi("Home", "a;b"); }); }, 6);
   for (Backdrop::Look l : {Backdrop::Aurora, Backdrop::Streaks, Backdrop::Sparks, Backdrop::Rays, Backdrop::Grid, Backdrop::Waves}) twin("backdrop", [l](Stage&, Page& p) { auto a = make<Backdrop>(p, l, 0x0A3CFF, 0x00B4C8); auto n = make<Number>(p, 40, 60, 160, 60, "W"); return Drive([a, n](int i) { if (i == 2) n->set(88); }); }, 24);
+  twin("flat gauge", [](Stage&, Page& p) { auto a = make<Gauge>(p, 40, 20, 150); a->flat(); return Drive([a](int i) { if (i % 20 == 4) a->set(i); }); });
+  twin("coloured port", [](Stage&, Page& p) { auto a = make<PortRow>(p, 10, 20, 150, 44, "C1"); a->color(0xFFB020).font(font::VoltBold); return Drive([a](int i) { if (i == 3) a->set(65); if (i == 30) a->set(0); }); }, 50);
+  // The same pages on a display with more pixels.
+  for (Fix k : {Fix(1.5), Fix(2.5)}) twin("a scaled page", [](Stage&, Page& p) {
+    auto c = make<Card>(p, 14, 10, 100, 80); c->shadow(14, 60); auto g = make<Card>(p, 130, 20, 50, 50); g->glow(0x45F0FF, 12); g->outline(0x45F0FF, 2);
+    auto a = make<Gauge>(p, 20, 90, 100); a->glow(8); auto n = make<Number>(p, 130, 100, 100, 40, "W", 1); auto b = make<PortRow>(p, 130, 150, 100, 34, "C1");
+    return Drive([c, g, a, n, b](int i) { if (i % 12 == 3) { a->set(i * 2); n->set(i * 1.7f); b->set(i); } });
+  }, 30, true, k);
   twin("mover", [](Stage&, Page& p) { auto c = make<Card>(p, 60, 60, 80, 60); auto m = std::make_shared<Mover>(*c); m->from(-40, 20, 0.5, 0, 30).enter(600, Ease::Back); return Drive([c, m](int) {}); }, 40);
 }
 
@@ -177,6 +185,23 @@ static void use() {
   Label quiet(p, 10, 10, 100, 20, "Still"); run(s, 100); long sent = d.sent; run(s, 1000); check("a resting screen sends nothing", d.sent == sent);
 }
 
+// A page made for 240 x 320 on displays with more pixels.
+static void scaled() {
+  auto light = [](int k) {
+    static Theme t = midnightTheme(font::Inter, font::InterSemiBold, font::VoltBold);
+    MemoryDisplay d(240 * k, 320 * k);
+    Screen<> s(d, t); s.scale(k); Page p(s); Card c(p, 80, 100, 80, 60); c.glow(0x45F0FF, 14); s.begin(); run(s, 100);
+    check("a scaled screen keeps its layout size", s.width() == 240 && s.height() == 320 && s.scale() == Fix(k));
+    int n = 0; for (int x = 0; x < 80 * k; x++) n += d.px[size_t(130 * k * 240 * k + x)] != 0;
+    return n;
+  };
+  int one = light(1), three = light(3);
+  check("a glow grows with the screen", one > 4 && std::abs(three - one * 3) <= 8);
+  MemoryDisplay d(480, 640); Finger f; Screen<> s(d, themes[0]); s.input(f); s.scale(2); Page p(s); s.begin(); run(s, 50);
+  Button b(p, 20, 20, 100, 40, "Go"); b.on([](Widget&) { count++; });
+  count = 0; tap(s, f, 200, 100); check("a touch lands where it is seen", count == 1); tap(s, f, 60, 20); check("and nowhere else", count == 1);
+}
+
 static void sums() {
   check("a spring settles", [] { Spring k(0); k.to(100); uint32_t t = 1000; for (int i = 0; i < 300; i++) k.step(t += 16); return size((k.at - Fix(100)).v) < 32; }());
   static const Key KEYS[] = {{0, 0, Ease::Linear}, {100, 50, Ease::Linear}, {200, 0, Ease::Step}};
@@ -203,4 +228,4 @@ static void sums() {
   }
 }
 
-int main() { sums(); use(); look(); if (failures) printf("%d failed\n", failures); else puts("All components passed"); return failures != 0; }
+int main() { sums(); use(); scaled(); look(); if (failures) printf("%d failed\n", failures); else puts("All components passed"); return failures != 0; }

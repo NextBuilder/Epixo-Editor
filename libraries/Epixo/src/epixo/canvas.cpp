@@ -342,12 +342,19 @@ template <class F> static void field(Canvas& c, const Rect& area, const Canvas::
   }
 }
 
+// How much larger things become.
+static Fix growth(const Matrix& m) {
+  if (m.plain()) return 1;
+  int32_t a = m.a >> 8, b = m.b >> 8;
+  return Fix::raw(int32_t(root(uint32_t(a * a) + uint32_t(b * b))));
+}
 // How far a point is from the edge of a rounded box, in steps of 1/16 of a pixel. Inside is below zero.
 struct BoxDistance {
   int32_t cx, cy, hw, hh, r;
   BoxDistance(const Matrix& m, Fix x, Fix y, Fix w, Fix h, Fix rr) {
-    r = most<int32_t>(0, least(rr.v, least(w.v, h.v) / 2)) >> 4;
-    cx = (x.v + w.v / 2 + m.e.v - 128) >> 4; cy = (y.v + h.v / 2 + m.f.v - 128) >> 4; hw = (w.v >> 5) - r; hh = (h.v >> 5) - r;
+    Fix k = growth(m), W = w * k, H = h * k;
+    r = most<int32_t>(0, least((rr * k).v, least(W.v, H.v) / 2)) >> 4;
+    cx = (m.x(x.v + w.v / 2, y.v + h.v / 2) - 128) >> 4; cy = (m.y(x.v + w.v / 2, y.v + h.v / 2) - 128) >> 4; hw = (W.v >> 5) - r; hh = (H.v >> 5) - r;
   }
   int32_t operator()(int x, int y) const {
     int32_t qx = x * 16L - cx, qy = y * 16L - cy;
@@ -359,10 +366,11 @@ struct BoxDistance {
 
 void Canvas::shadow(Fix x, Fix y, Fix w, Fix h, Fix r, Fix blur, const Paint& p) {
   int g = blur.ceil() + 1;
-  Rect area = Rect((x + s_.m.e).floor() - g, (y + s_.m.f).floor() - g, w.ceil() + 2 * g + 1, h.ceil() + 2 * g + 1).both(shown());
+  Rect area = place(Rect(x.floor() - g, y.floor() - g, w.ceil() + 2 * g + 1, h.ceil() + 2 * g + 1)).both(shown());
   if (area.empty() || bits_) return;
   // A blurred corner is rounder than the box it belongs to.
   BoxDistance d(s_.m, x, y, w, h, r + Fix::raw(blur.v / 2));
+  blur = blur * growth(s_.m);
   int32_t b = most<int32_t>(1, blur.v >> 4), k = 65536 / (2 * b);
   field(*this, area, Shader(p, s_), [&](int px, int py) { return soft((within(b - d(px, py), int32_t(0), 2 * b) * k) >> 8); });
 }
@@ -374,16 +382,22 @@ static uint8_t halo(int32_t away, int32_t k) {
 }
 void Canvas::glow(Fix x, Fix y, Fix w, Fix h, Fix r, Fix blur, const Paint& p) {
   int g = blur.ceil() + 1;
-  Rect area = Rect((x + s_.m.e).floor() - g, (y + s_.m.f).floor() - g, w.ceil() + 2 * g + 1, h.ceil() + 2 * g + 1).both(shown());
+  Rect area = place(Rect(x.floor() - g, y.floor() - g, w.ceil() + 2 * g + 1, h.ceil() + 2 * g + 1)).both(shown());
   if (area.empty() || bits_) return;
   BoxDistance d(s_.m, x, y, w, h, r);
+  blur = blur * growth(s_.m);
   int32_t k = 65536 / most<int32_t>(1, blur.v >> 4);
   field(*this, area, Shader(p, s_), [&](int px, int py) { int32_t e = d(px, py); return halo(e < 0 ? -e : e, k); });
 }
 void Canvas::glowArc(Fix cx, Fix cy, Fix r, Fix t, Fix from, Fix to, Fix blur, const Paint& p) {
   if (bits_) return;
   if (to.v < from.v) swap(from, to);
-  Fix x = cx + s_.m.e, y = cy + s_.m.f;
+  Fix x = Fix::raw(s_.m.x(cx.v, cy.v)), y = Fix::raw(s_.m.y(cx.v, cy.v));
+  if (!s_.m.plain()) {
+    // The arc turns and grows with everything else.
+    Fix k = growth(s_.m), more = Fix::raw(int32_t(bearing(s_.m.a >> 8, s_.m.b >> 8)) * 45 / 32);
+    r = r * k; t = t * k; blur = blur * k; from += more; to += more;
+  }
   int g = r.ceil() + blur.ceil() + 1;
   Rect area = Rect(x.floor() - g, y.floor() - g, 2 * g + 1, 2 * g + 1).both(shown());
   if (area.empty()) return;

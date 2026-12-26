@@ -77,7 +77,7 @@ Draw pictures and animations inside the editor, with layers, shapes, text, patte
 
 <img src=".github/assets/templates.png" alt="Templates rebuilt for different boards, from a wide panel to a round dial" width="100%">
 
-Start from twelve finished templates, from a smart home panel to a power bank with live wattage. They are light and clean, with thin outlines and large readings that rise into place, and turn black on OLED and AMOLED displays, where black pixels are off. Each one rebuilds itself for the display you pick, so a dial stays round on a watch, a dashboard spreads out on a 7-inch panel, and e-paper gets only the inks it can print.
+Start from sixteen finished templates, from a smart home panel to a power bank, an EV charger and an espresso machine. Bold gauges, two-part tiles and large readings give them the look of a finished product. They are light by default, and black on OLED and AMOLED displays and wherever a product glows in the dark. Each one rebuilds itself for the display you pick, so a dial stays round on a watch, a dashboard spreads out on a 7-inch panel, and e-paper gets only the inks it can print.
 
 ### A community of makers
 
@@ -120,7 +120,7 @@ A blue tick means **ready to use**. A board with one exports a project you can b
 
 ## Exports
 
-Every change to the code generators is tested against real toolchains. The suite builds 127 projects, covering every template on ten different displays plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
+Every change to the code generators is tested against real toolchains. The suite builds 168 projects, covering every template on ten different displays plus projects that use every widget, option, font, picture and action, and compares each result with the editor.
 
 | Export | How it is checked | Result |
 |---|---|:-:|

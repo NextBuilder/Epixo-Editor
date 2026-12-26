@@ -187,9 +187,13 @@ class Stage {
   bool moving() const { return from_ != nullptr; }
   void theme(const Theme& t) { theme_ = t; dirty(); }
   const Theme& theme() const { return theme_; }
-  int width() const { return d_.width(); }
-  int height() const { return d_.height(); }
-  Rect area() const { return Rect(0, 0, d_.width(), d_.height()); }
+  // The size pages are laid out in. It is the size of the display unless you change the scale.
+  int width() const { return int((int32_t(d_.width()) * 256 + zoom_.v / 2) / zoom_.v); }
+  int height() const { return int((int32_t(d_.height()) * 256 + zoom_.v / 2) / zoom_.v); }
+  Rect area() const { return Rect(0, 0, width(), height()); }
+  // Draws everything larger or smaller, and just as sharp: a page made for 240 x 240 fills a 480 x 480 display at 2.
+  void scale(Fix times);
+  Fix scale() const { return zoom_; }
   Display& display() { return d_; }
 
   void input(TouchInput& t) { touch_ = &t; }
@@ -244,6 +248,7 @@ class Stage {
   size_t size_, spareSize_;
   Rect parts_[PARTS];
   uint8_t count_ = 0, gap_ = 16;
+  Fix zoom_ = 1;
   Page *page_ = nullptr, *from_ = nullptr;
   Go go_ = Go::Cut;
   Value way_;
