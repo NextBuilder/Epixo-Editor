@@ -386,6 +386,7 @@ test("a picture as large as the largest display can be exported", async () => {
 
 test("image widgets export pixels for LVGL 8 and 9, MicroPython and ESPHome", async () => {
   const p = E.defaultProject(), s = p.screens[0];
+  for (const x of p.screens) x.widgets = x.widgets.filter(w => w.type != "shape");
   const src = await pngURL(40, 20, 6, (x, y) => [255, x * 6, y * 12, x < 3 ? 0 : 255]);
   const w = E.mkW(p, "image", { x: 10, y: 10, w: 80, h: 40, image: { src } }); w.name = "Logo"; s.widgets.push(w);
   const blank = E.mkW(p, "image", { x: 100, y: 10, w: 40, h: 40 }); blank.name = "Empty"; s.widgets.push(blank);
@@ -990,4 +991,36 @@ test("an added font that may lack a degree sign keeps a font behind it", () => {
   assert.equal(E.usedFaces(p)[0].symbols, true);
   w.text = "21 C";
   assert.equal(E.usedFaces(p)[0].symbols, false);
+});
+
+test("the solid icon set is complete, and templates use nothing else", () => {
+  const set = JSON.parse(fs.readFileSync(new URL("../../apps/editor/icons/set.json", import.meta.url), "utf8")), by = new Map(set.map(i => [i[0], i[5]]));
+  assert.equal(by.size, set.length, "every icon has its own name");
+  for (const [name, group, words, tint, effect, path] of set) {
+    assert.match(name, /^[a-z0-9-]{2,40}$/); assert.ok(group && typeof words == "string" && (!tint || E.TINT[tint]) && E.EFFECTS[effect], name);
+    assert.ok(E.PATH.test(path) && path.length < 12000, name);
+    const w = { type: "shape", shape: "icon", w: 48, h: 48, bg: "#000000", path }; let ink = 0;
+    for (let i = 3, px = E.drawShape(w); i < px.length; i += 4) ink += px[i] / 255;
+    assert.ok(ink > 70 && ink < 1900, `${name} covers ${Math.round(ink)} pixels`);
+  }
+  for (const [name, path] of Object.entries(E.GLYPHS)) assert.equal(path, by.get(name), `${name} is the same in both places`);
+  const used = new Set();
+  for (const key of Object.keys(E.TPL)) for (const b of [{ w: 800, h: 480 }, { w: 172, h: 320 }, { w: 466, h: 466, round: true }, { w: 128, h: 64, look: "dark" }, { w: 400, h: 300, look: "light" }]) {
+    const p = E.blank({ ...E.BOARDS[0], ...b });
+    for (const s of E.addTemplate(p, key, b.w, b.h, !!b.round)) for (const w of s.widgets) {
+      assert.notEqual(w.type, "icon", key);
+      if (w.shape != "icon") continue;
+      used.add(w.glyph); assert.equal(w.path, E.GLYPHS[w.glyph], `${key} ${w.glyph}`); assert.match(w.name, /^Icon\d+$/);
+      if (b.look) assert.match(w.bg, /^#(000000|FFFFFF)$/i);
+    }
+  }
+  assert.ok(used.size > 25);
+});
+
+test("an icon takes the colours of a theme and stays readable on a filled card", () => {
+  const p = E.blank(E.BOARDS.find(b => b.id == "waveshare-esp32-s3-touch-lcd-7")), s = E.addTemplate(p, "music", 800, 480, false)[0];
+  E.applyTheme(s, E.THEMES.find(t => t.n == "Black"));
+  const disc = s.widgets.find(w => w.type == "panel" && w.radius * 2 >= w.w && w.w > 40), pause = s.widgets.find(w => w.glyph == "pause");
+  assert.ok(E.contrast(pause.bg, disc.bg) > 4.5, `${pause.bg} on ${disc.bg}`);
+  assert.ok(E.contrast(s.widgets.find(w => w.glyph == "next").bg, s.bg) > 4.5);
 });

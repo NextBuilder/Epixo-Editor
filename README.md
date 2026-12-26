@@ -97,7 +97,7 @@ Sort projects into folders, go back to an earlier version at any time, and show 
 |---|---|
 | **Live Mirror** | See your design on a real board over USB while you edit. |
 | **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
-| **19 widgets, 42 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
+| **19 widgets, 303 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
 | **Themes** | Restyle a whole project in one tap, from Black to Daylight. |
 | **Keyboard first** | Command menu, nudging, duplicating and full undo history. |
 | **Accessible** | Touch-target and contrast checks, and full reduced-motion support. |

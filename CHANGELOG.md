@@ -5,6 +5,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- A new icon set for your screens: 303 solid icons in 16 groups, each in its own colour. Add one as it is, or moving. The earlier icons are still there under **More icons** and in search, and projects you already made keep theirs.
+- Every template uses the new icons, chosen to match what they stand for and placed straight on the card.
+- AI apps can place these icons by name, still or moving.
 - Four new fonts for your screens: Geist, Urbanist, Sora and Plus Jakarta Sans. Eleven fonts now go up to 96 px. All four are in every export, and Geist and Plus Jakarta Sans Bold join the Epixo library.
 - Projects in the community can move: a short film plays when a screen comes into view, and again when you point at it. It stays still for people who ask for less motion.
 - See one kind of display at a time on a profile: colour, AMOLED, round, wide, OLED or e-paper.

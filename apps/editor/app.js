@@ -90,7 +90,7 @@ const I = {
 };
 
 // Choosing a widget with S.sel = id always clears the rest of a multiple selection, which lives in S.more.
-const S = {p: null, picked: null, more: [], get sel() { return this.picked; }, set sel(id) { this.picked = id; this.more = []; }, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, look: null, grid: false, code: false, ctab: 'c', lv: 9, left: 'widgets', q: '', icons: false, still: false, iq: '', istyle: 'line', swap: null, mob: null, lastFit: true};
+const S = {p: null, picked: null, more: [], get sel() { return this.picked; }, set sel(id) { this.picked = id; this.more = []; }, hover: null, zoom: 1, mode: 'design', hist: [], fut: [], clip: null, look: null, grid: false, code: false, ctab: 'c', lv: 9, left: 'widgets', q: '', icons: false, still: false, iq: '', istyle: 'solid', swap: null, mob: null, lastFit: true};
 const LKEY = 'epixo.project.v2';
 const cur = () => S.p.screens.find(s => s.id == S.p.cur) || S.p.screens[0];
 const selW = () => S.sel ? cur().widgets.find(w => w.id == S.sel) : null;
@@ -730,7 +730,7 @@ function addWidget(what, at) {
     const c = at || {x: b.w / 2, y: b.h / 2}; pr.x = R(clamp(c.x - pr.w / 2, 0, b.w - pr.w)); pr.y = R(clamp(c.y - pr.h / 2, 0, b.h - pr.h));
     if (type == 'label' || type == 'checkbox') { const tmp = Object.assign({type}, d, pr); E.fitWidget(tmp); pr.font = tmp.font; }
     if (type == 'keyboard') { pr.w = b.w; pr.h = R(clamp(b.h * .42, Math.min(b.h, 120), b.h)); pr.x = 0; pr.y = b.h - pr.h; pr.font = E.F(clamp(pr.h / 11, 12, 24)); }
-    const w = S.p.board.look ? E.mkW(S.p, type, pr) : E.dress(cur(), E.mkW(S.p, type, pr)); if (icon) { E.setIcon(w, icon); if (b.look) E.oneColour(w, b.look, E.inksOf(b)); const n = icon.glyph || icon.motion; w.name = n.split('-').map(x => x[0].toUpperCase() + x.slice(1)).join(''); } else if (shape) w.name = E.SHAPES[shape][0].replace(/\W/g, ''); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
+    const w = S.p.board.look ? E.mkW(S.p, type, pr) : E.dress(cur(), E.mkW(S.p, type, pr)); if (icon) { E.setIcon(w, icon); if (icon.tint) Object.assign(w, icon.moving ? {fg: icon.tint, accent: icon.tint} : {bg: icon.tint, borderColor: icon.tint}); if (b.look) E.oneColour(w, b.look, E.inksOf(b)); const n = icon.glyph || icon.motion; w.name = n.split('-').map(x => x[0].toUpperCase() + x.slice(1)).join(''); } else if (shape) w.name = E.SHAPES[shape][0].replace(/\W/g, ''); w.name = E.uniqueWidgetName(cur(), w.name, w); cur().widgets.push(w); E.settle(cur(), w); S.sel = w.id;
     const on = E.tabOf(cur(), w), a = on && E.tabArea(on.tabs);
     if (a) { if (!E.SQUARE[type]) { w.w = Math.min(w.w, a.w); w.h = Math.min(w.h, a.h); } w.x = clamp(w.x, a.x, Math.max(a.x, a.x + a.w - w.w)); w.y = clamp(w.y, a.y, Math.max(a.y, a.y + a.h - w.h)); }
   });
@@ -825,16 +825,17 @@ function renderAdd(body) {
 }
 
 /* ---------------- icons ---------------- */
-// Epixo's own icons move, and a large open-source set covers everything else. That set only downloads when it is needed.
-const ICON_DIR = 'icons/', STYLES = [['line', 'Line'], ['bold', 'Bold'], ['solid', 'Solid']];
-const iconFile = n => asset(ICON_DIR + n + '.json').then(JSON.parse);
+// One solid set in colour comes first, still or moving. The outlined icons and a large open-source set cover the rest.
+// Both sets only download when they are needed.
+const ICON_DIR = 'icons/', STYLES = [['solid', 'Solid'], ['line', 'Line'], ['bold', 'Bold']], ICON_FILES = {};
+const iconFile = n => ICON_FILES[n] = ICON_FILES[n] || asset(ICON_DIR + n + '.json').then(JSON.parse).catch(e => { delete ICON_FILES[n]; throw e; });
 const colourNow = () => getComputedStyle($('#leftBody')).getPropertyValue('color').match(/[\d.]+/g).slice(0, 3).map(v => (+v | 0).toString(16).padStart(2, '0')).join('');
 function paintIcon(cv, w, t) { const z = cv.width; cv.getContext('2d').putImageData(new ImageData(E.drawMotion({...w, w: z, h: z}, t), z, z), 0, 0); }
 // Plays an icon while someone points at it or reaches it with the keyboard.
-function playOnHover(el, cv, w, seconds) {
+function playOnHover(el, pic, paint, seconds) {
   let on = 0;
-  const go = () => { if (on || calm.matches) return; const t0 = performance.now(), id = on = Math.random(); const step = t => { if (on != id || !cv.isConnected) return; paintIcon(cv, w, Math.max(0, t - t0) / 1000 / seconds % 1); requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const stop = () => { if (on) { on = 0; paintIcon(cv, w, 0); } };
+  const go = () => { if (on || calm.matches) return; const t0 = performance.now(), id = on = Math.random(); const step = t => { if (on != id || !pic.isConnected) return; paint(Math.max(0, t - t0) / 1000 / seconds % 1); requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const stop = () => { if (on) { on = 0; paint(null); } };
   el.addEventListener('pointerenter', go); el.addEventListener('focus', go); el.addEventListener('pointerleave', stop); el.addEventListener('blur', stop);
 }
 function pickIcon(pick) {
@@ -842,39 +843,57 @@ function pickIcon(pick) {
   if (w) { mutate(() => E.setIcon(w, pick)); S.sel = w.id; return; }
   addWidget('icon:' + JSON.stringify(pick));
 }
+// Shows a moment of a movement on a drawn icon. Without a moment it shows the icon at rest.
+function poseIcon(svg, effect, t) {
+  const [m, alpha, up] = t == null ? [] : E.EFFECTS[effect][1](t), path = svg.firstElementChild;
+  if (m) path.setAttribute('transform', 'matrix(' + m.map(v => v.toFixed(4)) + ')'); else path.removeAttribute('transform');
+  svg.style.opacity = alpha == null ? '' : alpha; svg.style.maskImage = up == null ? '' : `linear-gradient(to top, #000 ${up * 100}%, #0003 ${up * 100}%)`;
+}
 let iconJob = 0;
 function renderIcons(body) {
-  const job = ++iconJob, q = S.iq.toLowerCase().trim(), still = S.still, ink = '#' + colourNow(), swap = S.swap && cur().widgets.find(x => x.id == S.swap);
+  const job = ++iconJob, q = S.iq.toLowerCase().trim(), words = q.split(/\s+/), still = S.still, ink = '#' + colourNow(), swap = S.swap && cur().widgets.find(x => x.id == S.swap);
+  const cap = n => { const t = n.replace(/-/g, ' '); return t[0].toUpperCase() + t.slice(1); }, has = t => !q || words.every(x => t.toLowerCase().includes(x)), first = nameOf => (a, b) => q ? nameOf(b).startsWith(q) - nameOf(a).startsWith(q) : 0;
   if (S.swap && !swap) S.swap = null;
   if (swap) { head('Change icon', null, `<button class="x" id="swapEnd" title="Done" aria-label="Done">${ico(I.close)}</button>`); $('#swapEnd').onclick = () => { S.swap = null; renderLeft(); }; }
   else segHead([['', 'Widgets'], ['1', 'Icons']], '1', v => { S.icons = !!v; renderLeft(); });
-  const own = Object.entries(E.MOTIONS).filter(([k, m]) => !q || (k + ' ' + m[0] + ' ' + m[1]).toLowerCase().includes(q)), groups = [...new Set(own.map(([, m]) => m[1]))];
-  const tile = (k, m) => `<div class="tile" draggable="true" data-own="${k}" tabindex="0" role="button" title="${m[0]}" aria-label="Add ${m[0]}"><canvas width="${64}" height="${64}"></canvas></div>`;
+  const tile = (name, inner, more = '') => `<div class="tile" draggable="true" tabindex="0" role="button" title="${name}" aria-label="Add ${name}"${more}>${inner}</div>`, art = d => `<svg class="i" viewBox="0 0 256 256"><path d="${d}"/></svg>`;
+  const own = Object.entries(E.MOTIONS).filter(([k, m]) => q ? has(k + ' ' + m[0] + ' ' + m[1]) : !still && m[1] == 'Loaders'), ownTiles = own.map(([k, m]) => tile(m[0], '<canvas width="64" height="64"></canvas>', ` data-own="${k}"`)).join('');
   body.innerHTML = searchBox('iq', S.iq, 'Search icons') + `<div class="radio iseg"><button data-still="" class="${still ? '' : 'on'}">Moving</button><button data-still="1" class="${still ? 'on' : ''}">Still</button></div>` +
-    groups.map(g => `<div class="grp">${g}</div><div class="tiles small">${own.filter(([, m]) => m[1] == g).map(([k, m]) => tile(k, m)).join('')}</div>`).join('') +
-    (still || q ? `<div class="grp more"><span>${still ? 'Library' : 'More icons'}</span><select class="istyle" aria-label="Style">${STYLES.map(([k, n]) => `<option value="${k}"${S.istyle == k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="tiles small" id="glyphs"></div><div id="glyphEnd"></div>` : '');
+    (own.length && !q ? `<div class="grp">Loaders</div><div class="tiles small">${ownTiles}</div>` : '') + '<div id="iconSet"></div>' +
+    (still || q ? `<div id="iconMore"><div class="grp more"><span>More icons</span><select class="istyle" aria-label="Style">${STYLES.map(([k, n]) => `<option value="${k}"${S.istyle == k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="tiles small" id="glyphs">${q ? ownTiles : ''}</div><div id="glyphEnd"></div></div>` : '');
   const iq = $('#iq'); iq.addEventListener('input', () => { S.iq = iq.value; const pos = iq.selectionStart; renderIcons(body); const n = $('#iq'); n.focus(); n.setSelectionRange(pos, pos); });
   iq.addEventListener('keydown', e => { const first = body.querySelector('.tile'); if (e.key == 'Enter' && S.iq && first) first.click(); });
   body.querySelectorAll('[data-still]').forEach(b => b.onclick = () => { S.still = !!b.dataset.still; renderIcons(body); });
   const wire = (el, pick) => { const go = () => pickIcon(pick); el.addEventListener('click', go); el.addEventListener('keydown', onEnter(go)); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/epixo', 'icon:' + JSON.stringify(pick)); e.dataTransfer.effectAllowed = 'copy'; }); };
   body.querySelectorAll('[data-own]').forEach(el => {
     const k = el.dataset.own, m = E.MOTIONS[k], cv = el.firstElementChild, w = {motion: k, fg: ink, accent: E.TINT[m[3]]};
-    paintIcon(cv, w, 0); if (!still) playOnHover(el, cv, w, m[4]); wire(el, {motion: k, moving: !still});
+    paintIcon(cv, w, 0); if (!still) playOnHover(el, cv, t => paintIcon(cv, w, t || 0), m[4]); wire(el, {motion: k, moving: !still});
   });
-  const box = $('#glyphs'); if (!box) return;
+  const box = $('#iconSet'), glyphs = $('#glyphs'), here = () => job == iconJob && box.isConnected, failed = '<p class="note">These icons could not be downloaded right now.</p>';
+  const set = iconFile('set').then(list => {
+    if (!here()) return 0;
+    const hits = list.filter(i => has(i[0].replace(/-/g, ' ') + ' ' + i[1] + ' ' + i[2])).sort(first(i => i[0])), groups = q ? [''] : [...new Set(hits.map(i => i[1]))];
+    box.innerHTML = !hits.length ? '' : groups.map(g => `<div class="grp">${g || 'Icons'}</div><div class="tiles small set">${hits.map((i, n) => g && i[1] != g ? '' : tile(cap(i[0]), art(i[5]), ` data-n="${n}"${i[3] ? ` style="color:${E.TINT[i[3]]}"` : ''}`)).join('')}</div>`).join('');
+    box.querySelectorAll('[data-n]').forEach(el => {
+      const [name, , , tint, effect, path] = hits[el.dataset.n], svg = el.firstElementChild;
+      if (!still) playOnHover(el, svg, t => poseIcon(svg, effect, t), 1.6);
+      wire(el, {path, glyph: name, tint: E.TINT[tint], ...(still ? {} : {motion: effect, moving: true})});
+    });
+    return hits.length;
+  }).catch(() => { if (here()) box.innerHTML = failed; return 1; });
+  if (!glyphs) return;
   body.querySelector('.istyle').onchange = e => { S.istyle = e.target.value; renderIcons(body); };
-  Promise.all([iconFile('index'), iconFile(S.istyle)]).then(([names, paths]) => {
-    if (job != iconJob || !box.isConnected) return;
-    const words = q.split(/\s+/), hits = names.map((n, i) => [n, i]).filter(([n]) => !q || words.every(x => n[0].includes(x) || n[2].includes(x) || n[1].includes(x))).sort((a, b) => q ? b[0][0].startsWith(q) - a[0][0].startsWith(q) : 0);
+  Promise.all([iconFile('index'), iconFile(S.istyle), set]).then(([names, paths, found]) => {
+    if (!here()) return;
+    const hits = names.map((n, i) => [n, i]).filter(([n]) => has(n.join(' '))).sort(first(h => h[0][0]));
     let at = 0;
     const more = () => {
-      const part = hits.slice(at, at += 120);
-      part.forEach(([n, i]) => { const name = n[0].replace(/-/g, ' '), el = h(`<div class="tile" draggable="true" tabindex="0" role="button" title="${name[0].toUpperCase() + name.slice(1)}" aria-label="Add ${name}"><svg class="i" viewBox="0 0 256 256"><path d="${paths[i]}"/></svg></div>`); wire(el, {path: paths[i], glyph: n[0], ...(still ? {} : {motion: 'pulse', moving: true})}); box.append(el); });
+      hits.slice(at, at += 120).forEach(([n, i]) => { const el = h(tile(cap(n[0]), art(paths[i]))); wire(el, {path: paths[i], glyph: n[0], ...(still ? {} : {motion: 'pulse', moving: true})}); glyphs.append(el); });
       return at < hits.length;
     };
-    if (!hits.length) { if (!own.length) box.outerHTML = `<div class="empty">${ico(I.search)}Nothing found</div>`; else body.querySelector('.grp.more').remove(); return; }
+    if (!hits.length && !own.length) { $('#iconMore').innerHTML = found ? '' : `<div class="empty">${ico(I.search)}Nothing found</div>`; return; }
     if (more()) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting) && !more()) o.disconnect(); }, {root: body, rootMargin: '400px'}).observe($('#glyphEnd'));
-  }).catch(() => { if (box.isConnected) box.outerHTML = '<p class="note">These icons could not be downloaded right now.</p>'; });
+  }).catch(() => { if (here()) glyphs.insertAdjacentHTML('afterend', failed); });
 }
 function renderLayers(body) {
   const ws = [...cur().widgets].reverse(), ids = selIds();

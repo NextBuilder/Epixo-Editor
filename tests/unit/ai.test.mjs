@@ -135,3 +135,28 @@ test("read-only tools do not change the project", () => {
   for (const name of Object.keys(E.READ_ONLY)) E.runTool(p, name, name === "get_code" ? { format: "c" } : {});
   assert.equal(JSON.stringify(p), before);
 });
+
+test("AI apps place the solid icons by name, still or moving", () => {
+  const p = fresh();
+  E.runTool(p, "design_screen", { name: "Icons", background: "#FFFFFF", widgets: [
+    { type: "shape", name: "Leaf", glyph: "leaf", x: 10, y: 10, w: 40, h: 40, bg: "#12A150" },
+    { type: "animation", name: "Fan", glyph: "fan", motion: "spin", x: 60, y: 10, w: 64, h: 64, fg: "#0A6CFF" },
+    { type: "animation", name: "Bell", glyph: "bell", x: 130, y: 10, w: 64, h: 64 },
+    { type: "shape", name: "Odd", glyph: "__proto__", x: 200, y: 10, w: 40, h: 40 },
+  ] });
+  const s = p.screens.find(x => x.name === "Icons"), of = n => s.widgets.find(w => w.name === n);
+  assert.deepEqual([of("Leaf").shape, of("Leaf").glyph, of("Leaf").path, of("Leaf").bg], ["icon", "leaf", E.GLYPHS.leaf, "#12A150"]);
+  assert.deepEqual([of("Fan").motion, of("Fan").path], ["spin", E.GLYPHS.fan]);
+  assert.equal(of("Bell").motion, "pulse", "a moving icon always moves");
+  assert.ok(!of("Odd").path);
+  E.runTool(p, "update_widgets", { screen: "Icons", changes: [{ target: "Leaf", glyph: "drop" }] });
+  assert.equal(of("Leaf").path, E.GLYPHS.drop);
+  const change = c => E.runTool(p, "update_widgets", { screen: "Icons", changes: [{ target: "Fan", ...c }] });
+  change({ glyph: "leaf" }); assert.deepEqual([of("Fan").glyph, of("Fan").motion], ["leaf", "spin"], "another icon keeps the movement");
+  change({ motion: "swing" }); assert.deepEqual([of("Fan").path, of("Fan").motion], [E.GLYPHS.leaf, "swing"]);
+  change({ x: 70 }); assert.equal(of("Fan").motion, "swing");
+  change({ motion: "sun" }); assert.deepEqual([of("Fan").path, of("Fan").motion], [undefined, "sun"], "an outlined icon replaces the solid one");
+  const clean = E.cleanProject(JSON.parse(JSON.stringify(p))).screens.find(x => x.name === "Icons").widgets;
+  assert.equal(clean.find(w => w.name === "Leaf").path, E.GLYPHS.drop);
+  assert.ok(E.genC(p, { lvgl: 9 }).includes("ui_img_Icons_Leaf"));
+});
