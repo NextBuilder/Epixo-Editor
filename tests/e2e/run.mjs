@@ -95,8 +95,10 @@ await step("publishing: a saved project appears in the community", async () => {
   const rev = (await maker.request.get(`${BASE}/api/projects/${id}`)).headers()["x-rev"] ?? "0";
   const put = await maker.request.put(`${BASE}/api/projects/${id}`, { data: { ...p, pid: id, name: "Test bench" }, headers: { ...headers, "x-rev": rev } });
   expect(put.ok(), `saving answered ${put.status()}`);
-  const post = await maker.request.post(`${BASE}/api/projects/${id}/publish`, { headers, multipart: { title: "Test bench", description: "", tags: "test", images: { name: "a.png", mimeType: "image/png", buffer: png(64, 48) } } });
+  const post = await maker.request.post(`${BASE}/api/projects/${id}/publish`, { headers, multipart: { title: "Test bench", description: "", tags: "test", images: { name: "a.png", mimeType: "image/png", buffer: png(64, 48) }, small: { name: "small", mimeType: "image/webp", buffer: png(32, 24) } } });
   expect(post.ok(), `publishing answered ${post.status()}`);
+  const page = await (await maker.request.get(`${BASE}${(await post.json()).url}`)).text(), small = page.match(/\/api\/media\/posts\/[a-z0-9]+\/small-[a-z0-9]+\.png/)?.[0];
+  expect(small && (await maker.request.get(BASE + small)).ok(), "the small picture for lists was not kept");
   await go(maker, "/community?sort=new");
   expect(await maker.locator("text=Test bench").count() > 0, "the project is not in the community");
 });

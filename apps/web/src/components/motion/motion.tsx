@@ -31,13 +31,15 @@ export function RevealObserver() {
   return null;
 }
 
-export function FadeImg({ className = "", ...p }: React.ImgHTMLAttributes<HTMLImageElement>) {
+// `now` is for a picture at the top of a page: it shows as soon as it is there, without waiting for this script.
+export function FadeImg({ className = "", now = false, ...p }: React.ImgHTMLAttributes<HTMLImageElement> & { now?: boolean }) {
   const [ok, setOk] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (ref.current?.complete) setOk(true);
   }, []);
-  return <img ref={ref} {...p} alt={p.alt ?? ""} className={`img-fade ${ok ? "ready" : ""} ${className}`} onLoad={() => setOk(true)} />;
+  if (now) return <img {...p} alt={p.alt ?? ""} className={className} fetchPriority="high" />;
+  return <img ref={ref} {...p} loading="lazy" alt={p.alt ?? ""} className={`img-fade ${ok ? "ready" : ""} ${className}`} onLoad={() => setOk(true)} />;
 }
 
 export function Tilt({ children, className = "", max = 7, style }: { children: ReactNode; className?: string; max?: number; style?: CSSProperties }) {

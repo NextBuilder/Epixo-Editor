@@ -1,6 +1,6 @@
 import { getMedia, MEDIA_CACHE } from "@/lib/media";
 
-const OK = [/^posts\/[a-z0-9]+\/[a-z0-9-]+\.png$/, /^avatars\/[a-z0-9]+\/[a-z0-9]+\.(png|jpg|webp)$/];
+const OK = [/^posts\/[a-z0-9]+\/[a-z0-9-]+\.(png|webp)$/, /^avatars\/[a-z0-9]+\/[a-z0-9]+\.(png|jpg|webp)$/];
 
 export async function GET(req: Request, ctx: { params: Promise<{ key: string[] }> }) {
   const { key } = await ctx.params;

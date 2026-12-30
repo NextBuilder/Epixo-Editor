@@ -41,7 +41,7 @@
   --f-mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
   --rail:52px; --bar:48px; --cbar:40px;
-  /* canvasArea() in app.js reads these four, so they stay plain pixels. */
+  /* epixoPlace reads these four, so they stay plain pixels. */
   --top:88px; --lw:300px; --rw:272px; --dock:8px;
 }
 :root[data-theme="light"]{color-scheme:light}
@@ -638,6 +638,25 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
       </div>
     </div>
   </section>
+<script>
+// Where the device goes, worked out before the first paint so that nothing moves when the rest has loaded. app.js uses it too.
+var epixoPlace={
+  bezel:function(b){return Math.round(Math.min(26,Math.max(10,Math.max(b.w,b.h)*.035)))},
+  // The visible canvas is the window minus the panels and bars. The same sizes drive .stagewrap's padding.
+  room:function(code){
+    var cs=getComputedStyle(document.getElementById('app')),v=function(k){return parseFloat(cs.getPropertyValue(k))||0},vp=document.getElementById('viewport'),mob=innerWidth<=900;
+    return {w:Math.max(80,vp.clientWidth-v('--lw')-v('--rw')-2*(mob?12:36)),h:Math.max(80,vp.clientHeight-v('--top')-(mob?16:32)-(code?innerHeight*.42+(mob?80:24):v('--dock')+(mob?12:24)))};
+  },
+  fit:function(b,code){var z=2*this.bezel(b),a=this.room(code);return Math.floor(Math.min(4,Math.max(.15,Math.min(a.w/(b.w+z),a.h/(b.h+z))))*100)/100},
+  draw:function(b,zoom){
+    var bz=this.bezel(b),w=b.w+2*bz,h=b.h+2*bz,at=function(id){return document.getElementById(id).style},f=at('frame'),x=at('stagebox'),s=at('screenwrap');
+    f.width=w+'px';f.height=h+'px';f.borderRadius=b.round?'50%':Math.round(bz*1.6)+'px';
+    s.left=s.top=bz+'px';s.width=b.w+'px';s.height=b.h+'px';s.borderRadius=b.round?'50%':Math.round(bz*.5)+'px';
+    x.width=w*zoom+'px';x.height=h*zoom+'px';at('stage').transform='scale('+zoom+')';
+  }
+};
+try{var b=JSON.parse(localStorage.getItem('epixo.frame')||'{"w":800,"h":480}');epixoPlace.draw(b,epixoPlace.fit(b))}catch(e){}
+</script>
 
   <header class="top">
     <div class="tl">

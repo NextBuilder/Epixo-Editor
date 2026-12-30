@@ -9,7 +9,7 @@ import { Empty } from "@/components/empty";
 import { MarkSeen } from "@/components/mark-seen";
 import { timeAgo } from "@/lib/format";
 import { listNotes, type Note } from "@/lib/notify";
-import { pictureUrl } from "@/lib/posts";
+import { thumbOf } from "@/lib/pictures-of";
 import { currentUser } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -64,8 +64,7 @@ export default async function Notifications() {
                   </li>
                 );
                 const k = KIND[n.kind] ?? KIND.like;
-                let thumb: string | null = null;
-                try { const im = n.images ? (JSON.parse(n.images) as string[])[0] : null; thumb = im ? pictureUrl(im) : null; } catch {}
+                const thumb = n.images ? thumbOf({ images: n.images }) : null;
                 return (
                   <li key={n.id}>
                     <Link href={link(n)} className="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-fill">

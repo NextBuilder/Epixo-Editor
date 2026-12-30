@@ -3,25 +3,29 @@ import { Heart, MessageCircle } from "@/components/icons";
 import { Glass, deviceWidth } from "./device";
 import { Avatar } from "./avatar";
 import { shortCount } from "@/lib/format";
-import { firstImage, type PostRow } from "@/lib/posts";
+import { firstStill, srcSetOf } from "@/lib/pictures-of";
+import type { PostRow } from "@/lib/posts";
 import { Named } from "@/components/tick";
 import { FilmImg } from "./motion/film";
 
-function Screen({ p, scale, i }: { p: PostRow; scale?: number; i?: number }) {
-  const img = firstImage(p);
+// How wide a screen is drawn, for the browser to pick a picture: `card` is the width of the card on a phone, a tablet and a computer.
+const CARD = ["90vw", "45vw", "368px"], LARGE = ["90vw", "90vw", "650px"];
+function Screen({ p, scale, i, now, card = CARD }: { p: PostRow; scale?: number; i?: number; now?: boolean; card?: string[] }) {
+  const still = firstStill(p), width = deviceWidth(p.w, p.h, !!p.round, scale), part = card.map(c => `calc(${c} * ${parseInt(width) / 100} + 4px)`);
   return (
-    <Glass w={p.w} h={p.h} round={!!p.round} width={deviceWidth(p.w, p.h, !!p.round, scale)}>
-      {img ? <FilmImg src={img} i={i} /> : null}
+    <Glass w={p.w} h={p.h} round={!!p.round} width={width}>
+      {still && <FilmImg src={still.src} srcSet={srcSetOf(still, p.w, p.h)} sizes={`(min-width: 1024px) ${part[2]}, (min-width: 640px) ${part[1]}, ${part[0]}`} i={i} now={now} />}
     </Glass>
   );
 }
 
 // On a maker's own profile the card names the board instead of the maker.
-export function PostCard({ p, i = 0, own = false }: { p: PostRow; i?: number; own?: boolean }) {
+// `now` is for the ones at the top of a page, which show at once.
+export function PostCard({ p, i = 0, own = false, now = false }: { p: PostRow; i?: number; own?: boolean; now?: boolean }) {
   return (
-    <article className="group" data-reveal style={{ "--i": i % 3 } as React.CSSProperties}>
+    <article className={`group ${now ? "rise-now" : ""}`} data-reveal={now ? undefined : ""} style={{ "--i": i % 3 } as React.CSSProperties}>
       <Link href={`/community/${p.id}`} className="press stage block overflow-hidden" aria-label={p.title}>
-        <div className="hover-device flex aspect-[4/3] items-center justify-center"><Screen p={p} i={i % 3} /></div>
+        <div className="hover-device flex aspect-[4/3] items-center justify-center"><Screen p={p} i={i % 3} now={now} /></div>
       </Link>
       <div className="mt-4 flex items-start gap-4 px-1">
         <div className="min-w-0 flex-1">
@@ -43,10 +47,10 @@ export function PostCard({ p, i = 0, own = false }: { p: PostRow; i?: number; ow
   );
 }
 
-export function PostGrid({ posts, own }: { posts: PostRow[]; own?: boolean }) {
+export function PostGrid({ posts, own, top = 0 }: { posts: PostRow[]; own?: boolean; top?: number }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {posts.map((p, i) => <PostCard key={p.id} p={p} i={i} own={own} />)}
+      {posts.map((p, i) => <PostCard key={p.id} p={p} i={i} own={own} now={i < top} />)}
     </div>
   );
 }
@@ -54,9 +58,9 @@ export function PostGrid({ posts, own }: { posts: PostRow[]; own?: boolean }) {
 // One project shown large, at the top of Community and of a profile.
 export function FeaturedPost({ p, label, own = false }: { p: PostRow; label: string; own?: boolean }) {
   return (
-    <article className="stage grid overflow-hidden rounded-[28px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" data-reveal>
+    <article className="stage grid overflow-hidden rounded-[28px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] rise-now">
       <Link href={`/community/${p.id}`} className="group hover-device flex min-h-[260px] items-center justify-center py-10 sm:min-h-[420px]" aria-label={p.title}>
-        <Screen p={p} scale={0.92} />
+        <Screen p={p} scale={0.92} card={LARGE} now />
       </Link>
       <div className="flex flex-col justify-center px-7 pb-9 sm:px-10 lg:py-10 lg:pl-4 lg:pr-14">
         <p className="text-[14px] font-medium text-mist">{label}</p>

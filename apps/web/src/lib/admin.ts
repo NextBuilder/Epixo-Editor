@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { CHECKED_FOR, isOwnerId } from "./access";
 import { databaseUse, filesUse } from "./growth";
-import { imagesOf } from "./posts";
+import { imagesOf } from "./pictures-of";
 import { checkCode, mark, masterKey, sameText, unseal } from "./two-factor";
 import { all, badgeSql, currentUser, env, first, limit, now, run, warn, type User } from "./server";
 import type { Badge } from "@/components/tick";

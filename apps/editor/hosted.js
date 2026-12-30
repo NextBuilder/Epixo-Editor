@@ -243,6 +243,12 @@ function openPublish(A) {
     for (const b of blobs) { const img = document.createElement('img'); img.src = URL.createObjectURL(b); img.alt = ''; img.style.cssText = 'height:72px;border-radius:' + (P.board.round ? '50%' : '6px') + ';background:#111;flex:none'; shots.appendChild(img); }
     go.disabled = false;
   })();
+  // A small copy of the first screen, so lists load quickly.
+  const small = async () => {
+    const pic = await createImageBitmap(blobs[0]), k = Math.min(1, 640 / Math.max(pic.width, pic.height)), cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    cv.width = Math.round(pic.width * k); cv.height = Math.round(pic.height * k); cx.imageSmoothingQuality = 'high'; cx.drawImage(pic, 0, 0, cv.width, cv.height);
+    return new Promise(r => cv.toBlob(r, 'image/webp', .92));
+  };
   m.el.querySelector('#pubForm').onsubmit = async e => {
     e.preventDefault(); go.disabled = true; st.textContent = 'Saving your project';
     try {
@@ -252,6 +258,7 @@ function openPublish(A) {
       const f = new FormData(e.target), fd = new FormData();
       ['title', 'description', 'tags'].forEach(k => fd.append(k, f.get(k) || ''));
       blobs.forEach((b, i) => fd.append('images', b, 'screen-' + (i + 1) + '.png'));
+      const tiny = await small().catch(() => null); if (tiny) fd.append('small', tiny, 'small');
       const j = await (await api('/api/projects/' + P.pid + '/publish', {method: 'POST', body: fd})).json();
       st.innerHTML = (j.waiting ? 'Sent for approval. <a' : 'Published. <a') + ' href="' + esc(j.url) + '" target="_blank" >View it</a>';
       go.textContent = 'Update post'; go.disabled = false;

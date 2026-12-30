@@ -18,7 +18,8 @@ fs.mkdirSync(path.join(out, "vendor"), { recursive: true });
 fs.copyFileSync(require.resolve("jszip/dist/jszip.min.js"), path.join(out, "vendor", "jszip.min.js"));
 
 let html = fs.readFileSync(path.join(src, "index.html"), "utf8");
-html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="vendor/jszip.min.js"></script>');
+// Zip files are only made on export, so that code comes last.
+html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>\n', "").replace('<script src="app.js"></script>', '<script src="app.js"></script>\n<script src="vendor/jszip.min.js"></script>');
 
 // Fonts come from this site: nothing to wait for from other servers, and nobody else learns who visits.
 const FONTS = [
@@ -53,7 +54,8 @@ for (const name of [...Object.keys(boot), "live.js"]) fs.rmSync(path.join(out, n
 for (const dir of ["vendor", "fonts", "icons", "studio"]) fs.rmSync(path.join(out, dir), { recursive: true });
 
 const face = ([family, weight, file]) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${v}/${path.basename(file)}) format("woff2")}`;
-html = html.replace(/<link rel="(preconnect|stylesheet)" href="https:\/\/fonts[^>]*>\n/g, "").replace("<style>", `<link rel="preload" href="${v}/epixo-lvgl.wasm" as="fetch" crossorigin>\n<style>${FONTS.map(face).join("")}`);
+// A phone has little to download with, so there the engine waits for the editor itself.
+html = html.replace(/<link rel="(preconnect|stylesheet)" href="https:\/\/fonts[^>]*>\n/g, "").replace("<style>", `<link rel="preload" href="${v}/epixo-lvgl.wasm" as="fetch" media="(min-width: 901px)" crossorigin>\n<style>${FONTS.map(face).join("")}`);
 html = html.replace('<script src="app.js"></script>', '<script src="hosted.js"></script>\n<script src="app.js"></script>');
 html = html.replace("vendor/jszip.min.js", "jszip.min.js").replace(/<script src="([\w.]+)"><\/script>/g, (_, f) => `<script src="${v}/${f}" defer></script>`).replace('<script src="v/', '<script src="/errors.js" defer></script>\n<script src="v/');
 const head = '<!doctype html><html lang="en"><head><base href="/editor/"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/brand/epixo-icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';

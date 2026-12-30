@@ -426,7 +426,8 @@ function wEl(w) {
 
 /* ---------------- canvas / stage ---------------- */
 const scrEl = $('#screen'), ovl = $('#overlay'), vp = $('#viewport');
-function bezel() { const b = S.p.board; return R(clamp(Math.max(b.w, b.h) * .035, 10, 26)); }
+// The page itself sets the device's size before this file has loaded. Both use the same sums.
+const place = window.epixoPlace, bezel = () => place.bezel(S.p.board);
 // Each part of the editor is drawn on its own, so one that fails leaves the others working.
 const report = e => { console.error(e); if (window.epixoError) window.epixoError(e); };
 function part(draw, body) {
@@ -438,28 +439,21 @@ function part(draw, body) {
 }
 function renderCanvas() { if (!part(drawCanvas) && engineState == 'on') engineLost(); }
 function drawCanvas() {
-  const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, s = cur();
-  const fr = $('#frame'); fr.style.width = fw + 'px'; fr.style.height = fh + 'px'; fr.style.borderRadius = b.round ? '50%' : R(bz * 1.6) + 'px';
-  const sw = $('#screenwrap'); sw.style.left = bz + 'px'; sw.style.top = bz + 'px'; sw.style.width = b.w + 'px'; sw.style.height = b.h + 'px'; sw.style.borderRadius = b.round ? '50%' : R(bz * .5) + 'px'; $('#tint').style.background = E.tintOf(b);
+  const {w, h, round} = S.p.board, s = cur(), size = JSON.stringify({w, h, round: !!round});
+  if (size != drawCanvas.size) try { localStorage.setItem('epixo.frame', drawCanvas.size = size); } catch (e) {}
+  $('#tint').style.background = E.tintOf(S.p.board);
   if (engineState != 'on') scrEl.style.background = s.bg;
   scrEl.replaceChildren(...s.widgets.map(wEl));
   renderTabs(); applyZoom();
   if (engineState == 'on') syncCurrent();
 }
 function applyZoom() {
-  const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, z = S.zoom;
-  $('#stage').style.transform = `scale(${z})`; $('#stagebox').style.width = fw * z + 'px'; $('#stagebox').style.height = fh * z + 'px';
+  const z = S.zoom;
+  place.draw(S.p.board, z);
   $('#stage').style.setProperty('--iz', 1 / z); $('#zoomV').textContent = R(z * 100) + '%';
   tune();
 }
-// The visible canvas is the window minus the panels and bars. The same sizes drive .stagewrap's padding.
-function canvasArea() {
-  const cs = getComputedStyle($('#app')), v = k => parseFloat(cs.getPropertyValue(k)) || 0, mob = isMob();
-  const w = vp.clientWidth - v('--lw') - v('--rw') - 2 * (mob ? 12 : 36);
-  const h = vp.clientHeight - v('--top') - (mob ? 16 : 32) - (S.code ? innerHeight * .42 + (mob ? 80 : 24) : v('--dock') + (mob ? 12 : 24));
-  return {w: Math.max(80, w), h: Math.max(80, h)};
-}
-function fit() { const b = S.p.board, bz = bezel(), a = canvasArea(); S.zoom = Math.floor(clamp(Math.min(a.w / (b.w + 2 * bz), a.h / (b.h + 2 * bz)), .15, 4) * 100) / 100; S.lastFit = true; applyZoom(); renderOverlay(); }
+function fit() { S.zoom = place.fit(S.p.board, S.code); S.lastFit = true; applyZoom(); renderOverlay(); }
 function setZoom(z, at) {
   const old = S.zoom, st = $('#stage'); let p = null;
   if (at) { const r = st.getBoundingClientRect(); p = {x: (at.x - r.left) / old, y: (at.y - r.top) / old}; }
@@ -2053,15 +2047,19 @@ window.EpixoApp = {
 S.p = load(); S.lv = S.p.lvgl || 9; loadSync();
 try { S.grid = !!localStorage.getItem('epixo.grid'); } catch (e) {}
 $('#gridBtn').classList.toggle('on', S.grid);
+S.zoom = place.fit(S.p.board); S.lastFit = true;
 renderThemeBtn(); renderAll();
 requestAnimationFrame(fit);
 startEngine();
 // First visit: a short welcome. Skipped when the page opens a project by link, when an AI app drives the editor,
 // and for signed-in makers who already have projects, even on a new device.
-addEventListener('load', () => setTimeout(async () => {
+const welcome = async somebody => {
   if (seenWelcome() || /[?&](open|remix|link|template|board|new)=/.test(location.search) || document.querySelector('script[src="live.js"]')) return;
-  await capsReady;
-  if (CAP.db && CAP.uid && CAP.uid != 'local') { try { if ((await CAP.db.collection('data/users/' + CAP.uid).limit(1).get()).docs.length) { markWelcome(); return; } } catch (e) {} }
+  if (somebody) await capsReady;
+  if (somebody && CAP.db && CAP.uid && CAP.uid != 'local') { try { if ((await CAP.db.collection('data/users/' + CAP.uid).limit(1).get()).docs.length) { markWelcome(); return; } } catch (e) {} }
   if (!$('#modalRoot').children.length) openWelcome(false);
-}, 400));
+};
+// Nobody has signed in on this browser, so there is nothing to ask first.
+if (window.epixoHost && !/(^|; )epx_in=1/.test(document.cookie)) welcome(false);
+else addEventListener('load', () => setTimeout(welcome, 400, true));
 })();

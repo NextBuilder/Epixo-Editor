@@ -34,19 +34,24 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (readPicture(b)?.type !== "png") return fail("A screen image is damaged, too large, or not a PNG.");
     bufs.push(b);
   }
+  // A small copy of the first screen, for lists. Not every browser can make one.
+  const file = form.get("small"), copy = file instanceof File && file.size < 500_000 ? await file.arrayBuffer() : null, kind = copy && readPicture(copy);
+  const small = copy && kind && kind.type !== "jpg" && Math.max(kind.w, kind.h) <= 640 ? { copy, type: kind.type } : null;
   const existing = await first<{ id: string; images: string; owner_id: string; hidden: number; size: number }>("SELECT id, images, owner_id, hidden, size FROM posts WHERE project_id = ?", id);
   if (existing && existing.owner_id !== user.id) return fail("Someone else published this project. Duplicate it to publish your own.", 403);
-  const postId = existing?.id ?? newId(10), size = bufs.reduce((n, b) => n + b.byteLength, Buffer.byteLength(shared));
+  const postId = existing?.id ?? newId(10), size = bufs.reduce((n, b) => n + b.byteLength, Buffer.byteLength(shared) + (small?.copy.byteLength ?? 0));
   // The pictures are kept before the post that shows them, so a full account is turned away before that.
   const was = existing?.size ?? 0;
   if (size > was && (await usedBy(user.id)) + size - was > STORAGE) return fullFor(true);
   const old = existing ? (JSON.parse(existing.images) as string[]).filter(k => !k.startsWith("/")) : [];
-  const keys = bufs.map((_, i) => `posts/${postId}/${i + 1}-${newId(8)}.png`), t = now();
+  const media = bufs.map((b, i) => ({ key: `posts/${postId}/${i + 1}-${newId(8)}.png`, body: b, type: "image/png" }));
+  if (small) media.push({ key: `posts/${postId}/small-${newId(8)}.${small.type}`, body: small.copy, type: `image/${small.type}` });
+  const keys = media.map(f => f.key), t = now();
   // With approval on, new and changed projects wait for an admin before anyone else sees them.
   const waits = (await settings()).approve && !user.owner, hidden = existing?.hidden === 1 ? 1 : waits ? 2 : (existing?.hidden ?? 0);
   const origin = !existing && meta.remixOf ? await first<{ id: string; owner_id: string }>("SELECT id, owner_id FROM posts WHERE id = ? AND hidden = 0", meta.remixOf) : null;
   await batch([toRemove(keys)]);
-  for (const [i, key] of keys.entries()) await putMedia(key, bufs[i], "image/png");
+  for (const f of media) await putMedia(f.key, f.body, f.type);
   const done = await withinStorage(user.id, [inUse(keys), ...(existing
     ? [["UPDATE posts SET title = ?, description = ?, tags = ?, board_id = ?, board_label = ?, brand = ?, w = ?, h = ?, round = ?, images = ?, json = ?, size = ?, hidden = ?, updated_at = ? WHERE id = ?",
         title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, size, hidden, t, postId], toRemove(old)]

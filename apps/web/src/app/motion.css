@@ -135,6 +135,13 @@
   filter: none;
 }
 
+/* The top of a page is there from the first paint and settles into place. It is never hidden, so nobody waits for it. */
+@keyframes m-settle { from { transform: translateY(14px) } }
+.rise-now {
+  animation: m-settle 0.6s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
 .stagger > * {
   animation: m-rise-blur 0.65s var(--ease-out) both;
   animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 60ms);
