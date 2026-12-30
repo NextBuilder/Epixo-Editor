@@ -1,4 +1,5 @@
-import { env } from "./server";
+import { inUse, toRemove } from "./leftovers";
+import { batch, env } from "./server";
 
 const CACHE = "public, max-age=31536000, immutable";
 
@@ -22,5 +23,13 @@ export async function deleteMedia(key: string) {
   const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
   await Promise.all([e.MEDIA?.delete(key), e.MEDIA_KV?.delete(key), cache?.delete(new Request(`${e.SITE_URL}/api/media/${key}`)).catch(() => false)]);
 }
+
+// Files whose row is gone or no longer shows them. One that cannot be deleted now is tried again by the hourly job, because
+// the change that left it unused has listed it with "toRemove".
+export async function removeMedia(keys: string[]) {
+  const done = (await Promise.allSettled(keys.map(deleteMedia))).flatMap((r, i) => (r.status === "fulfilled" ? [keys[i]] : []));
+  if (done.length) await batch([inUse(done)]).catch(() => {});
+}
+export { inUse, toRemove };
 
 export const MEDIA_CACHE = CACHE;

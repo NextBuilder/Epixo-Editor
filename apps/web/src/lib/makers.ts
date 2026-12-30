@@ -40,7 +40,7 @@ const shape = (r: Row): Maker => ({ ...r, socials: parseSocials(r.socials), skil
 
 export async function getMaker(handle: string) {
   if (!/^[a-z0-9_-]{2,24}$/i.test(handle)) return null;
-  const r = await first<Row>(`${await select()} WHERE u.handle = ? AND u.suspended_at IS NULL`, handle.toLowerCase()).catch(() => null);
+  const r = await first<Row>(`${await select()} WHERE u.handle = ? AND u.suspended_at IS NULL`, handle.toLowerCase());
   return r ? shape(r) : null;
 }
 
@@ -55,7 +55,7 @@ export async function listMakers(o: { q?: string; skill?: string; type?: string;
     where.push("(u.name LIKE ? OR u.handle LIKE ? OR u.headline LIKE ? OR u.skills LIKE ? OR u.location LIKE ?)");
     args.push(like, like, like, like, like);
   }
-  const rows = await all<Row>(`${await select()} WHERE ${where.map(w => `(${w})`).join(" AND ")} ORDER BY u.hire_open DESC, likes DESC, posts DESC LIMIT ?`, ...args, Math.min(o.limit ?? 48, 96)).catch(() => []);
+  const rows = await all<Row>(`${await select()} WHERE ${where.map(w => `(${w})`).join(" AND ")} ORDER BY u.hire_open DESC, likes DESC, posts DESC LIMIT ?`, ...args, Math.min(o.limit ?? 48, 96));
   return rows.map(shape);
 }
 
@@ -63,10 +63,10 @@ type Cover = { owner_id: string; id: string; images: string; w: number; h: numbe
 
 export async function makerCovers(ids: string[]): Promise<Record<string, Cover[]>> {
   if (!ids.length) return {};
-  const rows: Cover[] = await all<Cover>(
+  const rows = await all<Cover>(
     `SELECT owner_id, id, images, w, h, round, title FROM posts WHERE hidden = 0 AND owner_id IN (${ids.map(() => "?").join(",")}) ORDER BY likes DESC, created_at DESC`,
     ...ids,
-  ).catch(() => [] as Cover[]);
+  );
   const out: Record<string, Cover[]> = {};
   for (const r of rows) {
     const l = (out[r.owner_id] ??= []);

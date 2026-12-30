@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp } from "@/components/icons";
 import { Named, type Badge } from "@/components/tick";
 import { Avatar } from "./avatar";
@@ -16,12 +16,15 @@ export function Comments({ postId, me, ownerId }: { postId: string; me: { id: st
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
+  const [lost, setLost] = useState(false);
+  const load = useCallback(() => {
+    setLost(false);
     fetch(`/api/posts/${postId}/comments`)
-      .then(r => r.json() as Promise<{ comments: C[] }>)
-      .then(j => setList(j.comments ?? []))
-      .catch(() => setList([]));
+      .then(r => { if (!r.ok) throw r; return r.json() as Promise<{ comments: C[] }>; })
+      .then(j => setList(j.comments))
+      .catch(() => setLost(true));
   }, [postId]);
+  useEffect(load, [load]);
   useEffect(() => {
     const t = box.current;
     if (t) { t.style.height = "auto"; t.style.height = Math.min(160, t.scrollHeight) + "px"; }
@@ -51,7 +54,8 @@ export function Comments({ postId, me, ownerId }: { postId: string; me: { id: st
         Comments {list && list.length > 0 && <span className="text-mist">{list.length}</span>}
       </h2>
       <ul className="mt-6 space-y-5">
-        {list === null && [0, 1].map(k => <li key={k} className="flex gap-3"><span className="shimmer size-8 shrink-0 rounded-full" /><span className="flex-1 space-y-2 pt-1"><span className="shimmer block h-3 w-32 rounded" /><span className="shimmer block h-3 w-3/4 rounded" /></span></li>)}
+        {lost && <li className="text-[15px] text-graphite">Comments could not load. <button className="text-signal hover:underline" onClick={load}>Try again</button></li>}
+        {list === null && !lost && [0, 1].map(k => <li key={k} className="flex gap-3"><span className="shimmer size-8 shrink-0 rounded-full" /><span className="flex-1 space-y-2 pt-1"><span className="shimmer block h-3 w-32 rounded" /><span className="shimmer block h-3 w-3/4 rounded" /></span></li>)}
         {list?.length === 0 && <li className="text-[15px] text-mist">No comments yet. Start the conversation.</li>}
         {list?.map(c => (
           <li key={c.id} className="rise group flex gap-3">

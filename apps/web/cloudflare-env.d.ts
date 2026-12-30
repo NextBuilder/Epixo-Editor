@@ -19,6 +19,7 @@ interface CloudflareEnv {
   APPLE_PRIVATE_KEY?: string;
   OWNER_GITHUB_ID?: string;
   OWNER_GOOGLE_ID?: string;
+  DATABASE_MB?: string;
   DATA_KEY?: string;
   SIGN_IN?: string;
 }

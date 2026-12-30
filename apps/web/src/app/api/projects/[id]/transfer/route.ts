@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { batch, fail, first, guard, json, run } from "@/lib/server";
+import { fail, first, guard, json, run } from "@/lib/server";
+import { fullFor, withinStorage } from "@/lib/storage";
 import { Handle, LIMITS } from "@/lib/teams";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -30,13 +31,14 @@ export async function PUT(req: Request, ctx: Ctx) {
   const me = g.user!.id, mine = "SELECT id FROM projects WHERE id = ?1 AND to_user = ?2";
   if (!(await first(mine, id, me))) return fail("This project is no longer waiting for you.", 404);
   const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", me);
-  if ((count?.n ?? 0) >= LIMITS.projects) return fail(`You have reached ${LIMITS.projects} saved projects. Delete some to accept more.`, 403);
-  const done = await batch([
+  if ((count?.n ?? 0) >= LIMITS.projects) return fail(`You have reached ${LIMITS.projects} saved projects. Delete some to accept more.`, 507);
+  const done = await withinStorage(me, [
     [`UPDATE posts SET project_id = NULL WHERE project_id IN (${mine})`, id, me],
     [`UPDATE ai_connections SET project_id = NULL WHERE project_id IN (${mine})`, id, me],
     [`DELETE FROM versions WHERE project_id IN (${mine})`, id, me],
     ["UPDATE projects SET owner_id = ?2, to_user = NULL, team_id = NULL, folder = '', link = NULL, saved_by = NULL, updated_by = '', update_note = '', save_key = '', rev = rev + 1 WHERE id = ?1 AND to_user = ?2", id, me],
   ]);
+  if (!done) return fullFor(true);
   if (!done[3].meta.changes) return fail("This project is no longer waiting for you.", 404);
   return json({ ok: true });
 }

@@ -6,7 +6,7 @@ import { Ago } from "../ago";
 import { Oops, Sure, useAct } from "./kit";
 import { SaveFile } from "./save-file";
 
-export type BackupRow = { id: string; at: number; bytes: number; rows: number; made_by: string };
+export type BackupRow = { id: string; at: number; bytes: number; rows: number; made_by: string; pictures: number };
 const size = (b: number) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1000))} KB` : `${(b / 1e6).toFixed(1)} MB`);
 
 export function BackupList({ list, days, ready }: { list: BackupRow[]; days: number; ready: boolean }) {
@@ -14,7 +14,8 @@ export function BackupList({ list, days, ready }: { list: BackupRow[]; days: num
   return (
     <>
       <div className="flex items-center justify-between gap-4"><h1 className="t-title">Backups</h1><button className="btn btn-primary btn-sm" disabled={busy || !ready} onClick={() => act("/api/admin/backups", "POST")}>{busy ? "Working" : "Back up now"}</button></div>
-      <p className="mt-2 max-w-[60ch] text-[15px] text-graphite">Made every day, encrypted and kept for {days} days. They hold accounts, projects and community posts, but not pictures, sign-ins or keys.</p>
+      <p className="mt-2 max-w-[60ch] text-[15px] text-graphite">Made every day, encrypted and kept for {days} days. They hold accounts, projects and community posts, but not sign-ins or keys. Download one every month and keep it outside Cloudflare.</p>
+      <p className="mt-2 max-w-[60ch] text-[15px] text-graphite">{list[0]?.pictures ? `${list[0].pictures.toLocaleString("en")} uploaded ${list[0].pictures === 1 ? "picture is" : "pictures are"} not in the newest one: screens people published and profile photos. The end of the file lists each of them. Published projects still open, and publishing again brings their pictures back.` : "Nobody has uploaded a picture yet. Uploaded pictures are not part of a backup, only a list of them."}</p>
       {!ready && <p className="mt-4 rounded-2xl bg-amber-soft px-4 py-3 text-[15px] text-amber">Backups need a key on the server. Set DATA_KEY, at least 32 characters long, to turn them on.</p>}
       <Oops>{err}</Oops>
       {list.length ? (

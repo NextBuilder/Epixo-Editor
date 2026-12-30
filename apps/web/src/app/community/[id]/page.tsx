@@ -30,13 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { id } = await params;
-  const [p, user] = await Promise.all([getPost(id), currentUser().catch(() => null)]);
+  const [p, user] = await Promise.all([getPost(id), currentUser()]);
   const admin = !!user?.owner;
   if (!p || ((p.hidden || p.suspended_at) && !admin && user?.id !== p.owner_id)) notFound();
   const isOwner = user?.id === p.owner_id;
   const [liked, saved, follows, origin] = await Promise.all([
     user ? first("SELECT 1 FROM likes WHERE post_id = ? AND user_id = ?", p.id, user.id) : null,
-    user ? first("SELECT 1 FROM saves WHERE post_id = ? AND user_id = ?", p.id, user.id).catch(() => null) : null,
+    user ? first("SELECT 1 FROM saves WHERE post_id = ? AND user_id = ?", p.id, user.id) : null,
     user && !isOwner ? first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", user.id, p.owner_id) : null,
     p.remix_of ? getPost(p.remix_of) : null,
     isOwner ? null : run("UPDATE posts SET views = views + 1 WHERE id = ?", p.id).catch(() => null),

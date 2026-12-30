@@ -2,6 +2,8 @@ import Link from "@/components/link";
 import { Bars } from "@/components/admin/bars";
 import { ChevronRight } from "@/components/icons";
 import { adminPage, overview, waiting } from "@/lib/admin";
+import { copyIsOld } from "@/lib/growth";
+import { now } from "@/lib/server";
 
 const n = (x: number) => x.toLocaleString("en");
 
@@ -27,7 +29,7 @@ function List({ title, rows }: { title: string; rows: [string, string][] }) {
 export default async function Overview() {
   await adminPage();
   const [o, w] = await Promise.all([overview(), waiting()]), t = o.totals;
-  const todo = [w?.posts ? [`${w.posts} ${w.posts === 1 ? "project is" : "projects are"} waiting for approval`, "/admin/projects?show=waiting"] : null, w?.reports ? [`${w.reports} ${w.reports === 1 ? "project has" : "projects have"} been reported`, "/admin/projects?show=reported"] : null].filter(x => x !== null);
+  const todo = [o.database.warn ? [o.database.warn, "/admin/backups"] : null, copyIsOld(t.downloaded, t.backups, now()) ? [t.downloaded ? "It has been a month since you downloaded a backup. Keep a new copy outside Cloudflare" : "Download a backup and keep the copy outside Cloudflare", "/admin/backups"] : null, w?.posts ? [`${w.posts} ${w.posts === 1 ? "project is" : "projects are"} waiting for approval`, "/admin/projects?show=waiting"] : null, w?.reports ? [`${w.reports} ${w.reports === 1 ? "project has" : "projects have"} been reported`, "/admin/projects?show=reported"] : null].filter(x => x !== null);
   return (
     <>
       <h1 className="t-title">Overview</h1>
@@ -49,7 +51,8 @@ export default async function Overview() {
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
         <List title="Used in the last 30 days" rows={[["Editor opened", n(o.use.editor)], ["Projects saved to accounts", n(o.use.saved)], ["Published or updated", n(o.use.published)], ["Community projects opened", n(o.use.opened)], ["Requests from AI apps", n(o.use["ai-apps"])], ["Hire requests", n(t.hire)]]} />
         <List title="Community" rows={[["Views", n(t.views)], ["Likes", n(t.likes)], ["Saves", n(t.saves)], ["Remixes", n(t.remixes)], ["Comments", n(t.comments)], ["Follows", n(t.follows)], ["Pro waiting list", n(t.waitlist)]]} />
-        <List title="Performance, last 30 days" rows={[["Average answer time", o.speed.ms === null ? "Not measured yet" : `${n(o.speed.ms)} ms`], ["Requests answered", n(o.speed.requests)], ["Server errors", n(o.speed.errors)]]} />
+        <List title="Performance, last 30 days" rows={[["Average answer time", o.speed.ms === null ? "Not measured yet" : `${n(o.speed.ms)} ms`], ["Requests answered", n(o.speed.requests)], ["Server errors", n(o.speed.errors)], ["Browser errors", n(o.faults[0]?.total ?? 0)], ["Database", `${o.database.text}, ${o.database.part}%`]]} />
+        {o.faults.length > 0 && <List title="What broke in browsers, last 30 days" rows={o.faults.map(f => [`${f.kind} in ${f.page}, ${f.place}`, n(f.n)])} />}
         <List title="Kept out, last 30 days" rows={[["Scans and copying robots", n(o.refused.blocked)], ["Too many requests", n(o.refused.limited)]]} />
       </div>
     </>

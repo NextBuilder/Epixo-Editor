@@ -30,6 +30,9 @@
     // The number of the one Google account the owner may link and sign in with. Settings shows it on the first try.
     "OWNER_GOOGLE_ID": "",
     // "owner" lets only the owner sign in. "open" lets anyone join. The dashboard setting comes first.
-    "SIGN_IN": "owner"
+    "SIGN_IN": "owner",
+    // How many MB the database may hold on the Cloudflare plan in use: 500 on the free plan, 10000 on the paid one. The
+    // dashboard warns at half of it and again at 80%.
+    "DATABASE_MB": "500"
   }
 }

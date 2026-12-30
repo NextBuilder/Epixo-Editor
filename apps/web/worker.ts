@@ -1,9 +1,14 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
-import { dailyBackup } from "./src/lib/backup";
-import { METHODS, OWN_CHECK, hasSession, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
+import { checkBackup, dailyBackup } from "./src/lib/backup";
+import { sweep } from "./src/lib/leftovers";
+import { SORRY } from "./src/lib/sorry";
+import { METHODS, OWN_CHECK, hasSession, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, signInFirst, tallies, withNonce } from "./src/lib/edge";
 
-const FRESH = 60, STALE = 600, KEEP = 60;
+// Seconds: when a page is refreshed behind the scenes, when a visitor waits for a new one, and how long the last good one is
+// kept in case none can be made.
+const FRESH = 60, STALE = 600, SPARE = 86400;
+const KEEP = 60;
 
 const refuse = (status: number, text: string, headers: Record<string, string> = {}) =>
   new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
@@ -47,7 +52,7 @@ async function renderCapped(request: Request, max: number, env: CloudflareEnv, c
   }
 }
 
-type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; refreshing?: boolean };
+type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; refreshing?: boolean; wait?: number };
 
 // The Cache API does nothing on workers.dev addresses, so each running copy of the site also remembers recent pages itself.
 const memory = new Map<string, Copy>();
@@ -60,7 +65,7 @@ function remember(id: string, copy: Copy) {
 
 async function recall(id: string, cache: Cache): Promise<Copy | null> {
   const copy = memory.get(id);
-  if (copy && Date.now() - copy.at < STALE * 1000) return copy;
+  if (copy && Date.now() - copy.at < SPARE * 1000) return copy;
   const stored = await cache.match(id);
   if (!stored) return null;
   const found = { body: await stored.arrayBuffer(), headers: [...stored.headers], at: Number(stored.headers.get("x-rendered")) };
@@ -69,18 +74,20 @@ async function recall(id: string, cache: Cache): Promise<Copy | null> {
 }
 
 // Signed-out visitors share one copy of each public page: served at once, and refreshed in the background after a minute.
+// After ten minutes a visitor waits for a new one, and gets the last good copy only when it cannot be made.
 async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
   const cache = (caches as unknown as { default: Cache }).default;
   const id = `${key}${key.includes("?") ? "&" : "?"}__v=${env.VERSION?.id ?? "dev"}`;
   const make = async () => {
     // Only the address decides what is stored, so no header a visitor sends can change what others see.
-    const res = await render(new Request(key, { headers: { accept: "text/html" } }), env, ctx);
-    if (res.status !== 200 || res.headers.has("set-cookie")) {
+    const res = await render(new Request(key, { headers: { accept: "text/html" } }), env, ctx).catch(e => { console.error("page", e); return new Response(null, { status: 500 }); });
+    if (res.status === 404 || res.status === 410) {
       memory.delete(id);
-      return res;
+      ctx.waitUntil(cache.delete(id));
     }
+    if (res.status !== 200 || res.headers.has("set-cookie")) return res;
     const page = new Response(res.body, res), at = Date.now();
-    page.headers.set("cache-control", `public, max-age=${STALE}`);
+    page.headers.set("cache-control", `public, max-age=${SPARE}`);
     page.headers.set("x-rendered", String(at));
     page.headers.delete("vary");
     const spare = page.clone();
@@ -91,24 +98,45 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
     })());
     return page;
   };
-  const hit = await recall(id, cache);
-  if (hit && !hit.refreshing && Date.now() - hit.at > FRESH * 1000) {
+  const hit = await recall(id, cache), age = hit ? Date.now() - hit.at : 0;
+  let made: Response | null = null;
+  if (!hit) made = await make();
+  else if (age > FRESH * 1000 && !hit.refreshing && Date.now() > (hit.wait ?? 0)) {
     hit.refreshing = true;
-    ctx.waitUntil(make().then(r => r.body?.cancel()).finally(() => { hit.refreshing = false; }));
+    // After a fault, the next try waits a little, so a broken database is not asked by every visitor.
+    const next = make().then(r => { if (r.status >= 500) hit.wait = Date.now() + 5000; return r; }).finally(() => { hit.refreshing = false; });
+    if (age <= STALE * 1000) ctx.waitUntil(next.then(r => r.body?.cancel()));
+    else {
+      made = await next;
+      if (made.status >= 500) made = (await made.body?.cancel(), null);
+    }
   }
-  const res = hit ? new Response(hit.body, { headers: hit.headers }) : await make();
+  const res = made ?? new Response(hit!.body, { headers: hit!.headers });
   const out = new Response(res.body, res);
   out.headers.set("cache-control", "private, no-cache");
   out.headers.set("vary", "Cookie, Accept, RSC");
-  out.headers.set("x-epixo-cache", hit ? "hit" : "miss");
+  out.headers.set("x-epixo-cache", made ? "miss" : "hit");
   out.headers.delete("x-rendered");
   return out;
 }
 
-const answer = (request: Request, env: CloudflareEnv, ctx: ExecutionContext) => {
-  const key = sharedPageKey(request);
-  return key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(new URL(request.url).pathname), env, ctx);
-};
+// A page that failed is answered with one that needs nothing to work. Apps, scripts and pictures keep the answer they got.
+async function answer(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
+  const key = sharedPageKey(request), path = new URL(request.url).pathname;
+  const page = request.method === "GET" && !path.startsWith("/api/") && !!request.headers.get("accept")?.includes("text/html");
+  const res = await (key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(path), env, ctx)).catch(e => {
+    if (!page) throw e;
+    console.error("page", e);
+    return new Response(null, { status: 500 });
+  });
+  if (!page || res.status < 500) return res;
+  await res.body?.cancel();
+  const headers = new Headers(res.headers);
+  for (const h of ["content-length", "content-encoding", "etag"]) headers.delete(h);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "no-store");
+  return new Response(SORRY, { status: res.status, headers });
+}
 
 // Totals wait here for a few seconds, so a busy moment is one write to the database and nobody waits for it.
 let counted = new Map<string, number>(), writing = false;
@@ -150,6 +178,9 @@ export default {
       return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
     }
 
+    const signIn = signInFirst(request, url.pathname);
+    if (signIn) return new Response(null, { status: 307, headers: { location: signIn, "cache-control": "no-store" } });
+
     const from = Date.now(), elsewhere = madeUp(url.pathname);
     const ask = (path: string) => {
       const headers = new Headers(request.headers);
@@ -160,11 +191,13 @@ export default {
     let res = await (elsewhere === "/none" && !hasSession(request.headers) ? ask(elsewhere) : answer(request, env, ctx));
     // The dashboard answers its owner in JSON and refuses everyone else without it, or with "method not allowed". Strangers
     // then get the very page an address nobody made would give, so nothing shows that the dashboard is there.
-    if (elsewhere && (res.status === 404 || res.status === 405) && !res.headers.get("content-type")?.startsWith("application/json")) {
+    // The same goes for a page that failed: only the owner's own sign-in could say more, and it could not be read.
+    const status = res.status;
+    if (elsewhere && (status === 404 || status === 405 || status >= 500) && !res.headers.get("content-type")?.startsWith("application/json")) {
       await res.body?.cancel();
       res = await ask(elsewhere);
     }
-    if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
+    if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, status >= 500 ? status : res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
     return res;
   },
 
@@ -177,8 +210,10 @@ export default {
       env.DB.prepare("DELETE FROM team_members WHERE joined_at IS NULL AND created_at <= ?").bind(t - 30 * 86400),
       env.DB.prepare("DELETE FROM security_events WHERE at <= ?").bind(t - 90 * 86400),
       env.DB.prepare("DELETE FROM active_days WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
+      env.DB.prepare("DELETE FROM browser_errors WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
       env.DB.prepare("DELETE FROM counts WHERE day < date(?, 'unixepoch')").bind(t - 400 * 86400),
     ]);
-    await dailyBackup(env);
+    // One that fails does not hold up the others.
+    for (const job of [sweep, dailyBackup, checkBackup]) await job(env).catch(e => console.error(job.name, e));
   },
 } satisfies ExportedHandler<CloudflareEnv>;

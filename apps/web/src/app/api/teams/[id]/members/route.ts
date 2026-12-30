@@ -54,7 +54,9 @@ export async function DELETE(req: Request, ctx: Ctx) {
   if (m.joined_at === null) await run("DELETE FROM team_members WHERE team_id = ? AND user_id = ?", id, m.user_id);
   else {
     if (await lastOwner(id, m.user_id)) return fail("A team needs an owner. Make someone else an owner first, or delete the team.");
-    await removeMember(id, m.user_id);
+    if ((await removeMember(id, m.user_id)) === false) return fail(self
+      ? "The team has no storage left to take over your shared projects. Stop sharing some of them, then leave."
+      : "The team's owner has no storage left to take over this person's shared projects. Make some room first.", 507);
   }
   return json({ ok: true });
 }

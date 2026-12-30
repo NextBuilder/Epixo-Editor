@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function Connect() {
   const u = await currentUser();
   const e = await env();
-  const rows = u ? await all<{ id: string; label: string; client: string; created_at: number; last_used_at: number | null }>("SELECT id, label, client, created_at, last_used_at FROM ai_connections WHERE user_id = ? ORDER BY created_at DESC", u.id).catch(() => []) : [];
+  const rows = u ? await all<{ id: string; label: string; client: string; created_at: number; last_used_at: number | null }>("SELECT id, label, client, created_at, last_used_at FROM ai_connections WHERE user_id = ? ORDER BY created_at DESC", u.id) : [];
   return (
     <div className="wrap-narrow pt-12 sm:pt-16">
       <div className="text-center">

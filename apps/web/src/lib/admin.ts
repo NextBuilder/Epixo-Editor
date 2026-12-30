@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { CHECKED_FOR, isOwnerId } from "./access";
+import { databaseUse } from "./growth";
 import { imagesOf } from "./posts";
 import { checkCode, mark, masterKey, sameText, unseal } from "./two-factor";
 import { all, badgeSql, currentUser, env, first, limit, now, run, warn, type User } from "./server";
@@ -109,26 +110,29 @@ export async function overview() {
   const e = await env(), t = now(), span = days(30), from = span[0], since = Date.parse(from) / 1000;
   const q = (sql: string, ...a: unknown[]) => e.DB.prepare(sql).bind(...a);
   const perDay = (table: string) => q(`SELECT date(created_at, 'unixepoch') AS day, COUNT(*) AS n FROM ${table} WHERE created_at >= ? GROUP BY day`, since);
-  const [totals, people, posts, active, counts] = await e.DB.batch<Record<string, number & string>>([
+  const [totals, people, posts, active, counts, faults] = await e.DB.batch<Record<string, number & string>>([
     q(`SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM users WHERE created_at > ?1 - 604800) AS new_users,
         (SELECT COUNT(*) FROM projects) AS projects, (SELECT COUNT(*) FROM posts) AS posts, (SELECT COUNT(*) FROM posts WHERE created_at > ?1 - 604800) AS new_posts,
         (SELECT COUNT(*) FROM comments) AS comments, (SELECT COUNT(*) FROM likes) AS likes, (SELECT COUNT(*) FROM saves) AS saves, (SELECT COUNT(*) FROM follows) AS follows,
         (SELECT COALESCE(SUM(remixes), 0) FROM posts) AS remixes, (SELECT COALESCE(SUM(views), 0) FROM posts) AS views, (SELECT COUNT(*) FROM teams) AS teams,
         (SELECT COUNT(*) FROM ai_connections) AS connections, (SELECT COUNT(*) FROM hire_requests WHERE created_at > ?1 - 2592000) AS hire,
         (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 604800, 'unixepoch')) AS active_week, (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 2592000, 'unixepoch')) AS active_month,
-        (SELECT COUNT(*) FROM waitlist) AS waitlist`, t),
+        (SELECT COUNT(*) FROM waitlist) AS waitlist, (SELECT COUNT(*) FROM backups) AS backups, (SELECT MAX(at) FROM audit WHERE action = 'Downloaded a backup') AS downloaded`, t),
     perDay("users"), perDay("posts"),
     q("SELECT day, COUNT(*) AS n FROM active_days WHERE day >= ? GROUP BY day", from),
     q("SELECT day, name, n FROM counts WHERE day >= ?", from),
+    q("SELECT page, kind, place, SUM(n) AS n, SUM(SUM(n)) OVER () AS total FROM browser_errors WHERE day >= ? GROUP BY page, kind, place ORDER BY n DESC LIMIT 8", from),
   ]);
   const series = (rows: { day: string; n: number }[]): Series => { const m = new Map(rows.map(r => [r.day, r.n])); return span.map(d => ({ day: d, n: m.get(d) ?? 0 })); };
   const named = (name: string) => (counts.results as unknown as { day: string; name: string; n: number }[]).filter(r => r.name === name);
   const sum = (name: string) => named(name).reduce((s, r) => s + r.n, 0);
   return {
     totals: totals.results[0] as Record<string, number>,
+    database: databaseUse(totals.meta.size_after ?? 0, e.DATABASE_MB),
     people: series(people.results as never), posts: series(posts.results as never), active: series(active.results as never), visits: series(named("visit")),
     use: { editor: sum("editor"), saved: sum("saved"), published: sum("published"), opened: sum("opened"), "ai-apps": sum("ai-apps") },
     speed: { ms: sum("timed") ? Math.round(sum("ms") / sum("timed")) : null, errors: sum("error"), requests: sum("request"), daily: series(named("error")) },
+    faults: faults.results as unknown as { page: string; kind: string; place: string; n: number; total: number }[],
     refused: { blocked: sum("blocked"), limited: sum("limited") },
   };
 }

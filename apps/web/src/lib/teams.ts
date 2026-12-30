@@ -2,6 +2,7 @@ import { z } from "zod";
 import { cleanName } from "@/lib/profile";
 import { all, batch, badgeSql, first, newId } from "@/lib/server";
 import { canEdit, type Role } from "@/lib/roles";
+import { withinStorage } from "@/lib/storage";
 import type { Badge } from "@/components/tick";
 
 export { canEdit, type Role };
@@ -63,11 +64,13 @@ const heirOf = (teamId: string, userId: string) =>
   first<{ user_id: string }>("SELECT user_id FROM team_members WHERE team_id = ? AND user_id != ? AND joined_at IS NOT NULL ORDER BY role = 'owner' DESC, role = 'editor' DESC, joined_at LIMIT 1", teamId, userId);
 
 // Takes someone out of a team without anyone losing work: what they shared stays with the team, and they keep their own copy.
+// Answers false, and changes nothing, when the person who takes the work over has no storage left for it. Only someone
+// deleting their account is never held back by that.
 export async function removeMember(teamId: string, userId: string, keepCopies = true) {
   const heir = await heirOf(teamId, userId);
   const tail = newId(8), mine = "team_id = ?1 AND owner_id = ?2", copyId = "substr(id, 1, 24) || ?3";
   const shared = `SELECT id FROM projects WHERE ${mine}`;
-  await batch([
+  const steps: [string, ...unknown[]][] = [
     ...(heir && keepCopies ? [
       [`INSERT OR IGNORE INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at) SELECT ${copyId}, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at FROM projects WHERE ${mine}`, teamId, userId, tail],
       [`INSERT OR IGNORE INTO parts (id, owner_id, name, w, h, json, created_at) SELECT ${copyId}, owner_id, name, w, h, json, created_at FROM parts WHERE ${mine}`, teamId, userId, tail],
@@ -80,7 +83,9 @@ export async function removeMember(teamId: string, userId: string, keepCopies = 
       [`UPDATE parts SET owner_id = ?3 WHERE ${mine}`, teamId, userId, heir.user_id],
     ] as [string, ...unknown[]][] : []),
     ["DELETE FROM team_members WHERE team_id = ? AND user_id = ?", teamId, userId],
-  ]);
+  ];
+  if (!heir || !keepCopies) await batch(steps);
+  else if (!(await withinStorage(heir.user_id, steps))) return false;
   return heir?.user_id ?? null;
 }
 

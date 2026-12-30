@@ -37,6 +37,7 @@ const COLS = "p.id, p.project_id, p.title, p.description, p.tags, p.board_id, p.
 
 export type Sort = "trending" | "new" | "top";
 
+// These report a database fault instead of hiding it: an empty list must mean that there is nothing.
 export async function listPosts(o: { q?: string; brand?: string; board?: string; tag?: string; owner?: string; following?: string; saved?: string; sort?: Sort; limit?: number; offset?: number; includeHidden?: boolean }) {
   const where: string[] = [];
   const args: unknown[] = [];
@@ -60,28 +61,14 @@ export async function listPosts(o: { q?: string; brand?: string; board?: string;
         : "p.featured_at IS NULL, p.featured_at DESC, ((p.likes * 3 + p.remixes * 5 + p.comments * 2 + p.views * 0.05 + 1) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2) / ((strftime('%s','now') - p.created_at) / 3600.0 + 2)) DESC";
   const sql = `SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} LIMIT ? OFFSET ?`;
   args.push(Math.min(o.limit ?? 24, 120), o.offset ?? 0);
-  try {
-    return await all<PostRow>(sql, ...args);
-  } catch {
-    return [];
-  }
+  return all<PostRow>(sql, ...args);
 }
 
 export async function getPost(id: string) {
-  try {
-    return await first<PostRow>(`SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id WHERE p.id = ?`, id);
-  } catch {
-    return null;
-  }
+  return first<PostRow>(`SELECT ${COLS}, ${await badgeSql()} FROM posts p JOIN users u ON u.id = p.owner_id WHERE p.id = ?`, id);
 }
 
-export async function postBrands() {
-  try {
-    return await all<{ brand: string }>("SELECT brand FROM posts WHERE hidden = 0 AND brand IS NOT NULL GROUP BY brand ORDER BY COUNT(*) DESC, brand");
-  } catch {
-    return [];
-  }
-}
+export const postBrands = () => all<{ brand: string }>("SELECT brand FROM posts WHERE hidden = 0 AND brand IS NOT NULL GROUP BY brand ORDER BY COUNT(*) DESC, brand");
 
 // A key starting with a slash is a picture that ships with the site, in public/designs.
 export const pictureUrl = (key: string) => (key.startsWith("/") ? key : `/api/media/${key}`);

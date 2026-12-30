@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { batch, fail, first, guard, json, now, run } from "@/lib/server";
+import { fail, first, guard, json, now, run } from "@/lib/server";
 import { cleanName } from "@/lib/profile";
 import { readProject } from "@/lib/project";
+import { fullFor, nearly, withinStorage } from "@/lib/storage";
 import { keepBefore, makeRoom } from "@/lib/versions";
 import { LIMITS, canEdit, projectAccess, teamRole } from "@/lib/teams";
 
@@ -33,16 +34,21 @@ export async function PUT(req: Request, ctx: Ctx) {
   const p = await projectAccess(id, u.id);
   if (!p) {
     const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", u.id);
-    if ((count?.n ?? 0) >= LIMITS.projects) return fail(`You have reached ${LIMITS.projects} saved projects. Delete some to save more.`, 403);
-    await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, saved_by, save_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, u.id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, u.id, key);
-    return json({ ok: true, updated_at: t, rev: 1 });
+    if ((count?.n ?? 0) >= LIMITS.projects) return fail(`You have reached ${LIMITS.projects} saved projects. Delete some to save more.`, 507);
+    const done = await withinStorage(u.id, [["INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, saved_by, save_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, u.id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, u.id, key]]);
+    return done ? json({ ok: true, updated_at: t, rev: 1, ...nearly(done) }) : fullFor(true);
   }
   if (!p.role) return fail("This project belongs to someone else.", 403);
   if (!canEdit(p.role)) return fail("You can view this project, but not change it.", 403);
-  const steps = await batch([keepBefore(id, known, t, req.headers.get("x-keep") === "1"), ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = '', update_note = '', saved_by = ?, save_key = ?, rev = rev + 1 WHERE id = ? AND (rev = ? OR (save_key != '' AND save_key = ?)) RETURNING rev", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, u.id, key, id, known, last], makeRoom(id)]);
+  const steps = await withinStorage(p.owner_id, [
+    keepBefore(id, known, t, Buffer.byteLength(text), req.headers.get("x-keep") === "1"),
+    ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = '', update_note = '', saved_by = ?, save_key = ?, rev = rev + 1 WHERE id = ? AND (rev = ? OR (save_key != '' AND save_key = ?)) RETURNING rev", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, u.id, key, id, known, last],
+    makeRoom(id),
+  ]);
+  if (!steps) return fullFor(p.owner_id === u.id);
   const saved = steps[1].results[0] as { rev: number } | undefined;
   if (!saved) return fail("This project was changed somewhere else.", 409);
-  return json({ ok: true, updated_at: t, rev: saved.rev });
+  return json({ ok: true, updated_at: t, rev: saved.rev, ...(p.owner_id === u.id && nearly(steps)) });
 }
 
 const Folder = z.string().max(80).transform(cleanName).pipe(z.string().max(40));

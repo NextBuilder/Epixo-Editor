@@ -10,6 +10,8 @@ import { listProjects, myInvites, myOffers, myTeams } from "@/lib/teams";
 import { HireInbox, type HireReq } from "@/components/hire-inbox";
 import { Empty } from "@/components/empty";
 import { parseSocials } from "@/lib/profile";
+import { StorageNote } from "@/components/storage-use";
+import { usedBy } from "@/lib/storage";
 import { PostGrid } from "@/components/post-card";
 import { listPosts } from "@/lib/posts";
 import { all, badgeSql, currentUser, env } from "@/lib/server";
@@ -23,14 +25,15 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const user = await currentUser();
   if (!user) redirect("/login?next=/dashboard");
   const tab = ["published", "teams", "requests"].includes((await searchParams).tab ?? "") ? (await searchParams).tab! : "projects";
-  const [projects, teams, invites, offers, posts, e, inbox] = await Promise.all([
+  const [projects, teams, invites, offers, posts, e, inbox, used] = await Promise.all([
     listProjects(user.id, "mine"),
     myTeams(user.id),
     myInvites(user.id),
     myOffers(user.id),
     listPosts({ owner: user.id, sort: "new", limit: 60, includeHidden: true }),
     env(),
-    all<HireReq>(`SELECT h.id, h.name, h.email, h.company, h.kind, h.budget, h.timeline, h.message, h.status, h.created_at, u.handle, u.avatar, ${await badgeSql()} FROM hire_requests h JOIN users u ON u.id = h.from_user WHERE h.to_user = ? AND h.status != 'archived' ORDER BY h.created_at DESC LIMIT 100`, user.id).catch(() => [] as HireReq[]),
+    all<HireReq>(`SELECT h.id, h.name, h.email, h.company, h.kind, h.budget, h.timeline, h.message, h.status, h.created_at, u.handle, u.avatar, ${await badgeSql()} FROM hire_requests h JOIN users u ON u.id = h.from_user WHERE h.to_user = ? AND h.status != 'archived' ORDER BY h.created_at DESC LIMIT 100`, user.id),
+    usedBy(user.id),
   ]);
   const unread = inbox.filter(r => r.status === "new").length;
   const checks: [string, boolean, string][] = [
@@ -60,6 +63,8 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           <a href="/editor?new=1" className="btn btn-primary">New project</a>
         </div>
       </div>
+
+      <StorageNote used={used} />
 
       {todo.length > 0 && (
         <section className="card mt-8 flex flex-wrap items-center gap-5 p-5" data-reveal>

@@ -1,10 +1,10 @@
 import core from "@/data/epixo-core.cjs";
-import { fail, first, guard, json, newId, now, run, settings } from "@/lib/server";
+import { batch, fail, first, guard, json, newId, now, settings } from "@/lib/server";
 import { cleanTags, readProject } from "@/lib/project";
-import { deleteMedia, putMedia } from "@/lib/media";
+import { inUse, putMedia, removeMedia, toRemove } from "@/lib/media";
+import { readPicture } from "@/lib/pictures";
+import { STORAGE, fullFor, usedBy, withinStorage } from "@/lib/storage";
 import { notify } from "@/lib/notify";
-
-const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -31,34 +31,33 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   for (const f of files) {
     if (f.size > 3_000_000) return fail("Each screen image must be under 3 MB.");
     const b = await f.arrayBuffer();
-    const head = new Uint8Array(b, 0, 8);
-    if (!PNG.every((v, i) => head[i] === v)) return fail("Screen images must be PNG.");
+    if (readPicture(b)?.type !== "png") return fail("A screen image is damaged, too large, or not a PNG.");
     bufs.push(b);
   }
-  const existing = await first<{ id: string; images: string; owner_id: string; hidden: number }>("SELECT id, images, owner_id, hidden FROM posts WHERE project_id = ?", id);
+  const existing = await first<{ id: string; images: string; owner_id: string; hidden: number; size: number }>("SELECT id, images, owner_id, hidden, size FROM posts WHERE project_id = ?", id);
   if (existing && existing.owner_id !== user.id) return fail("Someone else published this project. Duplicate it to publish your own.", 403);
-  const postId = existing?.id ?? newId(10);
-  const keys: string[] = [];
-  for (let i = 0; i < bufs.length; i++) {
-    const key = `posts/${postId}/${i + 1}-${newId(8)}.png`;
-    await putMedia(key, bufs[i], "image/png");
-    keys.push(key);
-  }
-  const t = now();
+  const postId = existing?.id ?? newId(10), size = bufs.reduce((n, b) => n + b.byteLength, Buffer.byteLength(shared));
+  // The pictures are kept before the post that shows them, so a full account is turned away before that.
+  const was = existing?.size ?? 0;
+  if (size > was && (await usedBy(user.id)) + size - was > STORAGE) return fullFor(true);
+  const old = existing ? (JSON.parse(existing.images) as string[]).filter(k => !k.startsWith("/")) : [];
+  const keys = bufs.map((_, i) => `posts/${postId}/${i + 1}-${newId(8)}.png`), t = now();
   // With approval on, new and changed projects wait for an admin before anyone else sees them.
   const waits = (await settings()).approve && !user.owner, hidden = existing?.hidden === 1 ? 1 : waits ? 2 : (existing?.hidden ?? 0);
-  if (existing) {
-    for (const k of JSON.parse(existing.images) as string[]) await deleteMedia(k);
-    await run("UPDATE posts SET title = ?, description = ?, tags = ?, board_id = ?, board_label = ?, brand = ?, w = ?, h = ?, round = ?, images = ?, json = ?, hidden = ?, updated_at = ? WHERE id = ?",
-      title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, hidden, t, postId);
-  } else {
-    const origin = meta.remixOf ? await first<{ id: string; owner_id: string }>("SELECT id, owner_id FROM posts WHERE id = ? AND hidden = 0", meta.remixOf) : null;
-    await run("INSERT INTO posts (id, project_id, owner_id, title, description, tags, board_id, board_label, brand, w, h, round, images, json, remix_of, hidden, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      postId, id, user.id, title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, origin?.id ?? null, hidden, t, t);
-    if (origin) {
-      await run("UPDATE posts SET remixes = remixes + 1 WHERE id = ?", origin.id);
-      if (!hidden) await notify(origin.owner_id, user.id, "remix", postId, title);
-    }
+  const origin = !existing && meta.remixOf ? await first<{ id: string; owner_id: string }>("SELECT id, owner_id FROM posts WHERE id = ? AND hidden = 0", meta.remixOf) : null;
+  await batch([toRemove(keys)]);
+  for (const [i, key] of keys.entries()) await putMedia(key, bufs[i], "image/png");
+  const done = await withinStorage(user.id, [inUse(keys), ...(existing
+    ? [["UPDATE posts SET title = ?, description = ?, tags = ?, board_id = ?, board_label = ?, brand = ?, w = ?, h = ?, round = ?, images = ?, json = ?, size = ?, hidden = ?, updated_at = ? WHERE id = ?",
+        title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, size, hidden, t, postId], toRemove(old)]
+    : [["INSERT INTO posts (id, project_id, owner_id, title, description, tags, board_id, board_label, brand, w, h, round, images, json, size, remix_of, hidden, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        postId, id, user.id, title, description, tags, meta.boardId, meta.boardLabel, meta.brand, meta.w, meta.h, meta.round ? 1 : 0, JSON.stringify(keys), shared, size, origin?.id ?? null, hidden, t, t],
+       ...(origin ? [["UPDATE posts SET remixes = remixes + 1 WHERE id = ?", origin.id]] : [])]) as [string, ...unknown[]][]]);
+  if (!done) {
+    await removeMedia(keys);
+    return fullFor(true);
   }
+  await removeMedia(old);
+  if (origin && !hidden) await notify(origin.owner_id, user.id, "remix", postId, title);
   return json({ ok: true, id: postId, url: `/community/${postId}`, waiting: hidden === 2 });
 }

@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     all("SELECT u.handle, f.created_at FROM follows f JOIN users u ON u.id = f.followee_id WHERE f.follower_id = ?", u.id),
     all("SELECT name, email, company, kind, budget, timeline, message, status, created_at FROM hire_requests WHERE to_user = ?", u.id),
     all("SELECT name, email, company, kind, budget, timeline, message, created_at FROM hire_requests WHERE from_user = ?", u.id),
-    all("SELECT label, client, created_at, last_used_at FROM ai_connections WHERE user_id = ?", u.id).catch(() => []),
+    all("SELECT label, client, created_at, last_used_at FROM ai_connections WHERE user_id = ?", u.id),
     all<{ json: string }>("SELECT id, name, json, created_at FROM parts WHERE owner_id = ?", u.id),
     all("SELECT t.name, m.role, m.joined_at FROM team_members m JOIN teams t ON t.id = m.team_id WHERE m.user_id = ?", u.id),
   ]);

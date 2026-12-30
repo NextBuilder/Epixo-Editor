@@ -22,7 +22,7 @@ export async function listNotes(userId: string) {
   return all<Note>(
     `SELECT n.id, n.kind, n.post_id, n.body, n.seen, n.created_at, u.handle, u.name, u.avatar, ${await badgeSql()}, p.title, p.images FROM notifications n LEFT JOIN users u ON u.id = n.actor_id LEFT JOIN posts p ON p.id = n.post_id WHERE n.user_id = ? ORDER BY n.created_at DESC LIMIT 100`,
     userId,
-  ).catch(() => []);
+  );
 }
 
 export async function unseen(userId: string) {

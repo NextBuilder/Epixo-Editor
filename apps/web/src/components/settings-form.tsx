@@ -1,7 +1,7 @@
 "use client";
 
 import { SITE } from "@/lib/site";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ImagePlus, Plus, X } from "@/components/icons";
 import { Avatar } from "./avatar";
@@ -18,7 +18,7 @@ type U = {
 
 const SUGGEST = ["LVGL", "ESP32", "ESP-IDF", "Arduino", "PlatformIO", "MicroPython", "ESPHome", "Home Assistant", "PCB design", "KiCad", "EasyEDA", "UI design", "Embedded C", "3D printing", "Enclosure design", "IoT"];
 
-export function SettingsForm({ user, posts, signIn }: { user: U; posts: { id: string; title: string }[]; signIn: { methods: Method[]; result?: string; number?: string } }) {
+export function SettingsForm({ user, posts, signIn, storage }: { user: U; storage: ReactNode; posts: { id: string; title: string }[]; signIn: { methods: Method[]; result?: string; number?: string } }) {
   const [f, setF] = useState<U>(user);
   const [skill, setSkill] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -157,6 +157,8 @@ export function SettingsForm({ user, posts, signIn }: { user: U; posts: { id: st
       )}
 
       <SignInMethods {...signIn} />
+
+      {storage}
 
       <AccountZone handle={user.handle} />
 

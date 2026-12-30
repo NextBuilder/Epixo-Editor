@@ -34,10 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params }: Props) {
   const m = await getMaker((await params).handle);
   if (!m) notFound();
-  const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 120 }), currentUser().catch(() => null)]);
+  const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 120 }), currentUser()]);
   const isMe = me?.id === m.id;
-  const badges = await all<BadgeLook>("SELECT b.id, b.name, b.icon, b.color, b.note FROM user_badges x JOIN badges b ON b.id = x.badge_id WHERE x.user_id = ? ORDER BY x.created_at, b.name", m.id).catch(() => []);
-  const following = me && !isMe ? !!(await first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, m.id).catch(() => null)) : false;
+  const badges = await all<BadgeLook>("SELECT b.id, b.name, b.icon, b.color, b.note FROM user_badges x JOIN badges b ON b.id = x.badge_id WHERE x.user_id = ? ORDER BY x.created_at, b.name", m.id);
+  const following = me && !isMe ? !!(await first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, m.id)) : false;
   const pinned = posts.find(p => p.id === m.pinned_post) ?? null;
   const rest = posts.filter(p => p.id !== pinned?.id);
   const [a, b] = tone(m.name);

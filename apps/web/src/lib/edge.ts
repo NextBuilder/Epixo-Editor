@@ -21,8 +21,8 @@ export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.te
 // What a finished request adds to today's totals on the owner's dashboard: how often something happened, never who did it.
 export function tallies(method: string, path: string, status: number, type: string | null, from?: string | null): string[] {
   const out = ["request"], ok = status < 400;
-  // 503 is a feature the owner paused, not a fault.
-  if (status >= 500 && status !== 503) out.push("error");
+  // 503 is a feature the owner paused, and 507 an account that is full. Neither is a fault.
+  if (status >= 500 && status !== 503 && status !== 507) out.push("error");
   if (!ok) return out;
   if (method === "GET" && type?.startsWith("text/html") && !/^\/(api|admin)(\/|$)/.test(path)) out.push("visit");
   // The editor is a plain file served without running this code, so it is counted when it asks who is signed in.
@@ -48,6 +48,10 @@ const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|conn
 const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;
 export const hasSession = (h: Headers) => SESSION.test(h.get("cookie") ?? "");
+
+// Pages about one person. Without a session there is nothing to make, so the visitor goes straight to the sign-in page.
+export const signInFirst = (req: { method: string; headers: Headers }, path: string) =>
+  req.method === "GET" && !req.headers.has("rsc") && !hasSession(req.headers) && /^\/(dashboard|saved|notifications|settings)\/?$/.test(path) ? `/login?next=${path.replace(/\/$/, "")}` : null;
 
 // The address to store a page under when every signed-out visitor sees the same thing, or null when it must not be shared.
 export function sharedPageKey(req: { method: string; url: string; headers: Headers }): string | null {

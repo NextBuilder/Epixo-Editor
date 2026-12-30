@@ -19,7 +19,7 @@ type SP = Promise<{ q?: string; brand?: string; sort?: string; tag?: string; pag
 
 export default async function Community({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const user = await currentUser().catch(() => null);
+  const user = await currentUser();
   const view = SORTS.find(s => s[0] === sp.sort)?.[0] ?? "trending";
   const following = view === "following";
   const sort: Sort = following || view === "new" ? "new" : view === "top" ? "top" : "trending";

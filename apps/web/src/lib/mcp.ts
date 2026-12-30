@@ -3,7 +3,8 @@ import core, { type Project } from "@/data/epixo-core.cjs";
 import { maySignIn } from "./access";
 import { readProject } from "./project";
 import { keepBefore, makeRoom } from "./versions";
-import { all, batch, env, first, newId, now, run, settings, sha256 } from "./server";
+import { withinStorage } from "./storage";
+import { all, env, first, newId, now, run, settings, sha256 } from "./server";
 
 // Remote MCP for AI apps that connect over the internet (claude.ai, ChatGPT, Claude Code).
 // Each connection has a secret link; the AI edits the maker's saved projects and the open editor picks the changes up.
@@ -51,28 +52,31 @@ const who = (client: string) => (/claude/i.test(client) ? "Claude" : /chatgpt|op
 // The projects an AI may work on: the maker's own, and those of teams where they can edit.
 const MINE = "(owner_id = ?1 OR team_id IN (SELECT team_id FROM team_members WHERE user_id = ?1 AND role != 'viewer' AND joined_at IS NOT NULL))";
 
-async function loadProject(c: Connection): Promise<{ id: string; rev: number; p: Project } | null> {
+type Saved = { id: string; owner_id: string; rev: number; json: string };
+async function loadProject(c: Connection): Promise<{ id: string; owner: string; rev: number; p: Project } | null> {
   const row = c.project_id
-    ? await first<{ id: string; rev: number; json: string }>(`SELECT id, rev, json FROM projects WHERE id = ?2 AND ${MINE}`, c.user_id, c.project_id)
-    : await first<{ id: string; rev: number; json: string }>("SELECT id, rev, json FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1", c.user_id);
+    ? await first<Saved>(`SELECT id, owner_id, rev, json FROM projects WHERE id = ?2 AND ${MINE}`, c.user_id, c.project_id)
+    : await first<Saved>("SELECT id, owner_id, rev, json FROM projects WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1", c.user_id);
   if (!row) return null;
   const p = core.cleanProject(JSON.parse(row.json));
   if (!p) throw new Error("This project could not be read.");
   p.pid = row.id;
-  return { id: row.id, rev: row.rev, p };
+  return { id: row.id, owner: row.owner_id, rev: row.rev, p };
 }
 
-async function saveProject(c: Connection, id: string, p: Project, note: string, rev = 0) {
+async function saveProject(c: Connection, l: { id: string; owner: string; rev: number }, p: Project, note: string) {
+  const { id, owner, rev } = l;
   const text = JSON.stringify(p);
   const meta = readProject(text);
   if (!meta) throw new Error("The project grew past the 1.5 MB limit. Remove some screens and try again.");
-  const t = now();
+  const t = now(), full = () => new Error("There is no storage left in this Epixo account, so nothing was changed. The maker can delete old projects, versions or library parts to make room.");
   if (!rev) {
     const count = await first<{ n: number }>("SELECT COUNT(*) AS n FROM projects WHERE owner_id = ?", c.user_id);
     if ((count?.n ?? 0) >= 500) throw new Error("This account has 500 saved projects. Delete some to start new ones.");
-    await run("INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, updated_by, update_note, saved_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, c.user_id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, who(c.client), note, c.user_id);
+    if (!(await withinStorage(owner, [["INSERT INTO projects (id, owner_id, name, board_id, board_label, w, h, screens, json, created_at, updated_at, updated_by, update_note, saved_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, c.user_id, meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, t, who(c.client), note, c.user_id]]))) throw full();
   } else {
-    const steps = await batch([keepBefore(id, rev, t), ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ?, saved_by = ?, save_key = '', rev = rev + 1 WHERE id = ? AND rev = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, c.user_id, id, rev], makeRoom(id)]);
+    const steps = await withinStorage(owner, [keepBefore(id, rev, t, Buffer.byteLength(text)), ["UPDATE projects SET name = ?, board_id = ?, board_label = ?, w = ?, h = ?, screens = ?, json = ?, updated_at = ?, updated_by = ?, update_note = ?, saved_by = ?, save_key = '', rev = rev + 1 WHERE id = ? AND rev = ?", meta.name, meta.boardId, meta.boardLabel, meta.w, meta.h, meta.screens, text, t, who(c.client), note, c.user_id, id, rev], makeRoom(id)]);
+    if (!steps) throw full();
     if (!steps[1].meta.changes) throw new Error("Someone changed this project a moment ago. Call get_screen to see it as it is now, then try again.");
   }
 }
@@ -102,7 +106,7 @@ async function callTool(c: Connection, name: string, args: Record<string, unknow
     p.cur = key ? core.addTemplate(p, key, b.w, b.h, b.round)[0].id : core.mkScreen(p, "Home").id;
     const id = newId(12);
     p.pid = id;
-    await saveProject(c, id, p, `Started ${p.name}`);
+    await saveProject(c, { id, owner: c.user_id, rev: 0 }, p, `Started ${p.name}`);
     await run("UPDATE ai_connections SET project_id = ? WHERE id = ?", id, c.id);
     return { ...(core.runTool(p, "get_project", {}) as object), editorLink: `/editor?open=${id}` };
   }
@@ -110,7 +114,7 @@ async function callTool(c: Connection, name: string, args: Record<string, unknow
   if (!l) throw new Error("This account has no saved projects yet. Call new_project to start one.");
   const before = JSON.stringify(l.p);
   const out = core.runTool(l.p, name, args);
-  if (!core.READ_ONLY[name] && JSON.stringify(l.p) !== before) await saveProject(c, l.id, l.p, core.toolNote(name, args), l.rev);
+  if (!core.READ_ONLY[name] && JSON.stringify(l.p) !== before) await saveProject(c, l, l.p, core.toolNote(name, args));
   return out;
 }
 

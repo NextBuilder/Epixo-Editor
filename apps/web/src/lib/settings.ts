@@ -26,6 +26,9 @@ export function readSettings(rows: { key: string; value: string }[]): Settings {
   return Object.fromEntries(Object.entries(SETTINGS).map(([k, s]) => [k, s.parse(given[k])])) as Settings;
 }
 
+// In force while the settings have never been read: nobody new gets in.
+export const UNKNOWN: Settings = { ...readSettings([]), sign_in: "owner" };
+
 export const PAUSED: Record<Feature, string> = {
   publishing: "Publishing is paused right now. Your project is safe in your account.",
   comments: "Comments are paused right now.",

@@ -2,17 +2,17 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies, headers } from "next/headers";
 import type { Badge } from "@/components/tick";
 import { CHECKED_FOR, FRESH_FOR, isOwnerId, isProduction, maySignIn } from "./access";
+import { again } from "./again";
 import { newId } from "./id";
-import { PAUSED, readSettings, type Feature, type Settings } from "./settings";
+import { now } from "./now";
+import { PAUSED, UNKNOWN, readSettings, type Feature, type Settings } from "./settings";
 import { mark, masterKey, sameText } from "./two-factor";
 
 export async function env(): Promise<CloudflareEnv> {
   return (await getCloudflareContext({ async: true })).env as CloudflareEnv;
 }
 
-export const now = () => Math.floor(Date.now() / 1000);
-
-export { newId };
+export { newId, now };
 
 export async function sha256(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -21,12 +21,12 @@ export async function sha256(s: string) {
 
 export async function all<T>(sql: string, ...args: unknown[]): Promise<T[]> {
   const e = await env();
-  return (await e.DB.prepare(sql).bind(...args).all<T>()).results ?? [];
+  return (await again(sql, () => e.DB.prepare(sql).bind(...args).all<T>())).results ?? [];
 }
 
 export async function first<T>(sql: string, ...args: unknown[]): Promise<T | null> {
   const e = await env();
-  return (await e.DB.prepare(sql).bind(...args).first<T>()) ?? null;
+  return (await again(sql, () => e.DB.prepare(sql).bind(...args).first<T>())) ?? null;
 }
 
 export async function run(sql: string, ...args: unknown[]) {
@@ -69,13 +69,20 @@ export type User = {
 
 const sessionCookie = (e: CloudflareEnv) => (isProduction(e) ? "__Host-epx_session" : "epx_session");
 
-// The site's settings, remembered for a few seconds so ordinary pages do not wait for them.
+// The site's settings, remembered for a few seconds so ordinary pages do not wait for them. When they cannot be read, the
+// last ones known stay in force.
 let known: { at: number; value: Settings } | null = null;
-export async function settings(fresh = false): Promise<Settings> {
+async function readKnown(fresh = false): Promise<Settings | null> {
   if (!fresh && known && Date.now() - known.at < 10_000) return known.value;
-  known = { at: Date.now(), value: readSettings(await all<{ key: string; value: string }>("SELECT key, value FROM settings").catch(() => [])) };
-  return known.value;
+  try {
+    known = { at: Date.now(), value: readSettings(await all<{ key: string; value: string }>("SELECT key, value FROM settings")) };
+  } catch (e) {
+    console.error("settings", e);
+    if (known) known.at = Date.now() - 8000;
+  }
+  return known?.value ?? null;
 }
+export const settings = async (fresh = false): Promise<Settings> => (await readKnown(fresh)) ?? UNKNOWN;
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -111,7 +118,11 @@ export async function currentUser(): Promise<User | null> {
     now(),
   );
   const e = await env();
-  if (!row || !maySignIn(e, row.github_id, (await settings()).sign_in)) return null;
+  if (!row) return null;
+  const s = await readKnown();
+  // Without the settings nobody can tell whether this person may be here. Saying "signed out" could be untrue.
+  if (!s && !isOwnerId(e, row.github_id)) throw new Error("The site's settings could not be read");
+  if (!maySignIn(e, row.github_id, (s ?? UNKNOWN).sign_in)) return null;
   const { owner_mark, checked_mark, seen_at, ...user } = row, master = isOwnerId(e, user.github_id) ? masterKey(e) : null;
   // The dashboard believes the marks, not the row: changing the database cannot make someone the owner or skip a code.
   user.owner = !!master && sameText(owner_mark, await mark(master, ownerText(sid, user.id, user.signed_in_at)));
