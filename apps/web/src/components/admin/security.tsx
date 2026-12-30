@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MonitorSmartphone } from "@/components/icons";
-import { ago } from "@/lib/format";
+import { Ago } from "../ago";
 import { RecoveryCodes } from "./two-factor";
 import { CodeForm, Oops, Sheet, Sure, post, useAct } from "./kit";
 
@@ -44,7 +44,7 @@ export function Sessions({ list, owner }: { list: SessionRow[]; owner: boolean }
         {list.map(s => (
           <li key={s.id} className="flex items-center gap-3.5 px-4 py-3">
             <MonitorSmartphone size={22} className="shrink-0 text-graphite" />
-            <span className="min-w-0 flex-1"><span className="block truncate text-[15px]">{device(s.agent)}</span><span className="block truncate text-[13px] text-mist">{[`@${s.handle}`, s.place, s.seen_at ? ago(s.seen_at) : ""].filter(Boolean).join(", ")}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-[15px]">{device(s.agent)}</span><span className="block truncate text-[13px] text-mist">{[`@${s.handle}`, s.place].filter(Boolean).join(", ")}{!!s.seen_at && <>, <Ago at={s.seen_at} small /></>}</span></span>
             {s.here ? <span className="tag tag-live">This one</span> : owner && <Sure label="Sign out" sure="Sign out now" disabled={busy} onYes={() => act(`/api/admin/sessions/${s.id}`, "DELETE")} />}
           </li>
         ))}

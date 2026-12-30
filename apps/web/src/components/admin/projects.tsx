@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, Star } from "@/components/icons";
 import Link from "@/components/link";
 import type { AdminPost } from "@/lib/admin";
-import { ago } from "@/lib/format";
+import { Ago } from "../ago";
 import { Field, Oops, Sheet, Sure, useAct } from "./kit";
 
 const Shot = ({ p, size }: { p: AdminPost; size: string }) => (
@@ -27,7 +27,7 @@ export function ProjectList({ posts }: { posts: AdminPost[] }) {
               <Shot p={p} size="h-12 w-16" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[16px] font-medium"><span className="truncate">{p.title}</span>{p.featured_at && <Star size={14} weight="fill" className="shrink-0 text-signal" aria-label="Featured" />}</span>
-                <span className="block truncate text-[14px] text-mist">@{p.handle}, {ago(p.created_at)}</span>
+                <span className="block truncate text-[14px] text-mist">@{p.handle}, <Ago at={p.created_at} small /></span>
               </span>
               {p.reports > 0 && <span className="tag tag-amber">{p.reports} {p.reports === 1 ? "report" : "reports"}</span>}
               {p.hidden === 1 && <span className="tag">Hidden</span>}
@@ -70,7 +70,7 @@ function ProjectSheet({ p, onClose }: { p: AdminPost; onClose: () => void }) {
       {!!more?.reports.length && (
         <section className="mt-7">
           <h3 className="group-title font-sans tracking-normal">Reports</h3>
-          <ul className="inset-group">{more.reports.map((r, i) => <li key={i} className="px-4 py-3 text-[15px]"><p>{r.reason}</p><p className="text-[13px] text-mist">@{r.handle}, {ago(r.created_at)}</p></li>)}</ul>
+          <ul className="inset-group">{more.reports.map((r, i) => <li key={i} className="px-4 py-3 text-[15px]"><p>{r.reason}</p><p className="text-[13px] text-mist">@{r.handle}, <Ago at={r.created_at} small /></p></li>)}</ul>
           <button className="btn btn-quiet btn-sm mt-3" disabled={busy} onClick={() => act(url, "PATCH", { clear_reports: true }, () => setMore({ ...more, reports: [] }))}>Nothing wrong, clear reports</button>
         </section>
       )}
@@ -86,7 +86,7 @@ function ProjectSheet({ p, onClose }: { p: AdminPost; onClose: () => void }) {
           <ul className="inset-group">
             {more.comments.map(c => (
               <li key={c.id} className="flex items-start gap-3 px-4 py-3 text-[15px]">
-                <span className="min-w-0 flex-1"><span className="block whitespace-pre-wrap break-words">{c.body}</span><span className="text-[13px] text-mist">@{c.handle}, {ago(c.created_at)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block whitespace-pre-wrap break-words">{c.body}</span><span className="text-[13px] text-mist">@{c.handle}, <Ago at={c.created_at} small /></span></span>
                 <Sure label="Remove" sure="Remove" disabled={busy} onYes={() => act(`/api/admin/comments/${c.id}`, "DELETE", undefined, () => setMore({ ...more, comments: more.comments.filter(x => x.id !== c.id) }))} />
               </li>
             ))}

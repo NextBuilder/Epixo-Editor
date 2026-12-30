@@ -2,7 +2,7 @@
 
 import { Empty } from "@/components/empty";
 import { Database } from "@/components/icons";
-import { timeAgo } from "@/lib/format";
+import { Ago } from "../ago";
 import { Oops, Sure, useAct } from "./kit";
 import { SaveFile } from "./save-file";
 
@@ -22,7 +22,7 @@ export function BackupList({ list, days, ready }: { list: BackupRow[]; days: num
           {list.map(b => (
             <li key={b.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3">
               <Database size={22} className="shrink-0 text-graphite" />
-              <span className="min-w-[160px] flex-1"><span className="block text-[15px]">{new Date(b.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</span><span className="block text-[13px] text-mist">{timeAgo(b.at)}, {b.rows.toLocaleString("en")} records, {size(b.bytes)}{b.made_by ? `, by @${b.made_by}` : ""}</span></span>
+              <span className="min-w-[160px] flex-1"><span className="block text-[15px]">{new Date(b.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</span><span className="block text-[13px] text-mist"><Ago at={b.at} />, {b.rows.toLocaleString("en")} records, {size(b.bytes)}{b.made_by ? `, by @${b.made_by}` : ""}</span></span>
               <SaveFile url={`/api/admin/backups/${b.id}`} label="Download" />
               <Sure label="Delete" sure="Delete now" disabled={busy} onYes={() => act(`/api/admin/backups/${b.id}`, "DELETE")} />
             </li>

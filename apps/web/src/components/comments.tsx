@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "@/components/icons";
 import { Named, type Badge } from "@/components/tick";
 import { Avatar } from "./avatar";
-import { timeAgo } from "@/lib/format";
+import { Ago } from "./ago";
 
 type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; badge: Badge; user_id: string };
 
@@ -65,7 +65,7 @@ export function Comments({ postId, me, ownerId }: { postId: string; me: { id: st
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px]">{c.body}</p>
               </div>
               <p className="mt-1 flex gap-3 px-2 text-[12px] text-mist">
-                {timeAgo(c.created_at)}
+                <Ago at={c.created_at} />
                 {me && (me.id === c.user_id || me.id === ownerId) && (
                   <button className="opacity-0 transition-opacity hover:text-danger focus:opacity-100 group-hover:opacity-100" onClick={() => remove(c.id)}>Delete</button>
                 )}

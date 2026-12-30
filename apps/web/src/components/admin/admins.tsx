@@ -5,7 +5,7 @@ import { ChevronRight, UserPlus } from "@/components/icons";
 import { Avatar } from "@/components/avatar";
 import { Named } from "@/components/tick";
 import { PERMISSIONS, ROLE_PRESETS, type Permission } from "@/lib/access";
-import { ago } from "@/lib/format";
+import { Ago } from "../ago";
 import { Field, Oops, Sheet, Sure, Switch, useAct } from "./kit";
 
 export type AdminRow = { id: string; handle: string; name: string; avatar: string | null; title: string; permissions: Permission[]; protected: number | null; acted_at: number | null };
@@ -26,7 +26,7 @@ export function AdminManager({ owner, admins }: { owner: { handle: string; name:
           <li key={a.id}>
             <button className="flex w-full items-center gap-3.5 px-4 py-3 text-left hover:bg-fill" onClick={() => setOpen(a)}>
               <Avatar src={a.avatar} name={a.name} size={40} />
-              <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-medium"><Named kind="admin" size={15}>{a.name}</Named></span><span className="block truncate text-[14px] text-mist">{a.title}{a.acted_at ? `, last change ${ago(a.acted_at)}` : ""}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-medium"><Named kind="admin" size={15}>{a.name}</Named></span><span className="block truncate text-[14px] text-mist">{a.title}{!!a.acted_at && <>, last change <Ago at={a.acted_at} small /></>}</span></span>
               {!a.protected && <span className="tag tag-amber">No two-factor yet</span>}
               <ChevronRight size={16} className="shrink-0 text-mist" />
             </button>

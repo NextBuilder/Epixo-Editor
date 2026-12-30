@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Link2, Trash2 } from "@/components/icons";
-import { timeAgo } from "@/lib/format";
+import { Ago } from "./ago";
 
 type Conn = { id: string; label: string; client: string; created_at: number; last_used_at: number | null };
 type App = "claude" | "chatgpt" | "code" | "local";
@@ -123,7 +123,7 @@ export function AiConnections({ signedIn, site, initial }: { signedIn: boolean; 
               <div key={c.id} className="flex min-h-[60px] items-center gap-4 px-4">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium">{c.label}{c.client ? <span className="font-normal text-mist"> · {c.client}</span> : null}</span>
-                  <span className="block text-[13px] text-mist">{c.last_used_at ? `Last used ${timeAgo(c.last_used_at)}` : "Not used yet"}</span>
+                  <span className="block text-[13px] text-mist">{c.last_used_at ? <>Last used <Ago at={c.last_used_at} small /></> : "Not used yet"}</span>
                 </span>
                 <button className="btn btn-sm text-danger hover:bg-danger-soft" onClick={() => remove(c.id)} aria-label={`Remove ${c.label}`}><Trash2 size={16} />Remove</button>
               </div>

@@ -211,6 +211,15 @@ await step("every screen opens, fits a phone and has no errors", async () => {
   expect(!boss.page.errors.length, boss.page.errors.join("; "));
 });
 
+await step("pages still match when time passes, or the visitor is in another time zone", async () => {
+  const ctx = await browser.newContext({ timezoneId: "Asia/Kolkata", storageState: await boss.ctx.storageState() }), page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
+  await page.clock.setFixedTime(Date.now() + 400 * 86400_000);
+  for (const p of ["/admin/people", "/admin/admins", "/admin/projects", "/admin/security", "/dashboard"]) await page.goto(BASE + p, { waitUntil: "networkidle" });
+  expect(!errors.length, errors.join("; "));
+  await ctx.close();
+});
+
 await step("removing an admin ends their access at once", async () => {
   expect((await boss.call("DELETE", asAdmin)).status === 200, "it was refused");
   expect((await helper.call("GET", "/api/admin/projects/x")).status === 404, "they still have access");

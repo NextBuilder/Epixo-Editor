@@ -8,7 +8,7 @@ import { MakerBadge } from "@/components/maker-badge";
 import { Named } from "@/components/tick";
 import type { Person } from "@/lib/admin";
 import type { BadgeLook } from "@/lib/badges";
-import { ago } from "@/lib/format";
+import { Ago } from "../ago";
 import { Field, Oops, Sheet, Sure, Switch, useAct } from "./kit";
 
 type May = { people: boolean; badges: boolean; owner: boolean };
@@ -24,7 +24,7 @@ export function PeopleList({ people, badges, may }: { people: Person[]; badges: 
               <Avatar src={p.avatar} name={p.name} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium"><Named kind={p.badge} size={15}>{p.name}</Named></span>
-                <span className="block truncate text-[14px] text-mist">@{p.handle}, joined {ago(p.created_at)}</span>
+                <span className="block truncate text-[14px] text-mist">@{p.handle}, joined <Ago at={p.created_at} small /></span>
               </span>
               {p.suspended_at ? <span className="tag tag-amber">Suspended</span> : <span className="hidden text-[14px] text-mist sm:block">{p.posts ? `${p.posts} published` : ""}</span>}
               <ChevronRight size={16} className="shrink-0 text-mist" />
@@ -50,7 +50,7 @@ function PersonSheet({ p, badges, may, onClose }: { p: Person; badges: BadgeLook
         <div className="min-w-0 text-[15px]">
           <Link href={`/u/${p.handle}`} className="text-signal hover:underline">@{p.handle}</Link>
           <p className="text-graphite">{p.provider} account, {p.projects} saved {p.projects === 1 ? "project" : "projects"}, {p.posts} published</p>
-          <p className="text-mist">{p.seen_at ? `Last here ${ago(p.seen_at)}` : "Not signed in now"}</p>
+          <p className="text-mist">{p.seen_at ? <>Last here <Ago at={p.seen_at} small /></> : "Not signed in now"}</p>
         </div>
       </div>
       {p.locked ? <p className="mt-6 rounded-2xl bg-fill px-4 py-3 text-[15px] text-graphite">{p.admin ? "This is an admin. Only the owner can change this account." : "This is the owner. Nobody can change this account from here."}</p> : (
@@ -79,7 +79,7 @@ function PersonSheet({ p, badges, may, onClose }: { p: Person; badges: BadgeLook
               <section className="mt-8 border-t border-line pt-6">
                 {p.suspended_at ? (
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="flex-1 text-[15px] text-graphite">Suspended {ago(p.suspended_at)}{p.suspend_note && `: ${p.suspend_note}`}</p>
+                    <p className="flex-1 text-[15px] text-graphite">Suspended <Ago at={p.suspended_at} small />{p.suspend_note && `: ${p.suspend_note}`}</p>
                     <button className="btn btn-quiet btn-sm" disabled={busy} onClick={() => act(url, "PATCH", { suspended: false })}>Restore account</button>
                   </div>
                 ) : (

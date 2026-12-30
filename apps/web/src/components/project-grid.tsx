@@ -6,7 +6,8 @@ import { Copy, Eye, ExternalLink, Folder, Link2, MoreHorizontal, Plus, Search, T
 import { Device, deviceWidth } from "./device";
 import { openedProject, renderStill } from "@/lib/lvgl";
 import { canEdit, type Role } from "@/lib/roles";
-import { newProjectId, timeAgo } from "@/lib/format";
+import { newProjectId } from "@/lib/format";
+import { Ago } from "./ago";
 import { FolderSheet } from "./folder-sheet";
 import { LinkSheet } from "./link-sheet";
 import { TransferSheet } from "./transfer";
@@ -113,7 +114,7 @@ export function ProjectGrid({ initial, teams, team }: { initial: ProjectRow[]; t
           <div className="mt-3 flex items-start gap-2 px-1">
             <a href={`/editor?open=${p.id}`} className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-semibold tracking-[-0.01em] hover:text-signal">{p.name}</p>
-              <p className="truncate text-[13px] text-mist">{p.to ? `Waiting for @${p.to}` : p.post_id ? "Published" : timeAgo(p.updated_at)} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}{p.link ? " · Private link" : ""}</p>
+              <p className="truncate text-[13px] text-mist">{p.to ? `Waiting for @${p.to}` : p.post_id ? "Published" : <Ago at={p.updated_at} />} · {team && !p.mine ? p.by : !team && p.team ? p.team : p.board_label || `${p.w} × ${p.h}`}{p.link ? " · Private link" : ""}</p>
             </a>
             <div className="relative" onPointerDown={e => e.stopPropagation()}>
               <button className="btn-icon grid place-items-center" onClick={() => { setMenu(m => (m === p.id ? null : p.id)); setAsk(null); }} aria-label={`More for ${p.name}`} aria-expanded={menu === p.id}>

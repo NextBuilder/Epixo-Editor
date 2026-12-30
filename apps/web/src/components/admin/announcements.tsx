@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Empty } from "@/components/empty";
-import { timeAgo } from "@/lib/format";
+import { Ago } from "../ago";
 import { Field, Oops, Sure, Switch, useAct } from "./kit";
 
 export type Notice = { id: string; body: string; link: string; link_label: string; live: number; ends_at: number | null; created_at: number; ended: number };
@@ -27,7 +27,7 @@ export function AnnouncementManager({ list }: { list: Notice[] }) {
         <ul className="inset-group mt-6">
           {list.map(n => (
             <li key={n.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-              <span className="min-w-[200px] flex-1"><span className="block text-[16px]">{n.body}</span><span className="text-[14px] text-mist">{timeAgo(n.created_at)}{n.ended ? ", finished" : n.id === showing ? "" : n.live ? ", waiting behind a newer one" : ", paused"}</span></span>
+              <span className="min-w-[200px] flex-1"><span className="block text-[16px]">{n.body}</span><span className="text-[14px] text-mist"><Ago at={n.created_at} />{n.ended ? ", finished" : n.id === showing ? "" : n.live ? ", waiting behind a newer one" : ", paused"}</span></span>
               {n.id === showing && <span className="tag tag-live">Showing</span>}
               <Sure label="Remove" sure="Remove" disabled={busy} onYes={() => act(`/api/admin/announcements/${n.id}`, "DELETE")} />
               {!n.ended && <Switch on={!!n.live} label="Show this announcement" disabled={busy} onChange={v => act(`/api/admin/announcements/${n.id}`, "PATCH", { live: v })} />}

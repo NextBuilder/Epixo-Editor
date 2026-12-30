@@ -36,7 +36,7 @@ export function SiteFooter({ social }: { social: React.ReactNode }) {
         </div>
         <div className="divider" />
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-mist">
-          <span>© {new Date().getFullYear()} Next Builder</span>
+          <span suppressHydrationWarning>© {new Date().getFullYear()} Next Builder</span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
             <Link href="/terms" className="hover:text-ink">Terms</Link>
