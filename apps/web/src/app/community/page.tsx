@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Search } from "@/components/icons";
 import { Empty } from "@/components/empty";
+import { MorePosts } from "@/components/more-posts";
 import { FeaturedPost, PostGrid } from "@/components/post-card";
 import { currentUser } from "@/lib/server";
-import { listPosts, postBrands, type Sort } from "@/lib/posts";
+import { communityPart, readFilters, type Filters } from "@/lib/community";
+import { postBrands } from "@/lib/posts";
+import { tooShort } from "@/lib/words";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -13,25 +16,11 @@ export const metadata: Metadata = {
 };
 
 const SORTS = [["trending", "Trending"], ["new", "New"], ["top", "Top"], ["following", "Following"]] as const;
-const PER = 24;
 
-type SP = Promise<{ q?: string; brand?: string; sort?: string; tag?: string; page?: string }>;
-
-export default async function Community({ searchParams }: { searchParams: SP }) {
-  const sp = await searchParams;
-  const user = await currentUser();
-  const view = SORTS.find(s => s[0] === sp.sort)?.[0] ?? "trending";
-  const following = view === "following";
-  const sort: Sort = following || view === "new" ? "new" : view === "top" ? "top" : "trending";
-  const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
-  const q = (sp.q ?? "").slice(0, 80);
-  const brand = sp.brand?.slice(0, 40);
-  const tag = sp.tag?.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20);
-  const [posts, brands] = await Promise.all([
-    following && !user ? Promise.resolve([]) : listPosts({ q, brand, tag, sort, following: following ? user!.id : undefined, limit: PER * page + 1 }),
-    postBrands(),
-  ]);
-  const more = posts.length > PER * page;
+export default async function Community({ searchParams }: { searchParams: Promise<Filters> }) {
+  const f = readFilters(await searchParams), { view, q, brand, tag } = f, following = view === "following", short = tooShort(q);
+  const user = following ? await currentUser() : null;
+  const [{ posts, next }, brands] = await Promise.all([communityPart(f, user?.id), postBrands()]);
   const href = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const m = { q: q || undefined, brand, sort: view === "trending" ? undefined : view, tag, ...o };
@@ -40,8 +29,7 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
     return s ? `/community?${s}` : "/community";
   };
   const filtered = !!(q || brand || tag);
-  const shown = posts.slice(0, PER * page);
-  const lead = view === "trending" && !filtered && shown.length > 3 ? shown[0] : null;
+  const lead = view === "trending" && !filtered && !f.after && posts.length > 3 ? posts[0] : null;
 
   return (
     <div className="wrap pt-12 sm:pt-16">
@@ -56,7 +44,7 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
       <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">
         <nav className="seg self-start" aria-label="Sort">
           {SORTS.map(([k, label]) => (
-            <Link key={k} href={href({ sort: k === "trending" ? undefined : k, page: undefined })} data-on={view === k} aria-current={view === k ? "page" : undefined}>{label}</Link>
+            <Link key={k} href={href({ sort: k === "trending" ? undefined : k })} data-on={view === k} aria-current={view === k ? "page" : undefined}>{label}</Link>
           ))}
         </nav>
         <form action="/community" className="search md:ml-auto md:w-80" role="search">
@@ -69,9 +57,9 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
 
       {brands.length > 0 && (
         <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by display brand">
-          <Link href={href({ brand: undefined, page: undefined })} className="chip" data-on={!brand}>All</Link>
+          <Link href={href({ brand: undefined })} className="chip" data-on={!brand}>All</Link>
           {brands.map(b => (
-            <Link key={b.brand} href={href({ brand: b.brand, page: undefined })} className="chip" data-on={brand === b.brand}>{b.brand}</Link>
+            <Link key={b.brand} href={href({ brand: b.brand })} className="chip" data-on={brand === b.brand}>{b.brand}</Link>
           ))}
         </div>
       )}
@@ -86,17 +74,13 @@ export default async function Community({ searchParams }: { searchParams: SP }) 
         {posts.length ? (
           <>
             {lead && <div className="mb-14"><FeaturedPost p={lead} label="Trending now" /></div>}
-            <PostGrid posts={lead ? shown.slice(1) : shown} />
-            {more && (
-              <div className="mt-14 text-center">
-                <Link href={href({ page: String(page + 1) })} scroll={false} className="btn btn-quiet">Show more</Link>
-              </div>
-            )}
+            <PostGrid posts={lead ? posts.slice(1) : posts} top={lead ? 0 : 3} />
+            {next && <MorePosts key={href({}) + next} address={href({})} next={next} shown={posts.map(p => p.id)} />}
           </>
         ) : (
           <Empty
-            title={following ? (user ? "Nothing from people you follow yet" : "See work from makers you follow") : filtered ? "No matches" : "Be the first to share"}
-            body={following ? (user ? "Follow makers from their profiles and their new work shows up here." : "Sign in, follow makers you like, and their work collects here.") : filtered ? "Try another search or board." : "Publish from the editor and your screen appears here."}
+            title={short ? "Type a little more" : following ? (user ? "Nothing from people you follow yet" : "See work from makers you follow") : filtered ? "No matches" : "Be the first to share"}
+            body={short ? "A search needs at least 2 letters." : following ? (user ? "Follow makers from their profiles and their new work shows up here." : "Sign in, follow makers you like, and their work collects here.") : filtered ? "Try another search or board." : "Publish from the editor and your screen appears here."}
             action={following && !user ? ["/login?next=/community?sort=following", "Sign in"] : following ? ["/makers", "Find makers"] : filtered ? ["/community", "Show everything"] : ["/editor", "Open the editor"]}
           />
         )}

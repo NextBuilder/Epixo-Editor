@@ -4,9 +4,10 @@ import { Search, Users, X } from "@/components/icons";
 import { Named } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
+import { cleanWords, tooShort } from "@/lib/words";
 import { HIRE_TYPES } from "@/lib/profile";
 import { listMakers, makerCovers } from "@/lib/makers";
-import { firstImage } from "@/lib/posts";
+import { thumbOf } from "@/lib/pictures-of";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ type SP = Promise<{ q?: string; skill?: string; type?: string; hire?: string }>;
 
 export default async function Makers({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const q = (sp.q ?? "").slice(0, 60);
+  const q = cleanWords(sp.q?.slice(0, 60));
   const skill = sp.skill?.slice(0, 30);
   const type = (HIRE_TYPES as readonly string[]).includes(sp.type ?? "") ? sp.type : undefined;
   const hireOnly = sp.hire === "1";
@@ -65,7 +66,7 @@ export default async function Makers({ searchParams }: { searchParams: SP }) {
                 <div className={`grid h-[132px] gap-1 p-1 ${["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3"][Math.min(3, cv.length)]}`}>
                   {Array.from({ length: Math.max(1, Math.min(3, cv.length)) }, (_, i) => i).map((i, _x, all) => {
                     const c = cv[i];
-                    const img = c ? firstImage(c) : null;
+                    const img = c ? thumbOf(c) : null;
                     return (
                       <div key={i} className={`flex items-center justify-center overflow-hidden bg-stage ${i === 0 ? "rounded-l-[18px]" : ""} ${i === all.length - 1 ? "rounded-r-[18px]" : ""}`}>
                         {img && (c!.round
@@ -98,7 +99,7 @@ export default async function Makers({ searchParams }: { searchParams: SP }) {
         </div>
       ) : (
         <div className="mt-10">
-          <Empty icon={<Users size={26} />} title="No one matches yet" body="Try a broader search. If you build screens, turn on Available for work to appear here." action={hireOnly ? ["/makers", "Show everyone"] : ["/settings#hire", "List yourself"]} />
+          <Empty icon={<Users size={26} />} title={tooShort(q) ? "Type a little more" : "No one matches yet"} body={tooShort(q) ? "A search needs at least 2 letters." : "Try a broader search. If you build screens, turn on Available for work to appear here."} action={hireOnly ? ["/makers", "Show everyone"] : ["/settings#hire", "List yourself"]} />
         </div>
       )}
     </div>

@@ -160,9 +160,9 @@ test("a backup put into an empty database brings back every row, and its project
 
 test("a table that is not backed up is left out on purpose", async () => {
   const db = open(), kept = fs.readFileSync(new URL("backup.ts", LIB), "utf8").match(/const TABLES = \[(.*?)\]/)[1];
-  // Sign-ins and keys, things that only matter for a moment, and the list of backups itself.
-  const out = ["active_days", "admins", "ai_connections", "backups", "browser_errors", "leftovers", "rate", "security_events", "sessions", "two_factor"];
-  assert.deepEqual(TABLES(db).filter(t => !kept.includes(`"${t}"`)), out.filter(t => TABLES(db).includes(t)));
+  // Sign-ins and keys, things that only matter for a moment, the list of backups itself, and totals the database counts again.
+  const out = ["active_days", "admins", "ai_connections", "backups", "brand_counts", "browser_errors", "leftovers", "rate", "security_events", "sessions", "two_factor"];
+  assert.deepEqual(TABLES(db).filter(t => !kept.includes(`"${t}"`) && !/^(post|maker)_(words|terms)/.test(t)), out.filter(t => TABLES(db).includes(t)));
 });
 
 test("the hourly check notices a backup that no longer opens", async () => {
@@ -218,7 +218,7 @@ test("a broken database is reported, never shown as an empty list or a missing p
   person("a");
   const all = () => Promise.allSettled([posts.listPosts({}), posts.getPost("x"), posts.postBrands(), makers.getMaker("ann"), makers.listMakers({}), makers.makerCovers(["a"]), notes.listNotes("a")]);
   assert.ok((await all()).every(r => r.status === "fulfilled"));
-  db.exec("PRAGMA foreign_keys = OFF; DROP TABLE posts");
+  db.exec("PRAGMA foreign_keys = OFF; DROP TABLE posts; DROP TABLE users; DROP TABLE brand_counts");
   assert.deepEqual((await all()).map(r => r.status), Array(7).fill("rejected"));
 });
 
@@ -300,4 +300,49 @@ test("a backup made before R2 was switched on still opens afterwards, and is del
   assert.match(new TextDecoder().decode(await readBackup(e, old.id, 0)), /INSERT OR IGNORE INTO "users"/);
   await dropBackup(e, old);
   assert.equal(kv.files.size, 0);
+});
+
+// What the triggers in 0015_fast_lists.sql keep must always equal what is really there.
+function listsAreExact(db) {
+  const q = sql => db.prepare(sql).all().map(r => ({ ...r }));
+  assert.deepEqual(q("SELECT id, made_posts AS a, made_likes AS b, made_remixes AS c FROM users ORDER BY id"), q("SELECT u.id, COUNT(p.id) AS a, IFNULL(SUM(p.likes), 0) AS b, IFNULL(SUM(p.remixes), 0) AS c FROM users u LEFT JOIN posts p ON p.owner_id = u.id AND p.hidden = 0 GROUP BY u.id ORDER BY u.id"));
+  assert.deepEqual(q("SELECT brand, n FROM brand_counts WHERE n != 0 ORDER BY brand"), q("SELECT brand, COUNT(*) AS n FROM posts WHERE hidden = 0 AND brand IS NOT NULL GROUP BY brand ORDER BY brand"));
+  assert.deepEqual(q("SELECT rowid AS r FROM post_words ORDER BY rowid"), q("SELECT rowid AS r FROM posts ORDER BY rowid"));
+  assert.deepEqual(q("SELECT rowid AS r FROM maker_words ORDER BY rowid"), q("SELECT rowid AS r FROM users WHERE made_posts > 0 OR hire_open = 1 ORDER BY rowid"));
+}
+
+test("lists, totals and search follow every change, and come back from a backup", async () => {
+  const db = open(), posts = await import(new URL("posts.ts", LIB)), makers = await import(new URL("makers.ts", LIB)), { rankPosts } = await import(new URL("rank.ts", LIB));
+  for (const id of ["ann", "bob", "cat"]) person(id);
+  const t = Math.floor(Date.now() / 1000), put = db.prepare("INSERT INTO posts (id, owner_id, title, tags, board_label, brand, w, h, json, likes, hidden, created_at, updated_at) VALUES (?, ?, ?, ?, 'Round 1.28', ?, 1, 1, '{}', ?, ?, ?, ?)");
+  put.run("one", "ann", "Solar clock", "solar,home", "Alpha", 3, 0, t - 90000, 1); put.run("two", "ann", "Garden", "home", "Alpha", 0, 0, t - 50, 1); put.run("three", "bob", "Uhr für Zuhause", "", "Beta", 9, 1, t - 7200, 1); put.run("four", "bob", "Radar", "sol", null, 1, 0, t - 7200, 1);
+  const ids = async o => (await posts.listPosts(o)).map(p => p.id), names = async o => (await makers.listMakers(o)).map(m => m.handle), step = async sql => { db.exec(sql); listsAreExact(db); };
+  listsAreExact(db);
+  assert.deepEqual(await ids({ q: "olar" }), ["one"]);
+  assert.deepEqual(await ids({ q: "ck" }), ["one"], "the last two letters of a title are not found");
+  assert.deepEqual(await ids({ tag: "sol" }), ["four"], "a tag matched half of another one");
+  assert.deepEqual([await ids({ q: "o" }), await ids({ q: "%" })].map(l => l.length), [0, 3]);
+  await step("UPDATE posts SET hidden = 0 WHERE id = 'three'");
+  assert.deepEqual([await ids({ q: "FÜR" }), await ids({ q: "für" })], [[], ["three"]]);
+  await step("UPDATE posts SET title = 'Moon phases', likes = 20, brand = 'Beta' WHERE id = 'two'; UPDATE users SET handle = 'annette', skills = 'LVGL,Rust', hire_open = 1 WHERE id = 'ann'");
+  assert.deepEqual([await ids({ q: "garden" }), await ids({ q: "phases" }), (await ids({ q: "nette" })).length, await ids({ sort: "top", limit: 2 })], [[], ["two"], 2, ["two", "three"]]);
+  assert.deepEqual([await names({}), await names({ skill: "rust" }), await names({ skill: "rus" })], [["annette", "bob"], ["annette"], []]);
+  await step("UPDATE posts SET owner_id = 'cat' WHERE id = 'four'");
+  assert.deepEqual([await ids({ q: "cat" }), (await names({})).length], [["four"], 3]);
+
+  // Featured first, then by rank. Going on from a place never repeats one.
+  await rankPosts(globalThis.EPIXO_ENV);
+  await step("UPDATE posts SET featured_at = unixepoch() WHERE id = 'one'");
+  await rankPosts(globalThis.EPIXO_ENV);
+  const whole = await posts.listPosts({}), rest = await ids({ after: posts.placeOf(whole[1], "trending") });
+  assert.deepEqual([whole[0].id, ...rest], ["one", ...whole.slice(2).map(p => p.id)]);
+  for (const bad of ["", "x", "1~2~3", "NaN~a", "1~'"]) assert.equal((await ids({ after: bad })).length, 4);
+
+  const e = Object.assign(globalThis.EPIXO_ENV, { MEDIA_KV: storage(), DATA_KEY: "k".repeat(64) }), b = await makeBackup(e, ""), text = new TextDecoder().decode(await readBackup(e, b.id, 0));
+  await step("DELETE FROM users WHERE id = 'ann'");
+  assert.deepEqual(await ids({ q: "clock" }), []);
+  const fresh = open();
+  fresh.exec("BEGIN;" + text + "COMMIT;");
+  listsAreExact(fresh);
+  assert.deepEqual((await posts.listPosts({})).map(p => [p.id, p.score, p.hot]), whole.map(p => [p.id, p.score, p.hot]));
 });

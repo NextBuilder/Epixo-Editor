@@ -19,8 +19,8 @@ const get = async (e: CloudflareEnv, key: string) => (await (await e.MEDIA?.get(
 const remove = (e: CloudflareEnv, id: string, parts: number) => Promise.all(Array.from({ length: parts }, (_, n) => `backups/${id}/${n}`).flatMap(key => [e.MEDIA?.delete(key), e.MEDIA_KV?.delete(key)]));
 
 // Reads a table from the first row to the last. Rows with a whole project in them are read a few megabytes at a time, so a
-// large database needs few questions and little memory. A running total is counted by the database and left out: putting the
-// rows back counts it again.
+// large database needs few questions and little memory. Totals are counted by the database and left out: putting the rows
+// back counts them again.
 async function* rowsOf(e: CloudflareEnv, table: string): AsyncGenerator<Row[]> {
   if (table === "counts") {
     yield (await e.DB.prepare("SELECT * FROM counts").all<Row>()).results;
@@ -35,7 +35,7 @@ async function* rowsOf(e: CloudflareEnv, table: string): AsyncGenerator<Row[]> {
     const page = (await e.DB.prepare(sql).bind(last).all<Row>()).results;
     if (!page.length) return;
     last = Number(page.at(-1)!._row);
-    yield page.map(({ _row, used, ...row }) => row);
+    yield page.map(({ _row, used, made_posts, made_likes, made_remixes, score, ...row }) => row);
     if (!heavy && page.length < most) return;
   }
 }

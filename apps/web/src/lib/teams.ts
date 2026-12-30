@@ -109,7 +109,9 @@ export function myOffers(userId: string) {
 
 // Projects someone can open: "mine" for the ones they made, "all" to add those of their teams, or one team's.
 export function listProjects(userId: string, which: "mine" | "all" | { team: string }) {
-  const where = which === "mine" ? "p.owner_id = ?1" : which === "all" ? "(p.owner_id = ?1 OR m.role IS NOT NULL)" : "p.team_id = ?2 AND m.role IS NOT NULL";
+  // Their own and those of their teams are looked up one after the other: with OR, the database would read everyone's projects.
+  const theirs = "p.id IN (SELECT id FROM projects WHERE owner_id = ?1 UNION SELECT s.id FROM team_members t JOIN projects s ON s.team_id = t.team_id WHERE t.user_id = ?1 AND t.joined_at IS NOT NULL)";
+  const where = which === "mine" ? "p.owner_id = ?1" : which === "all" ? theirs : "p.team_id = ?2 AND m.role IS NOT NULL";
   return all<ProjectRow>(
     `SELECT p.id, p.name, p.board_label, p.w, p.h, p.screens, p.updated_at, po.id AS post_id, p.team_id, t.name AS team, u.name AS by, CASE WHEN p.owner_id = ?1 THEN 'owner' ELSE m.role END AS role, p.owner_id = ?1 AS mine, CASE WHEN p.owner_id = ?1 THEN (SELECT handle FROM users WHERE id = p.to_user) END AS "to", CASE WHEN p.owner_id = ?1 THEN p.folder ELSE '' END AS folder, CASE WHEN p.owner_id = ?1 THEN p.link END AS link
      FROM projects p JOIN users u ON u.id = p.owner_id LEFT JOIN posts po ON po.project_id = p.id LEFT JOIN teams t ON t.id = p.team_id LEFT JOIN team_members m ON m.team_id = p.team_id AND m.user_id = ?1 AND m.joined_at IS NOT NULL
