@@ -25,7 +25,8 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Find the site's address
-        run: echo "SITE=$(sed -nE 's/.*"SITE_URL": "([^"]+)".*/\1/p' apps/web/wrangler.jsonc)" >> "$GITHUB_ENV"
+        run: |
+          echo "SITE=$(sed -nE 's/.*"SITE_URL": "([^"]+)".*/\1/p' apps/web/wrangler.jsonc)" >> "$GITHUB_ENV"
       # Each check gets a second try, so one lost connection does not send an email.
       - name: Health check
         run: curl --silent --show-error --fail-with-body --user-agent epixo-check --max-time 20 --retry 2 --retry-delay 30 --retry-all-errors "$SITE/api/health"
@@ -33,4 +34,5 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           QUIET: ${{ github.event.schedule == '47 1-23 * * *' && '--quiet' || '' }}
-        run: node apps/web/scripts/smoke.mjs "$SITE" $QUIET || { sleep 60; node apps/web/scripts/smoke.mjs "$SITE" $QUIET; }
+        run: |
+          node apps/web/scripts/smoke.mjs "$SITE" $QUIET || { sleep 60; node apps/web/scripts/smoke.mjs "$SITE" $QUIET; }

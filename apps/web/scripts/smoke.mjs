@@ -92,3 +92,5 @@ if (failed) {
   process.exit(1);
 }
 console.log("All smoke checks passed");
+// Answers nobody read can keep their connections, and this script, open for minutes.
+process.exit(0);
