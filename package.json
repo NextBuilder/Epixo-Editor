@@ -20,6 +20,8 @@
     "check": "npm run gate",
     "e2e": "node tests/e2e/run.mjs",
     "e2e:admin": "node tests/e2e/admin.mjs",
+    "e2e:signin": "node tests/e2e/signin.mjs",
+    "e2e:attack": "node tests/e2e/attack.mjs",
     "e2e:teams": "node tests/e2e/teams.mjs",
     "e2e:transfer": "node tests/e2e/transfer.mjs",
     "e2e:history": "node tests/e2e/history.mjs",

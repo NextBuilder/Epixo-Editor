@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
+import { COPY_BOTS, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
 import * as access from "../../apps/web/src/lib/access.ts";
 import * as announcement from "../../apps/web/src/lib/announcement.ts";
 import * as backup from "../../apps/web/src/lib/backup-sql.ts";
+import { signInNote } from "../../apps/web/src/lib/format.ts";
 import { faults } from "../../apps/web/src/lib/health.ts";
 import * as settings from "../../apps/web/src/lib/settings.ts";
 import * as twoFactor from "../../apps/web/src/lib/two-factor.ts";
@@ -96,17 +97,16 @@ test("a name cannot carry its own tick", () => {
   assert.equal(cleanName("  \u0915\u094D\u200D\u0937  "), "\u0915\u094D\u200D\u0937");
 });
 
-test("only the owner and admins can sign in until sign-in is open", () => {
+test("only the owner can sign in until sign-in is open", () => {
   const live = { SITE_URL: "https://epixo.example", OWNER_GITHUB_ID: "158418132" };
-  for (const SIGN_IN of [undefined, "admins", "", "yes"]) {
+  for (const SIGN_IN of [undefined, "owner", "admins", "", "yes"]) {
     const e = { ...live, SIGN_IN };
     assert.equal(maySignIn(e, "158418132"), true);
     for (const id of ["1584181320", "1", "", null, undefined]) assert.equal(maySignIn(e, id), false);
   }
-  assert.equal(maySignIn(live, "1", { admin: true }), true);
   assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, null), true);
-  assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, "1", { choice: "admins" }), false, "the dashboard's choice comes first");
-  assert.equal(maySignIn({ ...live, SIGN_IN: "admins" }, "1", { choice: "open" }), true);
+  assert.equal(maySignIn({ ...live, SIGN_IN: "open" }, "1", "owner"), false, "the dashboard's choice comes first");
+  assert.equal(maySignIn({ ...live, SIGN_IN: "owner" }, "1", "open"), true);
   assert.equal(maySignIn({ ...live, DEV_LOGIN: "1" }, "1"), false, "the test sign-in never opens a live site");
   assert.equal(maySignIn({ ...live, SITE_URL: "http://localhost:8787", DEV_LOGIN: "1" }, "1"), true);
 });
@@ -118,21 +118,96 @@ test("nobody but the owner in the settings is ever the owner", () => {
   for (const bad of [undefined, "", "x", "1,158418132"]) assert.equal(access.isOwnerId({ ...e, OWNER_GITHUB_ID: bad }, bad), false);
 });
 
-test("admins can do what they were given and nothing else", () => {
-  const { allows, mayManage, readPermissions } = access, owner = { owner: true, permissions: [] }, mod = { owner: false, permissions: ["projects"] };
-  for (const need of ["owner", "monitor", "projects", "people", "badges", "announcements"]) {
-    assert.equal(allows(owner, need), true);
-    assert.equal(allows(mod, need), need === "projects");
-    assert.equal(allows(null, need), false);
+const keys = { GITHUB_CLIENT_ID: "a", GITHUB_CLIENT_SECRET: "a", GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "a", APPLE_CLIENT_ID: "a", APPLE_TEAM_ID: "a", APPLE_KEY_ID: "a", APPLE_PRIVATE_KEY: "a" };
+const site = { SITE_URL: "https://epixo.example", OWNER_GITHUB_ID: "158418132", OWNER_GOOGLE_ID: "1122", SIGN_IN: "owner", ...keys };
+
+test("while accounts are the owner's, Google is offered only when the owner's Google account is named", () => {
+  assert.deepEqual(access.offered(site), ["github", "google"]);
+  for (const OWNER_GOOGLE_ID of [undefined, "", "someone@example.com"]) assert.deepEqual(access.offered({ ...site, OWNER_GOOGLE_ID }), ["github"]);
+  assert.deepEqual(access.offered({ ...site, OWNER_GOOGLE_ID: "" }, "open"), ["github", "google", "apple"]);
+  assert.deepEqual(access.offered({ ...site, GOOGLE_CLIENT_SECRET: "" }, "open"), ["github", "apple"]);
+  assert.deepEqual(access.linkable(site, "158418132"), ["github", "google"], "Apple cannot open the owner's account");
+});
+
+test("the owner's account opens only for the accounts named in the settings", () => {
+  const { admit } = access, owner = { github_id: "158418132" }, other = { github_id: "5" };
+  assert.equal(admit(site, "github", "158418132", owner), "owner");
+  assert.equal(admit(site, "github", "158418132", null), "owner", "the very first sign-in");
+  assert.equal(admit(site, "google", "1122", owner), "owner");
+  for (const choice of ["owner", "open"]) {
+    // Linked in the database, but not named in the settings.
+    for (const [p, id] of [["google", "3344"], ["google", ""], ["apple", "1122"], ["apple", "158418132"], ["github", "5"], ["google", "158418132"]]) assert.equal(admit(site, p, id, owner, choice), "refused", `${p} ${id}`);
+    assert.equal(admit({ ...site, OWNER_GOOGLE_ID: "" }, "google", "", owner, choice), "refused");
+    assert.equal(admit({ ...site, OWNER_GOOGLE_ID: undefined }, "google", "1122", owner, choice), "refused");
+    // The owner's Google account opens nothing until it is linked, and never makes a second account.
+    for (const account of [null, other]) assert.equal(admit(site, "google", "1122", account, choice), "link-first");
   }
-  // Text in the database that looks like more power means nothing.
-  assert.deepEqual(readPermissions("owner,projects,root,*"), ["projects"]);
-  assert.equal(mayManage(owner, { owner: true, admin: false }), false);
-  assert.equal(mayManage(owner, { owner: false, admin: true }), true);
-  assert.equal(mayManage(mod, { owner: false, admin: true }), false);
-  assert.equal(mayManage(mod, { owner: true, admin: false }), false);
-  assert.equal(mayManage(mod, { owner: false, admin: false }), true);
-  assert.equal(mayManage(null, { owner: false, admin: false }), false);
+  for (const [p, account] of [["github", other], ["google", other], ["apple", null]]) {
+    assert.equal(admit(site, p, "5", account), "closed");
+    assert.equal(admit(site, p, "5", account, "open"), "member");
+  }
+});
+
+test("ways to sign in change only right after signing in, and the owner needs a code too", () => {
+  const u = { github_id: "5", owner: false, signed_in_at: 1000, checked_at: 0 }, boss = { github_id: "158418132", owner: true, signed_in_at: 1000, checked_at: 1500 }, ask = (x, now) => access.beforeLinking(site, x, now);
+  assert.equal(ask(u, 1600), null);
+  assert.equal(ask(u, 1601), "sign-in");
+  assert.equal(ask(boss, 1600), null);
+  assert.equal(ask({ ...boss, checked_at: 0 }, 1600), "two-factor");
+  assert.equal(ask({ ...boss, signed_in_at: 3000, checked_at: 1500 }, 3000), "two-factor", "a code from an hour ago is not enough");
+  assert.equal(ask({ ...boss, owner: false }, 1600), "sign-in", "the owner's row without proof of the owner's sign-in");
+});
+
+test("every page and address of the dashboard starts with its guard", () => {
+  const app = new URL("../../apps/web/src/app/", import.meta.url), files = (dir, name) => fs.readdirSync(new URL(dir, app), { recursive: true }).filter(f => f.endsWith(name)).map(f => dir + f);
+  const pages = files("admin/", "page.tsx").concat(files("admin/", "layout.tsx")), routes = files("api/admin/", "route.ts");
+  assert.ok(pages.length > 10 && routes.length > 12);
+  assert.deepEqual(files("admin/", ".ts").concat(files("admin/", ".tsx")).filter(f => !pages.includes(f)), [], "only pages and layouts belong here");
+  for (const f of pages) {
+    const body = fs.readFileSync(new URL(f, app), "utf8").split("export default async function ")[1] ?? "";
+    // The code screen is for the owner before the code, so it checks for the owner itself.
+    const guard = f === "admin/verify/page.tsx" ? /\{\n  const user = await currentUser\(\);\n  if \(!user\?\.owner\) notFound\(\);/ : /\{\n  (const user = )?await adminPage\(\);/;
+    assert.match(body, guard, `${f} has no guard on its first line`);
+  }
+  for (const f of routes) {
+    const text = fs.readFileSync(new URL(f, app), "utf8"), parts = text.split(/^export /m).slice(1);
+    assert.ok(parts.length > 0, f);
+    for (const p of parts) {
+      assert.match(p, /^async function (GET|POST|PUT|PATCH|DELETE)\(/, `${f} exports something else`);
+      const before = p.slice(0, p.indexOf("await adminGuard(req")), after = p.slice(before.length);
+      assert.match(after, /^await adminGuard\(req[^\n]*\);\n  if \(g\.error\) return g\.error;/, `${f}: ${p.slice(0, 30)} has no guard`);
+      assert.ok(!/\b(first|all|run|batch|audited|env|settings)\(/.test(before), `${f} does something before its guard`);
+    }
+  }
+});
+
+test("a stranger at a dashboard address is answered from a made-up one", () => {
+  for (const p of ["/admin", "/admin/people", "/%61dmin/x"]) assert.equal(madeUp(p), "/none");
+  for (const p of ["/api/admin", "/api/admin/settings", "/api/%61dmin/audit"]) assert.equal(madeUp(p), "/api/none");
+  for (const p of ["/", "/administer", "/u/admin", "/api/me", "/api/administer", "/%"]) assert.equal(madeUp(p), null);
+});
+
+test("a proof opens only with the site's key and its own words", async () => {
+  const { mark } = twoFactor, given = await mark("key-one", "owner s1 u1 5");
+  assert.equal(given, await mark("key-one", "owner s1 u1 5"));
+  assert.match(given, /^[0-9a-f]{64}$/);
+  for (const [k, t] of [["key-two", "owner s1 u1 5"], ["key-one", "owner s2 u1 5"], ["key-one", "checked s1 u1 5"]]) assert.notEqual(await mark(k, t), given);
+  assert.ok(!twoFactor.sameText("", given));
+});
+
+test("a sign-in notice names the browser and the country", () => {
+  const note = (agent, country) => signInNote(new Headers({ "user-agent": agent, ...(country && { "cf-ipcountry": country }) }));
+  assert.equal(note("Mozilla/5.0 (Windows NT 10.0) Chrome/149.0 Safari/537.36", "IN"), "Chrome on Windows, India");
+  assert.equal(note("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Version/19.0 Safari/604.1", "NO"), "Safari on iPhone, Norway");
+  for (const c of [undefined, "XX", "T1", "nowhere"]) assert.equal(note("", c), "Browser, country not known");
+});
+
+test("the admins table refuses every row", async () => {
+  const { DatabaseSync } = await import("node:sqlite"), db = new DatabaseSync(":memory:"), folder = new URL("../../apps/web/migrations/", import.meta.url);
+  for (const f of fs.readdirSync(folder).filter(f => f.endsWith(".sql")).sort()) db.exec(fs.readFileSync(new URL(f, folder), "utf8"));
+  db.exec("INSERT INTO users (id, handle, name, created_at) VALUES ('u', 'u', 'U', 1)");
+  for (const how of ["INSERT", "INSERT OR IGNORE", "INSERT OR REPLACE"]) assert.throws(() => db.exec(`${how} INTO admins (user_id, permissions, created_at) VALUES ('u', 'people', 1)`), /one owner/);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM admins").get().n, 0);
 });
 
 test("two-factor codes match the published examples and work once", async () => {
@@ -176,7 +251,9 @@ test("site settings fall back safely and refuse anything odd", () => {
   assert.equal(s.sign_in, "");
   assert.ok(!("owner" in s));
   assert.ok(!settings.SettingsPatch.safeParse({ owner: "me" }).success);
-  assert.ok(!settings.SettingsPatch.safeParse({ sign_in: "everyone" }).success);
+  for (const sign_in of ["everyone", "admins"]) assert.ok(!settings.SettingsPatch.safeParse({ sign_in }).success);
+  // What "owner" was called at first still means only the owner.
+  assert.equal(settings.readSettings([{ key: "sign_in", value: "\"admins\"" }]).sign_in, "owner");
 });
 
 test("an announcement can only link to this site or a safe address", () => {

@@ -1,64 +1,17 @@
-// Checks the owner's dashboard: who gets in, what each role may do on the server, and that every screen works.
-// Usage: node tests/e2e/admin.mjs   (needs the local build, its test sign-in and DATA_KEY in apps/web/.dev.vars)
-import { createRequire } from "node:module";
-import { codeAt } from "../../apps/web/src/lib/two-factor.ts";
+// Checks the owner's dashboard: that it works for the owner. Who is kept out is in attack.mjs.
+// Usage: node tests/e2e/admin.mjs   (needs the local build with settings from tests/e2e/vars.mjs)
+import { BASE, browser, code, expect, finish, person, protect, sql, step } from "./kit.mjs";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
-const BASE = process.env.BASE || "http://localhost:8787", shots = process.env.E2E_SHOTS;
-const headers = { origin: BASE }, failures = [];
-const expect = (ok, message) => { if (!ok) throw new Error(message); };
-async function step(name, fn) {
-  try { await fn(); console.log(`ok   ${name}`); }
-  catch (e) { failures.push(name); console.log(`FAIL ${name}\n     ${String(e.message).split("\n")[0]}`); }
-}
+const shots = process.env.E2E_SHOTS, headers = { origin: BASE };
 
-const browser = await chromium.launch();
-async function person(as) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), page = await ctx.newPage();
-  page.errors = [];
-  page.on("pageerror", e => page.errors.push(e.message));
-  const r = await page.goto(`${BASE}/api/auth/dev?as=${as}&next=/`);
-  expect(r?.ok(), `test sign-in answered ${r?.status()}`);
-  const call = async (method, path, data, more = {}) => { const a = await ctx.request.fetch(BASE + path, { method, headers: { ...headers, ...more }, data, maxRedirects: 0 }); return { status: a.status(), text: await a.text(), get j() { try { return JSON.parse(this.text); } catch { return {}; } } }; };
-  const me = (await call("GET", "/api/me")).j.user;
-  return { ctx, page, call, me };
-}
-// A code works once, so each use takes the next one the server will still accept.
-const used = {};
-async function code(secret) {
-  let step = Math.max(Math.floor(Date.now() / 30000) - 1, (used[secret] ?? 0) + 1);
-  while (step > Math.floor(Date.now() / 30000) + 1) await new Promise(r => setTimeout(r, 1000));
-  used[secret] = step;
-  return codeAt(secret, step);
-}
-async function protect(p) {
-  const start = await p.call("POST", "/api/admin/two-factor", { step: "start" });
-  expect(start.status === 200, `starting two-factor answered ${start.status}: ${start.text.slice(0, 80)}`);
-  const done = await p.call("POST", "/api/admin/two-factor", { step: "confirm", code: await code(start.j.secret) });
-  expect(done.status === 200 && done.j.codes.length === 10, `confirming answered ${done.status}: ${done.text.slice(0, 80)}`);
-  return { secret: start.j.secret, codes: done.j.codes };
-}
-
-const boss = await person("boss"), client = await person("client"), helper = await person("editor"), maker = await person("maker");
-const person1 = `/api/admin/people/${client.me.id}`, asAdmin = `/api/admin/admins/${helper.me.id}`;
-const EVERY = [
-  ["GET", "/api/admin/audit"], ["GET", "/api/admin/backups/x"], ["GET", "/api/admin/projects/x"], ["POST", "/api/admin/two-factor", { step: "start" }], ["DELETE", "/api/admin/two-factor"],
-  ["PATCH", `/api/admin/people/${client.me.id}`, { verified: true }], ["DELETE", `/api/admin/people/${boss.me.id}`, { confirm: boss.me.handle }], ["PUT", `/api/admin/admins/${client.me.id}`, { title: "Owner", permissions: ["people"] }], ["PATCH", asAdmin], ["DELETE", asAdmin],
-  ["POST", "/api/admin/badges", { name: "Mine", icon: "star", color: "blue" }], ["PATCH", "/api/admin/badges/x", {}], ["DELETE", "/api/admin/badges/x"], ["PATCH", "/api/admin/projects/x", { featured: true }], ["DELETE", "/api/admin/projects/x"], ["DELETE", "/api/admin/comments/x"],
-  ["POST", "/api/admin/announcements", { body: "Hello" }], ["PATCH", "/api/admin/announcements/x", { live: true }], ["DELETE", "/api/admin/announcements/x"], ["PATCH", "/api/admin/settings", { sign_in: "open" }], ["POST", "/api/admin/backups"], ["DELETE", "/api/admin/backups/x"], ["DELETE", "/api/admin/sessions/x"],
-];
-const PAGES = ["", "/people", "/projects", "/badges", "/announcements", "/admins", "/settings", "/security", "/audit", "/backups", "/verify"].map(p => "/admin" + p);
-
-await step("someone without a role cannot see that the dashboard exists", async () => {
-  for (const p of PAGES) expect((await client.call("GET", p)).status === 404, `${p} opened`);
-  for (const [m, p, d] of EVERY) { const r = await client.call(m, p, d); expect(r.status === 404, `${m} ${p} answered ${r.status}`); }
-  for (const body of [{ role: "owner" }, { role: "admin", permissions: "people" }, { github_id: "158418132" }, { suspended_at: null, verified: 1 }]) await client.call("PATCH", "/api/me", { name: client.me.name, ...body });
-  expect((await client.call("GET", "/api/me")).j.staff === false, "someone gave themselves a role");
-});
+sql("DELETE FROM two_factor; DELETE FROM rate");
+const boss = await person("boss"), client = await person("client"), maker = await person("maker");
+const person1 = `/api/admin/people/${client.me.id}`;
+const PAGES = ["", "/people", "/projects", "/badges", "/announcements", "/settings", "/security", "/audit", "/backups", "/verify"].map(p => "/admin" + p);
 
 let key;
 await step("the owner gets nothing without two-factor, then sets it up", async () => {
-  for (const [m, p, d] of EVERY.filter(e => !e[1].endsWith("two-factor"))) { const r = await boss.call(m, p, d); expect(r.status === 401 && r.j.code === "two-factor", `${m} ${p} answered ${r.status}`); }
+  for (const [m, p] of [["GET", "/api/admin/audit"], ["PATCH", person1], ["PATCH", "/api/admin/settings"], ["POST", "/api/admin/backups"]]) { const r = await boss.call(m, p); expect(r.status === 401 && r.j.code === "two-factor", `${m} ${p} answered ${r.status}`); }
   const page = await boss.call("GET", "/admin/people");
   expect(page.status === 307 || /admin\/verify/.test(page.text), `the page answered ${page.status}`);
   expect(!page.text.includes(client.me.handle), "the page held people's names");
@@ -110,31 +63,18 @@ await step("badges: create, give, show on the profile, edit and remove", async (
   badge = true;
 });
 
-await step("roles: an admin can do their part and is refused everything else", async () => {
-  expect((await boss.call("PUT", `/api/admin/admins/${boss.me.id}`, { title: "Admin", permissions: ["people"] })).status === 403, "the owner was given a role");
-  expect((await boss.call("PUT", asAdmin, { title: "Boss", permissions: ["owner"] })).status === 400, "ownership could be handed out");
-  expect((await boss.call("PUT", asAdmin, { title: "Moderator", permissions: ["projects"] })).status === 200, "the admin was not added");
-  expect((await helper.call("GET", "/api/admin/projects/x")).status === 401, "the new admin skipped two-factor");
-  helper.key = await protect(helper);
-  for (const [m, p, d] of EVERY.filter(e => !/projects|comments|two-factor/.test(e[1]))) { const r = await helper.call(m, p, d); expect([403, 404].includes(r.status), `${m} ${p} answered ${r.status} to a moderator`); }
-  expect((await helper.call("GET", "/api/admin/projects/x")).status === 200, "a moderator cannot open a project");
-  for (const p of ["/people", "/badges", "/announcements", "/admins", "/settings", "/audit", "/backups"]) expect((await helper.call("GET", "/admin" + p)).status === 404, `a moderator opened ${p}`);
-  await boss.call("PUT", asAdmin, { title: "Support", permissions: ["people"] });
-  expect((await helper.call("PATCH", person1, { headline: "Checked by support" })).status === 200, "support cannot edit a profile");
-  expect((await helper.call("PATCH", person1, { verified: false })).status === 403, "support changed a verified tick");
-  expect((await helper.call("PATCH", `/api/admin/people/${boss.me.id}`, { name: "Not the owner" })).status === 403, "support changed the owner");
-  expect((await helper.call("PATCH", `/api/admin/people/${helper.me.id}`, { headline: "Boss" })).status === 403, "support changed their own account");
-  expect((await helper.call("DELETE", person1, { confirm: client.me.handle })).status === 404, "support deleted an account");
-  expect((await helper.call("GET", "/api/admin/projects/x")).status === 404, "a permission taken away still worked");
+await step("people: their profile can be edited, and the owner's own account cannot be touched", async () => {
+  expect((await boss.call("PATCH", person1, { headline: "Checked by the owner" })).status === 200, "a profile could not be edited");
+  for (const [m, d] of [["PATCH", { suspended: true }], ["DELETE", { confirm: boss.me.handle }]]) expect((await boss.call(m, `/api/admin/people/${boss.me.id}`, d)).status === 403, `${m} changed the owner`);
 });
 
 await step("suspending signs someone out at once and hides them", async () => {
-  expect((await helper.call("PATCH", person1, { suspended: true, note: "Test" })).status === 200, "it was refused");
+  expect((await boss.call("PATCH", person1, { suspended: true, note: "Test" })).status === 200, "it was refused");
   expect((await client.call("GET", "/api/me")).j.user === null, "they are still signed in");
   expect((await maker.call("GET", `/u/${client.me.handle}`)).status === 404, "their profile is still public");
   await client.page.goto(`${BASE}/api/auth/dev?as=client&next=/`);
   expect((await client.call("GET", "/api/me")).j.user === null, "they signed in again");
-  expect((await helper.call("PATCH", person1, { suspended: false })).status === 200, "it could not be undone");
+  expect((await boss.call("PATCH", person1, { suspended: false })).status === 200, "it could not be undone");
   await client.page.goto(`${BASE}/api/auth/dev?as=client&next=/`);
   expect((await client.call("GET", "/api/me")).j.user?.id === client.me.id, "they cannot sign in after it was undone");
 });
@@ -189,9 +129,9 @@ await step("backups: made, encrypted, downloaded and complete", async () => {
 
 await step("every change is in the audit log, and refused tries are in security", async () => {
   const log = (await boss.call("GET", "/api/admin/audit")).text;
-  for (const a of ["Created a badge", "Edited a badge", "Changed badges", "Appointed an admin", "Changed an admin's role", "Edited an account", "Suspended an account", "Restored an account", "Changed settings", "Posted an announcement", "Made a backup", "Deleted a backup"]) expect(log.includes(a), `"${a}" is missing`);
-  expect(log.includes(`@${helper.me.handle}`), "it does not say which admin did what");
+  for (const a of ["Created a badge", "Edited a badge", "Changed badges", "Edited an account", "Suspended an account", "Restored an account", "Changed settings", "Posted an announcement", "Made a backup", "Deleted a backup"]) expect(log.includes(a), `"${a}" is missing`);
   await boss.page.goto(BASE + "/admin/security", { waitUntil: "networkidle" });
+  await client.call("GET", "/admin"), await client.call("GET", "/api/admin/audit"), await boss.page.reload({ waitUntil: "networkidle" });
   expect(await boss.page.isVisible("text=Tried to open the dashboard without access"), "the refused try is not shown");
   expect(await boss.page.isVisible("text=Wrong two-factor code"), "the wrong code is not shown");
 });
@@ -215,14 +155,9 @@ await step("pages still match when time passes, or the visitor is in another tim
   const ctx = await browser.newContext({ timezoneId: "Asia/Kolkata", storageState: await boss.ctx.storageState() }), page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
   await page.clock.setFixedTime(Date.now() + 400 * 86400_000);
-  for (const p of ["/admin/people", "/admin/admins", "/admin/projects", "/admin/security", "/dashboard"]) await page.goto(BASE + p, { waitUntil: "networkidle" });
+  for (const p of ["/admin/people", "/admin/projects", "/admin/security", "/dashboard"]) await page.goto(BASE + p, { waitUntil: "networkidle" });
   expect(!errors.length, errors.join("; "));
   await ctx.close();
-});
-
-await step("removing an admin ends their access at once", async () => {
-  expect((await boss.call("DELETE", asAdmin)).status === 200, "it was refused");
-  expect((await helper.call("GET", "/api/admin/projects/x")).status === 404, "they still have access");
 });
 
 // Leaves the local database ready for another run.
@@ -232,6 +167,4 @@ if (badge) {
   await boss.call("PATCH", person1, { verified: false, headline: "" });
 }
 if (key) await boss.call("DELETE", "/api/admin/two-factor");
-await browser.close();
-console.log(failures.length ? `${failures.length} dashboard check(s) failed` : "All dashboard checks passed");
-process.exit(failures.length ? 1 : 0);
+await finish("dashboard");

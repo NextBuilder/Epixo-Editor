@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Sign-in methods in Settings: link GitHub, Google or Apple to the account you have, and unlink them. It works only within ten minutes of signing in, never joins two accounts, and never removes your last way in.
+- The owner is told about every new sign-in to the owner account, with the time, country and browser, and can sign every other browser out from there.
 - A health check at `/api/health`, and an hourly check of the live site.
 - The unit tests and the type check run before every publish, and a failure stops it. The browser tests run on GitHub for every change.
 - A new icon set for your screens: 303 solid icons in 16 groups, each in its own colour. Add one as it is, or moving. The earlier icons are still there under **More icons** and in search, and projects you already made keep theirs.
@@ -33,8 +35,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Colours matched to the display: one colour, greys, and the exact inks of 3-colour, 4-colour, E6 and 7-colour e-paper, with three ways to mix dots.
 - Save a drawing as PNG, GIF, BMP, a sheet of frames or a ZIP of frames.
 - Ready code for a drawing, an animation or a whole screen with Adafruit GFX, U8g2, TFT_eSPI, LovyanGFX and M5GFX, Arduino_GFX, GxEPD2, LVGL 8 and 9, MicroPython, CircuitPython, ESPHome and Flipper Zero, or as plain numbers. The library that suits the display is chosen for you.
-- An owner dashboard at `/admin`. One person owns the site, named by GitHub account number in the published settings, so nobody can claim it from the site or the database. It covers people, projects, badges, admins, announcements, settings, security, the audit log and backups.
-- Admins with only the permissions the owner gives them, checked on the server for every page and every change. Two-factor codes protect the dashboard, with recovery codes, and the most powerful changes ask for a fresh one.
+- An owner dashboard at `/admin`. One person owns the site, named by GitHub account number in the published settings, so nobody can claim it from the site or the database. It covers people, projects, badges, announcements, settings, security, the audit log and backups.
+- Two-factor codes protect the dashboard, with recovery codes, and the most powerful changes ask for a fresh one.
 - An audit log of every admin change that the database itself refuses to edit or delete, and a list of security events such as refused sign-ins and wrong codes.
 - Badges for makers, featured projects, approval before publishing, suspended accounts, announcements, and switches that pause any feature or the whole site.
 - Daily encrypted backups, kept for 30 days, that the owner can download and restore.
@@ -63,7 +65,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Transfer: give a project to someone by their handle. It becomes theirs when they accept, and nothing about the transfer is kept.
 - Every template is redrawn. They fit every board in both directions with no cut text, no touching widgets and no empty bands, and a test checks each one on every board.
 - A new homepage: one screen you can try, clearer sections and about half the download. The live engine loads only when someone reaches for the screen.
-- `SIGN_IN` in `wrangler.jsonc` decides who may have an account. It is set to `admins`, so only the owner can sign in for now. Everyone can still browse, design, export and open published projects. Set it to `open` to let anyone join.
+- `SIGN_IN` in `wrangler.jsonc` decides who may have an account. It is set to `owner`, so only the owner can sign in for now. Everyone can still browse, design, export and open published projects. Set it to `open` to let anyone join.
 - Community opens with one project shown large, and a pinned project gets the same treatment on a profile.
 - Teams: share projects with people you invite by handle, as owners, editors or viewers. Changes show up for everyone within seconds. Leaving a team, or deleting it, never takes anyone's work away.
 - A library for widgets you want to use again, on your own or with a team. Save any selection from its right-click menu and add it to any project, scaled to fit the board.
@@ -149,6 +151,10 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - CI passes again: the dependency review job, which needs a repository setting that is off, is gone, and npm audit already checks every change.
 
 ### Security
+- The dashboard has one owner and no other admins. The database refuses rows in the `admins` table, and nothing reads it any more.
+- Changing the database cannot make someone the owner or skip a two-factor code: both need proof made with a key that is not in the database.
+- Strangers get the same page at every dashboard address as at any made-up address, whatever the method, and `robots.txt` no longer names it.
+- Setting up two-factor signs out every other browser.
 - Next.js 16.5.3, OpenNext for Cloudflare 1.21.2 and Wrangler 4.177, fixing seven Next.js advisories and the critical and high ones in the build tools. `npm audit` finds nothing.
 - Rate limits count in one step, so a burst of requests cannot slip past them, and an IPv6 network counts as one visitor. Comments, publishing and hire requests also have daily limits.
 - Requests from vulnerability scanners, floods from one address and oversized uploads are refused before they reach the app.

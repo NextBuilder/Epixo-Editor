@@ -94,13 +94,16 @@ These are in `vars` in `wrangler.jsonc`.
 | Setting | What it does |
 |---|---|
 | `OWNER_GITHUB_ID` | The GitHub account number of the one owner. Nothing in the dashboard or the database can change who that is |
-| `SIGN_IN` | `admins` lets only the owner and the admins sign in, and `open` lets anyone join. The switch in the dashboard comes first |
+| `OWNER_GOOGLE_ID` | The number of the one Google account the owner may sign in with as well. Settings shows it the first time the owner tries to link one |
+| `SIGN_IN` | `owner` lets only the owner sign in, and `open` lets anyone join. The switch in the dashboard comes first |
 
 ## The owner dashboard
 
 Sign in and open **Admin** from your picture, or go to `/admin`. The first time, it asks you to sign in once more and scan a code with an authenticator app. Save the recovery codes it gives you.
 
-Only the owner can appoint admins, choose what each may do, change settings, see the audit log, delete accounts and download backups. Everyone else gets "not found". Every permission is checked on the server for every page and every change.
+Only the owner can open it, and there are no other admins. Everyone else gets the page any made-up address gives. It is checked on the server for every page and every change.
+
+Every new sign-in to the owner account shows up under the bell, with the time, the country and the browser.
 
 **Lost your phone and your recovery codes?** Remove the two-factor row from the database, which takes access to the Cloudflare account, then set it up again:
 
