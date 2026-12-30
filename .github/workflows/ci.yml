@@ -60,3 +60,40 @@ jobs:
           node scripts/smoke.mjs || (tail -50 preview.log; exit 1)
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    name: Browser test (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [run, admin, teams, transfer, history, studio]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Build the site
+        run: npx opennextjs-cloudflare build
+        working-directory: apps/web
+      - name: Start a local copy with test sign-in
+        run: |
+          printf 'SITE_URL=http://localhost:8787\nDEV_LOGIN=1\nDATA_KEY=%s\n' "$(openssl rand -hex 32)" > .dev.vars
+          npx wrangler d1 migrations apply DB --local
+          npx opennextjs-cloudflare preview > preview.log 2>&1 &
+          curl --silent --fail --output /dev/null --retry 90 --retry-delay 1 --retry-all-errors http://localhost:8787/
+        working-directory: apps/web
+      - name: Run the test
+        run: node --no-warnings tests/e2e/${{ matrix.suite }}.mjs
+      - name: Show the site's log
+        if: failure()
+        run: tail -80 apps/web/preview.log

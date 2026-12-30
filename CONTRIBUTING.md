@@ -15,7 +15,7 @@ Thank you for helping make Epixo better.
 
 Epixo is developed by Next Builder and is not open source (see [LICENSE](LICENSE)). Pull requests are welcome when they fix a reported issue. Please open or comment on the issue first so we can agree on the approach.
 
-Every pull request runs the full test suite, a build of the site and security scanning, and is reviewed by a maintainer. By opening a pull request you agree that your contribution may be used and distributed as part of Epixo under its current or any future licence.
+Every pull request runs the full test suite, the browser tests, a build of the site and security scanning, and is reviewed by a maintainer. By opening a pull request you agree that your contribution may be used and distributed as part of Epixo under its current or any future licence.
 
 ### Running the checks
 
@@ -25,6 +25,7 @@ Every pull request runs the full test suite, a build of the site and security sc
 | `tests/verify.sh v8.4.0 v9.2.2 v9.4.0 v9.6.0` | Builds every test project with real LVGL and compares the exported C pixel for pixel with the editor |
 | `npm --prefix apps/web run smoke` | Opens every page of a local build (`npm --prefix apps/web run cf:build`, then `npx opennextjs-cloudflare preview`) |
 | `npm run e2e` | Drives the website and the editor in a real browser as a maker and a client: settings, social links, likes, comments, notifications, hiring, new widgets, actions, pictures, Try it and export. Needs Playwright and a local build with test sign-in |
+| `npm run e2e:admin` | Who may open the owner dashboard, what each role may do, and that every screen works. Needs Playwright, a local build with test sign-in and a made-up `DATA_KEY` |
 | `npm run e2e:teams` | Checks what owners, editors, viewers and outsiders may do with team projects and libraries. Needs a local build with test sign-in |
 | `npm run e2e:history` | Versions, folders, private links, groups and guide lines, and who may use them. Needs a local build with test sign-in |
 | `npm run e2e:studio` | Draws, animates, imports a GIF and a video, and downloads every kind of picture and code. Needs a local build |
