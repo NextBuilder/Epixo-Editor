@@ -61,6 +61,22 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
+  speed:
+    name: Speed with a full-size database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: apps/web
+      # 100,000 made-up accounts and 50,000 projects. Fails when a public list is slow, reads a whole table or changes its answer.
+      - run: node --no-warnings tests/speed.mjs
+
   browser:
     name: Browser test (${{ matrix.suite }})
     runs-on: ubuntu-latest
@@ -68,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [run, signin, attack, admin, teams, transfer, history, studio, safe]
+        suite: [run, signin, attack, admin, teams, transfer, history, studio, safe, visits]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

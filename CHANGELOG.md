@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- **Show more** at the end of Community, so every project can be reached.
+- A small copy of each picture is kept when you publish, so lists load faster and stay sharp.
 - Each account holds up to 100 MB of projects, versions, library parts and published projects. Settings shows what takes up room, and you are told at 80%. When an account is full, your work stays in the browser and is saved as soon as there is room.
 - Earlier versions, pictures and backups are ready to move to file storage, so the database stays small. Versions open and come back as before.
 - A clear page with a way to try again when something fails, and a loading view for your own pages.
@@ -106,6 +108,11 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - AI design inside the editor: the Ask AI bar, building a screen from a picture, and AI credits, with their settings and limits. AI works through MCP only, from Claude, ChatGPT or any app that supports it, and it stays free. A built-in version is planned for Epixo Editor Pro.
 
 ### Changed
+- Community, Makers, search and profiles answer in a few milliseconds, also with 100,000 accounts and 50,000 projects. Search still finds parts of words, and needs at least two letters.
+- Community shows still pictures first and starts the films when they come into view. It loads about a third less, and nothing moves while it loads.
+- The editor draws its display at the right size from the start, so nothing jumps while it loads.
+- Signed-out visitors need one request for a page instead of two, and a project's page is shared between visitors.
+- Limits count per account, so people who share one connection, such as a school or an office, no longer slow each other down.
 - Displays are listed by brand, and a manufacturer is only named, as its own detail with a link, when an official document for that product gives it. That covers 33 displays so far, from Arduino, Elecrow, Espressif, LilyGO, M5Stack, Seeed Studio and Waveshare. A brand is no longer called a maker anywhere, including in what AI apps receive over MCP.
 - Sunton is listed as Sunton. CYD, the nickname of one of its boards, still finds them in search.
 - A quieter website: a refined type scale with a smaller profile name, one line for followers and likes that appears once there is something to show, and no more counts of boards, brands and projects. Community cards name the maker, profile cards name the board, and projects use the full width of a profile.

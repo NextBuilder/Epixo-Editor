@@ -26,6 +26,8 @@
     "e2e:transfer": "node tests/e2e/transfer.mjs",
     "e2e:history": "node tests/e2e/history.mjs",
     "e2e:studio": "node tests/e2e/studio.mjs",
-    "e2e:safe": "node tests/e2e/safe.mjs"
+    "e2e:safe": "node tests/e2e/safe.mjs",
+    "e2e:visits": "node tests/e2e/visits.mjs",
+    "speed": "node --no-warnings tests/speed.mjs"
   }
 }
