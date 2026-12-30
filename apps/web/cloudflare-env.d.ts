@@ -5,6 +5,9 @@ interface CloudflareEnv {
   ASSETS: Fetcher;
   EDGE_LIMIT?: RateLimit;
   WRITE_LIMIT?: RateLimit;
+  PERSON_LIMIT?: RateLimit;
+  PERSON_WRITE_LIMIT?: RateLimit;
+  SEARCH_LIMIT?: RateLimit;
   VERSION?: WorkerVersionMetadata;
   SITE_URL: string;
   DEV_LOGIN?: string;

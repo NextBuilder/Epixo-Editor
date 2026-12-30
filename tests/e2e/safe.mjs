@@ -135,7 +135,7 @@ await step("while the database is broken, visitors keep the last good page and n
   try {
     const kept = await look("/community");
     expect(kept.status === 200 && kept.shared === "hit" && !/could not load/.test(kept.text), `the shared page answered ${kept.status} ${kept.shared}`);
-    for (const path of [`/community?q=first${run}`, `/u/${who.me.handle}?x`, "/community/nothing", `/makers?q=first${run}`]) {
+    for (const path of [`/community?brand=first${run}`, `/u/${who.me.handle}?x`, "/community/nothing", `/makers?q=first${run}`]) {
       const r = await look(path);
       if (path.startsWith("/makers") && r.status === 200) continue;
       expect(r.status === 500 && /This page could not load/.test(r.text) && /Try again/.test(r.text), `${path} answered ${r.status}`);
@@ -147,7 +147,7 @@ await step("while the database is broken, visitors keep the last good page and n
     await who.page.getByRole("button", { name: "Try again" }).waitFor();
     expect(!/Nothing published yet/.test(await who.page.locator("body").innerText()), "it says nothing was published");
   } finally { sql("ALTER TABLE posts RENAME COLUMN title_gone TO title"); }
-  const back = await look(`/community?q=first${run}`);
+  const back = await look(`/community?brand=first${run}`);
   expect(back.status === 200 && /No matches/.test(back.text), `afterwards it answered ${back.status}`);
   await who.page.getByRole("button", { name: "Try again" }).click(); await who.page.getByText("Nothing published yet").or(who.page.locator("article").first()).first().waitFor();
 });

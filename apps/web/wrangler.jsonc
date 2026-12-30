@@ -12,9 +12,14 @@
   "preview_urls": false,
   "version_metadata": { "binding": "VERSION" },
   "triggers": { "crons": ["23 * * * *"] },
+  // Requests a minute. PERSON is one account, or one address when nobody is signed in. EDGE and WRITE are for a whole address,
+  // which can be a school or a mobile network, and SEARCH counts only searches that nobody made in the last minutes.
   "ratelimits": [
-    { "name": "EDGE_LIMIT", "namespace_id": "2601", "simple": { "limit": 600, "period": 60 } },
-    { "name": "WRITE_LIMIT", "namespace_id": "2602", "simple": { "limit": 240, "period": 60 } }
+    { "name": "EDGE_LIMIT", "namespace_id": "2601", "simple": { "limit": 6000, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "2602", "simple": { "limit": 2400, "period": 60 } },
+    { "name": "PERSON_LIMIT", "namespace_id": "2603", "simple": { "limit": 600, "period": 60 } },
+    { "name": "PERSON_WRITE_LIMIT", "namespace_id": "2604", "simple": { "limit": 240, "period": 60 } },
+    { "name": "SEARCH_LIMIT", "namespace_id": "2605", "simple": { "limit": 60, "period": 60 } }
   ],
   "d1_databases": [
     { "binding": "DB", "database_name": "epixo", "database_id": "1938b41d-528f-455c-8935-120f4abcb41e", "migrations_dir": "migrations" }

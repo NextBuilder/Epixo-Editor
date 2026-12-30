@@ -30,7 +30,7 @@ export default function Privacy() {
         <h2>Earlier versions</h2>
         <p>While you work we keep up to 20 earlier versions of each project, and up to 30 more that you name, so you can go back. Only people who can change the project see them. You can delete each one, and all of them go when you delete or transfer the project. What was in a deleted version is erased for good after about 30 days, like our backups.</p>
         <h2>Cookies</h2>
-        <p>One cookie keeps you signed in, and a short-lived one protects the sign-in step. Nothing else.</p>
+        <p>One cookie keeps you signed in, a second one only says that someone is signed in, so pages load faster for everyone else, and a short-lived one protects the sign-in step. Nothing else.</p>
         <h2>Deleting your data</h2>
         <p>Delete projects and unpublish posts from your dashboard at any time. In Settings you can download everything we keep about you as one file, sign out of every device, and delete your account. Deleting your account removes your profile, projects, posts, images, comments and connections straight away. Projects you shared with a team stay with that team; stop sharing first if you do not want that.</p>
         <h2>AI connections</h2>

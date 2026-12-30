@@ -7,7 +7,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const { provider } = await ctx.params;
   const q = new URL(req.url).searchParams;
   const next = safeNext(q.get("next"));
-  if (!(await limit(`login:${clientIp(req)}`, 60, 600))) return fail("Too many sign-in attempts. Try again in a few minutes.", 429);
+  if (!(await limit(`login:${clientIp(req)}`, 300, 600))) return fail("Too many sign-in attempts. Try again in a few minutes.", 429);
   if (provider === "dev") {
     const e = await env();
     if (e.DEV_LOGIN !== "1" || isProduction(e)) return fail("Not found", 404);

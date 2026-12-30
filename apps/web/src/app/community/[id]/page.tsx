@@ -1,24 +1,31 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Download, PencilLine, Repeat2 } from "@/components/icons";
+import { ChevronLeft, Download, Repeat2 } from "@/components/icons";
+import { Ago } from "@/components/ago";
 import { Comments } from "@/components/comments";
-import { LikeButton, OwnerTools, ReportButton, SaveButton, ShareButton } from "@/components/post-actions";
-import { FollowButton } from "@/components/profile/follow-button";
+import { LikeButton, ReportButton, SaveButton, ShareButton } from "@/components/post-actions";
+import { EditLink, FollowMaker, NotMine, PostTools } from "@/components/post-mine";
 import { ScreenGallery } from "@/components/screen-gallery";
 import { Named } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
 import { findBoard } from "@/lib/data";
-import { timeAgo, shortCount } from "@/lib/format";
-import { getPost, imagesOf } from "@/lib/posts";
-import { currentUser, first, run } from "@/lib/server";
+import { shortCount } from "@/lib/format";
+import { firstStill, imagesOf, stillOf } from "@/lib/pictures-of";
+import { listComments } from "@/lib/comments";
+import { getPost } from "@/lib/posts";
+import { currentUser } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
+
+// Asked for by the title and by the page.
+const read = cache(getPost);
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await getPost((await params).id);
+  const p = await read((await params).id);
   if (!p || p.hidden || p.suspended_at) return { title: "Project not found" };
   const img = imagesOf(p)[0];
   return {
@@ -29,19 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
-  const { id } = await params;
-  const [p, user] = await Promise.all([getPost(id), currentUser()]);
-  const admin = !!user?.owner;
-  if (!p || ((p.hidden || p.suspended_at) && !admin && user?.id !== p.owner_id)) notFound();
-  const isOwner = user?.id === p.owner_id;
-  const [liked, saved, follows, origin] = await Promise.all([
-    user ? first("SELECT 1 FROM likes WHERE post_id = ? AND user_id = ?", p.id, user.id) : null,
-    user ? first("SELECT 1 FROM saves WHERE post_id = ? AND user_id = ?", p.id, user.id) : null,
-    user && !isOwner ? first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", user.id, p.owner_id) : null,
-    p.remix_of ? getPost(p.remix_of) : null,
-    isOwner ? null : run("UPDATE posts SET views = views + 1 WHERE id = ?", p.id).catch(() => null),
-  ]);
-  const images = imagesOf(p);
+  const { id } = await params, p = await read(id);
+  if (!p) notFound();
+  // Only a hidden project asks who is looking. Every other page is the same for everybody, so visitors share it.
+  if (p.hidden || p.suspended_at) {
+    const user = await currentUser();
+    if (!user?.owner && user?.id !== p.owner_id) notFound();
+  }
+  const [origin, comments] = await Promise.all([p.remix_of ? getPost(p.remix_of) : null, listComments(p.id)]);
+  const first = firstStill(p), images = imagesOf(p).map((src, i) => (i || !first ? stillOf(src) : first));
   const board = p.board_id ? findBoard(p.board_id) : null;
   const tags = p.tags ? p.tags.split(",").filter(Boolean) : [];
   const facts: [string, React.ReactNode][] = [
@@ -60,7 +63,7 @@ export default async function PostPage({ params }: Props) {
           <ScreenGallery images={images} w={p.w} h={p.h} round={!!p.round} title={p.title} />
           <div className="hidden lg:block">
             {p.description && <p className="mt-10 max-w-[64ch] whitespace-pre-wrap text-[17px] leading-relaxed">{p.description}</p>}
-            <Comments postId={p.id} me={user ? { id: user.id, name: user.name, avatar: user.avatar } : null} ownerId={p.owner_id} />
+            <Comments postId={p.id} ownerId={p.owner_id} comments={comments} />
           </div>
         </div>
 
@@ -71,10 +74,10 @@ export default async function PostPage({ params }: Props) {
               <Avatar src={p.avatar} name={p.name} size={40} />
               <span className="min-w-0">
                 <span className="block truncate font-medium hover:text-signal"><Named kind={p.badge}>{p.name}</Named></span>
-                <span className="block truncate text-[13px] text-mist">{timeAgo(p.created_at)}</span>
+                <span className="block truncate text-[13px] text-mist"><Ago at={p.created_at} /></span>
               </span>
             </Link>
-            {!isOwner && <FollowButton handle={p.handle} following={!!follows} signedIn={!!user} small />}
+            <FollowMaker id={p.id} handle={p.handle} />
           </div>
           {origin && !origin.hidden && (
             <p className="mt-4 flex items-center gap-2 text-[14px] text-graphite">
@@ -85,23 +88,23 @@ export default async function PostPage({ params }: Props) {
 
           <div className="mt-7 flex flex-col gap-2.5">
             <a href={`/editor?remix=${p.id}`} className="btn btn-primary btn-lg w-full"><Repeat2 size={18} />Remix in the editor</a>
-            {isOwner && p.project_id && <a href={`/editor?open=${p.project_id}`} className="btn btn-quiet btn-lg w-full"><PencilLine size={17} />Edit</a>}
+            <EditLink id={p.id} />
             <div className="flex gap-2">
-              <LikeButton id={p.id} likes={p.likes} liked={!!liked} signedIn={!!user} />
-              <SaveButton id={p.id} saved={!!saved} signedIn={!!user} />
+              <LikeButton id={p.id} likes={p.likes} />
+              <SaveButton id={p.id} />
               <ShareButton title={p.title} className="flex-1" />
             </div>
           </div>
 
-          {p.hire_open && !isOwner ? (
-            <Link href={`/u/${p.handle}#hire`} className="card card-hover mt-5 flex items-center gap-3 p-4">
+          {p.hire_open ? (
+            <NotMine id={p.id}><Link href={`/u/${p.handle}#hire`} className="card card-hover mt-5 flex items-center gap-3 p-4">
               <span className="grid size-10 place-items-center rounded-xl bg-live-soft text-live"><span className="size-2.5 rounded-full bg-live" /></span>
               <span className="flex-1">
                 <span className="block text-[15px] font-medium">{p.name.split(" ")[0]} is available for work</span>
                 <span className="block text-[13px] text-mist">Send a project request</span>
               </span>
               <span className="text-[15px] text-signal">Hire</span>
-            </Link>
+            </Link></NotMine>
           ) : null}
 
           <div className="inset-group mt-6">
@@ -118,14 +121,14 @@ export default async function PostPage({ params }: Props) {
 
           <div className="mt-6 flex items-center gap-5 text-[14px]">
             <a href={`/api/posts/${p.id}/project`} className="flex items-center gap-1.5 text-graphite hover:text-ink" download><Download size={15} />Project file</a>
-            {!isOwner && <ReportButton id={p.id} signedIn={!!user} />}
+            <NotMine id={p.id}><ReportButton id={p.id} /></NotMine>
           </div>
-          <OwnerTools id={p.id} isOwner={isOwner} manage={admin ? `/admin/projects?q=${p.id}` : undefined} />
+          <PostTools id={p.id} updated={p.updated_at} />
         </aside>
 
         <div className="lg:hidden">
           {p.description && <p className="whitespace-pre-wrap text-[17px] leading-relaxed">{p.description}</p>}
-          <Comments postId={p.id} me={user ? { id: user.id, name: user.name, avatar: user.avatar } : null} ownerId={p.owner_id} />
+          <Comments postId={p.id} ownerId={p.owner_id} comments={comments} />
         </div>
       </div>
     </div>

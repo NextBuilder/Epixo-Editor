@@ -8,7 +8,7 @@ const go = (path: string) => new Response(null, { status: 303, headers: { locati
 
 async function finish(req: Request, ctx: Ctx, q: { get(name: string): unknown }) {
   const { provider } = await ctx.params;
-  if (!(await limit(`callback:${clientIp(req)}`, 60, 600))) return fail("Too many sign-in attempts. Try again in a few minutes.", 429);
+  if (!(await limit(`callback:${clientIp(req)}`, 300, 600))) return fail("Too many sign-in attempts. Try again in a few minutes.", 429);
   const text = (k: string) => { const v = q.get(k); return typeof v === "string" ? v : ""; };
   const code = text("code"), state = text("state");
   const back = (await isLinking()) ? "/settings?link=" : "/login?error=";

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { all, badgeOf, badgeSql, fail, first, guard, json, newId, now, run } from "@/lib/server";
+import { badgeOf, fail, first, guard, json, newId, now, run } from "@/lib/server";
+import { listComments } from "@/lib/comments";
 import { notify } from "@/lib/notify";
 
 const Body = z.object({ body: z.string().trim().min(2).max(1000) });
@@ -8,11 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const rows = await all(
-    `SELECT c.id, c.body, c.created_at, u.handle, u.name, u.avatar, ${await badgeSql()}, u.id AS user_id FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id = ? AND c.hidden = 0 AND u.suspended_at IS NULL ORDER BY c.created_at ASC LIMIT 300`,
-    id,
-  );
-  return json({ comments: rows });
+  return json({ comments: await listComments(id) });
 }
 
 export async function POST(req: Request, ctx: Ctx) {

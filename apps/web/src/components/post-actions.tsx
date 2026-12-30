@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { signedInHere } from "./use-me";
+import { useMine } from "./use-post";
 import { Roll } from "./motion/motion";
 import Link from "@/components/link";
 import { useRouter } from "next/navigation";
@@ -13,8 +15,9 @@ async function call(url: string, init?: RequestInit) {
   return j;
 }
 
-export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: number; liked: boolean; signedIn: boolean }) {
-  const [s, setS] = useState({ likes, liked });
+export function LikeButton({ id, likes }: { id: string; likes: number }) {
+  const me = useMine(id), [s, setS] = useState({ likes, liked: false });
+  useEffect(() => { if (me?.user) setS({ likes: me.likes ?? likes, liked: !!me.liked }); }, [me, likes]);
   const [busy, setBusy] = useState(false);
   const [pop, setPop] = useState(0);
   const router = useRouter();
@@ -25,7 +28,7 @@ export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: 
       aria-pressed={s.liked}
       disabled={busy}
       onClick={async () => {
-        if (!signedIn) return router.push(`/login?next=/community/${id}`);
+        if (!signedInHere()) return router.push(`/login?next=/community/${id}`);
         setBusy(true);
         if (!s.liked) setPop(n => n + 1);
         setS(x => ({ liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) }));
@@ -33,7 +36,7 @@ export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: 
           const j = await call(`/api/posts/${id}/like`, { method: "POST" });
           setS({ liked: !!j.liked, likes: Number(j.likes) });
         } catch {
-          setS({ likes, liked });
+          setS(s);
         }
         setBusy(false);
       }}
@@ -47,17 +50,18 @@ export function LikeButton({ id, likes, liked, signedIn }: { id: string; likes: 
   );
 }
 
-export function SaveButton({ id, saved, signedIn }: { id: string; saved: boolean; signedIn: boolean }) {
-  const [on, setOn] = useState(saved);
+export function SaveButton({ id }: { id: string }) {
+  const me = useMine(id), [on, setOn] = useState(false);
+  useEffect(() => { if (me?.user) setOn(!!me.saved); }, [me]);
   const router = useRouter();
   return (
     <button
       className={`btn btn-quiet flex-1 ${on ? "text-signal" : ""}`}
       aria-pressed={on}
       onClick={async () => {
-        if (!signedIn) return router.push(`/login?next=/community/${id}`);
+        if (!signedInHere()) return router.push(`/login?next=/community/${id}`);
         setOn(x => !x);
-        try { const j = await call(`/api/posts/${id}/save`, { method: "POST" }); setOn(!!j.saved); } catch { setOn(saved); }
+        try { const j = await call(`/api/posts/${id}/save`, { method: "POST" }); setOn(!!j.saved); } catch { setOn(on); }
       }}
     >
       <Bookmark key={String(on)} size={17} fill={on ? "currentColor" : "none"} className={on ? "scale-in" : ""} />
@@ -129,7 +133,7 @@ export function OwnerTools({ id, isOwner, manage }: { id: string; isOwner: boole
   );
 }
 
-export function ReportButton({ id, signedIn }: { id: string; signedIn: boolean }) {
+export function ReportButton({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [state, setState] = useState<"" | "sent" | string>("");
@@ -137,7 +141,7 @@ export function ReportButton({ id, signedIn }: { id: string; signedIn: boolean }
   if (state === "sent") return <p className="text-sm text-graphite">Thanks. A moderator will look at it.</p>;
   if (!open)
     return (
-      <button className="flex items-center gap-1.5 text-sm text-mist hover:text-ink" onClick={() => (signedIn ? setOpen(true) : router.push(`/login?next=/community/${id}`))}>
+      <button className="flex items-center gap-1.5 text-sm text-mist hover:text-ink" onClick={() => (signedInHere() ? setOpen(true) : router.push(`/login?next=/community/${id}`))}>
         <Flag size={14} />
         Report
       </button>

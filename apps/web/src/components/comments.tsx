@@ -3,14 +3,18 @@
 import Link from "@/components/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp } from "@/components/icons";
-import { Named, type Badge } from "@/components/tick";
+import type { Comment } from "@/lib/comments";
+import { Named } from "@/components/tick";
 import { Avatar } from "./avatar";
 import { Ago } from "./ago";
+import { useMine } from "./use-post";
 
-type C = { id: string; body: string; created_at: number; handle: string; name: string; avatar: string | null; badge: Badge; user_id: string };
 
-export function Comments({ postId, me, ownerId }: { postId: string; me: { id: string; name: string; avatar: string | null } | null; ownerId: string }) {
-  const [list, setList] = useState<C[] | null>(null);
+// The page brings the comments along. Someone who is signed in gets them fresh, so their own is there at once.
+export function Comments({ postId, ownerId, comments }: { postId: string; ownerId: string; comments: Comment[] }) {
+  const mine = useMine(postId), me = mine?.user ?? null;
+  const [list, setList] = useState<Comment[] | null>(comments);
+  useEffect(() => { if (mine?.comments) setList(mine.comments); }, [mine]);
   const [body, setBody] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,11 +24,11 @@ export function Comments({ postId, me, ownerId }: { postId: string; me: { id: st
   const load = useCallback(() => {
     setLost(false);
     fetch(`/api/posts/${postId}/comments`)
-      .then(r => { if (!r.ok) throw r; return r.json() as Promise<{ comments: C[] }>; })
+      .then(r => { if (!r.ok) throw r; return r.json() as Promise<{ comments: Comment[] }>; })
       .then(j => setList(j.comments))
       .catch(() => setLost(true));
   }, [postId]);
-  useEffect(load, [load]);
+  useEffect(() => { if (mine === null) load(); }, [mine, load]);
   useEffect(() => {
     const t = box.current;
     if (t) { t.style.height = "auto"; t.style.height = Math.min(160, t.scrollHeight) + "px"; }
@@ -36,7 +40,7 @@ export function Comments({ postId, me, ownerId }: { postId: string; me: { id: st
     setErr("");
     setBusy(true);
     const r = await fetch(`/api/posts/${postId}/comments`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ body }) });
-    const j = (await r.json().catch(() => ({}))) as { comment?: C; error?: string };
+    const j = (await r.json().catch(() => ({}))) as { comment?: Comment; error?: string };
     setBusy(false);
     if (!r.ok || !j.comment) return setErr(j.error ?? "That did not send. Try again.");
     setList(l => [...(l ?? []), j.comment!]);

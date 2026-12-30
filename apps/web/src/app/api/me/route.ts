@@ -7,8 +7,7 @@ import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanName, cleanSkills, normal
 
 export async function GET() {
   const user = await currentUser();
-  const notice = await first<{ id: string; body: string; link: string; link_label: string }>("SELECT id, body, link, link_label FROM announcements WHERE live = 1 AND (ends_at IS NULL OR ends_at > ?) ORDER BY created_at DESC LIMIT 1", now()).catch(() => null);
-  if (!user) return json({ user: null, notice });
+  if (!user) return json({ user: null });
   const [inbox, invites, offers, unread] = await Promise.all([
     first<{ n: number }>("SELECT COUNT(*) AS n FROM hire_requests WHERE to_user = ? AND status = 'new'", user.id).catch(() => null),
     first<{ n: number }>("SELECT COUNT(*) AS n FROM team_members WHERE user_id = ? AND joined_at IS NULL", user.id).catch(() => null),
@@ -25,7 +24,6 @@ export async function GET() {
     invites: invites?.n ?? 0,
     offers: offers?.n ?? 0,
     unread,
-    notice,
     // Only the owner is told that this page exists.
     ...(user.owner && { extra: ["/admin", "Admin"] }),
   });

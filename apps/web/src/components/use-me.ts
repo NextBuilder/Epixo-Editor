@@ -2,13 +2,19 @@
 
 import type { Badge } from "@/components/tick";
 import { useEffect, useState } from "react";
+import { HINT } from "@/lib/edge";
 
-export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; invites?: number; offers?: number; unread?: number; extra?: [href: string, label: string]; notice?: { id: string; body: string; link: string; link_label: string } | null };
+export type Me = { user: { id: string; handle: string; name: string; avatar: string | null; badge: Badge; plan: string } | null; inbox?: number; invites?: number; offers?: number; unread?: number; extra?: [href: string, label: string] };
+
+// The server sets this cookie beside the real session, which scripts cannot see. It only saves a question that would be
+// answered with "nobody": what anyone may see or do is decided by the server.
+export const signedInHere = () => typeof document !== "undefined" && new RegExp(`(?:^|; )${HINT}=1`).test(document.cookie);
 
 let cache: Promise<Me | undefined> | null = null;
 
 // Nothing when it could not be found out. That is not the same as being signed out, so nobody is told to sign in again.
 async function ask(): Promise<Me | undefined> {
+  if (!signedInHere()) return { user: null };
   for (const wait of [0, 1000, 4000]) {
     if (wait) await new Promise(r => setTimeout(r, wait));
     try {

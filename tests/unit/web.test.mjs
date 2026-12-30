@@ -51,8 +51,11 @@ test("scanners and copying crawlers are refused, and everyone else is not", () =
 test("personal, private and non-page requests are never shared", () => {
   assert.equal(visit("/", { cookie: "a=1; __Host-epx_session=secret" }), null);
   assert.equal(visit("/", { cookie: "epx_session=secret" }), null);
-  for (const p of ["/dashboard", "/teams/abc", "/settings", "/login?error=failed", "/api/me", "/connect", "/saved", "/notifications", "/community/abc", "/robots.txt", "/?_rsc=1"]) assert.equal(visit(p), null, p);
+  for (const p of ["/dashboard", "/teams/abc", "/settings", "/login?error=failed", "/api/me", "/connect", "/saved", "/notifications", "/s/abc", "/robots.txt", "/?_rsc=1"]) assert.equal(visit(p), null, p);
   assert.equal(visit("/", { rsc: "1" }), null);
+  // A project's page holds nothing personal, so everyone shares it. The list of them is still made for each signed-in person.
+  for (const h of [{}, { cookie: "epx_session=secret" }]) assert.equal(visit("/community/abc?utm=1", h), SITE + "/community/abc");
+  assert.equal(visit("/community", { cookie: "epx_session=secret" }), null);
   assert.equal(visit("/", { accept: "*/*" }), null);
   assert.equal(visit("/", {}, "POST"), null);
 });
@@ -87,7 +90,7 @@ test("only the site's own inline scripts are allowed to run", () => {
   assert.ok(!/unsafe-inline|unsafe-eval'|\*|https?:/.test(rule.replace("'wasm-unsafe-eval'", "")));
   const site = read("web/src/app/layout.tsx").match(/const boot = "(.*)";/)[1];
   const editor = [...read("editor/index.html").matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  assert.equal(editor.length, 1);
+  assert.equal(editor.length, 2);
   for (const code of [site, ...editor]) assert.ok(rule.includes(`'sha256-${createHash("sha256").update(code).digest("base64")}'`), "update the hash in _headers");
   assert.ok(!/<[^>]+\son\w+=/.test(read("editor/index.html")));
   assert.match(withNonce(policy, "abc"), /script-src 'self' 'nonce-abc' /);
@@ -353,4 +356,35 @@ test("a visitor without a session goes to sign in before their own pages are mad
   assert.equal(ask("/dashboard"), "/login?next=/dashboard");
   assert.equal(ask("/settings/"), "/login?next=/settings");
   for (const [p, h, m] of [["/dashboard", { cookie: "epx_session=abc" }], ["/dashboard", { rsc: "1" }], ["/dashboard", {}, "POST"], ["/community"], ["/admin"], ["/dashboard/x"]]) assert.equal(ask(p, h, m), null, p);
+});
+
+test("the cookie that says someone is signed in only ever saves a question", async () => {
+  const { keyOf, needsHint } = await import("../../apps/web/src/lib/edge.ts"), h = cookie => new Headers(cookie ? { cookie } : {}), long = "a".repeat(40);
+  assert.deepEqual([needsHint(h("")), needsHint(h(`epx_session=${long}`)), needsHint(h(`epx_session=${long}; epx_in=1`))], [false, true, false]);
+  assert.equal(keyOf(h("epx_in=1"), "/"), null);
+  assert.equal(keyOf(h("epx_session=short"), "/"), null);
+  assert.deepEqual(keyOf(h(`a=1; __Host-epx_session=${long}`), "/"), { kind: "session", token: long });
+  assert.deepEqual(keyOf(new Headers({ authorization: "Bearer epx_1" }), "/api/mcp"), { kind: "app", token: "epx_1" });
+  assert.deepEqual(keyOf(h(`epx_session=${long}`), "/api/mcp/epx_2"), { kind: "app", token: "epx_2" });
+  // Nothing on the server may read it, except to see that it is missing.
+  const lib = new URL("../../apps/web/src/", import.meta.url), users = fs.readdirSync(lib, { recursive: true }).filter(f => /\.tsx?$/.test(f) && /\bHINT\b|epx_in/.test(fs.readFileSync(new URL(f, lib), "utf8"))).sort();
+  assert.deepEqual(users, ["components/use-me.ts", "lib/edge.ts", "lib/server.ts"]);
+  assert.equal(fs.readFileSync(new URL("lib/server.ts", lib), "utf8").match(/HINT/g).length, 3);
+});
+
+test("every design has its small pictures, and only a project's own screens count as screens", async () => {
+  const { imagesOf, firstStill, srcSetOf, thumbOf } = await import("../../apps/web/src/lib/pictures-of.ts"), dir = new URL("../../apps/web/public/designs/", import.meta.url);
+  for (const group of ["motion", "screens"]) for (const f of fs.readdirSync(new URL(group, dir)).filter(f => f.endsWith(".png"))) for (const size of [640, 960]) {
+    const still = new URL(`${size}/${group}/${f.replace(/png$/, "webp")}`, dir);
+    assert.ok(fs.existsSync(still), `${still.pathname} is missing: run node scripts/make-stills.mjs in apps/web`);
+    assert.ok(fs.statSync(still).size < 90_000, `${still.pathname} is large`);
+  }
+  const p = { images: JSON.stringify(["posts/a/1-abc.png", "posts/a/2-abc.png", "posts/a/small-abc.webp"]) }, old = { images: '["posts/a/1-abc.png"]' }, ours = { images: '["/designs/motion/home-1.png"]' };
+  assert.deepEqual(imagesOf(p), ["/api/media/posts/a/1-abc.png", "/api/media/posts/a/2-abc.png"]);
+  assert.equal(thumbOf(p), "/api/media/posts/a/small-abc.webp");
+  assert.equal(srcSetOf(firstStill(p), 320, 480), "/api/media/posts/a/small-abc.webp 427w, /api/media/posts/a/1-abc.png 853w");
+  assert.equal(thumbOf(old), "/api/media/posts/a/1-abc.png");
+  assert.equal(srcSetOf(firstStill(old), 1, 1), undefined);
+  assert.equal(thumbOf(ours), "/designs/640/motion/home-1.webp");
+  assert.equal(firstStill({ images: "broken" }), null);
 });

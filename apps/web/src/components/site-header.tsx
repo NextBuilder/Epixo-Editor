@@ -69,7 +69,7 @@ export function SiteHeader() {
 
   return (
     <>
-    <Announcement notice={me?.notice} />
+    <Announcement />
     <header data-scrolled={scrolled} className="header-shell glass sticky top-0 z-40">
       <div className="wrap flex h-[52px] items-center gap-4">
         <Link href="/" className="shrink-0 rounded-lg" aria-label="Epixo home">

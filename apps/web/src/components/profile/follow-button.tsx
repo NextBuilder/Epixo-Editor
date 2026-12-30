@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signedInHere } from "../use-me";
 
-export function FollowButton({ handle, following, followers = 0, signedIn, small = false }: { handle: string; following: boolean; followers?: number; signedIn: boolean; small?: boolean }) {
+export function FollowButton({ handle, following, followers = 0, small = false }: { handle: string; following: boolean; followers?: number; small?: boolean }) {
   const [s, setS] = useState({ following, followers });
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -13,7 +14,7 @@ export function FollowButton({ handle, following, followers = 0, signedIn, small
       aria-pressed={s.following}
       disabled={busy}
       onClick={async () => {
-        if (!signedIn) return router.push(`/login?next=/u/${handle}`);
+        if (!signedInHere()) return router.push(`/login?next=/u/${handle}`);
         setBusy(true);
         setS(x => ({ following: !x.following, followers: x.followers + (x.following ? -1 : 1) }));
         const r = await fetch(`/api/users/${handle}/follow`, { method: "POST" });

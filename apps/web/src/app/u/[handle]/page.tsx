@@ -87,7 +87,7 @@ export default async function ProfilePage({ params }: Props) {
               ) : (
                 <>
                   {m.hire_open && <HireButton handle={m.handle} name={m.name} types={m.hire_types} signedIn={!!me} />}
-                  <FollowButton handle={m.handle} following={following} followers={m.followers} signedIn={!!me} small />
+                  <FollowButton handle={m.handle} following={following} followers={m.followers} small />
                   <ShareButton title={`${m.name} on Epixo`} className="btn-sm" />
                   {me?.owner && <Link href={`/admin/people?q=${m.handle}`} className="btn btn-quiet btn-sm">Manage</Link>}
                 </>

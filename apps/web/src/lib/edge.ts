@@ -43,20 +43,42 @@ export function madeUp(path: string): string | null {
 // Adds a one-time code to the script rule of a Content Security Policy.
 export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
 
-const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|connect|teams|s|community\/.+)(\/|$)/;
+const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|connect|teams|s)(\/|$)/;
 // The only address options that change these pages. Anything else is dropped, so made-up ones cannot get past the shared copy.
-const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
-const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;
+const FILTERS: Record<string, string[]> = { "/community": ["after", "brand", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
+const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=([^;\s]*)/;
 export const hasSession = (h: Headers) => SESSION.test(h.get("cookie") ?? "");
+
+// Says only that this browser signed in at some time, so pages know whether asking who it is makes sense. Scripts can read
+// and change it, so it never decides what anyone may see or do.
+export const HINT = "epx_in";
+export const needsHint = (h: Headers) => hasSession(h) && !new RegExp(`(?:^|;\\s*)${HINT}=1`).test(h.get("cookie") ?? "");
+
+// The key a request comes with: a session, or the link of an AI app. Whether it is a real one is not known yet.
+export function keyOf(h: Headers, path: string): { kind: "session" | "app"; token: string } | null {
+  const app = /^\/api\/mcp(?:\/([^/]+))?\/?$/.exec(path);
+  if (app) {
+    const token = app[1] ?? /^Bearer (\S+)$/.exec(h.get("authorization") ?? "")?.[1];
+    return token ? { kind: "app", token } : null;
+  }
+  const token = SESSION.exec(h.get("cookie") ?? "")?.[1];
+  return token && token.length >= 20 ? { kind: "session", token } : null;
+}
+
+// A published project. Everyone sees the same page, and what belongs to the person looking at it is asked for separately.
+export const projectOf = (path: string) => /^\/community\/([a-z0-9_-]{1,40})\/?$/i.exec(path)?.[1] ?? null;
+// Pages and lists that search the database for words someone typed.
+export const isSearch = (u: URL) => /^\/(community|makers|api\/posts)\/?$/.test(u.pathname) && !!(u.searchParams.get("q")?.trim() || u.searchParams.get("skill")?.trim() || u.searchParams.get("tag")?.trim());
 
 // Pages about one person. Without a session there is nothing to make, so the visitor goes straight to the sign-in page.
 export const signInFirst = (req: { method: string; headers: Headers }, path: string) =>
   req.method === "GET" && !req.headers.has("rsc") && !hasSession(req.headers) && /^\/(dashboard|saved|notifications|settings)\/?$/.test(path) ? `/login?next=${path.replace(/\/$/, "")}` : null;
 
 // The address to store a page under when every signed-out visitor sees the same thing, or null when it must not be shared.
+// A project's page is the same for people who are signed in, too.
 export function sharedPageKey(req: { method: string; url: string; headers: Headers }): string | null {
   const u = new URL(req.url);
-  if (req.method !== "GET" || hasSession(req.headers)) return null;
+  if (req.method !== "GET" || (hasSession(req.headers) && !projectOf(u.pathname))) return null;
   if (u.pathname.startsWith("/_next/") || PRIVATE.test(u.pathname) || /\.\w+$/.test(u.pathname)) return null;
   if (!(req.headers.get("accept") ?? "").includes("text/html") || req.headers.has("rsc") || u.searchParams.has("_rsc")) return null;
   const path = u.pathname.replace(/(.)\/$/, "$1"), kept = new URLSearchParams();

@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import type { Badge } from "@/components/tick";
 import { CHECKED_FOR, FRESH_FOR, isOwnerId, isProduction, maySignIn } from "./access";
 import { again } from "./again";
+import { HINT } from "./edge";
 import { newId } from "./id";
 import { now } from "./now";
 import { PAUSED, UNKNOWN, readSettings, type Feature, type Settings } from "./settings";
@@ -143,6 +144,7 @@ export async function startSession(userId: string, owner: boolean) {
   await run("INSERT INTO sessions (id, user_id, expires_at, created_at, agent, place, owner_mark) VALUES (?, ?, ?, ?, ?, ?, ?)", sid, userId, t + 60 * 60 * 24 * 30, t, (h.get("user-agent") ?? "").slice(0, 200), placeOf({ headers: h }), master ? await mark(master, ownerText(sid, userId, t)) : "");
   const c = await cookies();
   c.set(sessionCookie(e), token, { httpOnly: true, secure: isProduction(e), sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  c.set(HINT, "1", { secure: isProduction(e), sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
 
 export async function endSession() {
@@ -151,6 +153,7 @@ export async function endSession() {
   const token = c.get(name)?.value;
   if (token) await run("DELETE FROM sessions WHERE id = ?", await sha256(token));
   c.delete(name);
+  c.delete(HINT);
 }
 
 export function json(data: unknown, status = 200) {
