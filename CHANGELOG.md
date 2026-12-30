@@ -5,6 +5,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Each account holds up to 100 MB of projects, versions, library parts and published projects. Settings shows what takes up room, and you are told at 80%. When an account is full, your work stays in the browser and is saved as soon as there is room.
+- A clear page with a way to try again when something fails, and a loading view for your own pages.
+- The dashboard shows how full the database is, what broke in people's browsers, and when to download a new backup.
 - Sign-in methods in Settings: link GitHub, Google or Apple to the account you have, and unlink them. It works only within ten minutes of signing in, never joins two accounts, and never removes your last way in.
 - The owner is told about every new sign-in to the owner account, with the time, country and browser, and can sign every other browser out from there.
 - A health check at `/api/health`, and an hourly check of the live site.
