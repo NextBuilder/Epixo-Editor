@@ -1,5 +1,6 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
+import { moveVersions } from "./src/lib/archive";
 import { checkBackup, dailyBackup } from "./src/lib/backup";
 import { sweep } from "./src/lib/leftovers";
 import { SORRY } from "./src/lib/sorry";
@@ -213,7 +214,7 @@ export default {
       env.DB.prepare("DELETE FROM browser_errors WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
       env.DB.prepare("DELETE FROM counts WHERE day < date(?, 'unixepoch')").bind(t - 400 * 86400),
     ]);
-    // One that fails does not hold up the others.
-    for (const job of [sweep, dailyBackup, checkBackup]) await job(env).catch(e => console.error(job.name, e));
+    // One after another, because a file must not be tidied away while it is being moved. One that fails does not hold up the others.
+    for (const job of [sweep, dailyBackup, checkBackup, moveVersions]) await job(env).catch(e => console.error(job.name, e));
   },
 } satisfies ExportedHandler<CloudflareEnv>;

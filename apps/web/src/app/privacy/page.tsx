@@ -28,7 +28,7 @@ export default function Privacy() {
         <h2>Who sees your projects</h2>
         <p>Only you, until you share one. Publishing shows it to everyone. Sharing it with a team shows it to the people in that team, who also see your name and handle. A private link shows it to anyone who has the link, until you turn the link off. You can stop sharing at any time. If you leave a team, the projects you shared stay there and you keep a copy of each. If you transfer a project, it belongs to the other person once they accept, and we keep no record of the transfer.</p>
         <h2>Earlier versions</h2>
-        <p>While you work we keep up to 20 earlier versions of each project, and up to 30 more that you name, so you can go back. Only people who can change the project see them. You can delete each one, and all of them go when you delete or transfer the project.</p>
+        <p>While you work we keep up to 20 earlier versions of each project, and up to 30 more that you name, so you can go back. Only people who can change the project see them. You can delete each one, and all of them go when you delete or transfer the project. What was in a deleted version is erased for good after about 30 days, like our backups.</p>
         <h2>Cookies</h2>
         <p>One cookie keeps you signed in, and a short-lived one protects the sign-in step. Nothing else.</p>
         <h2>Deleting your data</h2>

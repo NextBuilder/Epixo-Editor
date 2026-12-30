@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { CHECKED_FOR, isOwnerId } from "./access";
-import { databaseUse } from "./growth";
+import { databaseUse, filesUse } from "./growth";
 import { imagesOf } from "./posts";
 import { checkCode, mark, masterKey, sameText, unseal } from "./two-factor";
 import { all, badgeSql, currentUser, env, first, limit, now, run, warn, type User } from "./server";
@@ -117,7 +117,8 @@ export async function overview() {
         (SELECT COALESCE(SUM(remixes), 0) FROM posts) AS remixes, (SELECT COALESCE(SUM(views), 0) FROM posts) AS views, (SELECT COUNT(*) FROM teams) AS teams,
         (SELECT COUNT(*) FROM ai_connections) AS connections, (SELECT COUNT(*) FROM hire_requests WHERE created_at > ?1 - 2592000) AS hire,
         (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 604800, 'unixepoch')) AS active_week, (SELECT COUNT(DISTINCT user_id) FROM active_days WHERE day > date(?1 - 2592000, 'unixepoch')) AS active_month,
-        (SELECT COUNT(*) FROM waitlist) AS waitlist, (SELECT COUNT(*) FROM backups) AS backups, (SELECT MAX(at) FROM audit WHERE action = 'Downloaded a backup') AS downloaded`, t),
+        (SELECT COUNT(*) FROM waitlist) AS waitlist, (SELECT COUNT(*) FROM backups) AS backups,
+        (SELECT IFNULL(SUM(bytes), 0) FROM backups) + (SELECT IFNULL(SUM(size), 0) FROM versions WHERE file != '') + (SELECT IFNULL(SUM(size - octet_length(json)), 0) FROM posts) AS files, (SELECT MAX(at) FROM audit WHERE action = 'Downloaded a backup') AS downloaded`, t),
     perDay("users"), perDay("posts"),
     q("SELECT day, COUNT(*) AS n FROM active_days WHERE day >= ? GROUP BY day", from),
     q("SELECT day, name, n FROM counts WHERE day >= ?", from),
@@ -129,6 +130,7 @@ export async function overview() {
   return {
     totals: totals.results[0] as Record<string, number>,
     database: databaseUse(totals.meta.size_after ?? 0, e.DATABASE_MB),
+    files: filesUse(Number(totals.results[0].files), !!e.MEDIA),
     people: series(people.results as never), posts: series(posts.results as never), active: series(active.results as never), visits: series(named("visit")),
     use: { editor: sum("editor"), saved: sum("saved"), published: sum("published"), opened: sum("opened"), "ai-apps": sum("ai-apps") },
     speed: { ms: sum("timed") ? Math.round(sum("ms") / sum("timed")) : null, errors: sum("error"), requests: sum("request"), daily: series(named("error")) },

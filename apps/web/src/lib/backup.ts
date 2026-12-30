@@ -14,7 +14,9 @@ const squeeze = async (data: BufferSource, by: "gzip" | "gunzip") =>
   new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(by === "gzip" ? new CompressionStream("gzip") : new DecompressionStream("gzip"))).arrayBuffer());
 
 const put = (e: CloudflareEnv, key: string, data: Uint8Array) => (e.MEDIA ? e.MEDIA.put(key, data) : e.MEDIA_KV!.put(key, data as unknown as ArrayBuffer, { expirationTtl: (KEEP_DAYS + 5) * 86400 }));
-const get = async (e: CloudflareEnv, key: string) => (e.MEDIA ? ((await (await e.MEDIA.get(key))?.arrayBuffer()) ?? null) : e.MEDIA_KV!.get(key, "arrayBuffer"));
+// Backups made before R2 was switched on are still in KV.
+const get = async (e: CloudflareEnv, key: string) => (await (await e.MEDIA?.get(key))?.arrayBuffer()) ?? (await e.MEDIA_KV?.get(key, "arrayBuffer")) ?? null;
+const remove = (e: CloudflareEnv, id: string, parts: number) => Promise.all(Array.from({ length: parts }, (_, n) => `backups/${id}/${n}`).flatMap(key => [e.MEDIA?.delete(key), e.MEDIA_KV?.delete(key)]));
 
 // Reads a table from the first row to the last. Rows with a whole project in them are read a few megabytes at a time, so a
 // large database needs few questions and little memory. A running total is counted by the database and left out: putting the
@@ -38,8 +40,10 @@ async function* rowsOf(e: CloudflareEnv, table: string): AsyncGenerator<Row[]> {
   }
 }
 
-// The pictures a row shows. They are files beside the database, so a backup names them but does not hold them.
-function picturesOf(table: string, row: Row): string[] {
+// The files a row needs: pictures and earlier versions. They are kept beside the database, so a backup names them but does not
+// hold them.
+function filesOf(table: string, row: Row): string[] {
+  if (table === "versions") return row.file ? [String(row.file)] : [];
   if (table === "users") return String(row.avatar ?? "").startsWith("/api/media/") ? [String(row.avatar).slice("/api/media/".length)] : [];
   if (table !== "posts") return [];
   try { return (JSON.parse(String(row.images)) as string[]).filter(k => !k.startsWith("/")); } catch { return []; }
@@ -48,7 +52,7 @@ function picturesOf(table: string, row: Row): string[] {
 export async function makeBackup(e: CloudflareEnv, by: string) {
   const master = masterKey(e);
   if (!master) throw new Error("Backups need a key. Set DATA_KEY to at least 32 characters first.");
-  const id = newId(12), at = Math.floor(Date.now() / 1000), pictures: string[] = [];
+  const id = newId(12), at = Math.floor(Date.now() / 1000), files: string[] = [];
   let text = "PRAGMA defer_foreign_keys = ON;\n", parts = 0, bytes = 0, rows = 0;
   const flush = async () => {
     if (!text) return;
@@ -60,23 +64,23 @@ export async function makeBackup(e: CloudflareEnv, by: string) {
   try {
     for (const table of TABLES) for await (const page of rowsOf(e, table)) for (const row of page) {
       text += rowSql(table, row);
-      pictures.push(...picturesOf(table, row));
+      files.push(...filesOf(table, row));
       rows++;
       if (text.length > PART) await flush();
     }
-    if (pictures.length) text += `-- ${pictures.length} pictures are kept beside the database and are not in this file:\n${pictures.map(p => `-- ${p.replace(/\s/g, " ")}\n`).join("")}`;
+    if (files.length) text += `-- ${files.length} pictures and earlier versions are kept beside the database and are not in this file:\n${files.map(p => `-- ${p.replace(/\s/g, " ")}\n`).join("")}`;
     await flush();
     // It counts only once every part has been read back and opened. Storage can take a moment to show a new file.
     for (let n = 0; n < parts; n++) for (let tries = 1; !(await openPart(e, id, n)); tries++) {
       if (tries === 4) throw new Error(`Part ${n} of a new backup cannot be opened`);
       await new Promise(r => setTimeout(r, 1000));
     }
-    await e.DB.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by, opened_at, pictures) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?2, ?7)").bind(id, at, parts, bytes, rows, by, pictures.length).run();
+    await e.DB.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by, opened_at, pictures) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?2, ?7)").bind(id, at, parts, bytes, rows, by, files.length).run();
   } catch (error) {
-    for (let n = 0; n < parts; n++) await (e.MEDIA ?? e.MEDIA_KV!).delete(`backups/${id}/${n}`).catch(() => {});
+    await remove(e, id, parts).catch(() => {});
     throw error;
   }
-  return { id, at, parts, bytes, rows, pictures: pictures.length };
+  return { id, at, parts, bytes, rows, files: files.length };
 }
 
 // Opening proves that a part is whole and that today's key fits: one changed byte and it stays shut.
@@ -99,7 +103,7 @@ export async function checkBackup(e: CloudflareEnv) {
 }
 
 export async function dropBackup(e: CloudflareEnv, b: { id: string; parts: number }) {
-  for (let n = 0; n < b.parts; n++) await (e.MEDIA ?? e.MEDIA_KV!).delete(`backups/${b.id}/${n}`);
+  await remove(e, b.id, b.parts);
   await e.DB.prepare("DELETE FROM backups WHERE id = ?").bind(b.id).run();
 }
 
