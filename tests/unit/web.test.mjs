@@ -273,11 +273,12 @@ test("activity is counted without saying who did it", () => {
 
 test("the health check notices a missing table, a missing migration and an old backup", async () => {
   const { DatabaseSync } = await import("node:sqlite"), folder = new URL("../../apps/web/migrations/", import.meta.url), files = fs.readdirSync(folder).filter(f => f.endsWith(".sql")).sort(), now = 1_800_000_000;
-  const site = (applied, backup) => {
+  const site = (applied, backup, opened = now - 3600) => {
     const db = new DatabaseSync(":memory:");
     db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT)");
     for (const f of applied) db.exec(fs.readFileSync(new URL(f, folder), "utf8")), db.prepare("INSERT INTO d1_migrations (name) VALUES (?)").run(f);
     if (backup) db.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by) VALUES ('a', ?, 1, 1, 1, '')").run(backup);
+    if (applied === files) db.prepare("UPDATE backups SET opened_at = ?").run(opened);
     return { db, check: (hasKey = true) => faults(async (sql, ...args) => db.prepare(sql).get(...args) ?? null, files.at(-1), now, hasKey) };
   };
   const well = site(files, now - 25 * 3600);
@@ -285,7 +286,9 @@ test("the health check notices a missing table, a missing migration and an old b
   assert.deepEqual(await well.check(false), ["DATA_KEY is missing or shorter than 32 characters"]);
   assert.deepEqual(await site(files, now - 27 * 3600).check(), ["no recent backup"]);
   assert.deepEqual(await site(files).check(), ["no recent backup"]);
-  assert.deepEqual(await site(files.slice(0, -1), now).check(), [`${files.at(-1)} is not applied`]);
+  assert.deepEqual(await site(files, now - 25 * 3600, now - 4 * 3600).check(), ["the newest backup could not be opened"]);
+  // Without the newest migration, either its name or something it adds is missing.
+  assert.match((await site(files.slice(0, -1), now).check())[0], /is not applied|did not answer/);
   for (const t of ["posts", "projects", "users", "backups"]) {
     const s = site(files, now);
     s.db.exec(`PRAGMA foreign_keys = OFF; DROP TABLE ${t}`);
@@ -320,4 +323,31 @@ test("a backup opens with its own key only, and is listed only once it does", as
   assert.equal(listed(), 0);
   await dailyBackup(e);
   assert.equal(listed(), 1);
+});
+
+test("a question is asked again only when that is safe and can help", async () => {
+  const { again } = await import("../../apps/web/src/lib/again.ts"), tries = async (sql, message, works = 9) => { let n = 0; const r = await again(sql, async () => { if (++n < works) throw new Error(message); return "answer"; }).catch(e => e.message); return [n, r]; };
+  assert.deepEqual(await tries("SELECT 1", "D1_ERROR: Network connection lost.", 3), [3, "answer"]);
+  assert.deepEqual(await tries("SELECT 1", "D1_ERROR: Network connection lost."), [3, "D1_ERROR: Network connection lost."]);
+  for (const sql of ["INSERT INTO rate VALUES (1) RETURNING count", "UPDATE users SET bio = ''", "WITH x AS (SELECT 1) DELETE FROM posts"]) assert.equal((await tries(sql, "Network connection lost"))[0], 1, sql);
+  for (const e of ["no such table: posts", "D1 DB is overloaded", "exceeded D1's free tier daily row read limit"]) assert.equal((await tries("SELECT 1", e))[0], 1, e);
+});
+
+test("the database warns at half and at 80%, for the plan in use", async () => {
+  const { copyIsOld, databaseUse } = await import("../../apps/web/src/lib/growth.ts");
+  assert.deepEqual(databaseUse(4_239_360, "500"), { part: 0, text: "4.2 MB of 500 MB", warn: null });
+  assert.equal(databaseUse(249e6, "500").warn, null);
+  assert.match(databaseUse(250e6, "500").warn, /half full/);
+  assert.match(databaseUse(400e6, undefined).warn, /80%/);
+  assert.equal(databaseUse(4e9, "10000").warn, null);
+  assert.equal(databaseUse(8.1e9, "10000").text, "8.1 GB of 10 GB");
+  const day = 86400, now = 1000 * day;
+  assert.deepEqual([copyIsOld(null, 0, now), copyIsOld(null, 1, now), copyIsOld(now - 29 * day, 9, now), copyIsOld(now - 31 * day, 9, now)], [false, true, false, true]);
+});
+
+test("a visitor without a session goes to sign in before their own pages are made", async () => {
+  const { signInFirst } = await import("../../apps/web/src/lib/edge.ts"), ask = (path, headers = {}, method = "GET") => signInFirst({ method, headers: new Headers(headers) }, path);
+  assert.equal(ask("/dashboard"), "/login?next=/dashboard");
+  assert.equal(ask("/settings/"), "/login?next=/settings");
+  for (const [p, h, m] of [["/dashboard", { cookie: "epx_session=abc" }], ["/dashboard", { rsc: "1" }], ["/dashboard", {}, "POST"], ["/community"], ["/admin"], ["/dashboard/x"]]) assert.equal(ask(p, h, m), null, p);
 });

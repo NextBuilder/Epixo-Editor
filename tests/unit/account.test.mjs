@@ -1,0 +1,222 @@
+// The account's own code and the backups, run against a real SQLite database with every migration applied.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire, registerHooks } from "node:module";
+import { DatabaseSync } from "node:sqlite";
+
+const LIB = new URL("../../apps/web/src/lib/", import.meta.url), site = { db: null };
+registerHooks({
+  resolve(name, from, next) {
+    if (name === "@opennextjs/cloudflare") return { url: "data:text/javascript,export const getCloudflareContext = async () => ({ env: globalThis.EPIXO_ENV })", shortCircuit: true };
+    if (name === "next/headers") return { url: "data:text/javascript,export const cookies = async () => ({}); export const headers = async () => new Headers()", shortCircuit: true };
+    if (name.startsWith("@/lib/")) return next(new URL(name.slice(6) + ".ts", LIB).href, from);
+    if (/^\.\/[a-z-]+$/.test(name) && from.parentURL?.includes("/apps/web/src/lib/")) return next(name + ".ts", from);
+    return next(name, from);
+  },
+});
+
+// Works like the live database: a list of steps happens as a whole or not at all, one list at a time.
+function open() {
+  const db = new DatabaseSync(":memory:"), folder = new URL("../../apps/web/migrations/", import.meta.url);
+  for (const f of fs.readdirSync(folder).filter(f => f.endsWith(".sql")).sort()) db.exec(fs.readFileSync(new URL(f, folder), "utf8"));
+  const step = (sql, ...args) => ({
+    bind: (...a) => step(sql, ...a),
+    now() { const s = db.prepare(sql); if (s.columns().length) return { results: s.all(...args), meta: { changes: 0 } }; const r = s.run(...args); return { results: [], meta: { changes: Number(r.changes) } }; },
+    async all() { await null; return this.now(); },
+    async run() { await null; return this.now(); },
+    async first() { await null; return this.now().results[0] ?? null; },
+  });
+  globalThis.EPIXO_ENV = { DB: { prepare: sql => step(sql), async batch(steps) { await null; db.exec("BEGIN"); try { const out = steps.map(s => s.now()); db.exec("COMMIT"); return out; } catch (e) { db.exec("ROLLBACK"); throw e; } } } };
+  return site.db = db;
+}
+const { STORAGE, storageOf, usedBy, withinStorage } = await import(new URL("storage.ts", LIB));
+const { keepBefore, makeRoom } = await import(new URL("versions.ts", LIB));
+const { checkBackup, makeBackup, readBackup } = await import(new URL("backup.ts", LIB));
+const { inUse, sweep, toRemove } = await import(new URL("leftovers.ts", LIB));
+const core = createRequire(import.meta.url)("../../apps/editor/core.js");
+const { leaveAllTeams, removeMember } = await import(new URL("teams.ts", LIB));
+
+const MB = 1024 * 1024, text = n => "x".repeat(n);
+const person = id => site.db.prepare("INSERT INTO users (id, handle, name, created_at) VALUES (?, ?, ?, 1)").run(id, id, id);
+const add = (id, owner, n, more = {}) => [`INSERT INTO projects (id, owner_id, name, w, h, json, created_at, updated_at, team_id) VALUES (?, ?, 'P', 1, 1, ?, 1, 1, ?)`, id, owner, text(n), more.team ?? null];
+const save = (id, rev, n, force) => [keepBefore(id, rev, 1e6 + rev * 1000, n, force), ["UPDATE projects SET json = ?, updated_at = ?, rev = rev + 1 WHERE id = ? AND rev = ? RETURNING rev", text(n), 1e6 + rev * 1000, id, rev], makeRoom(id)];
+// The running total must always equal what is really there.
+async function exact(id) {
+  const s = await storageOf(id);
+  assert.equal(s.used, s.projects + s.versions + s.library + s.published, `the total for ${id} is wrong: ${JSON.stringify(s)}`);
+  return s.used;
+}
+
+test("saves sent together stop at the limit, and the last good version is still there", async () => {
+  open(); person("a");
+  const done = await Promise.all(Array.from({ length: 90 }, (_, i) => withinStorage("a", [add(`p${i}`, "a", 1.4 * MB)])));
+  assert.equal(done.filter(Boolean).length, Math.floor(100 / 1.4));
+  const full = await exact("a");
+  assert.ok(full <= STORAGE);
+  // Making a project larger is refused and changes nothing. Making it smaller still works.
+  assert.equal(await withinStorage("a", save("p0", 1, 3 * MB)), null);
+  assert.deepEqual({ ...site.db.prepare("SELECT rev, length(json) AS n FROM projects WHERE id = 'p0'").get() }, { rev: 1, n: Math.floor(1.4 * MB) });
+  assert.equal(await usedBy("a"), full);
+  assert.ok(await withinStorage("a", save("p0", 1, 1000)));
+  assert.ok((await exact("a")) <= STORAGE);
+});
+
+test("an account without room keeps saving, and only the extra old versions stop", async () => {
+  open(); person("a");
+  await withinStorage("a", [add("big", "a", 97 * MB)]);
+  await withinStorage("a", [add("p", "a", MB)]);
+  const versions = () => site.db.prepare("SELECT COUNT(*) AS n FROM versions WHERE project_id = 'p'").get().n;
+  assert.ok(await withinStorage("a", save("p", 1, MB)));
+  assert.equal(versions(), 1);
+  assert.ok(await withinStorage("a", save("p", 2, MB + 10)));
+  assert.equal(versions(), 1, "an extra version was kept without room for it");
+  assert.equal(await withinStorage("a", save("p", 3, MB, true)), null, "a version that had to be kept was dropped");
+  await exact("a");
+});
+
+test("the total follows every way work comes, moves and goes", async () => {
+  const db = open(); ["a", "b", "c"].forEach(person);
+  db.exec("INSERT INTO teams (id, name, created_at) VALUES ('t', 'T', 1); INSERT INTO team_members (team_id, user_id, role, created_at, joined_at) VALUES ('t', 'a', 'owner', 1, 1), ('t', 'b', 'editor', 1, 1)");
+  await withinStorage("b", [add("s", "b", 5000, { team: "t" }), add("own", "b", 700)]);
+  await withinStorage("b", save("s", 1, 6000));
+  db.prepare("INSERT INTO parts (id, owner_id, team_id, name, w, h, json, created_at) VALUES ('q', 'b', 't', 'Q', 1, 1, ?, 1)").run("é".repeat(50));
+  db.exec("INSERT INTO posts (id, project_id, owner_id, title, w, h, images, json, size, created_at, updated_at) VALUES ('o', 'own', 'b', 'O', 1, 1, '[]', '{}', 900, 1, 1)");
+  assert.equal(await exact("b"), 6000 + 5000 + 700 + 100 + 900);
+  db.exec("UPDATE posts SET size = 400 WHERE id = 'o'");
+  await exact("b");
+  // Leaving: the team's owner takes the work over with its versions, and a copy without them stays.
+  assert.equal(await removeMember("t", "b"), "a");
+  assert.equal(await exact("a"), 11100);
+  assert.equal(await exact("b"), 6000 + 700 + 100 + 400);
+  db.exec("UPDATE projects SET owner_id = 'c' WHERE id = 's'");
+  assert.equal(await exact("c"), 11000);
+  assert.equal(await exact("a"), 100);
+  db.exec("DELETE FROM projects WHERE id = 's'; DELETE FROM parts; DELETE FROM posts");
+  for (const [id, left] of [["a", 0], ["b", 6700], ["c", 0]]) assert.equal(await exact(id), left);
+  db.exec("DELETE FROM users WHERE id = 'b'");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM projects").get().n, 0);
+});
+
+test("leaving a team cannot push its owner past the limit, but deleting an account always works", async () => {
+  const db = open(); ["a", "b"].forEach(person);
+  db.exec("INSERT INTO teams (id, name, created_at) VALUES ('t', 'T', 1); INSERT INTO team_members (team_id, user_id, role, created_at, joined_at) VALUES ('t', 'a', 'owner', 1, 1), ('t', 'b', 'editor', 1, 1)");
+  await withinStorage("a", [add("x", "a", 95 * MB)]);
+  await withinStorage("b", [add("s", "b", 10 * MB, { team: "t" })]);
+  assert.equal(await removeMember("t", "b"), false);
+  assert.equal(db.prepare("SELECT owner_id FROM projects WHERE id = 's'").get().owner_id, "b");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM team_members").get().n, 2);
+  await leaveAllTeams("b");
+  assert.equal(db.prepare("SELECT owner_id FROM projects WHERE id = 's'").get().owner_id, "a");
+  // Over the limit now, so nothing can grow and everything can shrink.
+  assert.equal(await withinStorage("a", save("s", 1, 11 * MB)), null);
+  assert.ok(await withinStorage("a", save("s", 1, 9 * MB)));
+  await exact("a");
+});
+
+// Files, the way the site's storage keeps them.
+const storage = () => { const files = new Map(); return { files, put: async (k, v) => void files.set(k, v), get: async k => files.get(k)?.slice().buffer ?? null, delete: async k => void files.delete(k) }; };
+const TABLES = db => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(t => t.name);
+
+test("a backup put into an empty database brings back every row, and its projects open", async () => {
+  const db = open(), kv = storage();
+  Object.assign(globalThis.EPIXO_ENV, { MEDIA_KV: kv, DATA_KEY: "k".repeat(64) });
+  ["a", "b"].forEach(person);
+  db.exec(`UPDATE users SET avatar = '/api/media/avatars/a/1.png' WHERE id = 'a'; INSERT INTO teams (id, name, created_at) VALUES ('t', 'It''s ours', 1);
+    INSERT INTO team_members (team_id, user_id, role, created_at, joined_at) VALUES ('t', 'a', 'owner', 1, 1), ('t', 'b', 'editor', 1, 1);
+    INSERT INTO counts (day, name, n) VALUES ('2026-01-01', 'visit', 5), ('2026-01-02', 'visit', 6);
+    INSERT INTO settings (key, value, updated_at) VALUES ('approve', 'true', 1)`);
+  // Real designs, one of them full of letters outside plain English and longer than a statement may be.
+  const board = core.BOARDS.find(b => b.id === "waveshare-esp32-s3-touch-lcd-4-3"), made = Object.keys(core.TPL).slice(0, 40).map((key, i) => {
+    const p = core.blank(board); p.name = `Design ${i} 'quoted' 🔥`; p.pid = `p${i}`;
+    p.cur = core.addTemplate(p, key, board.w, board.h, board.round)[0].id;
+    if (!i) p.note = "é🔥'\n".repeat(60_000);
+    return p;
+  });
+  for (const p of made) {
+    await withinStorage("a", [add(p.pid, p.pid === "p1" ? "b" : "a", 0)]);
+    await withinStorage("a", [["UPDATE projects SET json = ?, team_id = 't' WHERE id = ?", JSON.stringify(p), p.pid]]);
+  }
+  await withinStorage("a", [keepBefore("p0", 1, 1e6, 1, true)]);
+  db.prepare("INSERT INTO parts (id, owner_id, name, w, h, json, created_at) VALUES ('q', 'a', 'Q', 1, 1, ?, 1)").run(JSON.stringify(made[2]));
+  db.prepare("INSERT INTO posts (id, project_id, owner_id, title, w, h, images, json, size, created_at, updated_at) VALUES ('o', 'p2', 'a', 'O', 1, 1, ?, ?, 777, 1, 1), ('o2', NULL, 'a', 'O', 1, 1, '[\"/designs/x.webp\"]', '{}', 2, 1, 1)").run('["posts/o/1-abc.png","posts/o/2-def.png"]', JSON.stringify(made[2]));
+  const b = await makeBackup(globalThis.EPIXO_ENV, "a"), before = db;
+  assert.equal(b.pictures, 3);
+  let text = "";
+  for (let n = 0; n < b.parts; n++) text += new TextDecoder().decode(await readBackup(globalThis.EPIXO_ENV, b.id, n));
+  for (const p of ["avatars/a/1.png", "posts/o/1-abc.png", "posts/o/2-def.png"]) assert.ok(text.includes(`-- ${p}\n`), `${p} is not listed as missing`);
+
+  for (const id of ["a", "b"]) await exact(id);
+  const after = open();
+  // Twice: putting back a backup only adds what is missing.
+  for (let i = 0; i < 2; i++) after.exec(`BEGIN; ${text} COMMIT;`);
+  const left = new Set(["backups"]);
+  for (const t of TABLES(before)) if (!left.has(t)) assert.deepEqual(after.prepare(`SELECT * FROM "${t}"`).all(), before.prepare(`SELECT * FROM "${t}"`).all(), `${t} came back different`);
+  assert.equal(after.prepare("PRAGMA foreign_key_check").all().length, 0);
+  for (const id of ["a", "b"]) await exact(id);
+  for (const p of made) assert.equal(core.cleanProject(JSON.parse(after.prepare("SELECT json FROM projects WHERE id = ?").get(p.pid).json)).screens.length, p.screens.length);
+});
+
+test("a table that is not backed up is left out on purpose", async () => {
+  const db = open(), kept = fs.readFileSync(new URL("backup.ts", LIB), "utf8").match(/const TABLES = \[(.*?)\]/)[1];
+  // Sign-ins and keys, things that only matter for a moment, and the list of backups itself.
+  const out = ["active_days", "admins", "ai_connections", "backups", "browser_errors", "leftovers", "rate", "security_events", "sessions", "two_factor"];
+  assert.deepEqual(TABLES(db).filter(t => !kept.includes(`"${t}"`)), out.filter(t => TABLES(db).includes(t)));
+});
+
+test("the hourly check notices a backup that no longer opens", async () => {
+  const db = open(), kv = storage(), e = Object.assign(globalThis.EPIXO_ENV, { MEDIA_KV: kv, DATA_KEY: "k".repeat(64) }), opened = () => db.prepare("SELECT opened_at AS t FROM backups").get().t, quiet = console.error;
+  person("a");
+  const b = await makeBackup(e, "");
+  db.exec("UPDATE backups SET opened_at = 5");
+  console.error = () => {};
+  try {
+    await checkBackup({ ...e, DATA_KEY: "z".repeat(64) });
+    assert.equal(opened(), 5, "another key opened it");
+    const file = `backups/${b.id}/0`, good = kv.files.get(file), bad = good.slice(); bad[40] ^= 1;
+    kv.files.set(file, bad);
+    await checkBackup(e);
+    assert.equal(opened(), 5, "a damaged one passed");
+    kv.files.delete(file);
+    await checkBackup(e);
+    assert.equal(opened(), 5, "a missing one passed");
+    kv.files.set(file, good);
+    await checkBackup(e);
+    assert.ok(opened() > 5);
+  } finally { console.error = quiet; }
+});
+
+test("files that never got a row, or lost theirs, are removed after an hour", async () => {
+  const db = open(), kv = storage(), e = Object.assign(globalThis.EPIXO_ENV, { MEDIA_KV: kv });
+  for (const k of ["posts/a/1.png", "posts/a/2.png", "posts/a/3.png"]) await kv.put(k, new Uint8Array(1));
+  await e.DB.batch([toRemove(["posts/a/1.png", "posts/a/2.png", "posts/a/3.png"]), inUse(["posts/a/2.png"])].map(([sql, ...a]) => e.DB.prepare(sql).bind(...a)));
+  await sweep(e);
+  assert.equal(kv.files.size, 3, "removed too early");
+  db.exec("UPDATE leftovers SET at = at - 7200 WHERE key != 'posts/a/3.png'");
+  await sweep(e);
+  assert.deepEqual([...kv.files.keys()], ["posts/a/2.png", "posts/a/3.png"]);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM leftovers").get().n, 1);
+});
+
+test("settings that cannot be read keep their last values, and close sign-up when there are none", async () => {
+  const db = open(), quiet = console.error, server = await import(new URL("server.ts", LIB));
+  console.error = () => {};
+  try {
+    db.exec("ALTER TABLE settings RENAME TO away");
+    const s = await server.settings(true);
+    assert.equal(s.sign_in, "owner");
+    db.exec("ALTER TABLE away RENAME TO settings; INSERT INTO settings (key, value, updated_at) VALUES ('sign_in', '\"open\"', 1), ('comments', 'false', 1)");
+    assert.deepEqual([(await server.settings(true)).sign_in, (await server.settings()).comments], ["open", false]);
+    db.exec("ALTER TABLE settings RENAME TO away");
+    assert.deepEqual([(await server.settings(true)).sign_in, (await server.settings(true)).comments], ["open", false]);
+  } finally { console.error = quiet; }
+});
+
+test("a broken database is reported, never shown as an empty list or a missing page", async () => {
+  const db = open(), posts = await import(new URL("posts.ts", LIB)), makers = await import(new URL("makers.ts", LIB)), notes = await import(new URL("notify.ts", LIB));
+  person("a");
+  const all = () => Promise.allSettled([posts.listPosts({}), posts.getPost("x"), posts.postBrands(), makers.getMaker("ann"), makers.listMakers({}), makers.makerCovers(["a"]), notes.listNotes("a")]);
+  assert.ok((await all()).every(r => r.status === "fulfilled"));
+  db.exec("PRAGMA foreign_keys = OFF; DROP TABLE posts");
+  assert.deepEqual((await all()).map(r => r.status), Array(7).fill("rejected"));
+});

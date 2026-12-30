@@ -25,6 +25,7 @@
     "e2e:teams": "node tests/e2e/teams.mjs",
     "e2e:transfer": "node tests/e2e/transfer.mjs",
     "e2e:history": "node tests/e2e/history.mjs",
-    "e2e:studio": "node tests/e2e/studio.mjs"
+    "e2e:studio": "node tests/e2e/studio.mjs",
+    "e2e:safe": "node tests/e2e/safe.mjs"
   }
 }
