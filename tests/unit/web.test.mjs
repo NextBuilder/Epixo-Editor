@@ -334,13 +334,16 @@ test("a question is asked again only when that is safe and can help", async () =
 });
 
 test("the database warns at half and at 80%, for the plan in use", async () => {
-  const { copyIsOld, databaseUse } = await import("../../apps/web/src/lib/growth.ts");
+  const { copyIsOld, databaseUse, filesUse } = await import("../../apps/web/src/lib/growth.ts");
   assert.deepEqual(databaseUse(4_239_360, "500"), { part: 0, text: "4.2 MB of 500 MB", warn: null });
   assert.equal(databaseUse(249e6, "500").warn, null);
   assert.match(databaseUse(250e6, "500").warn, /half full/);
   assert.match(databaseUse(400e6, undefined).warn, /80%/);
   assert.equal(databaseUse(4e9, "10000").warn, null);
   assert.equal(databaseUse(8.1e9, "10000").text, "8.1 GB of 10 GB");
+  assert.deepEqual(filesUse(4e6, true), { part: 0, text: "4.0 MB of 10 GB", warn: null });
+  assert.match(filesUse(5e9, true).warn, /half full.*charges/);
+  assert.match(filesUse(8e8, false).warn, /80%.*Switch on R2/);
   const day = 86400, now = 1000 * day;
   assert.deepEqual([copyIsOld(null, 0, now), copyIsOld(null, 1, now), copyIsOld(now - 29 * day, 9, now), copyIsOld(now - 31 * day, 9, now)], [false, true, false, true]);
 });

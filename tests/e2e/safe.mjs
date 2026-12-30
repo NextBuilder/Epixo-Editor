@@ -1,9 +1,10 @@
 // Nothing is lost and nothing is hidden when an account is full, the database breaks, the engine does not load or a picture
 // is a trap. Checked against a running site with test sign-in.
 // Usage: BASE=http://localhost:8787 node tests/e2e/safe.mjs
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import { deflateSync } from "node:zlib";
-import { BASE, browser, expect, finish, person, sql, step } from "./kit.mjs";
+import { BASE, WEB, browser, expect, finish, person, sql, step } from "./kit.mjs";
 
 const E = createRequire(import.meta.url)("../../apps/editor/core.js"), run = Date.now().toString(36);
 sql("DELETE FROM rate");
@@ -201,6 +202,33 @@ await step("a panel that breaks leaves the others working, and the fault is coun
     expect((await visitor.call("POST", "/api/errors", bad)).status === 400, `${JSON.stringify(bad)} was accepted`);
   expect((await visitor.call("POST", "/api/errors", { page: "u", kind: "TypeError", at: "a.js:1" }, { origin: "https://evil.example" })).status === 403, "another site can report");
   await ctx.close();
+});
+
+await step("a version over a day old moves out of the database, and still opens and comes back in the editor", async () => {
+  const maker = await person("maker"), at = `/api/projects/${id}old`;
+  await maker.ctx.addInitScript(() => { try { localStorage.setItem("epixo.welcomed", "1"); } catch {} });
+  const r2 = /"r2_buckets"/.test(fs.readFileSync(WEB + "wrangler.jsonc", "utf8"));
+  expect((await save(maker, `${id}old`, "Before")).status === 200, "the first save failed");
+  expect((await maker.call("POST", `${at}/versions`, { name: "Kept" })).status === 200, "no version was kept");
+  await save(maker, `${id}old`, "After", 0, 1);
+  const v = (await maker.call("GET", `${at}/versions`)).j.versions.find(v => v.name === "Kept"), was = (await maker.call("GET", `${at}/versions/${v.id}`)).text, full = used(maker.me.id);
+  expect(JSON.parse(was).name === "Before", "the version holds something else");
+  sql(`UPDATE versions SET at = at - 90000 WHERE id = '${v.id}'`);
+  const job = await fetch(`${BASE}/cdn-cgi/handler/scheduled`);
+  expect(job.ok, `the hourly job answered ${job.status}`);
+  const row = sql(`SELECT file, length(json) AS left FROM versions WHERE id = '${v.id}'`)[0];
+  expect(r2 ? row.file === `versions/${v.id}` && row.left === 0 : row.file === "" && row.left > 0, `it is at "${row.file}" with ${row.left} letters left`);
+  expect((await maker.call("GET", `${at}/versions/${v.id}`)).text === was && used(maker.me.id) === full, "it changed on the way");
+  expect((await maker.call("GET", `/api/media/versions/${v.id}`)).status === 404 && (await maker.call("GET", "/api/media/backups/x/0")).status === 404, "a private file has a public address");
+  await open(maker.page, `${id}old`);
+  await maker.page.keyboard.press("Control+k"); await maker.page.keyboard.type("Versions"); await maker.page.keyboard.press("Enter");
+  await maker.page.locator(".vlist [data-v]").filter({ hasText: "Kept" }).click();
+  await maker.page.locator("#vGo:not(:disabled)").click();
+  await maker.page.waitForFunction(() => window.EpixoApp.project().name === "Before");
+  await maker.page.waitForFunction(() => !window.EpixoApp.sync().dirty);
+  await maker.call("DELETE", at);
+  expect(sql(`SELECT COUNT(*) AS n FROM leftovers WHERE key = 'versions/${v.id}'`)[0].n === (r2 ? 1 : 0), "the file of a deleted version is not on the list");
+  if (r2) { sql("UPDATE leftovers SET at = 5"); await fetch(`${BASE}/cdn-cgi/handler/scheduled`); expect(sql("SELECT COUNT(*) AS n FROM leftovers")[0].n === 0, "it was not tidied away"); }
 });
 
 await step("a small file that unpacks into a huge picture is refused, everywhere pictures come in", async () => {

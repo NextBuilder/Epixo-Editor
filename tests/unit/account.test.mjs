@@ -32,7 +32,8 @@ function open() {
 }
 const { STORAGE, storageOf, usedBy, withinStorage } = await import(new URL("storage.ts", LIB));
 const { keepBefore, makeRoom } = await import(new URL("versions.ts", LIB));
-const { checkBackup, makeBackup, readBackup } = await import(new URL("backup.ts", LIB));
+const { checkBackup, dropBackup, makeBackup, readBackup } = await import(new URL("backup.ts", LIB));
+const { moveVersions, openVersion } = await import(new URL("archive.ts", LIB));
 const { inUse, sweep, toRemove } = await import(new URL("leftovers.ts", LIB));
 const core = createRequire(import.meta.url)("../../apps/editor/core.js");
 const { leaveAllTeams, removeMember } = await import(new URL("teams.ts", LIB));
@@ -141,7 +142,7 @@ test("a backup put into an empty database brings back every row, and its project
   db.prepare("INSERT INTO parts (id, owner_id, name, w, h, json, created_at) VALUES ('q', 'a', 'Q', 1, 1, ?, 1)").run(JSON.stringify(made[2]));
   db.prepare("INSERT INTO posts (id, project_id, owner_id, title, w, h, images, json, size, created_at, updated_at) VALUES ('o', 'p2', 'a', 'O', 1, 1, ?, ?, 777, 1, 1), ('o2', NULL, 'a', 'O', 1, 1, '[\"/designs/x.webp\"]', '{}', 2, 1, 1)").run('["posts/o/1-abc.png","posts/o/2-def.png"]', JSON.stringify(made[2]));
   const b = await makeBackup(globalThis.EPIXO_ENV, "a"), before = db;
-  assert.equal(b.pictures, 3);
+  assert.equal(b.files, 3);
   let text = "";
   for (let n = 0; n < b.parts; n++) text += new TextDecoder().decode(await readBackup(globalThis.EPIXO_ENV, b.id, n));
   for (const p of ["avatars/a/1.png", "posts/o/1-abc.png", "posts/o/2-def.png"]) assert.ok(text.includes(`-- ${p}\n`), `${p} is not listed as missing`);
@@ -219,4 +220,84 @@ test("a broken database is reported, never shown as an empty list or a missing p
   assert.ok((await all()).every(r => r.status === "fulfilled"));
   db.exec("PRAGMA foreign_keys = OFF; DROP TABLE posts");
   assert.deepEqual((await all()).map(r => r.status), Array(7).fill("rejected"));
+});
+
+// R2, as the site uses it: it takes text, gives it back as text or bytes, and deletes many files at once.
+const r2 = () => {
+  const files = new Map();
+  return { files, put: async (k, v) => void files.set(k, v), delete: async k => [k].flat().forEach(x => files.delete(x)),
+    get: async k => (files.has(k) ? { text: async () => String(files.get(k)), arrayBuffer: async () => new Uint8Array(files.get(k)).buffer } : null) };
+};
+const versionsOf = db => db.prepare("SELECT id, at, name, saved_by, screens, size, json, file FROM versions ORDER BY id").all();
+
+test("versions over a day old move to R2, whole, and are counted as before", async () => {
+  const db = open(), e = globalThis.EPIXO_ENV; person("a");
+  await withinStorage("a", [add("p", "a", 10)]);
+  const day = Math.floor(Date.now() / 1000) - 86400, put = db.prepare("INSERT INTO versions (id, project_id, at, saved_by, name, screens, size, json) VALUES (?, 'p', ?, 'a', ?, 1, octet_length(?4), ?4)");
+  for (let i = 0; i < 250; i++) put.run(`v${i}`, day - 60 - i, `Version ${i}`, `{"n":${i},"s":"é🔥${"x".repeat(i % 50 ? 20 : 1_000_000)}"}`);
+  put.run("young", day + 60, "", "{}");
+  // One that is still coming back from a backup, a piece at a time.
+  db.exec("INSERT INTO versions (id, project_id, at, screens, size, json) VALUES ('part', 'p', 1, 1, 100, 'half')");
+  const before = versionsOf(db), used = await exact("a");
+
+  await moveVersions(e);
+  assert.deepEqual(versionsOf(db), before, "something changed without R2");
+  const quiet = console.error, files = r2(), good = files.put; e.MEDIA = files; let n = 0;
+  files.put = async (k, v) => { if (++n === 40) throw new Error("R2 is away"); return good(k, v); };
+  await assert.rejects(moveVersions(e), /away/);
+  assert.deepEqual(versionsOf(db), before, "a row changed before its file was there");
+  files.put = good;
+  while (db.prepare("SELECT COUNT(*) AS n FROM versions WHERE file = ''").get().n > 2) { n = files.files.size; await moveVersions(e); }
+
+  for (const [i, v] of versionsOf(db).entries()) {
+    const was = before[i], here = ["young", "part"].includes(v.id);
+    assert.equal(v.file, here ? "" : `versions/${v.id}`);
+    assert.equal(await openVersion(e, v), was.json);
+    assert.deepEqual({ ...v, json: "", file: "" }, { ...was, json: "" });
+  }
+  assert.equal(await exact("a"), used);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM leftovers").get().n, 0);
+  files.files.delete("versions/v3");
+  await assert.rejects(openVersion(e, { json: "", file: "versions/v3" }), /missing/);
+  console.error = quiet;
+});
+
+test("the file of a deleted version stays as long as a backup names it, and a backup brings it back", async () => {
+  const db = open(), e = Object.assign(globalThis.EPIXO_ENV, { MEDIA: r2(), MEDIA_KV: storage(), DATA_KEY: "k".repeat(64) }); ["a", "b"].forEach(person);
+  await withinStorage("a", [add("p", "a", 10), add("q", "a", 10)]);
+  for (const [id, p] of [["v1", "p"], ["v2", "p"], ["v3", "q"]]) db.prepare("INSERT INTO versions (id, project_id, at, screens, size, json) VALUES (?, ?, 5, 1, 9, '{\"a\":123}')").run(id, p);
+  db.exec("UPDATE versions SET size = octet_length(json)");
+  await moveVersions(e);
+  const files = e.MEDIA.files, count = () => [...files.keys()].filter(k => k.startsWith("versions/")).length;
+  assert.equal(count(), 3);
+  const b = await makeBackup(e, "");
+  assert.equal(b.files, 3);
+  assert.equal(e.MEDIA_KV.files.size, 0, "a backup went to KV");
+  const text = new TextDecoder().decode(await readBackup(e, b.id, 0));
+  assert.ok(text.includes("-- versions/v1\n"));
+
+  // Whichever way they go: one by one, with their project, or with the account.
+  db.exec("DELETE FROM versions WHERE id = 'v1'; DELETE FROM projects WHERE id = 'p'; DELETE FROM users WHERE id = 'a'");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM leftovers").get().n, 3);
+  db.exec("UPDATE leftovers SET at = at - 29 * 86400");
+  await sweep(e);
+  assert.equal(count(), 3, "removed while a backup still needs them");
+  db.exec(`BEGIN; ${text} COMMIT`);
+  db.exec("DELETE FROM versions WHERE id = 'v3'; UPDATE leftovers SET at = at - 31 * 86400");
+  await sweep(e);
+  assert.equal(count(), 2);
+  for (const v of versionsOf(db)) assert.equal(await openVersion(e, v), '{"a":123}');
+  await exact("a");
+});
+
+test("a backup made before R2 was switched on still opens afterwards, and is deleted with the others", async () => {
+  const db = open(), kv = storage(), e = Object.assign(globalThis.EPIXO_ENV, { MEDIA_KV: kv, DATA_KEY: "k".repeat(64) }); person("a");
+  const old = await makeBackup(e, "");
+  db.exec("UPDATE backups SET opened_at = 5");
+  e.MEDIA = r2();
+  await checkBackup(e);
+  assert.ok(db.prepare("SELECT opened_at AS t FROM backups").get().t > 5);
+  assert.match(new TextDecoder().decode(await readBackup(e, old.id, 0)), /INSERT OR IGNORE INTO "users"/);
+  await dropBackup(e, old);
+  assert.equal(kv.files.size, 0);
 });
