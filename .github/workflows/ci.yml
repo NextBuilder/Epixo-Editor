@@ -81,7 +81,8 @@ jobs:
       - name: Install the test browser
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
-          npx playwright install --with-deps --only-shell chromium
+          # The download sometimes hangs, so it gets three tries of three minutes.
+          for try in 1 2 3; do timeout 180 npx playwright install --with-deps --only-shell chromium && exit; done; exit 1
       - name: Build the site
         run: npx opennextjs-cloudflare build
         working-directory: apps/web
