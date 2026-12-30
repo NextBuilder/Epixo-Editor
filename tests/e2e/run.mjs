@@ -101,7 +101,7 @@ await step("publishing: a saved project appears in the community", async () => {
   expect(await maker.locator("text=Test bench").count() > 0, "the project is not in the community");
 });
 
-let postPath = "";
+let postPath = "", text = "";
 await step("community: like, save and comment on a project", async () => {
   await go(client, "/community");
   postPath = await client.$eval(`a[href^="/community/"]`, a => a.getAttribute("href"));
@@ -111,15 +111,16 @@ await step("community: like, save and comment on a project", async () => {
   await like.click();
   await client.waitForFunction(b => document.querySelector("button[aria-pressed]").getAttribute("aria-pressed") !== b, before);
   await like.click();
-  const text = "Runs great on my CYD " + Date.now().toString(36);
+  text = "Runs great on my CYD " + Date.now().toString(36);
   await client.fill('section[aria-labelledby="comments-h"] textarea', text);
-  await client.press('section[aria-labelledby="comments-h"] textarea', "Enter");
-  await client.waitForSelector(`text=${text}`);
+  // The text is also in the box while it is being sent, so wait for the answer.
+  await Promise.all([client.waitForResponse(r => r.url().endsWith("/comments") && r.request().method() === "POST"), client.press('section[aria-labelledby="comments-h"] textarea', "Enter")]);
+  await client.waitForSelector(`li:has-text("${text}")`);
 });
 
 await step("notifications: the maker hears about it", async () => {
   await go(maker, "/notifications");
-  expect(await maker.locator("text=commented").count() > 0, "no comment notification");
+  expect(await maker.locator(`li:has-text("${text}")`).count() > 0, "no comment notification");
 });
 
 await step("hiring: a client sends a request and the maker sees it", async () => {
