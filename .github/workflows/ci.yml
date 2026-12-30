@@ -47,10 +47,9 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      - name: Build for Cloudflare
+      # The same command Cloudflare runs before it publishes: the tests and the type check, then the build.
+      - name: Test and build for Cloudflare
         run: npm run cf:build
-      - name: Type check
-        run: npm run typecheck
       - name: Check migrations apply on a fresh database
         run: |
           printf 'SITE_URL=http://localhost:8787\nDEV_LOGIN=1\n' > .dev.vars

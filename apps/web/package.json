@@ -9,7 +9,7 @@
     "sync": "node scripts/sync-editor.mjs && node scripts/make-icons.mjs",
     "dev": "npm run sync && next dev",
     "build": "npm run sync && next build",
-    "cf:build": "npm run sync && opennextjs-cloudflare build",
+    "cf:build": "cd ../.. && npm run gate && cd apps/web && opennextjs-cloudflare build",
     "typecheck": "tsc --noEmit",
     "deploy": "npm run cf:build && wrangler d1 migrations apply DB --remote && opennextjs-cloudflare deploy",
     "smoke": "node scripts/smoke.mjs"
