@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
-import { Bell, Briefcase, Heart, MessageCircle, Repeat2, UserPlus, Users } from "@/components/icons";
+import { Bell, Briefcase, Heart, MessageCircle, Repeat2, Shield, UserPlus, Users } from "@/components/icons";
 import { Tick } from "@/components/tick";
 import { Avatar } from "@/components/avatar";
+import { SignOutOthers } from "@/components/sign-out-others";
 import { Empty } from "@/components/empty";
 import { MarkSeen } from "@/components/mark-seen";
 import { timeAgo } from "@/lib/format";
@@ -13,6 +14,8 @@ import { currentUser } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
+
+const exact = (t: number) => new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 const KIND = {
   like: { icon: Heart, color: "#FF2D55", text: "liked" },
@@ -34,7 +37,7 @@ export default async function Notifications() {
   const user = await currentUser();
   if (!user) redirect("/login?next=/notifications");
   const notes = await listNotes(user.id);
-  const dayAgo = Math.floor(Date.now() / 1000) - 86400;
+  const newest = notes.find(n => n.kind === "sign-in")?.id, dayAgo = Math.floor(Date.now() / 1000) - 86400;
   const groups: [string, Note[]][] = [["Today", notes.filter(n => n.created_at >= dayAgo)], ["Earlier", notes.filter(n => n.created_at < dayAgo)]];
 
   return (
@@ -49,6 +52,17 @@ export default async function Notifications() {
             <h2 className="group-title font-sans tracking-normal">{label}</h2>
             <ul className="inset-group">
               {list.map(n => {
+                if (n.kind === "sign-in") return (
+                  <li key={n.id} className="flex items-start gap-3.5 px-4 py-3.5">
+                    <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-signal text-white"><Shield size={21} weight="fill" /></span>
+                    <div className="min-w-0 flex-1 text-[15px] leading-snug">
+                      <p><b className="font-semibold">New sign-in to your account</b><span className="mt-0.5 block text-graphite">{n.body}</span></p>
+                      <p className="mt-0.5 text-[13px] text-mist">{exact(n.created_at)} UTC{n.id === newest && ". Not you? Sign the others out, then change your password with GitHub or Google."}</p>
+                      {n.id === newest && <div className="mt-2.5"><SignOutOthers /></div>}
+                    </div>
+                    {!n.seen && <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-signal" aria-label="New" />}
+                  </li>
+                );
                 const k = KIND[n.kind] ?? KIND.like;
                 let thumb: string | null = null;
                 try { const im = n.images ? (JSON.parse(n.images) as string[])[0] : null; thumb = im ? pictureUrl(im) : null; } catch {}

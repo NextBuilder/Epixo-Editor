@@ -88,16 +88,16 @@ export function ShareButton({ title, className = "" }: { title: string; classNam
   );
 }
 
-export function OwnerTools({ id, isOwner, isAdmin }: { id: string; isOwner: boolean; isAdmin: boolean }) {
+export function OwnerTools({ id, isOwner, manage }: { id: string; isOwner: boolean; manage?: string }) {
   const router = useRouter();
   const [err, setErr] = useState("");
   const [confirm, setConfirm] = useState(false);
-  if (!isOwner && !isAdmin) return null;
+  if (!isOwner && !manage) return null;
   return (
     <div className="card mt-6 p-4">
       <p className="t-label">{isOwner ? "Your project" : "Moderation"}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {isAdmin && <Link href={`/admin/projects?q=${id}`} className="btn btn-quiet btn-sm">Manage</Link>}
+        {manage && <Link href={manage} className="btn btn-quiet btn-sm">Manage</Link>}
         {isOwner && (confirm ? (
           <>
             <button

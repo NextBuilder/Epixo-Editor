@@ -2,7 +2,7 @@ import { makeBackup } from "@/lib/backup";
 import { adminGuard, audited, env, fail, json, limit } from "@/lib/server";
 
 export async function POST(req: Request) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
   if (!(await limit("backup", 6, 3600))) return fail("That is enough backups for this hour.", 429);
   try {

@@ -17,9 +17,9 @@ export function SiteSettings({ s, open, soon }: { s: Settings; open: boolean; so
       <section className="mt-7">
         <h2 className="group-title font-sans tracking-normal">Access</h2>
         <div className="inset-group">
-          {line("Anyone can join", `When off, only you and your admins can sign in.${soon ? ` Keys for ${soon} sign-in are not added yet, so people would use GitHub.` : ""}`, open, v => ({ sign_in: v ? "open" : "admins" }))}
-          {line("Approve projects first", "New and changed community projects wait until you or an admin approves them.", s.approve, v => ({ approve: v }))}
-          {line("Pause all changes", "Everyone can still look around and use the editor. Only you and your admins can save.", s.read_only, v => ({ read_only: v }))}
+          {line("Anyone can join", `When off, only you can sign in.${soon ? ` Keys for ${soon} sign-in are not added yet, so people would use GitHub.` : ""}`, open, v => ({ sign_in: v ? "open" : "owner" }))}
+          {line("Approve projects first", "New and changed community projects wait until you approve them.", s.approve, v => ({ approve: v }))}
+          {line("Pause all changes", "Everyone can still look around and use the editor. Only you can save.", s.read_only, v => ({ read_only: v }))}
         </div>
       </section>
       <section className="mt-8">

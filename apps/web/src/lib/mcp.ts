@@ -15,8 +15,8 @@ export type Connection = { id: string; user_id: string; label: string; project_i
 
 export async function connectionFor(token: string) {
   if (!token.startsWith(TOKEN_PREFIX) || token.length < 30 || token.length > 80) return null;
-  const c = await first<Connection & { github_id: string | null; admin: number }>("SELECT c.id, c.user_id, c.label, c.project_id, c.client, u.github_id, EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin FROM ai_connections c JOIN users u ON u.id = c.user_id WHERE c.token_hash = ? AND u.suspended_at IS NULL", await sha256(token));
-  return c && maySignIn(await env(), c.github_id, { choice: (await settings()).sign_in, admin: !!c.admin }) ? c : null;
+  const c = await first<Connection & { github_id: string | null }>("SELECT c.id, c.user_id, c.label, c.project_id, c.client, u.github_id FROM ai_connections c JOIN users u ON u.id = c.user_id WHERE c.token_hash = ? AND u.suspended_at IS NULL", await sha256(token));
+  return c && maySignIn(await env(), c.github_id, (await settings()).sign_in) ? c : null;
 }
 
 export async function createConnection(userId: string, label: string) {

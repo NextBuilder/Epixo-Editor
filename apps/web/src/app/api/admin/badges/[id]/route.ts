@@ -5,7 +5,7 @@ type Ctx = { params: Promise<{ id: string }> };
 const find = async (ctx: Ctx) => first<{ id: string; name: string }>("SELECT id, name FROM badges WHERE id = ?", (await ctx.params).id);
 
 export async function PATCH(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "badges");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const was = await find(ctx), p = BadgeBody.safeParse(await req.json().catch(() => null));
   if (!was) return fail("Not found", 404);
@@ -16,7 +16,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
 }
 
 export async function DELETE(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "badges");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const was = await find(ctx);
   if (!was) return fail("Not found", 404);

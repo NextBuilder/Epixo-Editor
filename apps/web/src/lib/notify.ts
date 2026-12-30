@@ -1,11 +1,11 @@
 import type { Badge } from "@/components/tick";
 import { all, badgeSql, first, newId, now, run } from "./server";
 
-export type Kind = "like" | "comment" | "follow" | "hire" | "remix" | "team";
+export type Kind = "like" | "comment" | "follow" | "hire" | "remix" | "team" | "sign-in";
 
 // Tells a maker something happened. Never notifies people about their own actions, and a repeated like or follow
 // from the same person does not stack up.
-export async function notify(userId: string, actorId: string, kind: Kind, postId: string | null = null, body = "") {
+export async function notify(userId: string, actorId: string | null, kind: Kind, postId: string | null = null, body = "") {
   if (!userId || userId === actorId) return;
   try {
     if (kind === "like" || kind === "follow") {

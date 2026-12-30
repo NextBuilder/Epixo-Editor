@@ -2,7 +2,7 @@ import { AnnouncementBody } from "@/lib/announcement";
 import { adminGuard, audited, fail, json, newId, now } from "@/lib/server";
 
 export async function POST(req: Request) {
-  const g = await adminGuard(req, "announcements");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const p = AnnouncementBody.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(p.error.issues[0]?.path[0] === "link" ? "Links start with / or https://" : "Write a message of 3 to 160 characters.");

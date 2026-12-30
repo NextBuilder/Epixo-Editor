@@ -1,9 +1,10 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies, headers } from "next/headers";
 import type { Badge } from "@/components/tick";
-import { CHECKED_FOR, FRESH_FOR, allows, isOwnerId, isProduction, maySignIn, readPermissions, type Need, type Staff } from "./access";
+import { CHECKED_FOR, FRESH_FOR, isOwnerId, isProduction, maySignIn } from "./access";
 import { newId } from "./id";
 import { PAUSED, readSettings, type Feature, type Settings } from "./settings";
+import { mark, masterKey, sameText } from "./two-factor";
 
 export async function env(): Promise<CloudflareEnv> {
   return (await getCloudflareContext({ async: true })).env as CloudflareEnv;
@@ -60,7 +61,7 @@ export type User = {
   pinned_post: string | null;
   verified: number;
   // Filled in for the signed-in person only.
-  permissions: string | null;
+  owner: boolean;
   session: string;
   checked_at: number;
   signed_in_at: number;
@@ -79,7 +80,7 @@ export async function settings(fresh = false): Promise<Settings> {
 export const today = () => new Date().toISOString().slice(0, 10);
 
 // Something worth a look on the security page. Kept for 90 days, with only part of the address.
-export async function warn(kind: string, req: Request | null, who = "", detail = "") {
+export async function warn(kind: string, req: { headers: Headers } | null, who = "", detail = "") {
   await run("INSERT INTO security_events (at, kind, who, place, detail) VALUES (?, ?, ?, ?, ?)", now(), kind, who.slice(0, 60), req ? placeOf(req) : "", detail.slice(0, 200)).catch(() => {});
 }
 
@@ -89,18 +90,33 @@ export function placeOf(req: { headers: Headers }) {
   return [req.headers.get("cf-ipcountry"), part].filter(Boolean).join(" ").slice(0, 60);
 }
 
+// What the marks in a session say. They name the session and the person, so a mark copied to another row means nothing.
+const ownerText = (sid: string, userId: string, at: number) => `owner ${sid} ${userId} ${at}`;
+const checkedText = (sid: string, userId: string, at: number) => `checked ${sid} ${userId} ${at}`;
+
+// Writes down that this browser has just passed two-factor.
+export async function passed(u: User): Promise<[sql: string, ...args: unknown[]]> {
+  const t = now();
+  return ["UPDATE sessions SET checked_at = ?, checked_mark = ? WHERE id = ?", t, await mark(masterKey(await env())!, checkedText(u.session, u.id, t)), u.session];
+}
+
 export async function currentUser(): Promise<User | null> {
   const c = await cookies();
   const token = c.get(sessionCookie(await env()))?.value;
   if (!token || token.length < 20) return null;
   const sid = await sha256(token);
-  const user = await first<User & { seen_at: number }>(
-    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified, a.permissions, s.id AS session, s.checked_at, s.created_at AS signed_in_at, s.seen_at FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN admins a ON a.user_id = u.id WHERE s.id = ? AND s.expires_at > ? AND u.suspended_at IS NULL",
+  const row = await first<User & { seen_at: number; owner_mark: string; checked_mark: string }>(
+    "SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.bio, u.role, u.plan, u.created_at, u.headline, u.location, u.socials, u.skills, u.hire_open, u.hire_types, u.hire_rate, u.hire_note, u.pinned_post, u.verified, s.id AS session, s.checked_at, s.created_at AS signed_in_at, s.seen_at, s.owner_mark, s.checked_mark FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ? AND u.suspended_at IS NULL",
     sid,
     now(),
   );
-  if (!user || !maySignIn(await env(), user.github_id, { choice: (await settings()).sign_in, admin: user.permissions !== null })) return null;
-  if (now() - user.seen_at > 3600) {
+  const e = await env();
+  if (!row || !maySignIn(e, row.github_id, (await settings()).sign_in)) return null;
+  const { owner_mark, checked_mark, seen_at, ...user } = row, master = isOwnerId(e, user.github_id) ? masterKey(e) : null;
+  // The dashboard believes the marks, not the row: changing the database cannot make someone the owner or skip a code.
+  user.owner = !!master && sameText(owner_mark, await mark(master, ownerText(sid, user.id, user.signed_in_at)));
+  if (!user.owner || !sameText(checked_mark, await mark(master!, checkedText(sid, user.id, user.checked_at)))) user.checked_at = 0;
+  if (now() - seen_at > 3600) {
     await batch([
       ["UPDATE sessions SET seen_at = ? WHERE id = ?", now(), sid],
       ["INSERT OR IGNORE INTO active_days (day, user_id) VALUES (?, ?)", today(), user.id],
@@ -109,11 +125,11 @@ export async function currentUser(): Promise<User | null> {
   return user;
 }
 
-export async function startSession(userId: string, checked = false) {
+// `owner` is true only when the sign-in itself proved it, never because of what the database says.
+export async function startSession(userId: string, owner: boolean) {
   await run("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?", userId, now()).catch(() => {});
-  const token = newId(40), t = now(), h = await headers();
-  await run("INSERT INTO sessions (id, user_id, expires_at, created_at, agent, place, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?)", await sha256(token), userId, t + 60 * 60 * 24 * 30, t, (h.get("user-agent") ?? "").slice(0, 200), placeOf({ headers: h }), checked ? t : 0);
-  const e = await env();
+  const token = newId(40), sid = await sha256(token), t = now(), h = await headers(), e = await env(), master = owner ? masterKey(e) : null;
+  await run("INSERT INTO sessions (id, user_id, expires_at, created_at, agent, place, owner_mark) VALUES (?, ?, ?, ?, ?, ?, ?)", sid, userId, t + 60 * 60 * 24 * 30, t, (h.get("user-agent") ?? "").slice(0, 200), placeOf({ headers: h }), master ? await mark(master, ownerText(sid, userId, t)) : "");
   const c = await cookies();
   c.set(sessionCookie(e), token, { httpOnly: true, secure: isProduction(e), sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
@@ -163,14 +179,14 @@ export async function limit(key: string, max: number, windowSec: number, cost = 
   return (row?.count ?? 0) <= max;
 }
 
-export async function guard(req: Request, opts: { auth?: boolean; feature?: Feature; rate?: [name: string, max: number, windowSec: number]; daily?: number } = {}) {
+export async function guard(req: Request, opts: { auth?: boolean; feature?: Feature; rate?: [name: string, max: number, windowSec: number]; daily?: number; user?: User } = {}) {
   if (req.method !== "GET" && !(await sameOrigin(req))) {
     if (await limit("cross-site", 60, 3600)) await warn("cross-site", req, "", `${req.headers.get("origin")} to ${new URL(req.url).pathname}`);
     return { error: fail("Cross-site request blocked", 403) };
   }
-  const user = await currentUser();
+  const user = opts.user ?? (await currentUser());
   if (opts.auth && !user) return { error: fail("Please sign in", 401) };
-  if (req.method !== "GET" && !(await staffOf(user))) {
+  if (req.method !== "GET" && !user?.owner) {
     const s = await settings();
     if (s.read_only) return { error: fail("Epixo is being looked after for a moment. Changes will save again soon.", 503) };
     if (opts.feature && !s[opts.feature]) return { error: fail(PAUSED[opts.feature], 503) };
@@ -187,27 +203,18 @@ export async function guard(req: Request, opts: { auth?: boolean; feature?: Feat
   return { user };
 }
 
-// What someone may do in the dashboard, or null for everyone who does not help run the site.
-export async function staffOf(u: Pick<User, "github_id" | "permissions"> | null): Promise<Staff | null> {
-  if (!u) return null;
-  const owner = isOwnerId(await env(), u.github_id);
-  return owner || u.permissions !== null ? { owner, permissions: readPermissions(u.permissions) } : null;
-}
-
-// The one way into every dashboard address. People without access get the same answer as for an address that does not exist.
-export async function adminGuard(req: Request, need: Need | "any", o: { fresh?: boolean; unchecked?: boolean } = {}) {
-  const g = await guard(req, { rate: ["admin", 240, 60] });
-  if (g.error) return { error: g.error };
-  const user = g.user, staff = await staffOf(user);
-  if (!user || !staff || (need !== "any" && !allows(staff, need))) {
+// The one way into every dashboard address. Everyone but the owner is refused with an empty answer, which worker.ts turns
+// into the page any made-up address gets.
+export async function adminGuard(req: Request, o: { fresh?: boolean; unchecked?: boolean } = {}) {
+  const user = await currentUser();
+  if (!user?.owner) {
     if (await limit(`admin-refused:${user?.id ?? clientIp(req)}`, 5, 3600)) await warn("refused", req, user?.handle ?? "", new URL(req.url).pathname);
-    return { error: fail("Not found", 404) };
+    return { error: new Response(null, { status: 404 }) };
   }
-  if (!o.unchecked) {
-    const age = now() - user.checked_at;
-    if (age > (o.fresh ? FRESH_FOR : CHECKED_FOR)) return { error: json({ error: "Enter a code from your authenticator app.", code: "two-factor" }, 401) };
-  }
-  return { user, staff };
+  const g = await guard(req, { user, rate: ["admin", 240, 60] });
+  if (g.error) return { error: g.error };
+  if (!o.unchecked && now() - user.checked_at > (o.fresh ? FRESH_FOR : CHECKED_FOR)) return { error: json({ error: "Enter a code from your authenticator app.", code: "two-factor" }, 401) };
+  return { user };
 }
 
 // Makes changes and writes them in the audit log together, so nothing happens without a line about it.
@@ -215,10 +222,10 @@ export async function audited(by: User, action: string, target: string, detail: 
   return batch([...steps, ["INSERT INTO audit (at, actor_id, actor, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)", now(), by.id, by.handle, action, target.slice(0, 120), detail.slice(0, 500)]]);
 }
 
-// The tick beside a name: blue for the owner and admins, green for makers an admin has verified. For queries where users is "u".
+// The tick beside a name: blue for the owner, green for makers the owner has verified. For queries where users is "u".
 export async function badgeSql() {
   const id = (await env()).OWNER_GITHUB_ID ?? "";
-  return `CASE WHEN ${/^\d+$/.test(id) ? `u.github_id = '${id}' OR ` : ""}EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) THEN 'admin' WHEN u.verified = 1 THEN 'verified' END AS badge`;
+  return `CASE WHEN u.github_id = '${/^\d+$/.test(id) ? id : "nobody"}' THEN 'admin' WHEN u.verified = 1 THEN 'verified' END AS badge`;
 }
 
-export const badgeOf = async (u: User): Promise<Badge> => ((await staffOf(u)) ? "admin" : u.verified ? "verified" : null);
+export const badgeOf = async (u: User): Promise<Badge> => (isOwnerId(await env(), u.github_id) ? "admin" : u.verified ? "verified" : null);

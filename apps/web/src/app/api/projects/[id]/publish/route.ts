@@ -1,5 +1,5 @@
 import core from "@/data/epixo-core.cjs";
-import { fail, first, guard, json, newId, now, run, settings, staffOf } from "@/lib/server";
+import { fail, first, guard, json, newId, now, run, settings } from "@/lib/server";
 import { cleanTags, readProject } from "@/lib/project";
 import { deleteMedia, putMedia } from "@/lib/media";
 import { notify } from "@/lib/notify";
@@ -46,7 +46,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   const t = now();
   // With approval on, new and changed projects wait for an admin before anyone else sees them.
-  const waits = (await settings()).approve && !(await staffOf(user)), hidden = existing?.hidden === 1 ? 1 : waits ? 2 : (existing?.hidden ?? 0);
+  const waits = (await settings()).approve && !user.owner, hidden = existing?.hidden === 1 ? 1 : waits ? 2 : (existing?.hidden ?? 0);
   if (existing) {
     for (const k of JSON.parse(existing.images) as string[]) await deleteMedia(k);
     await run("UPDATE posts SET title = ?, description = ?, tags = ?, board_id = ?, board_label = ?, brand = ?, w = ?, h = ?, round = ?, images = ?, json = ?, hidden = ?, updated_at = ? WHERE id = ?",

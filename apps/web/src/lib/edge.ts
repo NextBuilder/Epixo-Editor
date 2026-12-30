@@ -34,6 +34,12 @@ export function tallies(method: string, path: string, status: number, type: stri
   return out;
 }
 
+// The address of a made-up page beside the dashboard's, or null for every other address. What it answers is what strangers get.
+export function madeUp(path: string): string | null {
+  try { path = decodeURIComponent(path); } catch {}
+  return /^\/api\/admin(\/|$)/.test(path) ? "/api/none" : /^\/admin(\/|$)/.test(path) ? "/none" : null;
+}
+
 // Adds a one-time code to the script rule of a Content Security Policy.
 export const withNonce = (policy: string, nonce: string) => policy.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`);
 
@@ -41,11 +47,12 @@ const PRIVATE = /^\/(api|admin|login|dashboard|settings|notifications|saved|conn
 // The only address options that change these pages. Anything else is dropped, so made-up ones cannot get past the shared copy.
 const FILTERS: Record<string, string[]> = { "/community": ["brand", "page", "q", "sort", "tag"], "/makers": ["all", "q", "skill", "type"] };
 const SESSION = /(?:^|;\s*)(?:__Host-)?epx_session=/;
+export const hasSession = (h: Headers) => SESSION.test(h.get("cookie") ?? "");
 
 // The address to store a page under when every signed-out visitor sees the same thing, or null when it must not be shared.
 export function sharedPageKey(req: { method: string; url: string; headers: Headers }): string | null {
   const u = new URL(req.url);
-  if (req.method !== "GET" || SESSION.test(req.headers.get("cookie") ?? "")) return null;
+  if (req.method !== "GET" || hasSession(req.headers)) return null;
   if (u.pathname.startsWith("/_next/") || PRIVATE.test(u.pathname) || /\.\w+$/.test(u.pathname)) return null;
   if (!(req.headers.get("accept") ?? "").includes("text/html") || req.headers.has("rsc") || u.searchParams.has("_rsc")) return null;
   const path = u.pathname.replace(/(.)\/$/, "$1"), kept = new URLSearchParams();

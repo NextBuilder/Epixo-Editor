@@ -4,14 +4,14 @@ import { TwoFactorGate } from "@/components/admin/two-factor";
 import { Shield } from "@/components/icons";
 import { CHECKED_FOR, FRESH_FOR } from "@/lib/access";
 import { twoFactorOf } from "@/lib/admin";
-import { currentUser, now, staffOf } from "@/lib/server";
+import { currentUser, now } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Confirm it is you", robots: { index: false, follow: false } };
 
 export default async function Verify() {
   const user = await currentUser();
-  if (!user || !(await staffOf(user))) notFound();
+  if (!user?.owner) notFound();
   if (now() - user.checked_at <= CHECKED_FOR) redirect("/admin");
   const on = !!(await twoFactorOf(user.id))?.confirmed_at;
   return (

@@ -71,5 +71,12 @@ export async function unseal(data: Uint8Array, master: string, use: string) {
   }
 }
 
+// Proof that this site wrote something down, such as "the owner passed two-factor here". Whoever changes the database cannot make one.
+export async function mark(master: string, text: string) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(master), "HKDF", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new TextEncoder().encode("epixo"), info: new TextEncoder().encode("mark") }, base, { name: "HMAC", hash: "SHA-256", length: 256 }, false, ["sign"]);
+  return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text))), x => x.toString(16).padStart(2, "0")).join("");
+}
+
 // The key for sealed data: its own secret when one is set, or else the GitHub sign-in secret. Neither is in the database.
 export const masterKey = (e: { DATA_KEY?: string; GITHUB_CLIENT_SECRET?: string }) => e.DATA_KEY || e.GITHUB_CLIENT_SECRET || null;

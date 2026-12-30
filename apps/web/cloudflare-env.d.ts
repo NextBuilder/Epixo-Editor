@@ -8,6 +8,7 @@ interface CloudflareEnv {
   VERSION?: WorkerVersionMetadata;
   SITE_URL: string;
   DEV_LOGIN?: string;
+  DEV_OAUTH?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -17,6 +18,7 @@ interface CloudflareEnv {
   APPLE_KEY_ID?: string;
   APPLE_PRIVATE_KEY?: string;
   OWNER_GITHUB_ID?: string;
+  OWNER_GOOGLE_ID?: string;
   DATA_KEY?: string;
   SIGN_IN?: string;
 }

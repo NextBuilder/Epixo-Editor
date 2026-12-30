@@ -5,7 +5,7 @@ type Ctx = { params: Promise<{ id: string }> };
 const find = async (ctx: Ctx) => first<{ id: string; body: string }>("SELECT id, body FROM announcements WHERE id = ?", (await ctx.params).id);
 
 export async function PATCH(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "announcements");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const a = await find(ctx), p = z.object({ live: z.boolean() }).strict().safeParse(await req.json().catch(() => null));
   if (!a) return fail("Not found", 404);
@@ -15,7 +15,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
 }
 
 export async function DELETE(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "announcements");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const a = await find(ctx);
   if (!a) return fail("Not found", 404);

@@ -5,6 +5,6 @@ import { all, env } from "@/lib/server";
 import { masterKey } from "@/lib/two-factor";
 
 export default async function Backups() {
-  await adminPage("owner");
+  await adminPage();
   return <BackupList list={await all<BackupRow>("SELECT id, at, bytes, rows, made_by FROM backups ORDER BY at DESC LIMIT 100")} days={KEEP_DAYS} ready={!!masterKey(await env())} />;
 }

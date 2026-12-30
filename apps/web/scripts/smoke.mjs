@@ -78,7 +78,7 @@ const parts = await Promise.all(boot.map(f => fetch(`${base}/editor/${f}`)));
 await check("editor files load and are kept by browsers", boot.length >= 6 && parts.every(r => r.ok && /immutable/.test(r.headers.get("cache-control") ?? "")));
 let shut = true;
 for (const p of ["/admin", "/admin/people", "/admin/audit", "/admin/backups", "/admin/verify", ...(quiet ? [] : ["/api/admin/audit", "/api/admin/backups/x"])]) shut &&= (await fetch(base + p, { headers: { accept: "text/html", ...(cookie ? { cookie } : {}) }, redirect: "manual" })).status === 404;
-if (!quiet) for (const [method, p] of [["PATCH", "/api/admin/settings"], ["PUT", "/api/admin/admins/x"], ["POST", "/api/admin/backups"], ["POST", "/api/admin/two-factor"], ["PATCH", "/api/admin/people/x"], ["DELETE", "/api/admin/projects/x"]]) shut &&= (await fetch(base + p, { method, headers: { origin: base, "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: "{}" })).status === 404;
+if (!quiet) for (const [method, p] of [["PATCH", "/api/admin/settings"], ["GET", "/api/admin/settings"], ["PUT", "/api/admin/settings"], ["POST", "/api/admin/backups"], ["POST", "/api/admin/two-factor"], ["PATCH", "/api/admin/people/x"], ["DELETE", "/api/admin/projects/x"]]) shut &&= (await fetch(base + p, { method, headers: { origin: base, "content-type": "application/json", ...(cookie ? { cookie } : {}) }, ...(method === "GET" ? {} : { body: "{}" }) })).status === 404;
 await check("the dashboard does not exist for anyone else", shut);
 await check("scanner addresses are refused", (await fetch(base + "/.env")).status === 404 && (await fetch(base + "/wp-login.php")).status === 404);
 if (cookie) {

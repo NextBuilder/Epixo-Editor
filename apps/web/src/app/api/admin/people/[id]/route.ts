@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { allows } from "@/lib/access";
 import { deleteAccount } from "@/lib/account";
 import { manageable } from "@/lib/admin";
 import { RESERVED_HANDLES, cleanName } from "@/lib/profile";
@@ -20,13 +19,13 @@ const Patch = z.object({
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "any");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const p = Patch.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail(p.error.issues[0]?.path[0] === "handle" ? "Handles use 3 to 20 lowercase letters, numbers, - or _." : "Something there is too long or missing. Check it and try again.");
-  const d = p.data, profile = ["name", "handle", "headline", "bio", "location", "suspended", "note"].some(k => k in d), marks = d.verified !== undefined || d.badges !== undefined;
-  if ((profile && !allows(g.staff, "people")) || (marks && !allows(g.staff, "badges")) || (!profile && !marks)) return fail("Your role does not allow that.", 403);
-  const t = await manageable(g.staff, (await ctx.params).id);
+  const d = p.data, profile = ["name", "handle", "headline", "bio", "location", "suspended"].some(k => k in d), marks = d.verified !== undefined || d.badges !== undefined;
+  if (!profile && !marks) return fail("Nothing to change.");
+  const t = await manageable((await ctx.params).id);
   if (!t) return fail("You cannot change this account.", 403);
   if (d.handle && d.handle !== t.handle) {
     if (RESERVED_HANDLES.has(d.handle)) return fail("That handle is reserved.");
@@ -59,9 +58,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
 const Remove = z.object({ confirm: z.string().max(40) });
 
 export async function DELETE(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
-  const t = await manageable(g.staff, (await ctx.params).id);
+  const t = await manageable((await ctx.params).id);
   if (!t) return fail("You cannot remove this account.", 403);
   const p = Remove.safeParse(await req.json().catch(() => null));
   if (!p.success || p.data.confirm.trim().toLowerCase().replace(/^@/, "") !== t.handle) return fail("Type the handle to confirm.");

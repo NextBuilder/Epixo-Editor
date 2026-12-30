@@ -3,11 +3,11 @@ import { adminGuard, audited, fail, first, json } from "@/lib/server";
 
 // Signs a browser out. `id` is the start of the session's fingerprint, or "all-" and an account for every browser they use.
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const g = await adminGuard(req, "owner");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const { id } = await ctx.params;
   if (id.startsWith("all-")) {
-    const t = await manageable(g.staff, id.slice(4));
+    const t = await manageable(id.slice(4));
     if (!t) return fail("Not found", 404);
     await audited(g.user, "Signed someone out everywhere", `@${t.handle}`, "", [["DELETE FROM sessions WHERE user_id = ?", t.id]]);
     return json({ ok: true });

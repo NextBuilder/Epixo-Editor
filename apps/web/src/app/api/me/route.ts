@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { all, badgeOf, currentUser, env, fail, first, guard, json, now, run, settings, staffOf } from "@/lib/server";
+import { badgeOf, currentUser, env, fail, first, guard, json, now, run } from "@/lib/server";
+import { isOwnerId } from "@/lib/access";
 import { unseen } from "@/lib/notify";
 import { deleteAccount } from "@/lib/account";
 import { HIRE_TYPES, PLATFORMS, RESERVED_HANDLES, cleanName, cleanSkills, normalizeSocial, parseSocials, splitList, type SocialKey } from "@/lib/profile";
 
 export async function GET() {
   const user = await currentUser();
-  const e = await env();
   const notice = await first<{ id: string; body: string; link: string; link_label: string }>("SELECT id, body, link, link_label FROM announcements WHERE live = 1 AND (ends_at IS NULL OR ends_at > ?) ORDER BY created_at DESC LIMIT 1", now()).catch(() => null);
   if (!user) return json({ user: null, notice });
   const [inbox, invites, offers, unread] = await Promise.all([
@@ -26,7 +26,8 @@ export async function GET() {
     offers: offers?.n ?? 0,
     unread,
     notice,
-    staff: !!(await staffOf(user)),
+    // Only the owner is told that this page exists.
+    ...(user.owner && { extra: ["/admin", "Admin"] }),
   });
 }
 
@@ -55,7 +56,7 @@ export async function PATCH(req: Request) {
   }
   const u = g.user!, d = p.data;
   if (d.handle && d.handle !== u.handle) {
-    if (RESERVED_HANDLES.has(d.handle) && !(await staffOf(u))) return fail("That handle is reserved.");
+    if (RESERVED_HANDLES.has(d.handle) && !isOwnerId(await env(), u.github_id)) return fail("That handle is reserved.");
     if (await first("SELECT 1 FROM users WHERE handle = ?", d.handle)) return fail("That handle is taken.");
   }
   let socials = u.socials;
@@ -91,7 +92,7 @@ export async function DELETE(req: Request) {
   const g = await guard(req, { auth: true, rate: ["delete-account", 3, 3600] });
   if (g.error) return g.error;
   const u = g.user!;
-  if ((await staffOf(u))?.owner) return fail("The owner account cannot be deleted.", 403);
+  if (isOwnerId(await env(), u.github_id)) return fail("The owner account cannot be deleted.", 403);
   const b = Remove.safeParse(await req.json().catch(() => null));
   if (!b.success || b.data.confirm.trim().toLowerCase() !== u.handle) return fail("Type your handle to confirm.");
   await deleteAccount(u);

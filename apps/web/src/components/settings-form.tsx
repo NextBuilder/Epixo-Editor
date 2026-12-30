@@ -7,6 +7,7 @@ import { Check, ImagePlus, Plus, X } from "@/components/icons";
 import { Avatar } from "./avatar";
 import { AccountZone } from "./account-zone";
 import { Group, Row } from "./profile/hire-sheet";
+import { SignInMethods, type Method } from "./sign-in-methods";
 import { SocialEditor } from "./social-editor";
 import { HIRE_TYPES, PLATFORMS, type SocialKey } from "@/lib/profile";
 
@@ -17,7 +18,7 @@ type U = {
 
 const SUGGEST = ["LVGL", "ESP32", "ESP-IDF", "Arduino", "PlatformIO", "MicroPython", "ESPHome", "Home Assistant", "PCB design", "KiCad", "EasyEDA", "UI design", "Embedded C", "3D printing", "Enclosure design", "IoT"];
 
-export function SettingsForm({ user, posts }: { user: U; posts: { id: string; title: string }[] }) {
+export function SettingsForm({ user, posts, signIn }: { user: U; posts: { id: string; title: string }[]; signIn: { methods: Method[]; result?: string; number?: string } }) {
   const [f, setF] = useState<U>(user);
   const [skill, setSkill] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -154,6 +155,8 @@ export function SettingsForm({ user, posts }: { user: U; posts: { id: string; ti
           </Row>
         </Group>
       )}
+
+      <SignInMethods {...signIn} />
 
       <AccountZone handle={user.handle} />
 

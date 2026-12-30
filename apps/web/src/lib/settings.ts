@@ -3,7 +3,8 @@ import { z } from "zod";
 // What the owner can change for the whole site, with the value used until they do. Checked again every time it is read.
 const on = (fallback: boolean) => z.boolean().catch(fallback);
 export const SETTINGS = {
-  sign_in: z.enum(["", "admins", "open"]).catch(""),
+  // "admins" is what "owner" was called at first.
+  sign_in: z.preprocess(v => (v === "admins" ? "owner" : v), z.enum(["", "owner", "open"])).catch(""),
   approve: on(false),
   read_only: on(false),
   publishing: on(true),
@@ -14,7 +15,7 @@ export const SETTINGS = {
 };
 // What the dashboard may send. Unlike reading, anything wrong is refused.
 export const SettingsPatch = z.object({
-  sign_in: z.enum(["admins", "open"]), approve: z.boolean(), read_only: z.boolean(), publishing: z.boolean(), comments: z.boolean(), hiring: z.boolean(), teams: z.boolean(), connections: z.boolean(),
+  sign_in: z.enum(["owner", "open"]), approve: z.boolean(), read_only: z.boolean(), publishing: z.boolean(), comments: z.boolean(), hiring: z.boolean(), teams: z.boolean(), connections: z.boolean(),
 }).partial().strict();
 export type Settings = { [K in keyof typeof SETTINGS]: z.infer<(typeof SETTINGS)[K]> };
 export type Feature = "publishing" | "comments" | "hiring" | "teams" | "connections";

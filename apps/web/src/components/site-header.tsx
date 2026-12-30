@@ -116,7 +116,7 @@ export function SiteHeader() {
                     [`/u/${user.handle}`, "Profile", User, 0],
                     ["/connect", "AI connections", Sparkles, 0],
                     ["/settings", "Settings", Settings, 0],
-                    ...(me?.staff ? [["/admin", "Admin", Shield, 0]] : []),
+                    ...(me?.extra ? [[...me.extra, Shield, 0]] : []),
                   ].map(([href, label, Icon, n]) => {
                     const I = Icon as typeof User;
                     return (

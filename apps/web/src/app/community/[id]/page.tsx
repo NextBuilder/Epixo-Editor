@@ -11,8 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { findBoard } from "@/lib/data";
 import { timeAgo, shortCount } from "@/lib/format";
 import { getPost, imagesOf } from "@/lib/posts";
-import { allows } from "@/lib/access";
-import { currentUser, first, run, staffOf } from "@/lib/server";
+import { currentUser, first, run } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { id } = await params;
   const [p, user] = await Promise.all([getPost(id), currentUser().catch(() => null)]);
-  const staff = await staffOf(user), admin = allows(staff, "projects");
+  const admin = !!user?.owner;
   if (!p || ((p.hidden || p.suspended_at) && !admin && user?.id !== p.owner_id)) notFound();
   const isOwner = user?.id === p.owner_id;
   const [liked, saved, follows, origin] = await Promise.all([
@@ -121,7 +120,7 @@ export default async function PostPage({ params }: Props) {
             <a href={`/api/posts/${p.id}/project`} className="flex items-center gap-1.5 text-graphite hover:text-ink" download><Download size={15} />Project file</a>
             {!isOwner && <ReportButton id={p.id} signedIn={!!user} />}
           </div>
-          <OwnerTools id={p.id} isOwner={isOwner} isAdmin={admin} />
+          <OwnerTools id={p.id} isOwner={isOwner} manage={admin ? `/admin/projects?q=${p.id}` : undefined} />
         </aside>
 
         <div className="lg:hidden">

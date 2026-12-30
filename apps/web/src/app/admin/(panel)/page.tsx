@@ -1,11 +1,8 @@
-import { redirect } from "next/navigation";
 import Link from "@/components/link";
 import { Bars } from "@/components/admin/bars";
 import { ChevronRight } from "@/components/icons";
-import { allows } from "@/lib/access";
 import { adminPage, overview, waiting } from "@/lib/admin";
 
-const FIRST = [["people", "/admin/people"], ["badges", "/admin/people"], ["projects", "/admin/projects"], ["announcements", "/admin/announcements"]] as const;
 const n = (x: number) => x.toLocaleString("en");
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -28,14 +25,13 @@ function List({ title, rows }: { title: string; rows: [string, string][] }) {
 }
 
 export default async function Overview() {
-  const { staff } = await adminPage("any");
-  if (!allows(staff, "monitor")) redirect(FIRST.find(f => staff.permissions.includes(f[0]))?.[1] ?? "/admin/security");
+  await adminPage();
   const [o, w] = await Promise.all([overview(), waiting()]), t = o.totals;
   const todo = [w?.posts ? [`${w.posts} ${w.posts === 1 ? "project is" : "projects are"} waiting for approval`, "/admin/projects?show=waiting"] : null, w?.reports ? [`${w.reports} ${w.reports === 1 ? "project has" : "projects have"} been reported`, "/admin/projects?show=reported"] : null].filter(x => x !== null);
   return (
     <>
       <h1 className="t-title">Overview</h1>
-      {allows(staff, "projects") && todo.length > 0 && (
+      {todo.length > 0 && (
         <ul className="inset-group mt-6">{todo.map(([text, href]) => <li key={href}><Link href={href} className="row text-[15px] hover:bg-fill"><span className="size-2 rounded-full bg-signal" />{text}<ChevronRight size={16} className="ml-auto text-mist" /></Link></li>)}</ul>
       )}
       <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">

@@ -5,7 +5,7 @@ import { adminGuard, audited } from "@/lib/server";
 const cell = (v: unknown) => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
 
 export async function GET(req: Request) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
   await audited(g.user, "Downloaded the audit log", "", "", []);
   const rows = await listAudit({ limit: 20_000 });

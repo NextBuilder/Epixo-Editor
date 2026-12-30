@@ -4,7 +4,7 @@ import { rowSql } from "./backup-sql";
 
 // A backup is a list of SQL statements that put back anything missing. It is packed, then encrypted with a key that is not
 // in the database. Sign-ins, two-factor secrets and AI connection links are left out: nobody needs them back, and a thief would.
-const TABLES = ["users", "teams", "team_members", "projects", "versions", "posts", "likes", "saves", "comments", "follows", "reports", "hire_requests", "notifications", "parts", "waitlist", "ai_usage", "admins", "badges", "user_badges", "announcements", "settings", "audit", "counts"];
+const TABLES = ["users", "teams", "team_members", "projects", "versions", "posts", "likes", "saves", "comments", "follows", "reports", "hire_requests", "notifications", "parts", "waitlist", "ai_usage", "badges", "user_badges", "announcements", "settings", "audit", "counts"];
 export const KEEP_DAYS = 30;
 const PART = 4_000_000;
 

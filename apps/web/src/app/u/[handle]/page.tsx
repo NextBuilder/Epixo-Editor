@@ -11,7 +11,6 @@ import { Empty } from "@/components/empty";
 import { ShareButton } from "@/components/post-actions";
 import { FollowButton } from "@/components/profile/follow-button";
 import { HireButton } from "@/components/profile/hire-sheet";
-import { allows } from "@/lib/access";
 import { MakerBadge } from "@/components/maker-badge";
 import type { BadgeLook } from "@/lib/badges";
 import { BrandMark } from "@/components/brand";
@@ -19,7 +18,7 @@ import { SocialLinks } from "@/components/profile/social-links";
 import { shortCount } from "@/lib/format";
 import { getMaker } from "@/lib/makers";
 import { listPosts } from "@/lib/posts";
-import { all, currentUser, first, staffOf } from "@/lib/server";
+import { all, currentUser, first } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +35,7 @@ export default async function ProfilePage({ params }: Props) {
   const m = await getMaker((await params).handle);
   if (!m) notFound();
   const [posts, me] = await Promise.all([listPosts({ owner: m.id, sort: "new", limit: 120 }), currentUser().catch(() => null)]);
-  const isMe = me?.id === m.id, staff = await staffOf(me);
+  const isMe = me?.id === m.id;
   const badges = await all<BadgeLook>("SELECT b.id, b.name, b.icon, b.color, b.note FROM user_badges x JOIN badges b ON b.id = x.badge_id WHERE x.user_id = ? ORDER BY x.created_at, b.name", m.id).catch(() => []);
   const following = me && !isMe ? !!(await first("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, m.id).catch(() => null)) : false;
   const pinned = posts.find(p => p.id === m.pinned_post) ?? null;
@@ -90,7 +89,7 @@ export default async function ProfilePage({ params }: Props) {
                   {m.hire_open && <HireButton handle={m.handle} name={m.name} types={m.hire_types} signedIn={!!me} />}
                   <FollowButton handle={m.handle} following={following} followers={m.followers} signedIn={!!me} small />
                   <ShareButton title={`${m.name} on Epixo`} className="btn-sm" />
-                  {(allows(staff, "badges") || allows(staff, "people")) && <Link href={`/admin/people?q=${m.handle}`} className="btn btn-quiet btn-sm">Manage</Link>}
+                  {me?.owner && <Link href={`/admin/people?q=${m.handle}`} className="btn btn-quiet btn-sm">Manage</Link>}
                 </>
               )}
             </div>

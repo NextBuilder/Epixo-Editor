@@ -6,7 +6,7 @@ const find = async (ctx: Ctx) => first<{ id: string; at: number; parts: number }
 
 // One file of SQL that puts back anything missing.
 export async function GET(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
   const b = await find(ctx), e = await env();
   if (!b) return fail("Not found", 404);
@@ -27,7 +27,7 @@ export async function GET(req: Request, ctx: Ctx) {
 }
 
 export async function DELETE(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
   const b = await find(ctx);
   if (!b) return fail("Not found", 404);

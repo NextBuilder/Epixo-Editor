@@ -15,7 +15,7 @@ type Ctx = { params: Promise<{ id: string }> };
 const find = async (ctx: Ctx) => first<{ id: string; title: string; hidden: number; images: string; handle: string }>("SELECT p.id, p.title, p.hidden, p.images, u.handle FROM posts p JOIN users u ON u.id = p.owner_id WHERE p.id = ?", (await ctx.params).id);
 
 export async function GET(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "projects");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const id = (await ctx.params).id;
   const [reports, comments] = await Promise.all([
@@ -26,7 +26,7 @@ export async function GET(req: Request, ctx: Ctx) {
 }
 
 export async function PATCH(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "projects");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const post = await find(ctx), p = Patch.safeParse(await req.json().catch(() => null));
   if (!post) return fail("Not found", 404);
@@ -43,7 +43,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
 }
 
 export async function DELETE(req: Request, ctx: Ctx) {
-  const g = await adminGuard(req, "projects");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const post = await find(ctx);
   if (!post) return fail("Not found", 404);

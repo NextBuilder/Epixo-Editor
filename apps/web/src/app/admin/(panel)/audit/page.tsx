@@ -7,7 +7,7 @@ import { adminPage, listAudit } from "@/lib/admin";
 const when = (t: number) => new Date(t * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 export default async function Audit({ searchParams }: { searchParams: Promise<{ q?: string; before?: string }> }) {
-  await adminPage("owner");
+  await adminPage();
   const sp = await searchParams, q = String(sp.q ?? "").trim().replace(/^@/, "").slice(0, 60), rows = await listAudit({ q, before: Math.floor(Number(sp.before)) || undefined }), list = rows.slice(0, 50);
   const next = new URLSearchParams({ ...(q ? { q } : {}), before: String(list.at(-1)?.id ?? 0) });
   return (

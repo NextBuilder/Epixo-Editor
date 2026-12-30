@@ -1,16 +1,16 @@
 import { notFound, redirect } from "next/navigation";
-import { CHECKED_FOR, allows, isOwnerId, mayManage, type Need, type Staff } from "./access";
+import { CHECKED_FOR, isOwnerId } from "./access";
 import { imagesOf } from "./posts";
-import { sameText, unseal, checkCode, masterKey } from "./two-factor";
-import { all, badgeSql, currentUser, env, first, limit, now, run, sha256, staffOf, warn, type User } from "./server";
+import { checkCode, mark, masterKey, sameText, unseal } from "./two-factor";
+import { all, badgeSql, currentUser, env, first, limit, now, run, warn, type User } from "./server";
 import type { Badge } from "@/components/tick";
 
-// The check every dashboard page starts with. People without access see the usual "not found" page.
-export async function adminPage(need: Need | "any"): Promise<{ user: User; staff: Staff }> {
-  const user = await currentUser(), staff = await staffOf(user);
-  if (!user || !staff || (need !== "any" && !allows(staff, need))) notFound();
+// The check every dashboard page starts with. Everyone but the owner sees the usual "not found" page.
+export async function adminPage(): Promise<User> {
+  const user = await currentUser();
+  if (!user?.owner) notFound();
   if (now() - user.checked_at > CHECKED_FOR) redirect("/admin/verify");
-  return { user, staff };
+  return user;
 }
 
 const bytes = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -24,22 +24,24 @@ export async function openSecret(row: TwoFactor, userId: string) {
   return open && new TextDecoder().decode(open);
 }
 
+// Recovery codes are kept as proofs made with the site's key, so one written into the database by hand does not work.
+export const recoveryHash = async (userId: string, code: string) => mark(masterKey(await env()) ?? "", `recovery ${userId} ${code}`);
+
 // Checks a six-digit code, or a recovery code when `recovery` allows one. Each works once. Ten wrong tries lock this for an hour.
 export async function verifyCode(req: Request, user: User, row: TwoFactor, given: string, recovery = true): Promise<"ok" | "wrong" | "locked" | "no-key"> {
   if (!(await limit(`two-factor:${user.id}`, 10, 3600))) {
     if (await limit(`two-factor-warned:${user.id}`, 1, 3600)) await warn("locked", req, user.handle);
     return "locked";
   }
-  const code = given.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const code = given.toLowerCase().replace(/[^a-z0-9]/g, ""), secret = await openSecret(row, user.id);
+  if (!secret) return "no-key";
   let ok = false;
   if (/^\d{6}$/.test(code)) {
-    const secret = await openSecret(row, user.id);
-    if (!secret) return "no-key";
     const step = await checkCode(secret, code, now(), row.last_step);
     // Only one request can move the step forward, so two at the same moment cannot both use a code.
     ok = !!step && (await run("UPDATE two_factor SET last_step = ? WHERE user_id = ? AND last_step < ?", step, user.id, step)).meta.changes === 1;
   } else if (recovery && row.confirmed_at && code.length === 12) {
-    const hash = await sha256(`${user.id}:${code}`), list = JSON.parse(row.codes) as string[], left = list.filter(c => !sameText(c, hash));
+    const hash = await recoveryHash(user.id, code), list = JSON.parse(row.codes) as string[], left = list.filter(c => !sameText(c, hash));
     ok = left.length < list.length && (await run("UPDATE two_factor SET codes = ? WHERE user_id = ? AND codes = ?", JSON.stringify(left), user.id, row.codes)).meta.changes === 1;
     if (ok) await warn("recovery-code", req, user.handle, `${left.length} left`);
   }
@@ -51,13 +53,11 @@ export async function verifyCode(req: Request, user: User, row: TwoFactor, given
   return "ok";
 }
 
-export type Target = { id: string; handle: string; name: string; avatar: string | null; github_id: string | null; suspended_at: number | null; admin: number; owner: boolean; verified: number };
-// The person a change is about, or null when this admin may not manage them.
-export async function manageable(staff: Staff, id: string): Promise<Target | null> {
-  const t = await first<Target>("SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.suspended_at, u.verified, EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin FROM users u WHERE u.id = ?", id);
-  if (!t) return null;
-  t.owner = isOwnerId(await env(), t.github_id);
-  return mayManage(staff, { owner: t.owner, admin: !!t.admin }) ? t : null;
+export type Target = { id: string; handle: string; name: string; avatar: string | null; github_id: string | null; suspended_at: number | null; verified: number };
+// The person a change is about, or null when there is nobody, or it is the owner's own account.
+export async function manageable(id: string): Promise<Target | null> {
+  const t = await first<Target>("SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.suspended_at, u.verified FROM users u WHERE u.id = ?", id);
+  return t && !isOwnerId(await env(), t.github_id) ? t : null;
 }
 
 const day = 86400;
@@ -66,9 +66,9 @@ export const PAGE = 30;
 
 export type Person = {
   id: string; handle: string; name: string; avatar: string | null; badge: Badge; headline: string; bio: string; location: string; verified: number;
-  created_at: number; suspended_at: number | null; suspend_note: string; provider: string; posts: number; projects: number; seen_at: number | null; admin: number; locked: boolean; badges: string[];
+  created_at: number; suspended_at: number | null; suspend_note: string; provider: string; posts: number; projects: number; seen_at: number | null; locked: boolean; badges: string[];
 };
-export async function listPeople(staff: Staff, o: { q?: string; show?: string; page: number }): Promise<Person[]> {
+export async function listPeople(o: { q?: string; show?: string; page: number }): Promise<Person[]> {
   const where: string[] = [], args: unknown[] = [];
   if (o.q) { where.push("(u.handle LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\')"); args.push(like(o.q), like(o.q)); }
   if (o.show === "verified") where.push("u.verified = 1");
@@ -76,12 +76,11 @@ export async function listPeople(staff: Staff, o: { q?: string; show?: string; p
   const rows = await all<Omit<Person, "badges" | "locked"> & { github_id: string | null; badge_ids: string | null }>(
     `SELECT u.id, u.handle, u.name, u.avatar, u.github_id, u.headline, COALESCE(u.bio, '') AS bio, u.location, u.verified, u.created_at, u.suspended_at, u.suspend_note, ${await badgeSql()},
       CASE WHEN u.github_id IS NOT NULL THEN 'GitHub' WHEN u.google_id IS NOT NULL THEN 'Google' ELSE 'Apple' END AS provider,
-      EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id) AS admin,
       (SELECT COUNT(*) FROM posts p WHERE p.owner_id = u.id) AS posts, (SELECT COUNT(*) FROM projects p WHERE p.owner_id = u.id) AS projects,
       (SELECT MAX(seen_at) FROM sessions s WHERE s.user_id = u.id) AS seen_at, (SELECT GROUP_CONCAT(badge_id) FROM user_badges b WHERE b.user_id = u.id) AS badge_ids
      FROM users u ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY u.created_at DESC, u.id LIMIT ${PAGE + 1} OFFSET ${(o.page - 1) * PAGE}`, ...args);
   const e = await env();
-  return rows.map(({ github_id, badge_ids, ...r }) => ({ ...r, badges: badge_ids?.split(",") ?? [], locked: !mayManage(staff, { owner: isOwnerId(e, github_id), admin: !!r.admin }) }));
+  return rows.map(({ github_id, badge_ids, ...r }) => ({ ...r, badges: badge_ids?.split(",") ?? [], locked: isOwnerId(e, github_id) }));
 }
 
 export type AdminPost = { id: string; title: string; description: string; tags: string; images: string[]; w: number; h: number; round: number; board_label: string; hidden: number; featured_at: number | null; created_at: number; likes: number; views: number; remixes: number; comments: number; handle: string; name: string; badge: Badge; reports: number };

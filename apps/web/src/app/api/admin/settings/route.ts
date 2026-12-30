@@ -2,7 +2,7 @@ import { SettingsPatch } from "@/lib/settings";
 import { adminGuard, audited, fail, json, now, settings } from "@/lib/server";
 
 export async function PATCH(req: Request) {
-  const g = await adminGuard(req, "owner", { fresh: true });
+  const g = await adminGuard(req, { fresh: true });
   if (g.error) return g.error;
   const p = SettingsPatch.safeParse(await req.json().catch(() => null)), changes = p.success ? Object.entries(p.data).filter(([, v]) => v !== undefined) : [];
   if (!changes.length) return fail("That setting is not valid.");

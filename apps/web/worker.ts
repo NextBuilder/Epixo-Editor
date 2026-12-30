@@ -1,7 +1,7 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
 import { dailyBackup } from "./src/lib/backup";
-import { METHODS, OWN_CHECK, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
+import { METHODS, OWN_CHECK, hasSession, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
 
 const FRESH = 60, STALE = 600, KEEP = 60;
 
@@ -105,6 +105,11 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
   return out;
 }
 
+const answer = (request: Request, env: CloudflareEnv, ctx: ExecutionContext) => {
+  const key = sharedPageKey(request);
+  return key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(new URL(request.url).pathname), env, ctx);
+};
+
 // Totals wait here for a few seconds, so a busy moment is one write to the database and nobody waits for it.
 let counted = new Map<string, number>(), writing = false;
 function add(names: string[], env: CloudflareEnv, ctx: ExecutionContext, ms?: number) {
@@ -145,8 +150,20 @@ export default {
       return refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
     }
 
-    const key = sharedPageKey(request);
-    const from = Date.now(), res = await (key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(url.pathname), env, ctx));
+    const from = Date.now(), elsewhere = madeUp(url.pathname);
+    const ask = (path: string) => {
+      const headers = new Headers(request.headers);
+      headers.delete("content-length");
+      return answer(new Request(url.origin + path, { method: request.method, headers }), env, ctx);
+    };
+    // Without a session nobody can be the owner, so a page is not even started: the time it takes would give it away.
+    let res = await (elsewhere === "/none" && !hasSession(request.headers) ? ask(elsewhere) : answer(request, env, ctx));
+    // The dashboard answers its owner in JSON and refuses everyone else without it, or with "method not allowed". Strangers
+    // then get the very page an address nobody made would give, so nothing shows that the dashboard is there.
+    if (elsewhere && (res.status === 404 || res.status === 405) && !res.headers.get("content-type")?.startsWith("application/json")) {
+      await res.body?.cancel();
+      res = await ask(elsewhere);
+    }
     if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
     return res;
   },

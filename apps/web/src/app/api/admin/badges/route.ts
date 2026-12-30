@@ -2,7 +2,7 @@ import { BadgeBody } from "@/lib/badges";
 import { adminGuard, audited, fail, first, json, newId, now } from "@/lib/server";
 
 export async function POST(req: Request) {
-  const g = await adminGuard(req, "badges");
+  const g = await adminGuard(req);
   if (g.error) return g.error;
   const p = BadgeBody.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail("Give the badge a name of 2 to 30 characters.");

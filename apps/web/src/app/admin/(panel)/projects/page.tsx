@@ -7,7 +7,7 @@ const SHOW: [string, string][] = [["", "All"], ["waiting", "Waiting"], ["reporte
 const NONE: Record<string, string> = { waiting: "Projects wait here when approval is on in Settings.", reported: "Nothing has been reported.", featured: "Featured projects come first in the community.", hidden: "Nothing is hidden." };
 
 export default async function Projects({ searchParams }: { searchParams: Query }) {
-  await adminPage("projects");
+  await adminPage();
   const o = await readQuery(searchParams, SHOW), posts = await listAdminPosts(o);
   return (
     <>
