@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- A health check at `/api/health`, and an hourly check of the live site.
+- The unit tests and the type check run before every publish, and a failure stops it. The browser tests run on GitHub for every change.
 - A new icon set for your screens: 303 solid icons in 16 groups, each in its own colour. Add one as it is, or moving. The earlier icons are still there under **More icons** and in search, and projects you already made keep theirs.
 - Every template uses the new icons, chosen to match what they stand for and placed straight on the card.
 - AI apps can place these icons by name, still or moving.
@@ -126,6 +128,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Dates such as "5m ago" and the year in the footer no longer make a page redraw itself when the minute or the year turns while it loads.
 - Exporting C code for a design with a very large picture no longer fails.
 - In the LVGL XML export, a text field on one line keeps its height when the text is taller than the field.
 - A full-screen picture on a round display, and text on top of a picture, no longer give a false warning.

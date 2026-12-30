@@ -11,6 +11,9 @@ export const COPY_BOTS = ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Amazonb
 const BAD_AGENT = new RegExp(`\\b(${COPY_BOTS.join("|")}|sqlmap|nikto|nuclei|wpscan|masscan|zgrab|nmap|dirbuster|gobuster|feroxbuster|acunetix|nessus|openvas|httrack|webcopier)\\b`, "i");
 export const isBadBot = (agent: string | null) => BAD_AGENT.test(agent ?? "");
 
+// The hourly check of the live site (scripts/smoke.mjs). It is left out of the totals on the dashboard, which count people.
+export const OWN_CHECK = "epixo-check";
+
 export const METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
 
 export const maxBody = (path: string) => (/^\/api\/projects\/[^/]+\/publish$/.test(path) ? 40_000_000 : 5_000_000);

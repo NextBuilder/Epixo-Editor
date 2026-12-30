@@ -1,0 +1,36 @@
+name: Live site
+
+# Checks the published site every hour. GitHub emails the owner when it fails.
+on:
+  schedule:
+    - cron: "47 1-23 * * *"
+    # Once a day, also the checks that the owner's security page records.
+    - cron: "47 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+
+jobs:
+  check:
+    name: Health and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Find the site's address
+        run: echo "SITE=$(sed -nE 's/.*"SITE_URL": "([^"]+)".*/\1/p' apps/web/wrangler.jsonc)" >> "$GITHUB_ENV"
+      # Each check gets a second try, so one lost connection does not send an email.
+      - name: Health check
+        run: curl --silent --show-error --fail-with-body --user-agent epixo-check --max-time 20 --retry 2 --retry-delay 30 --retry-all-errors "$SITE/api/health"
+      - name: Smoke test
+        if: ${{ !cancelled() }}
+        env:
+          QUIET: ${{ github.event.schedule == '47 1-23 * * *' && '--quiet' || '' }}
+        run: node apps/web/scripts/smoke.mjs "$SITE" $QUIET || { sleep 60; node apps/web/scripts/smoke.mjs "$SITE" $QUIET; }

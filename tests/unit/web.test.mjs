@@ -6,6 +6,7 @@ import { COPY_BOTS, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonc
 import * as access from "../../apps/web/src/lib/access.ts";
 import * as announcement from "../../apps/web/src/lib/announcement.ts";
 import * as backup from "../../apps/web/src/lib/backup-sql.ts";
+import { faults } from "../../apps/web/src/lib/health.ts";
 import * as settings from "../../apps/web/src/lib/settings.ts";
 import * as twoFactor from "../../apps/web/src/lib/two-factor.ts";
 import { appleClaims, appleClientSecret } from "../../apps/web/src/lib/apple.ts";
@@ -190,4 +191,25 @@ test("activity is counted without saying who did it", () => {
   assert.deepEqual(tallies("GET", "/api/me", 200, "application/json", "https://epixo.example/editor/?open=1"), ["request", "editor"]);
   assert.deepEqual(tallies("POST", "/api/projects/x/publish", 200, "application/json"), ["request", "published"]);
   assert.deepEqual(tallies("POST", "/api/comments", 500, "application/json"), ["request", "error"]);
+});
+
+test("the health check notices a missing table, a missing migration and an old backup", async () => {
+  const { DatabaseSync } = await import("node:sqlite"), folder = new URL("../../apps/web/migrations/", import.meta.url), files = fs.readdirSync(folder).filter(f => f.endsWith(".sql")).sort(), now = 1_800_000_000;
+  const site = (applied, backup) => {
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT)");
+    for (const f of applied) db.exec(fs.readFileSync(new URL(f, folder), "utf8")), db.prepare("INSERT INTO d1_migrations (name) VALUES (?)").run(f);
+    if (backup) db.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by) VALUES ('a', ?, 1, 1, 1, '')").run(backup);
+    return { db, check: () => faults(async (sql, ...args) => db.prepare(sql).get(...args) ?? null, files.at(-1), now) };
+  };
+  const well = site(files, now - 25 * 3600);
+  assert.deepEqual(await well.check(), []);
+  assert.deepEqual(await site(files, now - 27 * 3600).check(), ["no recent backup"]);
+  assert.deepEqual(await site(files).check(), ["no recent backup"]);
+  assert.deepEqual(await site(files.slice(0, -1), now).check(), [`${files.at(-1)} is not applied`]);
+  for (const t of ["posts", "projects", "users", "backups"]) {
+    const s = site(files, now);
+    s.db.exec(`PRAGMA foreign_keys = OFF; DROP TABLE ${t}`);
+    assert.match((await s.check())[0], /did not answer/, t);
+  }
 });

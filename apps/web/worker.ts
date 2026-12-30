@@ -1,7 +1,7 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
 import { dailyBackup } from "./src/lib/backup";
-import { METHODS, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
+import { METHODS, OWN_CHECK, isBadBot, isProbe, maxBody, sharedPageKey, tallies, withNonce } from "./src/lib/edge";
 
 const FRESH = 60, STALE = 600, KEEP = 60;
 
@@ -129,9 +129,9 @@ export default {
     const url = new URL(request.url), site = new URL(env.SITE_URL);
     if (url.host !== site.host || (site.protocol === "https:" && url.protocol === "http:")) return new Response(null, { status: 308, headers: { location: site.origin + url.pathname + url.search } });
     if (!METHODS.has(request.method)) return refuse(405, "Method not allowed", { allow: [...METHODS].join(", ") });
-    const blocked = isProbe(url.pathname), robot = url.pathname !== "/robots.txt" && isBadBot(request.headers.get("user-agent"));
+    const agent = request.headers.get("user-agent"), blocked = isProbe(url.pathname), robot = url.pathname !== "/robots.txt" && isBadBot(agent);
     if (blocked || robot) {
-      add(["blocked"], env, ctx);
+      if (agent !== OWN_CHECK) add(["blocked"], env, ctx);
       return blocked ? refuse(404, "Not found") : refuse(403, "Automated copying is not allowed.");
     }
     if (Number(request.headers.get("content-length") ?? 0) > maxBody(url.pathname)) return refuse(413, "That request is too large.");
@@ -147,7 +147,7 @@ export default {
 
     const key = sharedPageKey(request);
     const from = Date.now(), res = await (key ? sharedPage(key, env, ctx) : renderCapped(request, maxBody(url.pathname), env, ctx));
-    if (!url.pathname.startsWith("/_next/")) add(tallies(request.method, url.pathname, res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
+    if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
     return res;
   },
 

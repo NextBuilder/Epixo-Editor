@@ -72,6 +72,7 @@ fs.mkdirSync(path.join(root, "src", "data"), { recursive: true });
 // The AI tools run on the server too, for the MCP endpoint, so they share the editor's own core.
 fs.copyFileSync(path.join(src, "core.js"), path.join(root, "src", "data", "epixo-core.cjs"));
 fs.writeFileSync(path.join(root, "src", "data", "core.json"), JSON.stringify(data));
+fs.writeFileSync(path.join(root, "src", "data", "newest-migration.json"), JSON.stringify({ name: fs.readdirSync(path.join(root, "migrations")).filter(f => f.endsWith(".sql")).sort().at(-1) }));
 fs.writeFileSync(path.join(root, "src", "data", "editor.json"), JSON.stringify({ base: `/editor/${v}/` }));
 console.log(`editor synced, ${data.boards.length} boards, ${data.templates.length} templates`);
 
