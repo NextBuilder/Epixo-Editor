@@ -6,6 +6,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 
 ### Added
 - Each account holds up to 100 MB of projects, versions, library parts and published projects. Settings shows what takes up room, and you are told at 80%. When an account is full, your work stays in the browser and is saved as soon as there is room.
+- Earlier versions, pictures and backups are ready to move to file storage, so the database stays small. Versions open and come back as before.
 - A clear page with a way to try again when something fails, and a loading view for your own pages.
 - The dashboard shows how full the database is, what broke in people's browsers, and when to download a new backup.
 - Sign-in methods in Settings: link GitHub, Google or Apple to the account you have, and unlink them. It works only within ten minutes of signing in, never joins two accounts, and never removes your last way in.
