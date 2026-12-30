@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     // A browser left signed in somewhere must not be able to set this up.
     if (now() - u.signed_in_at > FRESH_FOR) return json({ error: "Sign in again to set this up.", code: "sign-in" }, 401);
     const e = await env(), master = masterKey(e);
-    if (!master) return fail("Two-factor needs a key on the server. Set DATA_KEY first.", 503);
+    if (!master) return fail("Two-factor needs a key on the server. Set DATA_KEY to at least 32 characters first.", 503);
     const secret = newSecret();
     await run("INSERT INTO two_factor (user_id, secret) VALUES (?1, ?2) ON CONFLICT(user_id) DO UPDATE SET secret = ?2, last_step = 0 WHERE confirmed_at IS NULL", u.id, toBase64(await seal(new TextEncoder().encode(secret), master, `two-factor ${u.id}`)));
     const label = `Epixo:${u.handle}`;

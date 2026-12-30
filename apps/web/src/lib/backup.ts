@@ -16,7 +16,7 @@ const get = async (e: CloudflareEnv, key: string) => (e.MEDIA ? ((await (await e
 
 export async function makeBackup(e: CloudflareEnv, by: string) {
   const master = masterKey(e);
-  if (!master) throw new Error("Backups need a key. Set DATA_KEY first.");
+  if (!master) throw new Error("Backups need a key. Set DATA_KEY to at least 32 characters first.");
   const id = newId(12), at = Math.floor(Date.now() / 1000);
   let text = "PRAGMA defer_foreign_keys = ON;\n", parts = 0, bytes = 0, rows = 0;
   const flush = async () => {
@@ -40,6 +40,11 @@ export async function makeBackup(e: CloudflareEnv, by: string) {
     }
   }
   await flush();
+  // It counts only once every part has been read back and opened. Storage can take a moment to show a new file.
+  for (let n = 0; n < parts; n++) for (let tries = 1; !(await readBackup(e, id, n)); tries++) {
+    if (tries === 4) throw new Error(`Part ${n} of a new backup cannot be opened`);
+    await new Promise(r => setTimeout(r, 1000));
+  }
   await e.DB.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by) VALUES (?, ?, ?, ?, ?, ?)").bind(id, at, parts, bytes, rows, by).run();
   return { id, at, parts, bytes, rows };
 }

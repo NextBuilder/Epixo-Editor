@@ -78,5 +78,5 @@ export async function mark(master: string, text: string) {
   return Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text))), x => x.toString(16).padStart(2, "0")).join("");
 }
 
-// The key for sealed data: its own secret when one is set, or else the GitHub sign-in secret. Neither is in the database.
-export const masterKey = (e: { DATA_KEY?: string; GITHUB_CLIENT_SECRET?: string }) => e.DATA_KEY || e.GITHUB_CLIENT_SECRET || null;
+// The key for sealed data, kept as a secret of its own and never in the database. One short enough to guess counts as none.
+export const masterKey = (e: { DATA_KEY?: string }) => ((e.DATA_KEY ?? "").length >= 32 ? e.DATA_KEY! : null);

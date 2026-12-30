@@ -151,6 +151,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - CI passes again: the dependency review job, which needs a repository setting that is off, is gone, and npm audit already checks every change.
 
 ### Security
+- The dashboard, two-factor and backups are locked with `DATA_KEY` only, and no longer with the GitHub sign-in secret when it is missing. The health check fails without it.
+- A new backup counts only after it has been read back and opened.
 - The dashboard has one owner and no other admins. The database refuses rows in the `admins` table, and nothing reads it any more.
 - Changing the database cannot make someone the owner or skip a two-factor code: both need proof made with a key that is not in the database.
 - Strangers get the same page at every dashboard address as at any made-up address, whatever the method, and `robots.txt` no longer names it.

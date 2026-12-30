@@ -15,7 +15,7 @@ export function BackupList({ list, days, ready }: { list: BackupRow[]; days: num
     <>
       <div className="flex items-center justify-between gap-4"><h1 className="t-title">Backups</h1><button className="btn btn-primary btn-sm" disabled={busy || !ready} onClick={() => act("/api/admin/backups", "POST")}>{busy ? "Working" : "Back up now"}</button></div>
       <p className="mt-2 max-w-[60ch] text-[15px] text-graphite">Made every day, encrypted and kept for {days} days. They hold accounts, projects and community posts, but not pictures, sign-ins or keys.</p>
-      {!ready && <p className="mt-4 rounded-2xl bg-amber-soft px-4 py-3 text-[15px] text-amber">Backups need a key on the server. Set DATA_KEY to turn them on.</p>}
+      {!ready && <p className="mt-4 rounded-2xl bg-amber-soft px-4 py-3 text-[15px] text-amber">Backups need a key on the server. Set DATA_KEY, at least 32 characters long, to turn them on.</p>}
       <Oops>{err}</Oops>
       {list.length ? (
         <ul className="inset-group mt-6">

@@ -48,10 +48,10 @@ npx wrangler secret put APPLE_CLIENT_ID        # the Services ID
 npx wrangler secret put APPLE_TEAM_ID          # ten characters, top right of the Apple developer site
 npx wrangler secret put APPLE_KEY_ID           # shown next to the key
 npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXXXXXXXX.p8
-npx wrangler secret put DATA_KEY               # optional: a long random text that locks two-factor and backups
+npx wrangler secret put DATA_KEY               # at least 32 random letters and numbers, to lock the dashboard, two-factor and backups
 ```
 
-Without `DATA_KEY`, two-factor and backups are locked with `GITHUB_CLIENT_SECRET`. When the key changes, older backups cannot be opened and two-factor is set up again, so pick one before you start and keep a copy of it.
+Without `DATA_KEY`, the dashboard stays closed, no backups are made and `/api/health` answers `not ok`. When the key changes, older backups cannot be opened and two-factor is set up again, so pick one before you start and keep a copy of it in a password manager.
 
 ## 5. Publish
 

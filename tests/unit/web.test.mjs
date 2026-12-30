@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import { registerHooks } from "node:module";
 import { COPY_BOTS, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
 import * as access from "../../apps/web/src/lib/access.ts";
 import * as announcement from "../../apps/web/src/lib/announcement.ts";
@@ -277,10 +278,11 @@ test("the health check notices a missing table, a missing migration and an old b
     db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT)");
     for (const f of applied) db.exec(fs.readFileSync(new URL(f, folder), "utf8")), db.prepare("INSERT INTO d1_migrations (name) VALUES (?)").run(f);
     if (backup) db.prepare("INSERT INTO backups (id, at, parts, bytes, rows, made_by) VALUES ('a', ?, 1, 1, 1, '')").run(backup);
-    return { db, check: () => faults(async (sql, ...args) => db.prepare(sql).get(...args) ?? null, files.at(-1), now) };
+    return { db, check: (hasKey = true) => faults(async (sql, ...args) => db.prepare(sql).get(...args) ?? null, files.at(-1), now, hasKey) };
   };
   const well = site(files, now - 25 * 3600);
   assert.deepEqual(await well.check(), []);
+  assert.deepEqual(await well.check(false), ["DATA_KEY is missing or shorter than 32 characters"]);
   assert.deepEqual(await site(files, now - 27 * 3600).check(), ["no recent backup"]);
   assert.deepEqual(await site(files).check(), ["no recent backup"]);
   assert.deepEqual(await site(files.slice(0, -1), now).check(), [`${files.at(-1)} is not applied`]);
@@ -289,4 +291,33 @@ test("the health check notices a missing table, a missing migration and an old b
     s.db.exec(`PRAGMA foreign_keys = OFF; DROP TABLE ${t}`);
     assert.match((await s.check())[0], /did not answer/, t);
   }
+});
+
+test("only DATA_KEY locks two-factor and backups, never the GitHub secret", () => {
+  const key = "k".repeat(32), { masterKey } = twoFactor;
+  assert.equal(masterKey({ DATA_KEY: key, GITHUB_CLIENT_SECRET: "g".repeat(40) }), key);
+  for (const DATA_KEY of [undefined, "", "k".repeat(31)]) assert.equal(masterKey({ DATA_KEY, GITHUB_CLIENT_SECRET: "g".repeat(40) }), null);
+});
+
+test("a backup opens with its own key only, and is listed only once it does", async () => {
+  registerHooks({ resolve: (name, from, next) => next(/^\.\/[a-z-]+$/.test(name) && from.parentURL?.includes("/apps/web/src/lib/") ? name + ".ts" : name, from) });
+  const { makeBackup, readBackup, dailyBackup } = await import("../../apps/web/src/lib/backup.ts"), { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(":memory:"), folder = new URL("../../apps/web/migrations/", import.meta.url), kept = new Map();
+  for (const f of fs.readdirSync(folder).filter(f => f.endsWith(".sql")).sort()) db.exec(fs.readFileSync(new URL(f, folder), "utf8"));
+  db.exec("INSERT INTO users (id, handle, name, created_at) VALUES ('u', 'asha', 'Asha', 1)");
+  const bind = (sql, ...a) => ({ bind: (...b) => bind(sql, ...b), all: async () => ({ results: db.prepare(sql).all(...a) }), first: async () => db.prepare(sql).get(...a) ?? null, run: async () => db.prepare(sql).run(...a) });
+  const store = { put: async (k, v) => void kept.set(k, v), get: async k => kept.get(k)?.slice().buffer ?? null, delete: async k => void kept.delete(k) };
+  const e = { DB: { prepare: sql => bind(sql) }, MEDIA_KV: store, DATA_KEY: "a".repeat(64), GITHUB_CLIENT_SECRET: "g".repeat(40) }, listed = () => db.prepare("SELECT COUNT(*) AS n FROM backups").get().n;
+  const b = await makeBackup(e, "");
+  assert.match(new TextDecoder().decode(await readBackup(e, b.id, 0)), /'asha'/);
+  assert.equal(await readBackup({ ...e, DATA_KEY: "b".repeat(64) }, b.id, 0), null);
+  assert.equal(await readBackup({ ...e, DATA_KEY: undefined }, b.id, 0), null);
+  await assert.rejects(makeBackup({ ...e, DATA_KEY: undefined }, ""), /need a key/);
+  await assert.rejects(makeBackup({ ...e, MEDIA_KV: { ...store, get: async () => null } }, ""), /cannot be opened/);
+  assert.equal(listed(), 1, "a backup that does not open is listed");
+  db.exec("DELETE FROM backups");
+  await dailyBackup({ ...e, DATA_KEY: undefined });
+  assert.equal(listed(), 0);
+  await dailyBackup(e);
+  assert.equal(listed(), 1);
 });
