@@ -3,10 +3,19 @@
 if (window.epixoHost) return;
 
 const LOCAL = 'epixo.local.projects';
-const meP = fetch('/api/me', {cache: 'no-store', credentials: 'same-origin'}).then(r => r.ok ? r.json() : null).catch(() => null);
+// Who is signed in. A site that does not answer is asked again, because that does not mean "signed out".
+let away = false;
+const meP = (async () => {
+  for (const wait of [0, 800, 2500]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    try { const r = await fetch('/api/me', {cache: 'no-store', credentials: 'same-origin'}); if (r.ok) return await r.json(); if (r.status < 500) return null; } catch (e) {}
+  }
+  away = true;
+  return null;
+})();
 window.EPX_HOSTED = {me: meP};
 
-const fail = (status, msg) => Object.assign(new Error(msg || 'Request failed'), {code: status == 401 ? 'signed_out' : status == 429 ? 'rate_limited' : status == 413 ? 'too_big' : status == 403 ? 'denied' : status == 409 ? 'conflict' : 'failed', status});
+const fail = (status, msg) => Object.assign(new Error(msg || 'Request failed'), {code: status == 401 ? 'signed_out' : status == 429 ? 'rate_limited' : status == 413 ? 'too_big' : status == 403 ? 'denied' : status == 409 ? 'conflict' : status == 507 ? 'full' : 'failed', status});
 async function api(url, init) {
   let r;
   try { r = await fetch(url, Object.assign({credentials: 'same-origin'}, init)); }
@@ -15,16 +24,28 @@ async function api(url, init) {
   return r;
 }
 
-/* ---- local project store for signed-out makers ---- */
+/* ---- projects kept in this browser ---- */
 const readLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL) || '{}'); } catch (e) { return {}; } };
 const writeLocal = o => {
-  const ids = Object.keys(o).sort((a, b) => (o[b].updated || 0) - (o[a].updated || 0));
-  for (const id of ids.slice(30)) delete o[id];
-  try { localStorage.setItem(LOCAL, JSON.stringify(o)); } catch (e) { throw {code: 'too_big'}; }
+  try { localStorage.setItem(LOCAL, JSON.stringify(o)); } catch (e) { throw {code: 'browser_full'}; }
 };
+// What this person may see of it. Someone else who used this browser keeps theirs to themselves.
+const mineHere = async () => { const me = await meP, uid = me && me.user && me.user.id, o = readLocal(); return Object.fromEntries(Object.entries(o).filter(([, d]) => !d.by || d.by == uid)); };
+// Work the account has not got yet waits in the same place, with whose it is and the version it was made on.
+const spareFor = by => ({
+  keep: (pid, d) => { const o = readLocal(); o[pid] = {by, ...d}; writeLocal(o); },
+  drop
+});
+
+const drop = pid => { const o = readLocal(); if (o[pid]) { delete o[pid]; writeLocal(o); } };
 
 const put = (json, from) => ({method: 'PUT', headers: {'content-type': 'application/json', 'x-rev': String((from && from.rev) || 0), 'x-save-key': (from && from.key) || '', 'x-last-key': (from && from.last) || '', 'x-keep': from && from.keep ? '1' : ''}, body: json});
-const putProject = async (pid, json, from) => (await api('/api/projects/' + pid, put(json, from))).json();
+let warned = false;
+async function putProject(pid, json, from) {
+  const j = await (await api('/api/projects/' + pid, put(json, from))).json();
+  if (j.nearly && !warned) { warned = true; window.EpixoApp.toast('Your account is ' + j.nearly + '% full. Settings shows what takes up room.'); }
+  return j;
+}
 async function getProject(pid) {
   const r = await api('/api/projects/' + encodeURIComponent(pid), {cache: 'no-store'}), json = await r.text();
   return {exists: true, rev: +r.headers.get('x-rev'), canEdit: r.headers.get('x-can-edit') == '1', data: () => ({json})};
@@ -32,17 +53,19 @@ async function getProject(pid) {
 function dbFor(signedIn) {
   const doc = pid => signedIn ? {
     set: async (d, from) => (await putProject(pid, d.json, from)).rev,
-    get: () => getProject(pid),
-    delete: () => api('/api/projects/' + pid, {method: 'DELETE'})
+    // What waits in this browser is newer than what the account has, unless the account's own copy is asked for.
+    get: async account => { const d = !account && (await mineHere())[pid]; return d ? {exists: true, rev: d.rev, last: d.last, canEdit: true, waiting: true, data: () => d} : getProject(pid); },
+    delete: async () => { const here = (await mineHere())[pid]; if (here) drop(pid); try { await api('/api/projects/' + pid, {method: 'DELETE'}); } catch (e) { if (!here) throw e; } }
   } : {
     set: async d => { const o = readLocal(); o[pid] = d; writeLocal(o); },
-    get: async () => { const d = readLocal()[pid]; if (!d) throw {code: 'missing'}; return {exists: true, data: () => d}; },
+    get: async () => { const d = (await mineHere())[pid]; if (!d) throw {code: 'missing'}; return {exists: true, data: () => d}; },
     delete: async () => { const o = readLocal(); delete o[pid]; writeLocal(o); }
   };
   const list = async () => {
-    if (!signedIn) { const o = readLocal(); return Object.keys(o).map(id => { const d = o[id]; return {id, data: () => d}; }).sort((a, b) => (b.data().updated || 0) - (a.data().updated || 0)); }
+    const o = await mineHere(), here = Object.keys(o).map(id => ({id, data: () => signedIn ? {...o[id], here: true} : o[id]})).sort((a, b) => (b.data().updated || 0) - (a.data().updated || 0));
+    if (!signedIn) return here;
     const j = await (await api('/api/projects', {cache: 'no-store'})).json();
-    return j.projects.map(p => ({id: p.id, data: () => ({kind: 'epixo-project', name: p.name, board: p.board_label, w: p.w, h: p.h, screens: p.screens, updated: p.updated_at * 1000, published: p.post_id, team: p.team, mine: !!p.mine})}));
+    return here.concat(j.projects.filter(p => !o[p.id]).map(p => ({id: p.id, data: () => ({kind: 'epixo-project', name: p.name, board: p.board_label, w: p.w, h: p.h, screens: p.screens, updated: p.updated_at * 1000, published: p.post_id, team: p.team, mine: !!p.mine})})));
   };
   return {collection: () => { const q = {doc, orderBy: () => q, limit: () => q, get: async () => ({docs: await list()})}; return q; }};
 }
@@ -78,6 +101,7 @@ window.epixoHost = {use: async name => {
   if (name == 'db') return dbFor(signedIn);
   if (name == 'user') return {id: async () => signedIn ? me.user.id : 'local'};
   if (name == 'library') return signedIn ? library : null;
+  if (name == 'spare') return signedIn ? spareFor(me.user.id) : null;
   if (name == 'versions') return signedIn ? versions : null;
   return null;
 }};
@@ -87,6 +111,7 @@ const qs = new URLSearchParams(location.search);
 document.addEventListener('DOMContentLoaded', async () => {
   const A = window.EpixoApp; if (!A) return;
   const E = A.E, me = await meP, user = me && me.user;
+  if (away) A.toast('Epixo cannot be reached right now. Your work is kept in this browser.');
   const top = document.querySelector('header.top');
   const brand = top.querySelector('.brand'); brand.style.cursor = 'pointer'; brand.title = 'Epixo home'; brand.onclick = () => { location.href = '/'; };
 
@@ -111,16 +136,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   if (user) {
-    const local = readLocal(), ids = Object.keys(local);
+    // The open project is left to the editor when it still has something to save.
+    const local = await mineHere(), ids = Object.keys(local).filter(id => !(A.sync().pid == id && A.sync().dirty));
     if (ids.length) {
       let n = 0;
       for (const id of ids) {
-        try { const j = await putProject(id, local[id].json); if (A.sync().pid == id && !A.sync().dirty) A.synced(j.rev); }
+        try { const j = await putProject(id, local[id].json, local[id]); if (A.sync().pid == id && !A.sync().dirty) A.synced(j.rev); }
         // The account already has this project, so the one from this browser becomes a copy.
         catch (e) { if (!e || e.code != 'conflict' && e.code != 'denied') continue; const p = JSON.parse(local[id].json); p.pid = A.newPid(); p.name = (p.name + ' copy').slice(0, 80); try { await putProject(p.pid, JSON.stringify(p)); } catch (x) { continue; } }
-        delete local[id]; n++;
+        drop(id); n++;
       }
-      writeLocal(local);
       if (n) A.toast(n == 1 ? 'Your project from this browser is now in your account.' : n + ' projects from this browser are now in your account.');
     }
     try {
@@ -166,7 +191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await A.open(p, key && E.TPL[key] ? E.TPL[key].n + ' on ' + board.brand + ' ' + board.name : 'New project on ' + board.brand + ' ' + board.name);
     } else return;
   } catch (e) {
-    A.toast(e && e.code == 'signed_out' ? 'Sign in to open that project.' : 'That project could not be opened.');
+    if (!e || e.code != 'stay') A.toast(e && e.code == 'signed_out' ? 'Sign in to open that project.' : 'That project could not be opened.');
   }
   clean();
 });
@@ -213,7 +238,7 @@ function openPublish(A) {
   const shots = m.el.querySelector('#pubShots'), st = m.el.querySelector('#pubSt'), go = m.el.querySelector('#pubGo'), blobs = [];
   (async () => {
     for (const s of P.screens.slice(0, 12)) { const b = await A.png(s); if (b) blobs.push(b); }
-    if (!blobs.length) { shots.innerHTML = '<span class="note" style="margin:0">Your screens could not be drawn here.</span>'; return; }
+    if (!blobs.length) { shots.innerHTML = '<span class="note" style="margin:0">Your screens could not be drawn in this browser, so they cannot be published from it. Reload the page and try again.</span>'; return; }
     shots.innerHTML = '';
     for (const b of blobs) { const img = document.createElement('img'); img.src = URL.createObjectURL(b); img.alt = ''; img.style.cssText = 'height:72px;border-radius:' + (P.board.round ? '50%' : '6px') + ';background:#111;flex:none'; shots.appendChild(img); }
     go.disabled = false;

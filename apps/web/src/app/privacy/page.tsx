@@ -17,6 +17,7 @@ export default function Privacy() {
           <li>Your network address for up to a day, to stop spam and attacks. It is not linked to what you make.</li>
           <li>For each browser you sign in with: its type, your country and the first part of your network address, so a stranger using your account can be noticed. It goes when you sign out.</li>
           <li>The days you used your account, for 90 days, and daily totals such as page visits that say nothing about who.</li>
+          <li>When something breaks in your browser: the kind of fault and where in our code, counted for 90 days. Not who you are, what you were making or the full address.</li>
           <li>Encrypted backups of accounts and projects, kept for 30 days.</li>
         </ul>
         <h2>What we do not do</h2>

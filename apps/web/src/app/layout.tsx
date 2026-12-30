@@ -33,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <script src="/errors.js" defer />
       </head>
       <body className="flex min-h-dvh flex-col">
         <RevealObserver />

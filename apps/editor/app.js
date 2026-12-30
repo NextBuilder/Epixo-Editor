@@ -111,10 +111,11 @@ const LIBRARY = {
   add: async ({name, part, w, h}) => localStorage.setItem('epixo.library', JSON.stringify([{id: newPid(), name, w, h, json: part}, ...partsHere()])),
   remove: async id => localStorage.setItem('epixo.library', JSON.stringify(partsHere().filter(p => p.id != id)))
 };
-const CAP = {downloads: null, db: null, user: null, uid: null, library: LIBRARY, versions: null};
-const capsReady = Promise.all([use('downloads'), use('db'), use('user'), use('library'), use('versions')]).then(async ([dl, db, us, li, ve]) => {
-  CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY; CAP.versions = ve;
+const CAP = {downloads: null, db: null, user: null, uid: null, library: LIBRARY, versions: null, spare: null};
+const capsReady = Promise.all([use('downloads'), use('db'), use('user'), use('library'), use('versions'), use('spare')]).then(async ([dl, db, us, li, ve, sp]) => {
+  CAP.downloads = dl; CAP.db = db; CAP.user = us; CAP.library = li || LIBRARY; CAP.versions = ve; CAP.spare = sp;
   if (us && db) { try { CAP.uid = await us.id(); } catch (e) { CAP.uid = null; } }
+  if (signedIn() && sync.by && sync.by != CAP.uid) handOver();
   renderSaveState();
   if (S.left == 'device') renderLeft();
   cloudSave();
@@ -140,16 +141,28 @@ function load() {
 // saved, and whether it may only be viewed. Kept in the browser, so a reload never saves over a newer version.
 const SKEY = 'epixo.sync';
 let sync = {pid: null, rev: null, dirty: false, view: false};
-function setSync(o) { sync = Object.assign({pid: S.p.pid, rev: null, dirty: true, view: false}, o); try { localStorage.setItem(SKEY, JSON.stringify(sync)); } catch (e) {} renderSaveState(); }
+// It also says whose work this is, so the next person to sign in here is not handed it.
+const signedIn = () => CAP.uid && CAP.uid != 'local' ? CAP.uid : null;
+function setSync(o) { sync = Object.assign({pid: S.p.pid, rev: null, dirty: true, view: false}, o, {by: signedIn() || (sync.pid == S.p.pid ? sync.by : null)}); try { localStorage.setItem(SKEY, JSON.stringify(sync)); } catch (e) {} renderSaveState(); }
 function loadSync() { sync.pid = S.p.pid; try { const o = JSON.parse(localStorage.getItem(SKEY)); if (o && o.pid == S.p.pid) sync = o; } catch (e) {} }
-let saveT, cloudT, cloudBusy = false, cloudOk = null, cloudQ = Promise.resolve(), clash = null;
-const keepLocal = () => { try { localStorage.setItem(LKEY, JSON.stringify(S.p)); } catch (e) {} };
+let saveT, cloudT, cloudBusy = false, cloudOk = null, parked = false, cloudQ = Promise.resolve(), clash = null;
+// False when this browser has no room left, which is said once instead of losing work quietly.
+let hereOk = true;
+function hereFull(full) {
+  if (full == !hereOk) return;
+  hereOk = !full; renderSaveState();
+  if (full) openHereFull();
+}
+function openHereFull() {
+  const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="This browser is full"><div class="sheet-h"><div class="grow"><h2>This browser is full</h2><p>Your last changes are only on this page. Save the project as a file before you close it or open another one. Deleting projects you no longer need makes room again.</p></div></div><div class="sheet-f"><span class="grow"></span><button class="btn2" data-x>Not now</button><button class="primary">Save a file</button></div></div>`); m.el.querySelector('.primary').onclick = () => { m.close(); saveProjectFile(); };
+}
+function keepLocal() { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(LKEY, JSON.stringify(S.p)); hereFull(false); return true; } catch (e) { hereFull(true); return false; } }
 function save() {
   if (sync.view) ownCopy('You can view this project. Your changes go in your own copy.');
   S.p.updated = Date.now();
   clearTimeout(saveT); saveT = setTimeout(keepLocal, 200);
   if (!sync.dirty) setSync({...sync, dirty: true});
-  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1500);
+  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, cloudOk == 'full' ? 20000 : 1500);
   renderSaveState();
   watchers.forEach(fn => fn(S.p));
 }
@@ -160,27 +173,48 @@ const cloudSave = () => cloudQ = cloudQ.then(saveNow);
 async function saveNow() {
   if (!CAP.db || !CAP.uid || !sync.dirty || clash) return;
   const P = S.p, pid = P.pid, at = P.updated, json = JSON.stringify(P), last = sync.key, key = newPid();
+  const d = {kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: at || Date.now(), json};
   cloudBusy = true; renderSaveState();
   try {
     if (json.length > E.PROJECT_LIMIT) throw {code: 'too_big'};
     setSync({...sync, key});
-    const rev = await projectRef(pid).set({kind: 'epixo-project', name: P.name, board: P.board.brand + ' ' + P.board.name, w: P.board.w, h: P.board.h, screens: P.screens.length, updated: at || Date.now(), json}, {rev: sync.rev, key, last, keep: sync.keep});
+    const rev = await projectRef(pid).set(d, {rev: sync.rev, key, last, keep: sync.keep});
     cloudOk = true;
+    if (CAP.spare) CAP.spare.drop(pid);
     if (S.p.pid == pid) setSync({rev, dirty: S.p.updated != at});
   } catch (e) {
-    const code = e && e.code; cloudOk = code == 'too_big' ? 'big' : false;
+    const code = e && e.code, was = cloudOk; cloudOk = code == 'too_big' ? 'big' : code == 'full' ? 'full' : false;
+    // Until the account has it, it also waits in this browser, so opening another project does not replace it.
+    parked = false;
+    if (CAP.spare && code != 'denied' && code != 'conflict') { try { CAP.spare.keep(pid, {...d, rev: sync.rev, last: key}); parked = true; } catch (x) {} }
     if (S.p.pid == pid) {
       if (code == 'denied') ownCopy('This project is not shared with you for changes, so your work is in your own copy.');
       else if (code == 'conflict') openClash();
-      else if (code != 'too_big') { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 15000); }
+      else if (code == 'full') { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 60000); if (was != 'full') openFull(e.message); }
+      else if (code != 'too_big' && code != 'browser_full') { clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 15000); }
     }
   }
   cloudBusy = false; renderSaveState();
 }
 addEventListener('online', () => cloudSave());
+// Back from making room in another tab.
+addEventListener('focus', () => { if (cloudOk == 'full') cloudSave(); });
+function openFull(why) {
+  const m = modal(`<div class="sheet sm" role="alertdialog" aria-label="No room in your account"><div class="sheet-h"><div class="grow"><h2>Not saved to your account</h2><p>${esc(why)}</p><p>Your work is safe in this browser and will be saved to your account as soon as there is room.</p></div></div><div class="sheet-f"><button class="btn2" data-v="file">Save a file</button><span class="grow"></span><button class="btn2" data-x>Keep working</button><a class="primary" href="/dashboard" target="_blank" rel="noopener">Make room</a></div></div>`);
+  m.el.querySelector('[data-v=file]').onclick = () => { m.close(); saveProjectFile(); };
+}
+// Before another project takes the place of this one. False when its last changes could not be kept anywhere else.
+async function leave() {
+  await cloudSave();
+  if (!CAP.db || !CAP.uid || !sync.dirty || sync.view || parked) return true;
+  if (!clash) openHereFull();
+  return false;
+}
 // The same work under a new project, which nobody else has.
 function ownCopy(msg) {
-  S.p.pid = newPid(); S.p.name = (S.p.name + ' copy').slice(0, 80); setSync({}); keepLocal();
+  const was = S.p.pid;
+  S.p.pid = newPid(); S.p.name = (S.p.name + ' copy').slice(0, 80); setSync({});
+  if (keepLocal() && CAP.spare) CAP.spare.drop(was);
   renderHeader(); toast(msg);
   clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 300);
 }
@@ -191,22 +225,29 @@ function openClash() {
     <div class="sheet-f"><span class="status" role="status"></span><button class="btn2" data-v="newer">Open the newer one</button><button class="primary" data-v="mine">Keep mine as a copy</button></div></div>`, () => { if (!picked) { clash = null; ownCopy('Your version is now its own project.'); } });
   m.el.querySelector('[data-v=mine]').onclick = () => m.close();
   m.el.querySelector('[data-v=newer]').onclick = async () => {
-    try { const d = await projectRef(clash).get(), p = JSON.parse(d.data().json); p.pid = clash; picked = true; clash = null; m.close(); applyRemote(p, {rev: d.rev, text: 'Opened the newer version. Undo brings yours back.'}); }
+    try { const d = await projectRef(clash).get(true), p = JSON.parse(d.data().json); p.pid = clash; picked = true; CAP.spare && CAP.spare.drop(clash); clash = null; m.close(); applyRemote(p, {rev: d.rev, text: 'Opened the newer version. Undo brings yours back.'}); }
     catch (e) { m.el.querySelector('.status').textContent = 'It could not be opened right now.'; }
   };
+}
+// The open project is someone else's who used this browser. What their account has not got yet waits for them, out of sight.
+function handOver() {
+  if (sync.dirty && !sync.view) { localStorage.removeItem(LKEY); CAP.spare.keep(S.p.pid, {kind: 'epixo-project', name: S.p.name, updated: S.p.updated, json: JSON.stringify(S.p), rev: sync.rev, last: sync.key, by: sync.by}); }
+  const p = E.defaultProject(); p.pid = newPid();
+  switchTo(p, {rev: 1}); setSync({dirty: false});
 }
 // Replaces the open project with another one.
 function switchTo(p, o) {
   o = o || {}; const b = S.p.board;
   S.hist = []; S.fut = []; S.p = p; S.sel = null; S.lv = p.lvgl || 9; fixSel(); boardChanged(b); setSync(o);
-  if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; DOC = E.doctor(S.p, measure);
+  if (ENG) { ENG.synced.clear(); syncAll(); } TH = null; checkUp();
   if (o.rev) keepLocal(); else save();
   renderAll(); requestAnimationFrame(() => fit());
 }
 async function openSaved(pid) {
   await capsReady;
   const d = await projectRef(pid).get(), p = migrate(JSON.parse(d.data().json)); if (!p) throw new Error('unreadable');
-  p.pid = pid; await cloudSave(); switchTo(p, {rev: d.rev || null, dirty: !d.rev, view: d.canEdit === false}); return p;
+  p.pid = pid; if (!(await leave())) throw {code: 'stay'};
+  switchTo(p, {rev: d.rev || null, dirty: !d.rev || !!d.waiting, key: d.last, view: d.canEdit === false}); if (sync.dirty) cloudSave(); return p;
 }
 // A change saved somewhere else: by a teammate, an AI, or this maker on another device. It lands as one undo step and
 // keeps what the maker had open.
@@ -225,9 +266,9 @@ function applyRemote(p, o) {
   return true;
 }
 function renderSaveState() {
-  const el = $('#saveState'), cloud = CAP.db && CAP.uid && CAP.uid != 'local', saved = cloud && sync.rev && !sync.dirty, busy = cloud && !sync.view && (cloudBusy || (sync.dirty && cloudOk !== false && cloudOk !== 'big'));
-  const text = !cloud ? 'Saved in this browser' : sync.view ? 'You can view this project. Changes go in your own copy' : busy ? 'Saving' : saved ? 'Saved to your account' : cloudOk === 'big' ? 'Too big for your account, saved in this browser' : cloudOk === false ? 'Your account could not be reached. Saved in this browser, and tried again soon' : 'Saved in this browser';
-  el.className = 'save' + (busy ? ' busy' : saved ? ' cloud' : '');
+  const el = $('#saveState'), cloud = CAP.db && CAP.uid && CAP.uid != 'local', saved = cloud && sync.rev && !sync.dirty, busy = cloud && !sync.view && (cloudBusy || (sync.dirty && (cloudOk === true || cloudOk === null))), lost = !hereOk && !saved;
+  const text = lost ? 'Not saved. This browser is full' : !cloud ? 'Saved in this browser' : sync.view ? 'You can view this project. Changes go in your own copy' : busy ? 'Saving' : saved ? 'Saved to your account' : cloudOk === 'full' ? 'Your account is full. Saved in this browser' : cloudOk === 'big' ? 'Too big for your account, saved in this browser' : cloudOk === false ? 'Your account could not be reached. Saved in this browser, and tried again soon' : 'Saved in this browser';
+  el.className = 'save' + (lost || cloud && (cloudOk === 'full' || cloudOk === 'big') && !saved ? ' bad' : busy ? ' busy' : saved ? ' cloud' : '');
   el.title = text; el.querySelector('span').textContent = 'Projects. ' + text;
 }
 
@@ -285,9 +326,17 @@ async function startEngine() {
     syncAll(); tune(); renderEngChip(); renderLeft(); renderInspector();
     requestAnimationFrame(frame);
   } catch (e) {
-    engineState = 'off'; engineErr = String(e && e.message || e);
-    renderEngChip(); renderCanvas();
+    report(e); engineLost(e);
   }
+}
+// Everything but the exact picture works without the engine, so the design is drawn in a simpler way instead.
+function engineLost(e) {
+  const had = engineState == 'on';
+  engineState = 'off'; ENG = TH = null; if (e) engineErr = String(e.message || e);
+  canvas.hidden = true; $('#screen').classList.remove('engine');
+  if (S.mode == 'preview') setMode('design');
+  renderEngChip(); renderCanvas(); renderLeft(); renderInspector();
+  if (had) toast('The exact preview stopped. Your work is safe, and reloading the page brings it back.');
 }
 async function thumbEngine() {
   if (TH) return TH;
@@ -327,6 +376,11 @@ function syncCurrent() {
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let last = 0, rafQ = false, riseAt = 0;
 function frame(t) {
+  if (engineState != 'on') return;
+  try { advance(t); } catch (e) { report(e); engineLost(e); return; }
+  requestAnimationFrame(frame);
+}
+function advance(t) {
   const dt = last ? Math.min(100, t - last) : 16; last = t;
   if (ENG && !document.hidden) {
     if (riseAt) { const k = riseAt < 0 ? 1 : (t - riseAt) / 1100; ENG.exec(E.riseScript(cur(), Math.min(1, Math.max(0, k)))); if (k >= 1) riseAt = 0; }
@@ -336,7 +390,6 @@ function frame(t) {
       if (a >= 0 && E.sid(cur().id) != a) { const s = S.p.screens.find(x => E.sid(x.id) == a); if (s) { S.p.cur = s.id; riseAt = calm.matches ? 0 : t; renderTabs(); if (S.left == 'screens' || S.left == 'layers') renderLeft(); } }
     }
   }
-  requestAnimationFrame(frame);
 }
 function measure(font, text, face) { return (ENG && ENG.measure(font, text, face)) ?? E.measureText(font, text, face); }
 
@@ -374,7 +427,17 @@ function wEl(w) {
 /* ---------------- canvas / stage ---------------- */
 const scrEl = $('#screen'), ovl = $('#overlay'), vp = $('#viewport');
 function bezel() { const b = S.p.board; return R(clamp(Math.max(b.w, b.h) * .035, 10, 26)); }
-function renderCanvas() {
+// Each part of the editor is drawn on its own, so one that fails leaves the others working.
+const report = e => { console.error(e); if (window.epixoError) window.epixoError(e); };
+function part(draw, body) {
+  try { draw(); return true; } catch (e) { report(e); }
+  if (!body) return false;
+  body.innerHTML = '<div class="empty"><b>This panel stopped working</b><p>Your project is safe, and everything else still works.</p><button class="primary">Try again</button></div>';
+  body.querySelector('button').onclick = () => part(draw, body);
+  return false;
+}
+function renderCanvas() { if (!part(drawCanvas) && engineState == 'on') engineLost(); }
+function drawCanvas() {
   const b = S.p.board, bz = bezel(), fw = b.w + 2 * bz, fh = b.h + 2 * bz, s = cur();
   const fr = $('#frame'); fr.style.width = fw + 'px'; fr.style.height = fh + 'px'; fr.style.borderRadius = b.round ? '50%' : R(bz * 1.6) + 'px';
   const sw = $('#screenwrap'); sw.style.left = bz + 'px'; sw.style.top = bz + 'px'; sw.style.width = b.w + 'px'; sw.style.height = b.h + 'px'; sw.style.borderRadius = b.round ? '50%' : R(bz * .5) + 'px'; $('#tint').style.background = E.tintOf(b);
@@ -443,7 +506,8 @@ function issueBoxes() {
 }
 const HANDLES = {nw: [0, 0], n: [.5, 0], ne: [1, 0], e: [1, .5], se: [1, 1], s: [.5, 1], sw: [0, 1], w: [0, .5]};
 const boxOf = ws => { const x = Math.min(...ws.map(w => w.x)), y = Math.min(...ws.map(w => w.y)); return {x, y, w: Math.max(...ws.map(w => w.x + w.w)) - x, h: Math.max(...ws.map(w => w.y + w.h)) - y}; };
-function renderOverlay(guides) {
+function renderOverlay(guides) { part(() => drawOverlay(guides)); }
+function drawOverlay(guides) {
   if (ovl.querySelector('.inline-edit')) return;
   if (S.mode != 'design') { ovl.innerHTML = ''; return; }
   const at = (c, b) => `<div class="${c}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`;
@@ -790,14 +854,15 @@ function setLeft(t) {
   if (isMob()) { openMob(t); return; }
   if (app.classList.contains('focus')) toggleFocus();
   if (app.classList.contains('lclosed')) togglePanel();
-  if (t == 'doctor') DOC = E.doctor(S.p, measure);
+  if (t == 'doctor') checkUp();
   renderLeft(); renderOverlay();
 }
 function togglePanel() { $('#app').classList.toggle('lclosed'); if (S.lastFit) fit(); renderRail(); renderOverlay(); }
 function renderRail() { const open = !$('#app').classList.contains('lclosed'); document.querySelectorAll('#leftTabs button').forEach(b => { const on = open && b.dataset.t == S.left; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 const onEnter = fn => e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); fn(); } };
 function useTemplate(k) { const b = S.p.board; mutate(() => { const ss = E.addTemplate(S.p, k, b.w, b.h, b.round); S.p.cur = ss[0].id; S.sel = null; }); toast('Added ' + E.TPL[k].n); closeMob(); }
-function renderLeft() {
+function renderLeft() { part(drawLeft, $('#leftBody')); }
+function drawLeft() {
   renderRail();
   const body = $('#leftBody'), t = S.left;
   if (shown != t) { body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap'); body.scrollTop = 0; shown = t; }
@@ -1183,7 +1248,8 @@ function playLook(cv, w) {
   if (!f) { show(one); return; }
   let i = 0; const next = () => { if (!cv.isConnected) return; const g = E.goodFrames(w); if (!g || g.w != cv.width || g.h != cv.height) return; i %= g.order.length; show(g.pics[g.order[i]]); const ms = g.ms[i++]; if (!calm.matches) setTimeout(next, Math.max(16, ms)); }; next();
 }
-function renderInspector() {
+function renderInspector() { part(drawInspector, rb); }
+function drawInspector() {
   const ws = selWs(), w = ws[0];
   before = null;
   const all = S.mode == 'preview' && engineState == 'on' ? E.liveValues(S.p) : [];
@@ -1335,7 +1401,8 @@ document.addEventListener('pointerdown', hideTip, true); document.addEventListen
 
 /* ---------------- Design Doctor ---------------- */
 let DOC = [];
-function refreshDoc() { DOC = E.doctor(S.p, measure); updateDocBadge(); if (S.left == 'doctor') renderLeft(); }
+function checkUp() { part(() => { DOC = []; DOC = E.doctor(S.p, measure); }); }
+function refreshDoc() { checkUp(); updateDocBadge(); if (S.left == 'doctor') renderLeft(); }
 function updateDocBadge() {
   const er = DOC.filter(i => i.sev == 'error').length, wn = DOC.filter(i => i.sev == 'warn').length;
   document.querySelectorAll('[data-t="doctor"],[data-m="doctor"]').forEach(b => { const old = b.querySelector('em'); if (old) old.remove(); if (er || wn) b.appendChild(h(`<em class="${er ? '' : 'warn'}">${er || wn}</em>`)); });
@@ -1460,7 +1527,8 @@ function copyText(t, msg) {
 function toggleCode() { S.code = !S.code; renderCode(); setTimeout(() => S.lastFit && fit(), 10); }
 
 /* ---------------- header & render ---------------- */
-function renderHeader() {
+function renderHeader() { part(drawHeader); }
+function drawHeader() {
   const b = S.p.board; $('#pname').value = S.p.name;
   $('#boardChip').innerHTML = `${ico(I.chip)}<b>${esc(b.name)}</b><em>${b.w} × ${b.h}</em>${ico(I.chev)}`;
   $('#undoBtn').disabled = !S.hist.length; $('#redoBtn').disabled = !S.fut.length;
@@ -1471,7 +1539,7 @@ function renderSel() {
   const rows = document.querySelectorAll('#leftBody .row[data-id]'), ids = selIds();
   if (rows.length == cur().widgets.length) rows.forEach(r => r.classList.toggle('sel', ids.includes(r.dataset.id))); else renderLeft();
 }
-function renderAll() { DOC = E.doctor(S.p, measure); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); ownSizes(); }
+function renderAll() { checkUp(); renderHeader(); renderCanvas(); renderOverlay(); renderLeft(); renderInspector(); updateDocBadge(); queueCode(); ownSizes(); }
 
 /* ---------------- actions ---------------- */
 function addCopy(src, dx, dy) {
@@ -1576,6 +1644,7 @@ async function renderPNG(scr, side, P = S.p) {
   const cv = document.createElement('canvas'); cv.width = b.w; cv.height = b.h; th.img = null; th.renderTo(cv.getContext('2d'), 500);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
+const saveProjectFile = st => saveFile(zipName() + '.epixo.json', JSON.stringify(S.p, null, 2), st);
 async function saveFile(filename, data, st) {
   await capsReady;
   if (!CAP.downloads && !window.epixoHost) {
@@ -1711,7 +1780,7 @@ function openExport(preset) {
 }
 function openProjectFile(f, st, m) {
   if (!f) return; const r = new FileReader();
-  r.onload = () => { try { const p = migrate(JSON.parse(r.result)); if (!p) throw 0; p.pid = newPid(); cloudSave().then(() => switchTo(p)); m && m.close(); toast('Opened ' + (p.name || 'project')); } catch (x) { if (st) st.textContent = 'That file is not an Epixo project.'; } };
+  r.onload = () => { try { const p = migrate(JSON.parse(r.result)); if (!p) throw 0; p.pid = newPid(); leave().then(ok => { if (!ok) return; switchTo(p); m && m.close(); toast('Opened ' + (p.name || 'project')); }); } catch (x) { if (st) st.textContent = 'That file is not an Epixo project.'; } };
   r.readAsText(f);
 }
 
@@ -1736,22 +1805,22 @@ async function openProjects() {
     let docs = [];
     if (cloud) { try { const snap = await CAP.db.collection('data/users/' + CAP.uid).orderBy('updated', 'desc').limit(100).get(); docs = snap.docs.map(d => Object.assign({pid: d.id}, d.data())).filter(d => d.kind == 'epixo-project'); } catch (e) { st.textContent = 'Your saved projects could not be read right now.'; } }
     if (!docs.some(d => d.pid == S.p.pid)) docs.unshift({pid: S.p.pid, name: S.p.name, board: S.p.board.brand + ' ' + S.p.board.name, updated: S.p.updated});
-    list.innerHTML = docs.map(d => `<div class="row two${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${esc(d.pid)}" role="button" tabindex="0">${ico(I.screen)}<span class="nm"><b>${esc(d.name)}</b><small>${esc([d.team, d.board, when(d.updated)].filter(Boolean).join(' · '))}</small></span>${d.pid != S.p.pid && cloud && d.mine !== false ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(d.name)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
+    list.innerHTML = docs.map(d => `<div class="row two${d.pid == S.p.pid ? ' sel' : ''}" data-pid="${esc(d.pid)}" role="button" tabindex="0">${ico(I.screen)}<span class="nm"><b>${esc(d.name)}</b><small>${esc([d.here ? 'Only in this browser' : '', d.team, d.board, when(d.updated)].filter(Boolean).join(' · '))}</small></span>${d.pid != S.p.pid && cloud && d.mine !== false ? `<button class="rb" data-del title="Delete" aria-label="Delete ${esc(d.name)}">${ico(I.trash)}</button>` : ''}</div>`).join('');
     list.querySelectorAll('[data-pid]').forEach(r => {
       const pid = r.dataset.pid;
       const open = async () => {
         if (pid == S.p.pid) { m.close(); return; }
-        try { await openSaved(pid); m.close(); } catch (x) { st.textContent = 'That project could not be opened.'; }
+        try { await openSaved(pid); m.close(); } catch (x) { if (!x || x.code != 'stay') st.textContent = 'That project could not be opened.'; }
       };
       r.addEventListener('click', e => { if (e.target.closest('[data-del]')) confirmSheet('Delete this project?', 'This cannot be undone.', 'Delete', async () => { try { await projectRef(pid).delete(); draw(); } catch (x) { st.textContent = 'It could not be deleted right now.'; } }); else open(); });
       r.addEventListener('keydown', e => { if (e.target == r) onEnter(open)(e); });
     });
   };
   draw();
-  m.el.querySelector('#pNew').onclick = async () => { if (cloud) await cloudSave(); m.close(); setTimeout(() => openWelcome(true), 180); };
+  m.el.querySelector('#pNew').onclick = async () => { m.close(); setTimeout(() => openWelcome(true), 180); };
   if (CAP.versions) m.el.querySelector('#pVer').onclick = () => { m.close(); openVersions(); };
   m.el.querySelector('#pOpen').onchange = e => openProjectFile(e.target.files[0], st, m);
-  m.el.querySelector('#pFile').onclick = () => saveFile(zipName() + '.epixo.json', JSON.stringify(S.p, null, 2), st);
+  m.el.querySelector('#pFile').onclick = () => saveProjectFile(st);
 }
 
 // Earlier versions of the project, kept while it is saved. Opening one never loses the version it replaces.
@@ -1826,11 +1895,10 @@ function openWelcome(newProject) {
   let step = 0, board = S.p.board;
   const m = modal(`<div class="sheet welcome"><div class="wh"></div><div class="wb sheet-b"></div><div class="wf"></div></div>`, () => { markWelcome(); });
   const wh = m.el.querySelector('.wh'), wb = m.el.querySelector('.wb'), wf = m.el.querySelector('.wf');
-  const start = key => {
-    m.close();
+  const start = async key => {
+    m.close(); if (!(await leave())) return;
     const p = E.blank(board); p.pid = newPid();
     if (key) { p.name = E.TPL[key].n; p.cur = E.addTemplate(p, key, board.w, board.h, board.round)[0].id; } else { p.name = 'My first screen'; p.cur = E.mkScreen(p, 'Home').id; }
-    if (S.p.screens.some(s => s.widgets.length)) cloudSave();
     switchTo(p); requestAnimationFrame(flashFrame);
     if (!newProject) setTimeout(() => coach(0), 700);
   };
@@ -1967,7 +2035,9 @@ document.addEventListener('keydown', e => {
   const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key], free = ws.filter(w => !w.locked);
   if (d && free.length) { e.preventDefault(); const k = e.shiftKey ? 10 : 1; if (!e.repeat) push(); const hold = E.holdPages(cur()); free.forEach(w => { w.x = clamp(w.x + d[0] * k, -w.w + 4, BW() - 4); w.y = clamp(w.y + d[1] * k, -w.h + 4, BH() - 4); }); hold(); redraw(free); renderOverlay(); liveInspector(); liveSync(); save(); queueCode(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); });
+// The last moment before a tab closes: anything still waiting to be kept in this browser is kept now.
+addEventListener('pagehide', () => { if (saveT) keepLocal(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (saveT) keepLocal(); cloudSave(); } });
 
 window.EpixoApp = {
   E, project: () => S.p, watch: fn => watchers.push(fn), view: () => ({screen: S.p.cur, selected: S.sel}),
@@ -1976,12 +2046,11 @@ window.EpixoApp = {
   async png(scr) { for (let i = 0; i < 100 && engineState == 'loading'; i++) await new Promise(r => setTimeout(r, 100)); return engineState == 'on' ? renderPNG(scr, 1280) : null; },
   async open(p, msg) {
     await capsReady; p = migrate(p); if (!p) return false;
-    if (p.pid != S.p.pid) await cloudSave();
+    if (p.pid != S.p.pid && !(await leave())) return false;
     switchTo(p); if (msg) toast(msg); return true;
   }
 };
 S.p = load(); S.lv = S.p.lvgl || 9; loadSync();
-DOC = E.doctor(S.p, measure);
 try { S.grid = !!localStorage.getItem('epixo.grid'); } catch (e) {}
 $('#gridBtn').classList.toggle('on', S.grid);
 renderThemeBtn(); renderAll();
