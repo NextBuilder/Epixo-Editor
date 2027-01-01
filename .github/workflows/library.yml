@@ -22,7 +22,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-avr avr-libc simavr gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib qemu-system-arm
+      - name: Install the chip compilers and emulators
+        run: |
+          # The download sometimes hangs, so it gets three tries of three minutes.
+          for try in 1 2 3; do
+            sudo timeout 180 sh -c 'apt-get update -o Acquire::http::Timeout=30 && apt-get install -y --no-install-recommends -o Acquire::http::Timeout=30 gcc-avr avr-libc simavr gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib qemu-system-arm' && exit
+          done
+          exit 1
       - name: Every component, picture, guide, driver and example
         run: libraries/Epixo/extras/tests/run.sh
       - name: The same pixels on emulated 8-bit and 32-bit chips
