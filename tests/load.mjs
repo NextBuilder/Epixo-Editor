@@ -3,69 +3,18 @@
 // with a new database and made-up people, and removes both. Fails over 0.1% errors, public pages over 300 ms or saves over
 // 800 ms for one in twenty, or when a save is lost.
 // Usage: node tests/load.mjs <requests a second> <seconds> [accounts] [projects] [copies of the site]
-import { execFileSync, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { DatabaseSync } from "node:sqlite";
-import { fill } from "./made-up-site.mjs";
+import { siteCopy, wait } from "./site-copy.mjs";
 
 const rate = Number(process.argv[2] ?? 10), seconds = Number(process.argv[3] ?? 60), accounts = Number(process.argv[4] ?? 100_000), projects = Number(process.argv[5] ?? 50_000), copies = Number(process.argv[6] ?? 3);
-const PORT = 8000 + (process.pid % 700), BASE = `http://localhost:${PORT}`, web = new URL("../apps/web/", import.meta.url).pathname, dir = fs.mkdtempSync(path.join(os.tmpdir(), "epixo-load-")), app = path.join(dir, "web");
-const hash = t => createHash("sha256").update(t).digest("hex"), pick = l => l[Math.floor(Math.random() * l.length)], wait = ms => new Promise(r => setTimeout(r, ms));
-const quiet = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
-const servers = [];
+const PORT = 8000 + (process.pid % 700), BASE = `http://localhost:${PORT}`, web = new URL("../apps/web/", import.meta.url).pathname, pick = l => l[Math.floor(Math.random() * l.length)];
+const site = siteCopy({ accounts, projects, signedIn: Math.max(40, Math.ceil(rate * 6)) }), { people, handles, cpu, memory } = site;
 try {
-  // A copy, so work on the site can go on while this runs.
-  fs.cpSync(web, app, { recursive: true, filter: f => !["node_modules", ".next", ".wrangler", ".dev.vars"].includes(path.relative(web, f).split(path.sep)[0]) });
-  fs.symlinkSync(path.join(web, "node_modules"), path.join(app, "node_modules"));
-  fs.copyFileSync(new URL("load-worker.ts", import.meta.url), path.join(app, "load-worker.ts"));
-  fs.writeFileSync(path.join(app, "wrangler.jsonc"), fs.readFileSync(path.join(app, "wrangler.jsonc"), "utf8").replace('"main": "worker.ts"', '"main": "load-worker.ts"').replace(/"SITE_URL": "[^"]*"/, `"SITE_URL": "${BASE}", "DATA_KEY": "${"made-up-key-for-the-load-test".padEnd(44, "0")}"`).replace('"SIGN_IN": "owner"', '"SIGN_IN": "open"').replace('"DATABASE_MB": "500"', '"DATABASE_MB": "10000"'));
-  const run = (...a) => execFileSync("npx", ["wrangler", ...a], { cwd: app, env: quiet, stdio: "pipe" });
-  run("d1", "migrations", "apply", "epixo", "--local");
-  const store = path.join(app, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject"), file = fs.readdirSync(store).filter(f => f.endsWith(".sqlite") && !f.startsWith("metadata"));
-  if (file.length !== 1) throw new Error(`which database? ${file}`);
-  const db = new DatabaseSync(path.join(store, file[0]));
-  fill(db, accounts, projects);
-  // Ranked, as the hourly job does it.
-  db.exec(/UPDATE posts SET hot = [^;]+;/.exec(fs.readFileSync(path.join(app, "migrations/0015_fast_lists.sql"), "utf8"))[0]);
-  // People who work in the editor, each signed in, and some with an AI app.
-  const people = Array.from({ length: Math.max(40, Math.ceil(rate * 6)) }, (_, i) => ({ id: `u${i * 3 + 3}`, token: `load${String(i).padStart(6, "0")}`.padEnd(40, "x"), app: `epx_${String(i).padStart(40, "a")}`, pid: `loadproject${i}`, rev: 0, n: 0, ip: `10.1.${i >> 8}.${i & 255}`, free: true, shots: 0 }));
-  const later = Math.floor(Date.now() / 1000) + 30 * 86400;
-  db.exec("BEGIN");
-  for (const p of people) {
-    db.prepare("UPDATE users SET suspended_at = NULL WHERE id = ?").run(p.id);
-    db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)").run(hash(p.token), p.id, later);
-    db.prepare("INSERT INTO ai_connections (id, token_hash, user_id, label, created_at) VALUES (?, ?, ?, 'load', 1)").run(p.pid, hash(p.app), p.id);
-  }
-  db.exec("COMMIT");
-  const handles = db.prepare("SELECT handle FROM users WHERE made_posts > 0 AND suspended_at IS NULL LIMIT 3000").all().map(u => u.handle);
-  db.exec("PRAGMA journal_mode = WAL");
-  db.close();
-
-  // Started without Wrangler's development server, which costs more than most of our pages.
-  run("deploy", "--dry-run", "--outdir", "built");
-  fs.writeFileSync(path.join(app, "start.mjs"), `
-    import fs from "node:fs"; import path from "node:path"; import { Miniflare, convertV4MiniflareOptions as options } from "miniflare"; import { unstable_getMiniflareWorkerOptions as read } from "wrangler";
-    const { workerOptions } = read("wrangler.jsonc"), kinds = { ".js": "ESModule", ".mjs": "ESModule", ".wasm": "CompiledWasm", ".bin": "Data", ".txt": "Text", ".html": "Text" };
-    const files = fs.readdirSync("built", { recursive: true }).filter(f => kinds[path.extname(f)]).sort((a, b) => (b === "load-worker.js") - (a === "load-worker.js"));
-    await new Miniflare({ ...options({ port: Number(process.argv[2]), workers: [{ ...workerOptions, bindings: { ...workerOptions.bindings, SITE_URL: "http://localhost:" + process.argv[2] }, name: "site", modulesRoot: "built", modules: files.map(f => ({ type: kinds[path.extname(f)], path: "built/" + f })), assets: { directory: ".open-next/assets", binding: "ASSETS", routerConfig: { has_user_worker: true } } }] }), resourcePersistencePath: ".wrangler/state/v3", isolatedResourcePersistencePath: ".wrangler/own" + process.argv[2], unsafeEnableSharedStorage: true, enableDevRegistry: true }).ready;
-  `);
   // Several copies with one database, as Cloudflare starts more of them when more people come.
-  const log = fs.openSync(path.join(dir, "log"), "a"), up = async port => (await fetch(`http://localhost:${port}/api/health`).catch(() => null))?.status;
-  for (let i = 0; i < copies; i++) {
-    const s = spawn("node", ["--no-warnings", "start.mjs", String(PORT + i)], { cwd: app, env: { ...quiet, WRANGLER_REGISTRY_PATH: path.join(dir, "registry"), MINIFLARE_REGISTRY_PATH: path.join(dir, "registry") }, detached: true, stdio: ["ignore", log, log] });
-    servers.push(s);
-    for (let n = 0; !(await up(PORT + i)); n++) { if (n > 90 || s.exitCode !== null) throw new Error("the site did not start:\n" + fs.readFileSync(path.join(dir, "log"), "utf8").slice(-3000)); await wait(500); }
-  }
+  for (let i = 0; i < copies; i++) await site.start(PORT + i);
 
-  // The processor time of the site and everything it started, in milliseconds.
-  const tick = 1000 / Number(execFileSync("getconf", ["CLK_TCK"]));
-  const cpu = () => fs.readdirSync("/proc").filter(p => /^\d+$/.test(p)).reduce((n, p) => { try { const s = fs.readFileSync(`/proc/${p}/stat`, "utf8"), f = s.slice(s.lastIndexOf(")") + 2).split(" "); return servers.some(s => s.pid === Number(f[2])) && /workerd/.test(s) ? n + (Number(f[11]) + Number(f[12])) * tick : n; } catch { return n; } }, 0);
-
-  const memory = () => Math.round(execFileSync("ps", ["-eo", "pgid,rss,comm"]).toString().split("\n").map(l => l.trim().split(/\s+/)).filter(([g, , c]) => c === "workerd" && servers.some(s => s.pid === Number(g))).reduce((n, [, kb]) => n + Number(kb), 0) / 1024);
   const got = {}, faults = new Map();
   let inFlight = 0, most = 0, turn = 0;
   async function ask(kind, url, { method = "GET", as, ip, body, headers = {}, fine = [200] } = {}) {
@@ -134,7 +83,7 @@ try {
   if (p95("Public pages") > 300) wrong.push("public pages are slow");
   if (p95("Saves") > 800) wrong.push("saves are slow");
   if (lost) wrong.push(`${lost} projects lost a save`);
-  if (faults.size) console.log(fs.readFileSync(path.join(dir, "log"), "utf8").slice(-1500));
+  if (faults.size) console.log(site.log().slice(-1500));
   if (process.env.QUESTIONS) {
     const sum = new Map();
     for (let i = 0; i < copies; i++) for (const [sql, q] of await (await fetch(`http://localhost:${PORT + i}/questions`)).json()) { const s = sum.get(sql) ?? { ms: 0, n: 0 }; sum.set(sql, { ms: s.ms + q.ms, n: s.n + q.n }); }
@@ -144,7 +93,5 @@ try {
   console.log(wrong.length ? `Not good enough: ${wrong.join(", ")}` : "No save was lost, and everything was fast enough.");
   process.exitCode = wrong.length ? 1 : 0;
 } finally {
-  for (const s of servers) try { process.kill(-s.pid); } catch {}
-  await wait(1000);
-  fs.rmSync(dir, { recursive: true, force: true });
+  await site.close();
 }

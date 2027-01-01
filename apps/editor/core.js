@@ -4075,6 +4075,16 @@ function partWidgets(P, part) {
   ws.forEach(w => { if (/^own_/.test(w.face || '') && !fonts[w.face]) delete w.face; });
   return ws;
 }
+// How often the editor asks whether the open project was changed somewhere else, and how long it waits between saves to the
+// account. Every one is a request, and the site's free plan counts them. `v` is the last answer, `news` the milliseconds since
+// something changed elsewhere or the person came back to the editor, and `work` those since their own last change.
+function pace(v, news, work) {
+  const min = 60000, close = !!v && (v.shared || v.linked), idle = Math.min(news, work);
+  return {
+    ask: idle > 60 * min ? 5 * min : !close || idle > 15 * min ? min : news > 2 * min ? 10000 : v.linked ? 3000 : 5000,
+    save: !!v && v.shared || close && news < 15 * min ? 3000 : 10000
+  };
+}
 // The longest a saved project may be, in characters. The website checks the same number.
 const PROJECT_LIMIT = 1500000;
 const API = {gradOf, goodPicture, goodFrames, picPixels, optionList, rollerSel, opaOf, hasBg, shade, tapOf, keyboardPairs, vname, ANIM_OF: a => ANIMS[animIndex(a)][0], measureText, byteSwap, LAYERS_LIMIT, shapeLoops, LINES, oneColour, inksOf, moveScript, TINT, SMOOTH, START, setIcon, playIcon, SHAPES, EFFECTS, MOTIONS, GLYPHS, COLOURS, PATH, PICTURE_LIMIT, MAX_FRAMES, drawShape, drawMotion, pathLoops, fillCover, strokeCover, paintOn, framesOf, stepTimes, moviesKB, goodPicture, goodFrames, picPixels, unpacked, picFormat, paletteOf, packPicture, encodePNG, deflate, pngURL, decodePNG, b64bytes, bytesb64, crc32, sizeTo, pointsOf, pictureSource, fewerColours, resize, PROJECT_LIMIT, PART_LIMIT, makePart, partWidgets, 
@@ -4083,7 +4093,7 @@ const API = {gradOf, goodPicture, goodFrames, picPixels, optionList, rollerSel, 
   nums, ident, hexv, iconFont, padOf, lhOf, toScript, scriptScreen, enlarge, sid,
   genC, genH, genPy, genXML, genXMLLoader, genYAML, pictureOf, picBytes, decodePNG, LIVE, liveOf, numberIn, liveValues, liveText, liveScript, ACTION_EVENT, actionName, actionOf, actionsOf, actionGuide, genLvConf, usedFonts, packOf, boardPlatformio, mainForPack, genGenericMain,
   tabNames, tabSel, tabArea, tabOf, showing, settle, withPages, holdPages, keepPages, dropIn, stack, tableCells, tableLayout,
-  memoryReport, doctor, applyFix, isDark, contrast, touchTarget,
+  pace, memoryReport, doctor, applyFix, isDark, contrast, touchTarget,
   alignWidgets, spreadWidgets, copyLook, usedColors, cleanWidget, cleanProject, adaptToBoard, applyTheme, layoutMap, AI_TOOLS, READ_ONLY, runTool, toolSpecs, toolNote, DESIGN_RULES
 };
 // Everything that measures or exports a whole project first learns that project's own fonts.

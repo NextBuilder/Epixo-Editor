@@ -8,6 +8,9 @@ interface CloudflareEnv {
   PERSON_LIMIT?: RateLimit;
   PERSON_WRITE_LIMIT?: RateLimit;
   SEARCH_LIMIT?: RateLimit;
+  MINUTE_60?: RateLimit;
+  MINUTE_120?: RateLimit;
+  MINUTE_240?: RateLimit;
   VERSION?: WorkerVersionMetadata;
   SITE_URL: string;
   DEV_LOGIN?: string;

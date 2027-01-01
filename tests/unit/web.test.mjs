@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { registerHooks } from "node:module";
-import { COPY_BOTS, isBadBot, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
+import { COPY_BOTS, isBadBot, isForAll, isProbe, madeUp, maxBody, sharedPageKey, tallies, withNonce } from "../../apps/web/src/lib/edge.ts";
 import * as access from "../../apps/web/src/lib/access.ts";
 import * as announcement from "../../apps/web/src/lib/announcement.ts";
 import * as backup from "../../apps/web/src/lib/backup-sql.ts";
@@ -49,8 +49,8 @@ test("scanners and copying crawlers are refused, and everyone else is not", () =
 });
 
 test("personal, private and non-page requests are never shared", () => {
-  assert.equal(visit("/", { cookie: "a=1; __Host-epx_session=secret" }), null);
-  assert.equal(visit("/", { cookie: "epx_session=secret" }), null);
+  assert.equal(visit("/community", { cookie: "a=1; __Host-epx_session=secret" }), null);
+  assert.equal(visit("/community", { cookie: "epx_session=secret" }), null);
   for (const p of ["/dashboard", "/teams/abc", "/settings", "/login?error=failed", "/api/me", "/connect", "/saved", "/notifications", "/s/abc", "/robots.txt", "/?_rsc=1"]) assert.equal(visit(p), null, p);
   assert.equal(visit("/", { rsc: "1" }), null);
   // A project's page holds nothing personal, so everyone shares it. The list of them is still made for each signed-in person.
@@ -289,7 +289,8 @@ test("the health check notices a missing table, a missing migration and an old b
   assert.deepEqual(await well.check(false), ["DATA_KEY is missing or shorter than 32 characters"]);
   assert.deepEqual(await site(files, now - 27 * 3600).check(), ["no recent backup"]);
   assert.deepEqual(await site(files).check(), ["no recent backup"]);
-  assert.deepEqual(await site(files, now - 25 * 3600, now - 4 * 3600).check(), ["the newest backup could not be opened"]);
+  assert.deepEqual(await site(files, now - 25 * 3600, now - 7 * 3600).check(), [], "opening it every six hours is enough");
+  assert.deepEqual(await site(files, now - 25 * 3600, now - 10 * 3600).check(), ["the newest backup could not be opened"]);
   // Without the newest migration, either its name or something it adds is missing.
   assert.match((await site(files.slice(0, -1), now).check())[0], /is not applied|did not answer/);
   for (const t of ["posts", "projects", "users", "backups"]) {
@@ -387,4 +388,14 @@ test("every design has its small pictures, and only a project's own screens coun
   assert.equal(srcSetOf(firstStill(old), 1, 1), undefined);
   assert.equal(thumbOf(ours), "/designs/640/motion/home-1.webp");
   assert.equal(firstStill({ images: "broken" }), null);
+});
+
+test("pages that people who are signed in share with everyone never ask who is looking", () => {
+  const app = new URL("../../apps/web/src/app/", import.meta.url), pages = fs.readdirSync(app, { recursive: true }).filter(f => /(^|\/)page\.tsx$/.test(f.replaceAll("\\", "/")));
+  const shared = pages.filter(f => isForAll("/" + f.replace(/\/?page\.tsx$/, "").replace(/\[\w+\]/, "ab-1.5")));
+  assert.deepEqual(shared.sort(), ["boards/[id]/page.tsx", "boards/page.tsx", "docs/[slug]/page.tsx", "docs/page.tsx", "library/page.tsx", "page.tsx", "pricing/page.tsx", "privacy/page.tsx", "templates/page.tsx", "terms/page.tsx"]);
+  for (const f of [...shared, "layout.tsx"]) assert.doesNotMatch(fs.readFileSync(new URL(f, app), "utf8"), /currentUser|cookies|headers\(|lib\/server|lib\/admin/, f);
+  const cookie = "epx_session=" + "a".repeat(40);
+  for (const p of ["/", "/docs/ai", "/boards/x-1"]) assert.equal(visit(p, { cookie }), SITE + p);
+  for (const p of ["/community", "/makers", "/u/ann", "/dashboard", "/admin", "/docs/a/b"]) assert.equal(visit(p, { cookie }), null, p);
 });

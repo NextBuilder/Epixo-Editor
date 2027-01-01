@@ -1,24 +1,30 @@
 // @ts-ignore Built by `npm run cf:build`.
 import app from "./.open-next/worker.js";
 import { moveVersions } from "./src/lib/archive";
+import { api } from "./src/edge/api";
 import { checkBackup, dailyBackup } from "./src/lib/backup";
 import { sweep } from "./src/lib/leftovers";
 import { rankPosts } from "./src/lib/rank";
 import { SORRY } from "./src/lib/sorry";
+import { VIEWS, addTotals, addViews } from "./src/lib/totals";
+import { counting } from "./src/lib/usage";
 import { HINT, METHODS, OWN_CHECK, hasSession, isBadBot, isProbe, isSearch, keyOf, madeUp, maxBody, needsHint, projectOf, sharedPageKey, signInFirst, tallies, withNonce } from "./src/lib/edge";
 
 // Seconds: when a page is refreshed behind the scenes, when a visitor waits for a new one, and how long the last good one is
 // kept in case none can be made.
-const FRESH = 60, STALE = 600, SPARE = 86400;
+const FRESH = 300, STALE = 600, SPARE = 86400;
 const KEEP = 60;
-// A project's page is never shown from a copy older than this, so one that was hidden or taken back is gone within a minute.
-const PROJECT_STALE = 60;
+// A project's page is never shown without asking the database for longer than this, so one that was hidden or taken back is gone
+// within a minute. While nothing about it changed, the same copy stays for up to an hour.
+const PROJECT_STALE = 60, PROJECT_KEEP = 3600;
 
 const refuse = (status: number, text: string, headers: Record<string, string> = {}) =>
   new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
 
 // Only scripts carrying this answer's own one-time code may run, so code slipped into a page does nothing.
 async function render(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
+  const own = await api(request, env, ctx);
+  if (own) return own;
   const nonce = crypto.randomUUID().replaceAll("-", "");
   const asked = new Request(request);
   // Next.js reads the code from here and puts it on the scripts it writes.
@@ -42,8 +48,6 @@ async function render(request: Request, env: CloudflareEnv, ctx: ExecutionContex
 
 // The site's announcement travels inside every page, so nobody has to ask for it. Remembered for a minute.
 let notice: { at: number; text: string | null } | null = null;
-// When an announcement last changed here. Copies from before that, also those in Cloudflare's cache, are made again first.
-let noticeChanged = 0;
 async function noticeNow(env: CloudflareEnv): Promise<string | null> {
   if (notice && Date.now() - notice.at < 60_000) return notice.text;
   try {
@@ -52,6 +56,15 @@ async function noticeNow(env: CloudflareEnv): Promise<string | null> {
   } catch { notice = { at: Date.now() - 50_000, text: notice?.text ?? null }; }
   return notice.text;
 }
+
+// Everything a project's page shows, in one short code. One question to the database tells whether the page is still right.
+async function stateOf(id: string, env: CloudflareEnv): Promise<string> {
+  const row = await env.DB.prepare(`SELECT p.title, p.description, p.tags, p.images, p.board_label, p.hidden, p.updated_at, p.likes, p.remixes, p.comments, p.featured_at,
+    u.suspended_at, u.handle, u.name, u.avatar, u.verified, u.hire_open, o.title AS origin, o.hidden AS origin_hidden
+    FROM posts p JOIN users u ON u.id = p.owner_id LEFT JOIN posts o ON o.id = p.remix_of WHERE p.id = ?`).bind(id).first();
+  return hex(new TextEncoder().encode(JSON.stringify(row)));
+}
+const hex = async (data: BufferSource) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(x => x.toString(16).padStart(2, "0")).join("");
 
 // Counts a body whose size was not given up front, and refuses it when it passes the limit.
 async function renderCapped(request: Request, max: number, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
@@ -73,7 +86,9 @@ async function renderCapped(request: Request, max: number, env: CloudflareEnv, c
   }
 }
 
-type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; refreshing?: boolean; wait?: number };
+// `at` is when a copy was last known to be right, and `made` when it was made.
+type Copy = { body: ArrayBuffer; headers: [string, string][]; at: number; made: number; refreshing?: boolean; wait?: number };
+const saidIn = (c: Copy, name: string) => c.headers.find(([k]) => k === name)?.[1];
 
 // The Cache API does nothing on workers.dev addresses, so each running copy of the site also remembers recent pages itself.
 const memory = new Map<string, Copy>();
@@ -89,7 +104,7 @@ async function recall(id: string, cache: Cache): Promise<Copy | null> {
   if (copy && Date.now() - copy.at < SPARE * 1000) return copy;
   const stored = await cache.match(id);
   if (!stored) return null;
-  const found = { body: await stored.arrayBuffer(), headers: [...stored.headers], at: Number(stored.headers.get("x-rendered")) };
+  const at = Number(stored.headers.get("x-rendered")), found = { body: await stored.arrayBuffer(), headers: [...stored.headers], at, made: at };
   remember(id, found);
   return found;
 }
@@ -99,14 +114,17 @@ const making = new Map<string, Promise<Copy | number | null>>();
 
 const LIMITED = () => refuse(429, "Too many requests. Try again in a minute.", { "retry-after": "60" });
 
-// Signed-out visitors share one copy of each public page: served at once, and refreshed in the background after a minute.
-// After ten minutes a visitor waits for a new one, and gets the last good copy only when it cannot be made.
+// Signed-out visitors share one copy of each public page: served at once, and refreshed in the background after five minutes.
+// After ten minutes a visitor waits for a new one, and gets the last good copy only when it cannot be made. Pages made at build
+// time stay until the site is published again or its announcement changes.
 // `allowed` is asked only when a page has to be made, so searching for what others just searched for is free.
 async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext, allowed: () => Promise<boolean>): Promise<Response> {
-  const stale = projectOf(new URL(key).pathname) ? PROJECT_STALE : STALE, fresh = Math.min(FRESH, stale / 2);
+  const project = projectOf(new URL(key).pathname), stale = project ? PROJECT_STALE : STALE, fresh = Math.min(FRESH, stale / 2);
   const cache = (caches as unknown as { default: Cache }).default;
   const id = `${key}${key.includes("?") ? "&" : "?"}__v=${env.VERSION?.id ?? "dev"}`;
-  const build = async (done: (c: Copy | number | null) => void) => {
+  const build = async (done: (c: Copy | number | null) => void, known?: string) => {
+    // Both are read before the page is made: a change in between makes the next visitor's page a new one.
+    const said = encodeURIComponent((await noticeNow(env)) ?? ""), state = project ? known ?? (await stateOf(project, env).catch(() => "")) : "";
     // Only the address decides what is stored, so no header a visitor sends can change what others see.
     const res = await render(new Request(key, { headers: { accept: "text/html" } }), env, ctx).catch(e => { console.error("page", e); return new Response(null, { status: 500 }); });
     if (res.status === 404 || res.status === 410) {
@@ -117,24 +135,26 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
     const page = new Response(res.body, res), at = Date.now();
     page.headers.set("cache-control", `public, max-age=${SPARE}`);
     page.headers.set("x-rendered", String(at));
+    page.headers.set("x-notice", said);
+    page.headers.set("x-state", state);
     page.headers.delete("vary");
     const spare = page.clone();
     ctx.waitUntil((async () => {
-      const body = await spare.arrayBuffer(), headers = [...spare.headers], copy = { body, headers, at };
+      const body = await spare.arrayBuffer(), headers = [...spare.headers], copy = { body, headers, at, made: at };
       remember(id, copy);
       done(copy);
       await cache.put(id, new Response(body, { headers }));
     })().finally(() => done(null)));
     return page;
   };
-  const make = async (ask = false) => {
+  const make = async (ask = false, known?: string) => {
     let done!: (c: Copy | number | null) => void;
     const mine = new Promise<Copy | number | null>(r => { done = r; });
     making.set(id, mine);
     ctx.waitUntil(mine.finally(() => { if (making.get(id) === mine) making.delete(id); }));
     try {
       if (ask && !(await allowed())) return done(null), LIMITED();
-      return await build(done);
+      return await build(done, known);
     } catch (e) { done(null); throw e; }
   };
   // Waits for a page someone else is already making. If that takes too long or comes to nothing, this visitor makes one.
@@ -146,17 +166,30 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
     }
     return make(true);
   };
-  const hit = await recall(id, cache), age = hit ? Date.now() - hit.at : 0, outdated = !!hit && hit.at <= noticeChanged;
+  const hit = await recall(id, cache), age = hit ? Date.now() - hit.at : 0;
+  const outdated = !!hit && saidIn(hit, "x-notice") !== encodeURIComponent((await noticeNow(env)) ?? "");
+  const old = !!hit && age > fresh * 1000 && !saidIn(hit, "x-nextjs-prerender");
+  // Makes the page again, unless it is a project's page on which nothing changed.
+  const renew = async (hit: Copy): Promise<Response | null> => {
+    let state: string | undefined;
+    if (project && !outdated) {
+      state = await stateOf(project, env).catch(() => undefined);
+      if (state && state === saidIn(hit, "x-state") && Date.now() - hit.made < PROJECT_KEEP * 1000) return hit.at = Date.now(), null;
+    }
+    const r = await make(false, state);
+    // After a fault, the next try waits a little, so a broken database is not asked by every visitor.
+    if (r.status >= 500) hit.wait = Date.now() + 5000;
+    return r;
+  };
   let made: Response | null = null;
   if (!hit) made = await makeOnce();
-  else if ((outdated || age > fresh * 1000) && !hit.refreshing && Date.now() > (hit.wait ?? 0)) {
+  else if ((outdated || old) && !hit.refreshing && Date.now() > (hit.wait ?? 0)) {
     hit.refreshing = true;
-    // After a fault, the next try waits a little, so a broken database is not asked by every visitor.
-    const next = make().then(r => { if (r.status >= 500) hit.wait = Date.now() + 5000; return r; }).finally(() => { hit.refreshing = false; });
-    if (!outdated && age <= stale * 1000) ctx.waitUntil(next.then(r => r.body?.cancel()));
+    const next = renew(hit).finally(() => { hit.refreshing = false; });
+    if (!outdated && age <= stale * 1000) ctx.waitUntil(next.then(r => r?.body?.cancel()));
     else {
       made = await next;
-      if (made.status >= 500) made = (await made.body?.cancel(), null);
+      if (made && made.status >= 500) made = (await made.body?.cancel(), null);
     }
   }
   const res = made ?? new Response(hit!.body, { headers: hit!.headers });
@@ -164,7 +197,7 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
   out.headers.set("cache-control", "private, no-cache");
   out.headers.set("vary", "Cookie, Accept, RSC");
   out.headers.set("x-epixo-cache", made ? "miss" : "hit");
-  out.headers.delete("x-rendered");
+  for (const h of ["x-rendered", "x-notice", "x-state"]) out.headers.delete(h);
   return out;
 }
 
@@ -193,26 +226,37 @@ async function answer(request: Request, env: CloudflareEnv, ctx: ExecutionContex
   return new Response(SORRY, { status: res.status, headers });
 }
 
-// Totals wait here for a few seconds, so a busy moment is one write to the database and nobody waits for it.
+// Totals wait here for a while, so a busy moment is one or two written rows and nobody waits for it. Cloudflare lets work go on
+// for 30 seconds after an answer.
+const HOLD = 20_000;
 let counted = new Map<string, number>(), viewed = new Map<string, number>(), writing = false;
+const count = (name: string, n = 1) => void counted.set(name, (counted.get(name) ?? 0) + n);
+async function writeTotals(env: CloudflareEnv) {
+  const views = viewed;
+  // Writing the totals costs something too.
+  count("rows_written", views.size ? 2 : 1);
+  const list = counted;
+  counted = new Map(); viewed = new Map();
+  await env.DB.batch([addTotals(env, new Date().toISOString().slice(0, 10), list), ...(views.size ? [addTotals(env, VIEWS, views)] : [])]);
+}
 function add(names: string[], env: CloudflareEnv, ctx: ExecutionContext, ms?: number) {
-  for (const n of names) counted.set(n, (counted.get(n) ?? 0) + 1);
-  if (ms !== undefined) {
-    counted.set("ms", (counted.get("ms") ?? 0) + ms);
-    counted.set("timed", (counted.get("timed") ?? 0) + 1);
-  }
+  for (const n of names) count(n);
+  if (ms !== undefined) count("ms", ms), count("timed");
   if (writing) return;
   writing = true;
   ctx.waitUntil((async () => {
-    await new Promise(r => setTimeout(r, 5000));
-    const list = counted, views = viewed, day = new Date().toISOString().slice(0, 10);
-    counted = new Map(); viewed = new Map();
+    await new Promise(r => setTimeout(r, HOLD));
     writing = false;
-    await env.DB.batch([
-      ...[...list].map(([name, n]) => env.DB.prepare("INSERT INTO counts (day, name, n) VALUES (?1, ?2, ?3) ON CONFLICT(day, name) DO UPDATE SET n = n + ?3").bind(day, name, n)),
-      ...[...views].map(([id, n]) => env.DB.prepare("UPDATE posts SET views = views + ?1 WHERE id = ?2").bind(n, id)),
-    ]);
-  })().catch(() => { writing = false; }));
+    await writeTotals(env);
+  })().catch(e => console.error("totals", e)));
+}
+
+// The same bindings, with everything that is asked of them counted.
+const counters = new WeakMap<object, CloudflareEnv>();
+function measured(env: CloudflareEnv): CloudflareEnv {
+  const known = counters.get(env) ?? counting(env, count);
+  counters.set(env, known);
+  return known;
 }
 
 // Who a session or an AI app's link belongs to, remembered for a minute. Only used to count requests: whether someone may do
@@ -220,7 +264,7 @@ function add(names: string[], env: CloudflareEnv, ctx: ExecutionContext, ms?: nu
 const people = new Map<string, { who: string | null; until: number }>();
 async function whoIs(key: ReturnType<typeof keyOf>, ip: string, env: CloudflareEnv): Promise<string | null> {
   if (!key) return null;
-  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key.token)))].map(x => x.toString(16).padStart(2, "0")).join("");
+  const hash = await hex(new TextEncoder().encode(key.token));
   const known = people.get(hash);
   if (known && known.until > Date.now()) return known.who;
   // Made-up keys would each cost a question to the database, so an address may only try so many.
@@ -235,13 +279,15 @@ async function whoIs(key: ReturnType<typeof keyOf>, ip: string, env: CloudflareE
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, bare, ctx) {
+    const env = measured(bare);
+    add(["hits"], bare, ctx);
     const url = new URL(request.url), site = new URL(env.SITE_URL);
     if (url.host !== site.host || (site.protocol === "https:" && url.protocol === "http:")) return new Response(null, { status: 308, headers: { location: site.origin + url.pathname + url.search } });
     if (!METHODS.has(request.method)) return refuse(405, "Method not allowed", { allow: [...METHODS].join(", ") });
     const agent = request.headers.get("user-agent"), blocked = isProbe(url.pathname), robot = url.pathname !== "/robots.txt" && isBadBot(agent);
     if (blocked || robot) {
-      if (agent !== OWN_CHECK) add(["blocked"], env, ctx);
+      if (agent !== OWN_CHECK) add(["blocked"], bare, ctx);
       return blocked ? refuse(404, "Not found") : refuse(403, "Automated copying is not allowed.");
     }
     if (Number(request.headers.get("content-length") ?? 0) > maxBody(url.pathname)) return refuse(413, "That request is too large.");
@@ -258,7 +304,7 @@ export default {
     const within = (await ok(env.PERSON_LIMIT?.limit({ key: who }), writes ? env.PERSON_WRITE_LIMIT?.limit({ key: who }) : undefined))
       && ((account && key?.kind === "app") || (await ok(env.EDGE_LIMIT?.limit({ key: ip }), writes ? env.WRITE_LIMIT?.limit({ key: ip }) : undefined)));
     if (!within) {
-      add(["limited"], env, ctx);
+      add(["limited"], bare, ctx);
       return LIMITED();
     }
 
@@ -282,7 +328,7 @@ export default {
       res = await ask(elsewhere);
     }
     // A new announcement shows at once, at least from this copy of the site. The others follow within a minute.
-    if (writes && res.ok && url.pathname.startsWith("/api/admin/announcements")) notice = null, noticeChanged = Date.now();
+    if (writes && res.ok && url.pathname.startsWith("/api/admin/announcements")) notice = null;
     if (agent !== OWN_CHECK) {
       // Someone who is signed in is counted by the answer about them, which knows whether the project is their own.
       const seen = res.headers.get("x-epixo-view") ?? (request.method === "GET" && res.status === 200 && !hasSession(request.headers) && !request.headers.has("next-router-prefetch") ? projectOf(url.pathname) : null);
@@ -293,23 +339,25 @@ export default {
       res.headers.delete("x-epixo-view");
       if (needsHint(request.headers)) res.headers.append("set-cookie", `${HINT}=1; Path=/; Max-Age=2592000; SameSite=Lax${site.protocol === "https:" ? "; Secure" : ""}`);
     }
-    if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, status >= 500 ? status : res.status, res.headers.get("content-type"), request.headers.get("referer")), env, ctx, Date.now() - from);
+    if (!url.pathname.startsWith("/_next/") && agent !== OWN_CHECK) add(tallies(request.method, url.pathname, status >= 500 ? status : res.status, res.headers.get("content-type"), request.headers.get("referer")), bare, ctx, Date.now() - from);
     return res;
   },
 
-  async scheduled(_event, env) {
-    const t = Math.floor(Date.now() / 1000);
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM rate WHERE reset_at <= ?").bind(t),
-      env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(t),
+  async scheduled(_event, bare) {
+    const env = measured(bare), t = Math.floor(Date.now() / 1000);
+    const tidy = (e: CloudflareEnv) => e.DB.batch([
+      e.DB.prepare("DELETE FROM rate WHERE reset_at <= ?").bind(t),
+      e.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(t),
       // An invitation nobody answered in 30 days.
-      env.DB.prepare("DELETE FROM team_members WHERE joined_at IS NULL AND created_at <= ?").bind(t - 30 * 86400),
-      env.DB.prepare("DELETE FROM security_events WHERE at <= ?").bind(t - 90 * 86400),
-      env.DB.prepare("DELETE FROM active_days WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
-      env.DB.prepare("DELETE FROM browser_errors WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
-      env.DB.prepare("DELETE FROM counts WHERE day < date(?, 'unixepoch')").bind(t - 400 * 86400),
+      e.DB.prepare("DELETE FROM team_members WHERE joined_at IS NULL AND created_at <= ?").bind(t - 30 * 86400),
+      e.DB.prepare("DELETE FROM security_events WHERE at <= ?").bind(t - 90 * 86400),
+      e.DB.prepare("DELETE FROM active_days WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
+      e.DB.prepare("DELETE FROM browser_errors WHERE day < date(?, 'unixepoch')").bind(t - 90 * 86400),
+      ...["counts", "totals"].map(table => e.DB.prepare(`DELETE FROM ${table} WHERE day < date(?, 'unixepoch')`).bind(t - 400 * 86400)),
     ]);
-    // One after another, because a file must not be tidied away while it is being moved. One that fails does not hold up the others.
-    for (const job of [rankPosts, sweep, dailyBackup, checkBackup, moveVersions]) await job(env).catch(e => console.error(job.name, e));
+    // One after another, because a file must not be tidied away while it is being moved. One that fails does not hold up the
+    // others. The backups come last: they take the longest, so if Cloudflare ever stops one, everything else is done.
+    for (const job of [tidy, addViews, rankPosts, sweep, moveVersions, checkBackup, dailyBackup]) await job(env).catch(e => console.error(job.name, e));
+    await writeTotals(bare).catch(e => console.error("totals", e));
   },
 } satisfies ExportedHandler<CloudflareEnv>;

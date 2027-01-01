@@ -42,7 +42,9 @@ const drop = pid => { const o = readLocal(); if (o[pid]) { delete o[pid]; writeL
 const put = (json, from) => ({method: 'PUT', headers: {'content-type': 'application/json', 'x-rev': String((from && from.rev) || 0), 'x-save-key': (from && from.key) || '', 'x-last-key': (from && from.last) || '', 'x-keep': from && from.keep ? '1' : ''}, body: json});
 let warned = false;
 async function putProject(pid, json, from) {
-  const j = await (await api('/api/projects/' + pid, put(json, from))).json();
+  // The last save of a page that is being closed still arrives. Browsers allow that up to 64 KB.
+  const closing = document.hidden && new Blob([json]).size < 60000;
+  const j = await (await api('/api/projects/' + pid, {...put(json, from), ...(closing && {keepalive: true})})).json();
   if (j.nearly && !warned) { warned = true; window.EpixoApp.toast('Your account is ' + j.nearly + '% full. Settings shows what takes up room.'); }
   return j;
 }
@@ -196,33 +198,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   clean();
 });
 
-// While a project is open, look for changes saved somewhere else: often when it is shared or an AI is connected, and
-// otherwise only now and then. Work that is not saved yet is never replaced; saving it finds the newer version.
+// While a project is open, look for changes saved somewhere else: often when it is shared or an AI is connected and something
+// just happened, and otherwise only now and then. Work that is not saved yet is never replaced; saving it finds the newer version.
 function follow(A) {
-  let busy = false, wait = 3000, timer = 0, told = 0;
+  let busy = false, timer = 0, told = 0, last = null, news = Date.now(), asked = 0;
+  const next = () => {
+    const p = A.E.pace(last, Date.now() - news, Date.now() - (A.project().updated || 0));
+    A.saveEvery(p.save);
+    clearTimeout(timer);
+    if (!document.hidden) timer = setTimeout(tick, p.ask);
+  };
   const tick = async () => {
-    if (busy || document.hidden) return;
     const at = A.sync(), pid = at.pid;
-    busy = true;
+    if (busy || document.hidden) return;
+    // Not saved to the account yet: there is nothing to ask about.
+    if (!at.rev) { clearTimeout(timer); timer = setTimeout(tick, 3000); return; }
+    busy = true; asked = Date.now();
     clearTimeout(timer);
     try {
       const r = await fetch('/api/projects/' + pid + '/rev', {credentials: 'same-origin', cache: 'no-store'});
-      // Not saved yet, or signed out: nothing to follow until the next save.
-      if (!r.ok) { wait = 15000; return; }
-      const v = await r.json();
-      wait = v.linked ? 3000 : v.shared ? 5000 : 60000;
-      const still = () => A.sync().pid == pid && A.sync().rev && A.sync().rev < v.rev && !A.sync().dirty && !A.busy();
+      last = r.ok ? await r.json() : null;
+      if (!last) return;
+      const v = last, still = () => A.sync().pid == pid && A.sync().rev && A.sync().rev < v.rev && !A.sync().dirty && !A.busy();
       if (!still()) return;
       const d = await getProject(pid); if (!still()) return;
       const p = JSON.parse(d.data().json), fresh = Date.now() - told > 60000;
-      p.pid = pid;
+      p.pid = pid; news = Date.now();
       if (v.updated_by || fresh) told = Date.now();
       A.applyRemote(p, {rev: d.rev, by: v.updated_by ? null : v.saver || 'me', switchScreen: /^Designed|^Added a template/.test(v.update_note),
         text: v.updated_by ? v.updated_by + ': ' + (v.update_note || 'Updated the design') : fresh && (v.saver ? v.saver + ' changed the design' : 'Updated to the latest version')});
-    } catch (e) {} finally { busy = false; if (!document.hidden) timer = setTimeout(tick, wait); }
+    } catch (e) {} finally { busy = false; next(); }
   };
-  timer = setTimeout(tick, wait);
-  document.addEventListener('visibilitychange', tick);
+  // Back from another tab or window, where an AI app may just have changed something.
+  const back = () => { if (document.hidden) return; news = Date.now(); if (Date.now() - asked > 3000) tick(); };
+  tick();
+  document.addEventListener('visibilitychange', back);
+  addEventListener('focus', back);
 }
 
 function openPublish(A) {

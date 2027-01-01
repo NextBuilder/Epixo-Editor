@@ -156,6 +156,7 @@ test("a backup put into an empty database brings back every row, and its project
   ["a", "b"].forEach(person);
   db.exec(`UPDATE users SET avatar = '/api/media/avatars/a/1.png' WHERE id = 'a'; INSERT INTO teams (id, name, created_at) VALUES ('t', 'It''s ours', 1);
     INSERT INTO team_members (team_id, user_id, role, created_at, joined_at) VALUES ('t', 'a', 'owner', 1, 1), ('t', 'b', 'editor', 1, 1);
+    INSERT INTO totals (day, n) VALUES ('2026-01-03', '{"visit":7}');
     INSERT INTO counts (day, name, n) VALUES ('2026-01-01', 'visit', 5), ('2026-01-02', 'visit', 6);
     INSERT INTO settings (key, value, updated_at) VALUES ('approve', 'true', 1)`);
   // Real designs, one of them full of letters outside plain English and longer than a statement may be.
@@ -215,6 +216,10 @@ test("the hourly check notices a backup that no longer opens", async () => {
     kv.files.set(file, good);
     await checkBackup(e);
     assert.ok(opened() > 5);
+    // Opening it costs processor time, so a healthy one is left alone for some hours.
+    const read = kv.get; let asked = 0;
+    kv.get = (...a) => (asked++, read.call(kv, ...a));
+    for (const [hours, times] of [[1, 0], [5, 0], [6, 1]]) { asked = 0; db.prepare("UPDATE backups SET opened_at = unixepoch() - ?").run(hours * 3600); await checkBackup(e); assert.equal(asked, times, `${hours} hours later`); }
   } finally { console.error = quiet; }
 });
 
@@ -376,4 +381,33 @@ test("lists, totals and search follow every change, and come back from a backup"
   fresh.exec("BEGIN;" + text + "COMMIT;");
   listsAreExact(fresh);
   assert.deepEqual((await posts.listPosts({})).map(p => [p.id, p.score, p.hot]), whole.map(p => [p.id, p.score, p.hot]));
+});
+
+test("totals of a day share one row, and views reach their projects every hour", async () => {
+  const db = open(), e = globalThis.EPIXO_ENV, { addTotals, addViews, VIEWS } = await import(new URL("totals.ts", LIB)), { rankPosts } = await import(new URL("rank.ts", LIB));
+  const add = (day, n) => e.DB.batch([addTotals(e, day, new Map(Object.entries(n)))]), rows = () => db.prepare("SELECT day, n FROM totals ORDER BY day").all().map(r => [r.day, JSON.parse(r.n)]);
+  await add("2026-01-01", { request: 2, visit: 1 }); await add("2026-01-01", { request: 3, "it's \"odd\"": 1 }); await add("2026-01-02", { request: 1 });
+  assert.deepEqual(rows(), [["2026-01-01", { "it's \"odd\"": 1, request: 5, visit: 1 }], ["2026-01-02", { request: 1 }]]);
+  person("a");
+  const put = db.prepare("INSERT INTO posts (id, owner_id, title, board_label, w, h, json, views, created_at, updated_at) VALUES (?, 'a', ?, '', 1, 1, '{}', 5, ?, 1)"), t = Math.floor(Date.now() / 1000);
+  for (let i = 0; i < 100; i++) put.run(`p${i}`, `P${i}`, t - i * 86400);
+  await add(VIEWS, { p1: 2, gone: 4 }); await add(VIEWS, { p1: 1, p2: 1 });
+  await addViews(e); await addViews(e);
+  assert.deepEqual(db.prepare("SELECT id, views FROM posts WHERE views != 5 ORDER BY id").all().map(r => [r.id, r.views]), [["p1", 8], ["p2", 6]]);
+  assert.equal(rows().length, 2, "views are added twice");
+
+  // The ranking writes only what moved, and is never more than a tenth off.
+  const changes = () => db.prepare("SELECT TOTAL_CHANGES() AS n").get().n, { RANK } = await import(new URL("rank.ts", LIB));
+  await rankPosts(e);
+  let wrote = 0;
+  for (let h = 0; h < 24; h++) { db.exec("UPDATE posts SET created_at = created_at - 3600"); const was = changes(); await rankPosts(e); wrote += changes() - was; }
+  assert.ok(wrote < 200, `${wrote} ranks written in a day for 100 projects`);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM posts WHERE ABS(${RANK} - hot) > hot * 0.11`).get().n, 0);
+});
+
+test("a save touches the list of team projects only when the project is in a team", () => {
+  const db = open(), plan = sql => db.prepare("EXPLAIN QUERY PLAN " + sql).all().map(r => r.detail).join("; ");
+  assert.match(db.prepare("SELECT sql FROM sqlite_master WHERE name = 'projects_team'").get().sql, /WHERE team_id IS NOT NULL/);
+  assert.match(plan("SELECT s.id FROM team_members t JOIN projects s ON s.team_id = t.team_id WHERE t.user_id = 'a'"), /projects_team/);
+  assert.match(plan("SELECT COUNT(*) FROM projects p WHERE p.team_id = 'a'"), /projects_team/);
 });

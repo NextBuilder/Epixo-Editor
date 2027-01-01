@@ -1,6 +1,7 @@
 export const BACKUP_HOURS = 26;
-// The hourly job opens the newest backup, so three hours without that means it cannot, or that the job has stopped.
-const OPENED_HOURS = 3;
+// The newest backup is opened every six hours, and tried again every hour when it cannot be. Nine hours without that means it
+// really cannot, or that the job has stopped.
+const OPENED_HOURS = 9;
 
 type Ask = (sql: string, ...args: unknown[]) => Promise<{ migrated: number; backup: number | null; opened: number | null } | null>;
 

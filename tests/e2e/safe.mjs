@@ -107,6 +107,25 @@ await step("an edit made offline or just before the tab closes is kept", async (
   await stateIs(page, "Saved to your account");
 });
 
+await step("steady work is saved to the account now and then, and leaving the page sends the rest", async () => {
+  const p = await person("client"), { page, ctx } = p, mine = `${id}steady`; let puts = 0;
+  // Without an AI app, which would be given changes sooner.
+  sql(`DELETE FROM ai_connections WHERE user_id = '${other.me.id}'`);
+  expect((await save(other, mine, "Steady")).status === 200, "the project was not made");
+  await ctx.addInitScript(() => localStorage.setItem("epixo.welcomed", "1")); page.setDefaultTimeout(15000);
+  await open(page, mine);
+  await rename(page, "Steady"); await stateIs(page, "Saved to your account");
+  page.on("request", r => { if (r.method() === "PUT" && r.url().endsWith(`/api/projects/${mine}`)) puts++; });
+  for (let i = 0; i < 14; i++) { await rename(page, `Steady ${i}`); await page.waitForTimeout(1700); }
+  expect(puts >= 1 && puts <= 4, `24 seconds of work were saved ${puts} times`);
+  await rename(page, "The very last word");
+  await page.goto("about:blank");
+  let name; for (let i = 0; i < 30 && name !== "The very last word"; i++) { await new Promise(r => setTimeout(r, 100)); name = (await other.call("GET", `/api/projects/${mine}`)).j.name; }
+  expect(name === "The very last word", `the account has "${name}"`);
+  await other.call("DELETE", `/api/projects/${mine}`);
+  await ctx.close();
+});
+
 await step("a full browser says so", async () => {
   const p = await person(""), { page } = p;
   await page.addInitScript(() => { localStorage.setItem("epixo.welcomed", "1"); const put = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.brimful && String(v).length > 500) throw new DOMException("full", "QuotaExceededError"); return put.call(this, k, v); }; });

@@ -106,8 +106,13 @@ await step("views are counted without the maker's own", async () => {
   const other = `v${run}09`, views = () => sql(`SELECT views FROM posts WHERE id = '${other}'`)[0].views;
   for (let i = 0; i < 7; i++) await fetch(`${BASE}/community/${other}`, { headers: { accept: "text/html" } });
   for (const p of [fan, maker]) await p.page.goto(`${BASE}/community/${other}`, { waitUntil: "networkidle" });
-  await new Promise(r => setTimeout(r, 6500));
+  // They wait for twenty seconds in the site's memory, and then for the hourly job.
+  await new Promise(r => setTimeout(r, 22000));
+  const job = await fetch(`${BASE}/cdn-cgi/handler/scheduled`);
+  expect(job.ok, `the hourly job answered ${job.status}`);
   expect(views() === 8, `${views()} instead of 8`);
+  await fetch(`${BASE}/cdn-cgi/handler/scheduled`);
+  expect(views() === 8, `the next hourly job counted them again: ${views()}`);
 });
 
 // The most each page may download on a phone's first visit, in KB, and how much may jump about. Raise a number only on purpose.

@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- The dashboard shows what the site used today of Cloudflare's free limits, and warns from half of one.
+- `tests/cost.mjs` shows what each kind of request costs: processor time, and rows read and written.
 - A check every Monday for security problems and newer versions of packages. It makes no branches and no pull requests.
 - `tests/exports.sh` checks the LVGL XML, ESPHome and MicroPython exports in one go.
 - **Show more** at the end of Community, so every project can be reached.
@@ -110,6 +112,9 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - AI design inside the editor: the Ask AI bar, building a screen from a picture, and AI credits, with their settings and limits. AI works through MCP only, from Claude, ChatGPT or any app that supports it, and it stays free. A built-in version is planned for Epixo Editor Pro.
 
 ### Changed
+- The site needs much less of Cloudflare: saving a project writes 2 database rows instead of 5, opening the API takes about a third of the processor time at first, and the totals and the Trending list write a small part of what they did.
+- An open editor asks for changes seldom while nothing happens, and at once when you come back to it. It saves to your account at most every ten seconds while you work, or every three in a shared project. Your browser still keeps every change at once, and closing the page sends the last one.
+- Lists in Community show new projects to signed-out visitors within about five minutes. Views are added every hour.
 - The download in Settings now also holds saved posts, reports, notifications, sign-ins, the days you were active and a list of earlier versions.
 - Bug reports and ideas are welcome, and pull requests are not taken.
 - Community, Makers, search and profiles answer in a few milliseconds, also with 100,000 accounts and 50,000 projects. Search still finds parts of words, and needs at least two letters.

@@ -145,6 +145,7 @@ let sync = {pid: null, rev: null, dirty: false, view: false};
 const signedIn = () => CAP.uid && CAP.uid != 'local' ? CAP.uid : null;
 function setSync(o) { sync = Object.assign({pid: S.p.pid, rev: null, dirty: true, view: false}, o, {by: signedIn() || (sync.pid == S.p.pid ? sync.by : null)}); try { localStorage.setItem(SKEY, JSON.stringify(sync)); } catch (e) {} renderSaveState(); }
 function loadSync() { sync.pid = S.p.pid; try { const o = JSON.parse(localStorage.getItem(SKEY)); if (o && o.pid == S.p.pid) sync = o; } catch (e) {} }
+let savedAt = 0, saveGap = 10000;
 let saveT, cloudT, cloudBusy = false, cloudOk = null, parked = false, cloudQ = Promise.resolve(), clash = null;
 // False when this browser has no room left, which is said once instead of losing work quietly.
 let hereOk = true;
@@ -162,7 +163,8 @@ function save() {
   S.p.updated = Date.now();
   clearTimeout(saveT); saveT = setTimeout(keepLocal, 200);
   if (!sync.dirty) setSync({...sync, dirty: true});
-  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, cloudOk == 'full' ? 20000 : 1500);
+  // Saved here at once, and to the account after a short pause, but not again straight after the last time.
+  clearTimeout(cloudT); cloudT = setTimeout(cloudSave, cloudOk == 'full' ? 20000 : Math.max(1500, savedAt + saveGap - Date.now()));
   renderSaveState();
   watchers.forEach(fn => fn(S.p));
 }
@@ -179,7 +181,7 @@ async function saveNow() {
     if (json.length > E.PROJECT_LIMIT) throw {code: 'too_big'};
     setSync({...sync, key});
     const rev = await projectRef(pid).set(d, {rev: sync.rev, key, last, keep: sync.keep});
-    cloudOk = true;
+    cloudOk = true; savedAt = Date.now();
     if (CAP.spare) CAP.spare.drop(pid);
     if (S.p.pid == pid) setSync({rev, dirty: S.p.updated != at});
   } catch (e) {
@@ -2037,7 +2039,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 window.EpixoApp = {
   E, project: () => S.p, watch: fn => watchers.push(fn), view: () => ({screen: S.p.cur, selected: S.sel}),
-  applyRemote, openSaved, sync: () => sync, synced: (rev, dirty = false) => setSync({rev, dirty}), busy: () => !!drag || !!clash || !!ovl.querySelector('.inline-edit'),
+  applyRemote, openSaved, sync: () => sync, saveEvery: ms => { saveGap = ms; }, synced: (rev, dirty = false) => setSync({rev, dirty}), busy: () => !!drag || !!clash || !!ovl.querySelector('.inline-edit'),
   toast, modal, xBtn, esc, cloudSave, newPid, save: () => { setSync({...sync, dirty: true}); return cloudSave(); }, engineOn: () => engineState == 'on',
   async png(scr) { for (let i = 0; i < 100 && engineState == 'loading'; i++) await new Promise(r => setTimeout(r, 100)); return engineState == 'on' ? renderPNG(scr, 1280) : null; },
   async open(p, msg) {

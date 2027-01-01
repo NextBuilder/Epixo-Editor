@@ -4,6 +4,9 @@
   "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // worker.ts answers the API itself: src/edge/api.ts.
+  "alias": { "next/headers": "./src/edge/next-headers.ts" },
+  "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Request logs stay off because AI connection links carry their key in the address. Errors are still logged.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
@@ -13,13 +16,17 @@
   "version_metadata": { "binding": "VERSION" },
   "triggers": { "crons": ["23 * * * *"] },
   // Requests a minute. PERSON is one account, or one address when nobody is signed in. EDGE and WRITE are for a whole address,
-  // which can be a school or a mobile network, and SEARCH counts only searches that nobody made in the last minutes.
+  // which can be a school or a mobile network, and SEARCH counts only searches that nobody made in the last minutes. MINUTE is
+  // for one kind of click of one account, such as liking or saving ("within" in src/lib/server.ts).
   "ratelimits": [
     { "name": "EDGE_LIMIT", "namespace_id": "2601", "simple": { "limit": 6000, "period": 60 } },
     { "name": "WRITE_LIMIT", "namespace_id": "2602", "simple": { "limit": 2400, "period": 60 } },
     { "name": "PERSON_LIMIT", "namespace_id": "2603", "simple": { "limit": 600, "period": 60 } },
     { "name": "PERSON_WRITE_LIMIT", "namespace_id": "2604", "simple": { "limit": 240, "period": 60 } },
-    { "name": "SEARCH_LIMIT", "namespace_id": "2605", "simple": { "limit": 60, "period": 60 } }
+    { "name": "SEARCH_LIMIT", "namespace_id": "2605", "simple": { "limit": 60, "period": 60 } },
+    { "name": "MINUTE_60", "namespace_id": "2606", "simple": { "limit": 60, "period": 60 } },
+    { "name": "MINUTE_120", "namespace_id": "2607", "simple": { "limit": 120, "period": 60 } },
+    { "name": "MINUTE_240", "namespace_id": "2608", "simple": { "limit": 240, "period": 60 } }
   ],
   "d1_databases": [
     { "binding": "DB", "database_name": "epixo", "database_id": "1938b41d-528f-455c-8935-120f4abcb41e", "migrations_dir": "migrations" }

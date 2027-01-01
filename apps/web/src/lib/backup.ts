@@ -4,7 +4,7 @@ import { rowSql } from "./backup-sql";
 
 // A backup is a list of SQL statements that put back anything missing. It is packed, then encrypted with a key that is not
 // in the database. Sign-ins, two-factor secrets and AI connection links are left out: nobody needs them back, and a thief would.
-const TABLES = ["users", "teams", "team_members", "projects", "versions", "posts", "likes", "saves", "comments", "follows", "reports", "hire_requests", "notifications", "parts", "waitlist", "ai_usage", "badges", "user_badges", "announcements", "settings", "audit", "counts"];
+const TABLES = ["users", "teams", "team_members", "projects", "versions", "posts", "likes", "saves", "comments", "follows", "reports", "hire_requests", "notifications", "parts", "waitlist", "ai_usage", "badges", "user_badges", "announcements", "settings", "audit", "counts", "totals"];
 export const KEEP_DAYS = 30;
 const PART = 8_000_000, PAGE = 6_000_000;
 const HEAVY = new Set(["projects", "versions", "posts", "parts"]);
@@ -22,8 +22,8 @@ const remove = (e: CloudflareEnv, id: string, parts: number) => Promise.all(Arra
 // large database needs few questions and little memory. Totals are counted by the database and left out: putting the rows
 // back counts them again.
 async function* rowsOf(e: CloudflareEnv, table: string): AsyncGenerator<Row[]> {
-  if (table === "counts") {
-    yield (await e.DB.prepare("SELECT * FROM counts").all<Row>()).results;
+  if (table === "counts" || table === "totals") {
+    yield (await e.DB.prepare(`SELECT * FROM ${table}`).all<Row>()).results;
     return;
   }
   const heavy = HEAVY.has(table), most = heavy ? 5000 : 2000;
@@ -94,11 +94,11 @@ export async function readBackup(e: CloudflareEnv, id: string, part: number) {
   return open && squeeze(open as BufferSource, "gunzip");
 }
 
-// Every hour: opens the first part of the newest backup, and another one in turn. The health check reads when this last worked.
+// Every six hours: opens the first part of the newest backup, and another one in turn. The health check reads when this last worked.
 export async function checkBackup(e: CloudflareEnv) {
-  const b = await e.DB.prepare("SELECT id, parts FROM backups ORDER BY at DESC LIMIT 1").first<{ id: string; parts: number }>(), hour = Math.floor(Date.now() / 3600_000);
-  if (!b) return;
-  for (const n of new Set([0, hour % b.parts])) if (!(await openPart(e, b.id, n))) return console.error(`Part ${n} of the newest backup, ${b.id}, cannot be opened`);
+  const b = await e.DB.prepare("SELECT id, parts, opened_at FROM backups ORDER BY at DESC LIMIT 1").first<{ id: string; parts: number; opened_at: number | null }>(), hour = Math.floor(Date.now() / 3600_000);
+  if (!b || Date.now() / 1000 - (b.opened_at ?? 0) < 5.5 * 3600) return;
+  for (const n of new Set([0, Math.floor(hour / 6) % b.parts])) if (!(await openPart(e, b.id, n))) return console.error(`Part ${n} of the newest backup, ${b.id}, cannot be opened`);
   await e.DB.prepare("UPDATE backups SET opened_at = ? WHERE id = ?").bind(Math.floor(Date.now() / 1000), b.id).run();
 }
 

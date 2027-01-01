@@ -9,10 +9,15 @@ import { registerHooks } from "node:module";
 registerHooks({
   resolve(name, from, next) {
     if (name === "./.open-next/worker.js") return { url: "data:text/javascript,export default { fetch: (...a) => globalThis.EPIXO_APP(...a) }", shortCircuit: true };
+    // Everything is answered by the made-up site. The API's own answers are tested in api.test.mjs.
+    if (name === "./src/edge/api") return { url: "data:text/javascript,export const api = async r => globalThis.EPIXO_API?.(r) ?? null", shortCircuit: true };
     return next(/^\.\/[\w./-]+$/.test(name) && !/\.\w+$/.test(name) && from.parentURL?.includes("/apps/web/") ? name + ".ts" : name, from);
   },
 });
 const site = (await import("../../apps/web/worker.ts")).default, real = Date.now;
+// Totals are held back for twenty seconds. Nobody waits for that here.
+const wait = globalThis.setTimeout;
+globalThis.setTimeout = (run, ms, ...a) => wait(run, ms === 20_000 ? 1500 : ms, ...a);
 
 async function world(run, bindings = {}) {
   let ahead = 0, answer = [200, "first"], asked = 0;
@@ -21,7 +26,7 @@ async function world(run, bindings = {}) {
   globalThis.caches = { default: { match: async k => stored.get(k)?.clone(), put: async (k, r) => void stored.set(k, r), delete: async k => stored.delete(k) } };
   Date.now = () => real() + ahead * 1000; console.error = () => {};
   const env = { SITE_URL: "https://epixo.example", VERSION: { id: Math.random().toString() }, DB: { prepare: () => ({ bind: () => ({}) }), batch: async () => [] }, ...bindings }, ctx = { waitUntil: p => jobs.push(p) };
-  // The totals wait five seconds on their own, so only the page's own work is waited for.
+  // The totals wait on their own, so only the page's own work is waited for.
   const settle = async () => { await new Promise(r => setTimeout(r, 20)); };
   try {
     await run({
@@ -55,7 +60,7 @@ test("a fault is not asked about by every visitor", () => world(async w => {
 test("a page that is really gone is forgotten, and then a fault cannot bring it back", () => world(async w => {
   for (const [gone, status] of [["/u/ann", 404], ["/u/bob", 410]]) {
     w.now([200, "here"]); await w.visit(gone);
-    w.now([status, "gone"]); w.later(70);
+    w.now([status, "gone"]); w.later(301);
     await w.visit(gone);
     assert.deepEqual(await w.visit(gone), [status, "gone"]);
     w.now([500, "broken"]);
@@ -109,7 +114,7 @@ const counters = () => Object.fromEntries([...wrangler.matchAll(/"name": "(\w+_L
 test("fifty signed-in people behind one address are not blocked, and a flood still is", async () => {
   const token = i => `${"person".repeat(4)}${String(i).padStart(6, "0")}`, hash = t => createHash("sha256").update(t).digest("hex"), real = new Map(Array.from({ length: 60 }, (_, i) => [hash(token(i)), `u${i}`]));
   let questions = 0;
-  const DB = { prepare: sql => ({ bind: (id) => ({ first: async () => { if (!/FROM sessions/.test(sql)) return null; questions++; return real.has(id) ? { id: real.get(id) } : null; } }) }), batch: async () => [] };
+  const DB = { prepare: sql => ({ bind: (id) => ({ all: async () => { if (!/FROM sessions/.test(sql)) return { results: [] }; questions++; return { results: real.has(id) ? [{ id: real.get(id) }] : [] }; } }) }), batch: async () => [] };
   await world(async w => {
     w.now(async () => new Response("{}", { headers: { "content-type": "application/json" } }));
     const ask = async (cookie, method = "GET") => (await site.fetch(new Request("https://epixo.example/api/projects/x", { method, headers: { "cf-connecting-ip": "10.0.0.1", ...(cookie && { cookie: `__Host-epx_session=${cookie}` }) } }), w.env, w.ctx)).status;
@@ -126,6 +131,14 @@ test("fifty signed-in people behind one address are not blocked, and a flood sti
   }, { ...counters(), DB });
 });
 
+test("what someone sends reaches the API whole, and its answer is passed on", () => world(async w => {
+  globalThis.EPIXO_API = async r => new Response(await r.text(), { status: 201 });
+  try {
+    const r = await site.fetch(new Request("https://epixo.example/api/me", { method: "PATCH", body: "hello", headers: { "content-length": "5" } }), w.env, w.ctx);
+    assert.deepEqual([r.status, await r.text(), w.count()], [201, "hello", 0]);
+  } finally { delete globalThis.EPIXO_API; }
+}));
+
 test("searching has its own, lower limit, and what others just searched for is free", () => world(async w => {
   let ok = 0;
   for (let i = 0; i < 100; i++) if ((await w.visit(`/community?q=word${i}`))[0] === 200) ok++;
@@ -135,15 +148,65 @@ test("searching has its own, lower limit, and what others just searched for is f
   assert.equal((await site.fetch(new Request("https://epixo.example/api/posts?q=clock"), w.env, w.ctx)).status, 429);
 }, counters()));
 
+test("a list is kept for five minutes, and a page made at build time until the announcement changes", () => world(async w => {
+  let said = null;
+  w.env.DB = { prepare: sql => ({ bind: () => ({ all: async () => ({ results: /FROM announcements/.test(sql) && said ? [said] : [] }) }) }), batch: async () => [] };
+  await w.visit("/community"); w.now([200, "second"]);
+  w.later(290);
+  assert.deepEqual(await w.visit("/community"), [200, "first"]);
+  assert.equal(w.count(), 1, "a page that new was made again");
+  w.later(20);
+  await w.visit("/community");
+  assert.deepEqual(await w.visit("/community"), [200, "second"]);
+
+  w.now(async () => new Response("built", { headers: { "content-type": "text/html", "x-nextjs-prerender": "1" } }));
+  await w.visit("/docs/ai");
+  const was = w.count(), mine = async () => { const r = await site.fetch(new Request("https://epixo.example/docs/ai", { headers: { accept: "text/html", cookie: "epx_session=" + "c".repeat(40) } }), w.env, w.ctx); return [await r.text(), r.headers.get("x-notice"), r.headers.get("x-state")]; };
+  w.later(20 * 3600);
+  assert.deepEqual(await w.visit("/docs/ai"), [200, "built"]);
+  assert.deepEqual(await mine(), ["built", null, null], "people who are signed in get the same copy");
+  assert.equal(w.count(), was);
+  said = { id: "a", body: "Hello" };
+  w.later(61);
+  await w.visit("/docs/ai"); await w.visit("/docs/ai");
+  assert.equal(w.count(), was + 1, "the announcement is not in it");
+}));
+
+test("a project's page stays while nothing about it changed, and one question tells", () => world(async w => {
+  let row = { title: "Clock", likes: 1, hidden: 0 }, asked = 0;
+  w.env.DB = { prepare: sql => ({ bind: () => ({ all: async () => { if (!/FROM posts/.test(sql)) return { results: [] }; asked++; if (!row) throw new Error("down"); return { results: [row] }; } }) }), batch: async () => [] };
+  await w.visit("/community/abc");
+  for (let i = 0; i < 20; i++) { w.later(100); assert.deepEqual(await w.visit("/community/abc"), [200, "first"]); }
+  assert.deepEqual([w.count(), asked], [1, 21]);
+  w.now([200, "second"]); row = { ...row, likes: 2 };
+  w.later(61);
+  assert.deepEqual(await w.visit("/community/abc"), [200, "second"]);
+  w.now([404, "gone"]); row = { ...row, hidden: 1 };
+  w.later(61);
+  assert.equal((await w.visit("/community/abc"))[0], 404, "a hidden project can still be seen");
+  // Once an hour it is made again whatever the answer says, and a broken database keeps the last good page.
+  w.now([200, "third"]); await w.visit("/community/def");
+  const was = w.count();
+  for (let i = 0; i < 37; i++) { w.later(100); await w.visit("/community/def"); }
+  assert.equal(w.count(), was + 1);
+  row = null; w.now([500, "broken"]); w.later(100);
+  assert.deepEqual(await w.visit("/community/def"), [200, "third"]);
+}));
+
 test("views are added up and written once, and a maker's own are left out", () => world(async w => {
   // The totals of the tests before this one are written first.
-  await new Promise(r => setTimeout(r, 5200));
-  const wrote = [];
-  w.env.DB = { prepare: sql => ({ bind: (...a) => ({ sql, a, first: async () => null }) }), batch: async l => { wrote.push(...l.filter(s => /SET views/.test(s.sql)).map(s => s.a)); return []; } };
+  await new Promise(r => setTimeout(r, 1700));
+  const wrote = [], answer = { results: [], meta: { rows_read: 3, rows_written: 2 } };
+  w.env.DB = { prepare: sql => ({ bind: (...a) => ({ a, all: async () => answer }) }), batch: async l => { wrote.push(l.map(s => [s.a[0], JSON.parse(s.a[1])])); return []; } };
   for (let i = 0; i < 25; i++) await w.visit("/community/abc");
   w.now(async () => new Response("{}", { headers: { "content-type": "application/json", "x-epixo-view": "abc" } }));
   const r = await site.fetch(new Request("https://epixo.example/api/posts/abc/me", { headers: { cookie: "epx_session=" + "b".repeat(40) } }), w.env, w.ctx);
   assert.equal(r.headers.get("x-epixo-view"), null);
   await Promise.all(w.jobs);
-  assert.deepEqual(wrote, [[26, "abc"]]);
+  assert.equal(wrote.length, 1, "every request writes");
+  const [[day, totals], views] = wrote[0];
+  assert.match(day, /^\d{4}-\d\d-\d\d$/);
+  assert.deepEqual(views, ["views", { abc: 26 }]);
+  // The project's state and who is asking: two questions. And two rows for the totals themselves.
+  assert.deepEqual([totals.hits, totals.request, totals.visit, totals.rows_read, totals.rows_written], [26, 26, 25, 6, 6]);
 }));

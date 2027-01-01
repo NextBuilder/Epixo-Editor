@@ -74,11 +74,15 @@ export const isSearch = (u: URL) => /^\/(community|makers|api\/posts)\/?$/.test(
 export const signInFirst = (req: { method: string; headers: Headers }, path: string) =>
   req.method === "GET" && !req.headers.has("rsc") && !hasSession(req.headers) && /^\/(dashboard|saved|notifications|settings)\/?$/.test(path) ? `/login?next=${path.replace(/\/$/, "")}` : null;
 
+// Pages that never ask who is looking: those finished at build time, the homepage and the page of one display. A unit test
+// checks that none of them does.
+export const isForAll = (path: string) => /^\/((boards|docs)(\/[\w.-]+)?|library|pricing|privacy|templates|terms)?\/?$/.test(path);
+
 // The address to store a page under when every signed-out visitor sees the same thing, or null when it must not be shared.
-// A project's page is the same for people who are signed in, too.
+// A project's page and those above are the same for people who are signed in, too.
 export function sharedPageKey(req: { method: string; url: string; headers: Headers }): string | null {
   const u = new URL(req.url);
-  if (req.method !== "GET" || (hasSession(req.headers) && !projectOf(u.pathname))) return null;
+  if (req.method !== "GET" || (hasSession(req.headers) && !projectOf(u.pathname) && !isForAll(u.pathname))) return null;
   if (u.pathname.startsWith("/_next/") || PRIVATE.test(u.pathname) || /\.\w+$/.test(u.pathname)) return null;
   if (!(req.headers.get("accept") ?? "").includes("text/html") || req.headers.has("rsc") || u.searchParams.has("_rsc")) return null;
   const path = u.pathname.replace(/(.)\/$/, "$1"), kept = new URLSearchParams();

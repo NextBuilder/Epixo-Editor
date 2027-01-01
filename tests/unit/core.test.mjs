@@ -1024,3 +1024,16 @@ test("an icon takes the colours of a theme and stays readable on a filled card",
   assert.ok(E.contrast(pause.bg, disc.bg) > 4.5, `${pause.bg} on ${disc.bg}`);
   assert.ok(E.contrast(s.widgets.find(w => w.glyph == "next").bg, s.bg) > 4.5);
 });
+
+test("an open editor asks and saves seldom when nothing happens, and often when something does", () => {
+  const min = 60000, linked = { linked: 1 }, shared = { shared: 1 }, alone = { linked: 0, shared: 0 };
+  assert.deepEqual([linked, shared, alone, null].map(v => E.pace(v, 0, 0).ask), [3000, 5000, min, min]);
+  assert.deepEqual([linked, shared, alone, null].map(v => E.pace(v, 0, 0).save), [3000, 3000, 10000, 10000]);
+  // Questions in eight hours with the editor left open beside other work: after coming back to it once, or working all day.
+  const asked = (v, work) => { let n = 0; for (let t = 0; t < 480 * min; n++) t += E.pace(v, t, work ?? t).ask; return n; };
+  assert.ok(asked(linked) < 300, `${asked(linked)} while nobody is there, and it was 9600`);
+  assert.ok(asked(alone) < 150);
+  assert.ok(asked(linked, 0) < 3000, `${asked(linked, 0)} while someone works all day, and it was 9600`);
+  // A teammate's or an AI app's change is still seen within ten seconds while someone works.
+  for (const v of [linked, shared]) for (const t of [0, 5, 60, 400]) assert.ok(E.pace(v, t * min, 1000).ask <= 10000);
+});

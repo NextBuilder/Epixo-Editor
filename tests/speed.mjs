@@ -31,7 +31,7 @@ try {
   let source = all;
   const ask = (sql, ...a) => source(sql, ...a);
   globalThis.EPIXO_ASK = { all: ask, first: async (sql, ...a) => (await ask(sql, ...a))[0] ?? null };
-  const { listPosts, placeOf, postBrands } = await import(new URL("posts.ts", LIB)), { getMaker, listMakers, makerCovers } = await import(new URL("makers.ts", LIB)), { rankPosts } = await import(new URL("rank.ts", LIB));
+  const { listPosts, placeOf, postBrands } = await import(new URL("posts.ts", LIB)), { getMaker, listMakers, makerCovers } = await import(new URL("makers.ts", LIB)), { RANK, rankPosts } = await import(new URL("rank.ts", LIB));
 
   const { few, now, day } = fill(db, accounts, projects);
   const size = fs.statSync(path.join(dir, "db")).size, words = db.prepare("SELECT SUM(LENGTH(block)) AS n FROM post_words_data").get().n;
@@ -42,11 +42,15 @@ try {
   if (performance.now() - t > 60) problems.push(`Lists of projects with equal ranks: ${(performance.now() - t).toFixed(0)} ms for three, and 60 ms is the most they may take`);
   t = performance.now();
   await rankPosts(env);
-  const ranked = Math.floor(Date.now() / 1000), firstRank = performance.now() - t;
+  const firstRank = performance.now() - t;
   t = performance.now();
   const before = db.prepare("SELECT TOTAL_CHANGES() AS n").get().n;
   await rankPosts(env);
   console.log(`${accounts} accounts, ${projects} projects, ${(size / 1e9).toFixed(2)} GB of which ${(words / 1e6).toFixed(0)} MB is the search list. Ranking: ${firstRank.toFixed(0)} ms at first, ${(performance.now() - t).toFixed(0)} ms and ${db.prepare("SELECT TOTAL_CHANGES() AS n").get().n - before} changes the next time.\n`);
+
+  // Ranks may be a tenth off (tests/unit/account.test.mjs). Here they are made exact, so that lists can be compared one by one.
+  const ranked = Math.floor(Date.now() / 1000);
+  db.exec(`UPDATE posts SET hot = ${RANK} WHERE hot != ${RANK}`);
 
   // The questions as they were before, for comparing. Ties are settled the same way as now.
   const old = o => {

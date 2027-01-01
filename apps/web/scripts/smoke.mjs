@@ -84,8 +84,8 @@ if (!quiet) for (const [method, p] of [["PATCH", "/api/admin/settings"], ["GET",
 await check("the dashboard does not exist for anyone else", shut);
 await check("scanner addresses are refused", (await fetch(base + "/.env")).status === 404 && (await fetch(base + "/wp-login.php")).status === 404);
 if (cookie) {
-  const mine = await fetch(base + "/", { headers: { accept: "text/html", cookie } });
-  await check("signed-in visitors never get a shared page", !mine.headers.has("x-epixo-cache"));
+  const mine = await fetch(base + "/community", { headers: { accept: "text/html", cookie } });
+  await check("signed-in visitors never get a shared page where theirs could differ", !mine.headers.has("x-epixo-cache"));
 }
 await check("sign-in answers need the cookie that started them", /error=failed/.test((await fetch(base + "/api/auth/github/callback?code=x&state=y", { redirect: "manual" })).headers.get("location") ?? ""));
 

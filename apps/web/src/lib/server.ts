@@ -193,6 +193,15 @@ export async function limit(key: string, max: number, windowSec: number, cost = 
   return (row?.count ?? 0) <= max;
 }
 
+// Limits for a minute of ordinary clicking and saving are counted by Cloudflare instead, which writes nothing to the database.
+// It counts in each of its places apart, so every limit that protects an account, a key or a mailbox stays with "limit".
+async function within(name: string, who: string, max: number, windowSec: number, cost = 1) {
+  const e = await env(), counter = windowSec !== 60 ? undefined : max === 60 ? e.MINUTE_60 : max === 120 ? e.MINUTE_120 : max === 240 ? e.MINUTE_240 : undefined, key = `${name}:${who}`;
+  if (!counter) return limit(key, max, windowSec, cost);
+  return (await Promise.all(Array.from({ length: cost }, () => counter.limit({ key })))).every(r => r.success);
+}
+export const mcpLimit = (connection: string, messages: number) => within("mcp", connection, 240, 60, messages);
+
 export async function guard(req: Request, opts: { auth?: boolean; feature?: Feature; rate?: [name: string, max: number, windowSec: number]; daily?: number; user?: User } = {}) {
   if (req.method !== "GET" && !(await sameOrigin(req))) {
     if (await limit("cross-site", 60, 3600)) await warn("cross-site", req, "", `${req.headers.get("origin")} to ${new URL(req.url).pathname}`);
@@ -208,7 +217,7 @@ export async function guard(req: Request, opts: { auth?: boolean; feature?: Feat
   if (opts.rate) {
     const [name, max, win] = opts.rate;
     const who = user?.id ?? clientIp(req);
-    if (!(await limit(`${name}:${who}`, max, win))) {
+    if (!(await within(name, who, max, win))) {
       if (await limit(`warned:${name}:${who}`, 1, 3600)) await warn("too-many", req, user?.handle ?? "", name);
       return { error: fail("Too many requests. Try again in a minute.", 429) };
     }

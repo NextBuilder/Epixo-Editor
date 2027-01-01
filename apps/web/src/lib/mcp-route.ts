@@ -1,6 +1,6 @@
 import { connectionFor, handleRpc } from "./mcp";
 import { PAUSED } from "./settings";
-import { clientIp, fail, limit, now, run, sameOrigin, settings, warn } from "./server";
+import { clientIp, fail, limit, mcpLimit, now, run, sameOrigin, settings, warn } from "./server";
 
 // Shared by /api/mcp (token in an Authorization header) and /api/mcp/<token> (token in the link, for apps that only take a URL).
 export async function serveMcp(req: Request, token: string) {
@@ -21,7 +21,7 @@ export async function serveMcp(req: Request, token: string) {
   }
   const many = Array.isArray(body);
   const list = (many ? (body as unknown[]) : [body]).slice(0, 20);
-  if (!(await limit(`mcp:${c.id}`, 240, 60, Math.max(1, list.length)))) return fail("Too many requests. Try again in a minute.", 429);
+  if (!(await mcpLimit(c.id, Math.max(1, list.length)))) return fail("Too many requests. Try again in a minute.", 429);
   if (list.some(m => (m as { method?: string })?.method === "initialize")) await run("UPDATE ai_connections SET last_used_at = ? WHERE id = ?", now(), c.id);
   const out = [];
   for (const m of list) {
