@@ -97,7 +97,7 @@ Sort projects into folders, go back to an earlier version at any time, and show 
 |---|---|
 | **Live Mirror** | See your design on a real board over USB while you edit. |
 | **Feels native** | A quiet, icon-led workspace with screen tabs, right-click menus, multi-select, project colours and a shortcut for everything. Light and dark mode, focus mode, pinch and pan, and a layout for phones. |
-| **19 widgets, 303 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
+| **21 widgets, 303 icons** | Labels, buttons, tabs, tables, switches, sliders, arcs, charts, pictures, keyboards and more. |
 | **Themes** | Restyle a whole project in one tap, from Black to Daylight. |
 | **Keyboard first** | Command menu, nudging, duplicating and full undo history. |
 | **Accessible** | Touch-target and contrast checks, and full reduced-motion support. |
@@ -124,10 +124,10 @@ Every change to the code generators is tested against real toolchains. The suite
 
 | Export | How it is checked | Result |
 |---|---|:-:|
-| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 127 / 127 identical |
-| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 127 / 127 identical† |
-| ESPHome YAML | Validated with `esphome config` | 127 / 127 valid |
-| MicroPython | Run on lv_micropython, rendered and compared | 126 / 127 identical* |
+| C for LVGL 8.4, 9.2, 9.4 and 9.6 | Compiled with `-Wall -Wextra -Werror`, rendered, compared byte for byte | 168 / 168 identical |
+| LVGL XML | Loaded by LVGL 9.4's XML engine, rendered and compared | 168 / 168 identical† |
+| ESPHome YAML | Validated with `esphome config` | 168 / 168 valid |
+| MicroPython | Run on lv_micropython, rendered and compared | 167 / 168 identical* |
 
 Not using LVGL? A drawing, an animation or a whole screen can also be saved as ready code for Adafruit GFX, U8g2, TFT_eSPI, LovyanGFX and M5GFX, Arduino_GFX, GxEPD2, framebuf in MicroPython, CircuitPython, ESPHome and Flipper Zero, or as PNG, GIF and BMP files.
 
@@ -156,8 +156,6 @@ A project is a small JSON file describing the board, the screens and the widgets
 
 Sign-in uses Apple, Google or GitHub, so Epixo never sees a password, and never asks for an email address. Projects stay private until you publish them or share them with a team. You can download everything Epixo keeps about you, sign out of every device, or delete your account from Settings. Every request is validated and rate limited, scanners are turned away before they reach the app, uploads are inspected, and a strict Content Security Policy keeps third-party scripts out. The code is scanned with CodeQL on every change.
 
-Putting Epixo on your own domain? Follow the [launch guide](LAUNCH.md).
-
 Found a problem? Please report it privately, as described in the [security policy](SECURITY.md).
 
 <br>
@@ -172,7 +170,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - [x] "Which export do I need?" chooser
 - [x] Pictures, rollers, text fields and keyboards
 - [x] Actions that call your firmware code
-- [x] 21 device fonts in 19 sizes, with five larger ones for readings
+- [x] 22 device fonts in 19 sizes, with five larger ones for readings
 - [x] Tabs and tables
 - [x] Your own font files
 - [x] Live data bindings from sensors
@@ -189,7 +187,7 @@ Found a problem? Please report it privately, as described in the [security polic
 - **Missing a display?** [Request it](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=board_request.yml)
 - **Have an idea?** [Suggest a feature](https://github.com/NextBuilder/Epixo-Editor/issues/new?template=feature_request.yml)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work with contributions.
+Epixo does not take pull requests. [How to help](CONTRIBUTING.md) says what does help.
 
 <br>
 

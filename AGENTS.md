@@ -4,6 +4,7 @@ Guidance for anyone changing this codebase.
 
 - `npm run gate` runs the unit tests and the type check. The build Cloudflare publishes from (`cf:build`) starts with it, so a failure stops the publish. Keep it that way.
 - Run `npm run check` before every commit. Run `tests/verify.sh` when `apps/editor/core.js`, `runtime/` or `tests/` change.
+- The browser tests are `tests/e2e/*.mjs` (`npm run e2e`, or `e2e:` and a name). They need a local build with test sign-in on port 8787: `tests/e2e/vars.mjs` prints the settings for `apps/web/.dev.vars`. GitHub runs all of them on every push. Run `tests/exports.sh` when the XML, ESPHome or MicroPython export changes, and put the result in `README.md` and `tests/RESULTS.txt`.
 - `apps/editor/` has no build step and no framework. Keep it that way. Logic belongs in `core.js` with a test in `tests/unit/`.
 - Never edit a migration that has shipped. Add a new numbered file in `apps/web/migrations/`, and apply it to the live database before pushing: publishing does not.
 - Never commit secrets or local settings files.
@@ -42,4 +43,7 @@ Guidance for anyone changing this codebase.
 - Security headers live in `apps/web/public/_headers` only; `next.config.ts` reads them from there. Inline scripts run only with a hash listed there or the one-time code `worker.ts` adds, so change the hash when you change one; a unit test checks it. The site's address lives in `SITE_URL` in `wrangler.jsonc` only.
 - Images live in R2 when the `MEDIA` binding exists, otherwise in KV (`MEDIA_KV`). Always go through `src/lib/media.ts`.
 - With R2, `src/lib/archive.ts` moves versions over a day old out of the database every hour. Read one with `openVersion`, never from `versions.json` alone. Triggers in `migrations/0014_version_files.sql` list the file of a deleted version for removal 30 days later, as long as a backup can name it. Only `posts/` and `avatars/` have a public address.
+- Only `main` exists, and nothing may create a branch or a pull request: a unit test refuses Dependabot and workflows that can write. `.github/workflows/packages.yml` lists security problems and newer packages every Monday (`scripts/outdated.sh`). Take updates by hand, and remove an entry from `overrides` in `apps/web/package.json` once `npm audit` is clean without it.
+- Anything new that holds something about a person goes into `everythingOf` in `src/lib/account.ts`, is removed with the account, and is named on the privacy page. A unit test checks the first two.
+- How to deploy, go live or recover the site is not written down in this public repository. The owner keeps that guide.
 - Every commit is authored and committed as `Kishan Pratap Singh <158418132+NextBuilder@users.noreply.github.com>`, with no co-author or session lines, pushed straight to `main`. Set this with `git config user.name` and `git config user.email` before the first commit.

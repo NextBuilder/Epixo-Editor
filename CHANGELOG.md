@@ -5,6 +5,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- A check every Monday for security problems and newer versions of packages. It makes no branches and no pull requests.
+- `tests/exports.sh` checks the LVGL XML, ESPHome and MicroPython exports in one go.
 - **Show more** at the end of Community, so every project can be reached.
 - A small copy of each picture is kept when you publish, so lists load faster and stay sharp.
 - Each account holds up to 100 MB of projects, versions, library parts and published projects. Settings shows what takes up room, and you are told at 80%. When an account is full, your work stays in the browser and is saved as soon as there is room.
@@ -91,7 +93,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - Screen tabs above the canvas: double-click to rename, right-click to duplicate, reorder or delete.
 - An 8 px grid with snapping, layers you drag into order, and a shortcuts sheet (press ?).
 - Sign in with Apple, next to Google and GitHub. The sign-in page shows only the ways that are set up.
-- A launch guide, [LAUNCH.md](LAUNCH.md), and `npm run deploy` in `apps/web`, which builds, updates the database and publishes.
+- `npm run deploy` in `apps/web`, which builds, updates the database and publishes.
 - `robots.txt` and a sitemap with every guide and board.
 - Pictures: an Image widget for logos and photos. Choose a picture in the inspector, or drop or paste one onto the screen. It is exported as LVGL image data for LVGL 9 (RGB565, with an alpha plane when needed) and for LVGL 8 at 16-bit, byte-swapped 16-bit and 32-bit colour, and as an image file for ESPHome.
 - Roller, Text field and Keyboard widgets. A keyboard types into the first text field on its screen and into any field that gets focus, and a text field runs its action when you press Enter. New keyboards sit full width along the bottom of the screen.
@@ -108,6 +110,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - AI design inside the editor: the Ask AI bar, building a screen from a picture, and AI credits, with their settings and limits. AI works through MCP only, from Claude, ChatGPT or any app that supports it, and it stays free. A built-in version is planned for Epixo Editor Pro.
 
 ### Changed
+- The download in Settings now also holds saved posts, reports, notifications, sign-ins, the days you were active and a list of earlier versions.
+- Bug reports and ideas are welcome, and pull requests are not taken.
 - Community, Makers, search and profiles answer in a few milliseconds, also with 100,000 accounts and 50,000 projects. Search still finds parts of words, and needs at least two letters.
 - Community shows still pictures first and starts the films when they come into view. It loads about a third less, and nothing moves while it loads.
 - The editor draws its display at the right size from the start, so nothing jumps while it loads.
@@ -141,6 +145,8 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - The Activity rings template spaces its goals evenly on tall, narrow screens such as the T-Display-S3.
 
 ### Fixed
+- Deleting an account or a post also deletes the reports about it, and the reports that person sent.
+- A new announcement shows at once on your own domain too, where it could stay hidden for up to ten minutes.
 - Dates such as "5m ago" and the year in the footer no longer make a page redraw itself when the minute or the year turns while it loads.
 - Exporting C code for a design with a very large picture no longer fails.
 - In the LVGL XML export, a text field on one line keeps its height when the text is taller than the field.
@@ -162,6 +168,7 @@ Notable changes to Epixo. The format follows [Keep a Changelog](https://keepacha
 - CI passes again: the dependency review job, which needs a repository setting that is off, is gone, and npm audit already checks every change.
 
 ### Security
+- The build tools use `glob` 15, `ws` 8.23.4 and `minimatch` 11.0.33, which fixes seven warnings. Visitors never ran any of them.
 - The dashboard, two-factor and backups are locked with `DATA_KEY` only, and no longer with the GitHub sign-in secret when it is missing. The health check fails without it.
 - A new backup counts only after it has been read back and opened.
 - The dashboard has one owner and no other admins. The database refuses rows in the `admins` table, and nothing reads it any more.
