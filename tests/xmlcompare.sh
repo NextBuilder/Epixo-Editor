@@ -23,3 +23,4 @@ for d in cases/*/; do
   if [ $ok = 1 ]; then pass=$((pass+1)); else fail=$((fail+1)); fi
 done
 echo "xml v9.4: $pass passed, $fail failed"
+[ "$fail" = 0 ]

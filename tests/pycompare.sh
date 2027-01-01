@@ -17,3 +17,4 @@ for d in cases/*/; do
   if [ $ok = 1 ]; then pass=$((pass+1)); else fail=$((fail+1)); fi
 done
 echo "micropython: $pass passed, $fail failed"
+[ "$fail" = 0 ]

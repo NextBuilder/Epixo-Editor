@@ -24,8 +24,8 @@ tests/cases/
 tests/native/lib-*/
 tests/native/*_render
 tests/native/rt_render[0-9]*
-tests/esphome/*.yaml
-tests/esphome/*.log
+tests/esphome/*
+!tests/esphome/run.sh
 
 # Editors and OS
 .DS_Store
@@ -35,4 +35,3 @@ Thumbs.db
 !.vscode/extensions.json
 *.log
 coverage/
-tests/esphome/epixo_images/

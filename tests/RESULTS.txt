@@ -1,9 +1,9 @@
-Last full run: 24 December 2026
+Last full run: 1 January 2027, with tests/verify.sh and tests/exports.sh
 
-v9.2.2: 127 passed, 0 failed
-v9.4.0: 127 passed, 0 failed
-v9.6.0: 127 passed, 0 failed
-v8.4.0: 127 passed, 0 failed
-xml v9.4: 127 passed, 0 failed
-esphome: 127 passed, 0 failed
-micropython: 126 passed, 1 failed (kitchen_sink: spinner drawn as an arc)
+v8.4.0: 168 passed, 0 failed
+v9.2.2: 168 passed, 0 failed
+v9.4.0: 168 passed, 0 failed
+v9.6.0: 168 passed, 0 failed
+xml v9.4: 168 passed, 0 failed
+esphome: 168 passed, 0 failed
+micropython: 167 passed, 1 failed (kitchen_sink: spinner drawn as an arc)

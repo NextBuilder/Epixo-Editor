@@ -34,3 +34,4 @@ YAML
   if ${ESPHOME:-esphome} config $f > esphome/$n.log 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $n"; fi
 done
 echo "esphome: $pass passed, $fail failed"
+[ "$fail" = 0 ]
