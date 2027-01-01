@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { CHECKED_FOR, isOwnerId } from "./access";
 import { databaseUse, filesUse } from "./growth";
 import { imagesOf } from "./pictures-of";
+import { todaysUse } from "./usage";
 import { checkCode, mark, masterKey, sameText, unseal } from "./two-factor";
 import { all, badgeSql, currentUser, env, first, limit, now, run, warn, type User } from "./server";
 import type { Badge } from "@/components/tick";
@@ -110,7 +111,7 @@ export async function overview() {
   const e = await env(), t = now(), span = days(30), from = span[0], since = Date.parse(from) / 1000;
   const q = (sql: string, ...a: unknown[]) => e.DB.prepare(sql).bind(...a);
   const perDay = (table: string) => q(`SELECT date(created_at, 'unixepoch') AS day, COUNT(*) AS n FROM ${table} WHERE created_at >= ? GROUP BY day`, since);
-  const [totals, people, posts, active, counts, faults] = await e.DB.batch<Record<string, number & string>>([
+  const [totals, people, posts, active, counts, faults, newer] = await e.DB.batch<Record<string, number & string>>([
     q(`SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM users WHERE created_at > ?1 - 604800) AS new_users,
         (SELECT COUNT(*) FROM projects) AS projects, (SELECT COUNT(*) FROM posts) AS posts, (SELECT COUNT(*) FROM posts WHERE created_at > ?1 - 604800) AS new_posts,
         (SELECT COUNT(*) FROM comments) AS comments, (SELECT COUNT(*) FROM likes) AS likes, (SELECT COUNT(*) FROM saves) AS saves, (SELECT COUNT(*) FROM follows) AS follows,
@@ -123,13 +124,17 @@ export async function overview() {
     q("SELECT day, COUNT(*) AS n FROM active_days WHERE day >= ? GROUP BY day", from),
     q("SELECT day, name, n FROM counts WHERE day >= ?", from),
     q("SELECT page, kind, place, SUM(n) AS n, SUM(SUM(n)) OVER () AS total FROM browser_errors WHERE day >= ? GROUP BY page, kind, place ORDER BY n DESC LIMIT 8", from),
+    // Each day is one row now. Older ones are in "counts".
+    q("SELECT t.day, j.key AS name, j.value AS n FROM totals t, json_each(t.n) j WHERE t.day BETWEEN ? AND '9'", from),
   ]);
-  const series = (rows: { day: string; n: number }[]): Series => { const m = new Map(rows.map(r => [r.day, r.n])); return span.map(d => ({ day: d, n: m.get(d) ?? 0 })); };
-  const named = (name: string) => (counts.results as unknown as { day: string; name: string; n: number }[]).filter(r => r.name === name);
+  const series = (rows: { day: string; n: number }[]): Series => { const m = new Map<string, number>(); for (const r of rows) m.set(r.day, (m.get(r.day) ?? 0) + r.n); return span.map(d => ({ day: d, n: m.get(d) ?? 0 })); };
+  const named = (name: string) => ([...counts.results, ...newer.results] as unknown as { day: string; name: string; n: number }[]).filter(r => r.name === name);
   const sum = (name: string) => named(name).reduce((s, r) => s + r.n, 0);
   return {
     totals: totals.results[0] as Record<string, number>,
     database: databaseUse(totals.meta.size_after ?? 0, e.DATABASE_MB),
+    // The paid plan has no limits for a day.
+    today: (Number(e.DATABASE_MB) || 500) > 500 ? [] : todaysUse((name, d) => named(name).find(r => r.day === d)?.n ?? 0, span),
     files: filesUse(Number(totals.results[0].files), !!e.MEDIA),
     people: series(people.results as never), posts: series(posts.results as never), active: series(active.results as never), visits: series(named("visit")),
     use: { editor: sum("editor"), saved: sum("saved"), published: sum("published"), opened: sum("opened"), "ai-apps": sum("ai-apps") },

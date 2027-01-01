@@ -138,6 +138,25 @@ await step("every change is in the audit log, and refused tries are in security"
   expect(await boss.page.isVisible("text=Wrong two-factor code"), "the wrong code is not shown");
 });
 
+await step("today's use of the free plan is shown, with a warning from half of a limit", async () => {
+  const day = new Date().toISOString().slice(0, 10), was = sql(`SELECT n FROM totals WHERE day = '${day}'`)[0]?.n;
+  const put = n => sql(`INSERT OR REPLACE INTO totals (day, n) VALUES ('${day}', '${JSON.stringify(n)}')`);
+  const look = async () => { await boss.page.goto(BASE + "/admin", { waitUntil: "networkidle" }); return [await boss.page.innerText("#today"), (await boss.page.innerText("main")).replace(await boss.page.innerText("#today"), "")]; };
+  try {
+    put({ hits: 1200, rows_written: 30000 });
+    const [calm, top] = await look();
+    expect(/Requests\s+1,\d{3} of 100,000\s*1%/.test(calm) && /Database rows written\s+30,\d{3} of 100,000\s*30%/.test(calm), `the panel says: ${calm}`);
+    expect(!/free limit/.test(top), "it warns too early");
+    put({ hits: 1200, rows_written: 60500 });
+    const [, warned] = await look();
+    expect(/Database rows written: 60% of today's free limit is used/.test(warned), "there is no warning at 60%");
+    await boss.page.click("a[href='#today']");
+    await boss.page.waitForFunction(() => { const r = document.querySelector("#today").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
+    if (shots) for (const [name, width, scheme] of [["light", 1280, "light"], ["dark", 1280, "dark"], ["phone", 390, "light"]]) { await boss.page.setViewportSize({ width, height: 900 }); await boss.page.emulateMedia({ colorScheme: scheme }); await look(); await boss.page.screenshot({ path: `${shots}/today-${name}.png`, fullPage: true }); }
+    await boss.page.setViewportSize({ width: 1280, height: 900 }); await boss.page.emulateMedia({ colorScheme: null });
+  } finally { put(was ? JSON.parse(was) : {}); }
+});
+
 await step("every screen opens, fits a phone and has no errors", async () => {
   boss.page.errors.length = 0;
   for (const [w, h] of [[1440, 900], [390, 844]]) {
