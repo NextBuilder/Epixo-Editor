@@ -416,6 +416,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 
 /* sheets */
 .scrim{position:fixed;inset:0;background:light-dark(rgba(18,22,33,.38),rgba(0,0,0,.6));display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;animation:fade .16s ease-out}
+.scrim.now,.scrim.now>.sheet{animation:none}
 .scrim.out{animation:fadeout .16s ease forwards}
 @keyframes fade{from{opacity:0}}
 @keyframes fadeout{to{opacity:0}}

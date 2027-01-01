@@ -726,6 +726,8 @@ async function addPicture(file, at) {
 // The studio draws pictures and animations. It downloads the first time it is needed.
 const STUDIO_DIR = 'studio/', MOVING = /^video\/|^image\/gif$/; let studio = null;
 const SCRIPTS = {}, script = f => SCRIPTS[f] = SCRIPTS[f] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = STUDIO_DIR + f; s.onload = ok; s.onerror = e => { delete SCRIPTS[f]; s.remove(); no(e); }; document.head.appendChild(s); });
+// Zip files are made only on export, so on the website that code comes after everything else.
+const zipTool = () => window.JSZip ? Promise.resolve() : script('../jszip.min.js');
 // The project as a sketch for the Epixo library.
 async function sketch(P) {
   await Promise.all(['pixels.js', 'epixo.js'].map(script)); await script('project.js');
@@ -734,7 +736,7 @@ async function sketch(P) {
 }
 const loadStudio = () => studio = studio || (async () => {
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = STUDIO_DIR + 'studio.css'; const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; }); document.head.appendChild(css);
-  await Promise.all(['pixels.js', 'epixo.js'].map(script)); await Promise.all([script('code.js'), script('studio.js'), styled]);
+  await Promise.all(['pixels.js', 'epixo.js'].map(script)); await Promise.all([script('code.js'), script('studio.js'), styled, zipTool().catch(() => {})]);
   return EpixoStudio({E, I, ico, esc, h, modal, menu, toast, xBtn, saveFile, copyText, popOpen: () => !!closePop, file: f => asset(STUDIO_DIR + f),
     faces: () => [['', 'Montserrat'], ...Object.entries(E.FACES).map(([k, f]) => [k, f.n]), ...Object.entries(S.p.fonts || {}).map(([k, f]) => [k, f.n])], sizes: k => k && E.faceInfo(k).sizes || E.sizesOf(k),
     font: async (k, size) => { if (!k) return null; const b = await EpixoEngine.font(ENGINE, k + '_' + size); if (!b) throw new Error('No font'); return E.readFont(b); }, family: () => 'Montserrat',
@@ -1675,7 +1677,7 @@ Board packs follow the official driver library examples but Epixo has not built 
 // Espressif's display package finds a board by the one name that is switched on in this file.
 const panelConf = async id => (await asset('packs/espanel/esp_panel_board_supported_conf.h')).replace(/#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED\s+\(0\)/, '#define ESP_PANEL_BOARD_DEFAULT_USE_SUPPORTED   (1)').replace(new RegExp('^// #define ' + id + '\\s*$', 'm'), '#define ' + id);
 async function buildZip(sel, st) {
-  if (!window.JSZip) throw new Error('zip tool did not load');
+  await zipTool().catch(() => { throw new Error('zip tool did not load'); });
   const P = S.p, z = new JSZip(), lv = S.lv, pk = E.packOf(P.board), parts = [];
   const files = new Map();
   for (const f of E.usedFaces(P)) { const b = await EpixoEngine.font(ENGINE, f.key); if (!b) throw new Error('the font ' + faceName(f.face) + ' did not download'); files.set(f.key, b); }
@@ -2057,9 +2059,13 @@ const welcome = async somebody => {
   if (seenWelcome() || /[?&](open|remix|link|template|board|new)=/.test(location.search) || document.querySelector('script[src="live.js"]')) return;
   if (somebody) await capsReady;
   if (somebody && CAP.db && CAP.uid && CAP.uid != 'local') { try { if ((await CAP.db.collection('data/users/' + CAP.uid).limit(1).get()).docs.length) { markWelcome(); return; } } catch (e) {} }
-  if (!$('#modalRoot').children.length) openWelcome(false);
+  if ($('#modalRoot').children.length) return;
+  openWelcome(false);
+  // Before anything else was shown there is nothing to fade in from.
+  if (!somebody) $('#modalRoot').lastElementChild.classList.add('now');
 };
 // Nobody has signed in on this browser, so there is nothing to ask first.
 if (window.epixoHost && !/(^|; )epx_in=1/.test(document.cookie)) welcome(false);
 else addEventListener('load', () => setTimeout(welcome, 400, true));
+addEventListener('load', () => setTimeout(() => zipTool().catch(() => {}), 3000));
 })();

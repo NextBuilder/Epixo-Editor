@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "./motion.css";
 
+/* Until Geist arrives, the phone's or computer's own font stands in at Geist's size, so no line breaks differently and nothing moves. */
+@font-face { font-family: "Geist from Roboto"; font-weight: 100 500; src: local("Roboto"), local("Roboto Regular"); size-adjust: 102.9%; ascent-override: 97.7%; descent-override: 28.7%; line-gap-override: 0%; }
+@font-face { font-family: "Geist from Roboto"; font-weight: 501 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 105.6%; ascent-override: 95.2%; descent-override: 27.9%; line-gap-override: 0%; }
+@font-face { font-family: "Geist from Arial"; font-weight: 100 500; src: local("Arial"), local("Liberation Sans"); size-adjust: 101%; ascent-override: 99.5%; descent-override: 29.2%; line-gap-override: 0%; }
+@font-face { font-family: "Geist from Arial"; font-weight: 501 900; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 98.8%; ascent-override: 101.7%; descent-override: 29.9%; line-gap-override: 0%; }
+
 /* Epixo design tokens. Apple's system type, calm greys, one blue. Every colour is a token, so dark mode is one block. */
 @theme {
   --color-paper: #F5F5F7;
@@ -26,8 +32,8 @@
   --color-danger: #D70015;
   --color-danger-soft: rgb(255 59 48 / 0.1);
   --color-heart: #FF2D55;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist Variable", "Segoe UI Variable Display", system-ui, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Variable", "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Geist Variable", "Geist from Roboto", "Geist from Arial", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Variable", "Geist from Roboto", "Geist from Arial", system-ui, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
   --text-hero: clamp(2.6rem, 1.6rem + 3.9vw, 4.75rem);
   --text-hero--line-height: 1.05;

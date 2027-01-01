@@ -117,6 +117,10 @@ await step("pages stay small, and nothing jumps while they load", async () => {
   for (const [path, most] of Object.entries(BUDGET)) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }), page = await ctx.newPage(), cdp = await ctx.newCDPSession(page), blobs = new Set();
     let bytes = 0;
+    // As on Android, which has no font of ours: Geist downloads and takes the place of the phone's own font.
+    await page.route(/\.css(\?|$)/, async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/-apple-system, ?BlinkMacSystemFont, ?("SF Pro \w+", ?)?/g, "") }); });
+    // It comes late, as on a slow connection, so a text that moves then is seen.
+    await page.route(/\.woff2/, async r => { await new Promise(f => setTimeout(f, 900)); await r.continue(); });
     await cdp.send("Network.enable");
     cdp.on("Network.requestWillBeSent", e => { if (!e.request.url.startsWith(BASE)) blobs.add(e.requestId); });
     cdp.on("Network.loadingFinished", e => { if (!blobs.has(e.requestId)) bytes += e.encodedDataLength; });
