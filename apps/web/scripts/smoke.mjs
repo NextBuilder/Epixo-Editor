@@ -74,6 +74,8 @@ for (let i = 0; i < 10 && !shared; i++) {
 await check("signed-out visitors share a ready page", shared);
 const editor = await (await fetch(base + "/editor/")).text();
 const boot = [...editor.matchAll(/(?:src|href)="(v\/[^"]+)"/g)].map(m => m[1]);
+// The editor asks for the zip tool by itself, a little later.
+if (boot.length) boot.push(`${boot[0].split("/").slice(0, 2).join("/")}/jszip.min.js`);
 const parts = await Promise.all(boot.map(f => fetch(`${base}/editor/${f}`)));
 await check("editor files load and are kept by browsers", boot.length >= 6 && parts.every(r => r.ok && /immutable/.test(r.headers.get("cache-control") ?? "")));
 let shut = true;
