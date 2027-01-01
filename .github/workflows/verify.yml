@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths: ["apps/editor/core.js", "apps/editor/fonts/**", "runtime/**", "tests/**", "engine/**", "apps/editor/studio/**", "libraries/Epixo/src/**"]
-  pull_request:
-    paths: ["apps/editor/core.js", "apps/editor/fonts/**", "runtime/**", "tests/**", "engine/**", "apps/editor/studio/**", "libraries/Epixo/src/**"]
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:

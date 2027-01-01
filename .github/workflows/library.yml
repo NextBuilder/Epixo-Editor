@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths: ["libraries/**", "apps/editor/studio/epixo.js", ".github/workflows/library.yml"]
-  pull_request:
-    paths: ["libraries/**", "apps/editor/studio/epixo.js", ".github/workflows/library.yml"]
 
 permissions:
   contents: read
