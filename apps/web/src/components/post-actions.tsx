@@ -138,7 +138,7 @@ export function ReportButton({ id }: { id: string }) {
   const [reason, setReason] = useState("");
   const [state, setState] = useState<"" | "sent" | string>("");
   const router = useRouter();
-  if (state === "sent") return <p className="text-sm text-graphite">Thanks. A moderator will look at it.</p>;
+  if (state === "sent") return <p className="text-sm text-graphite">Thanks. We will look at it.</p>;
   if (!open)
     return (
       <button className="flex items-center gap-1.5 text-sm text-mist hover:text-ink" onClick={() => (signedInHere() ? setOpen(true) : router.push(`/login?next=/community/${id}`))}>

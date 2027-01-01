@@ -16,7 +16,7 @@ export default function Terms() {
         <ul>
           <li>Only publish things you have the right to share.</li>
           <li>No spam, no hateful or sexual content, no malware.</li>
-          <li>Moderators may hide or remove posts and comments that break these rules.</li>
+          <li>We may hide or remove posts and comments that break these rules, and close accounts that keep doing it.</li>
         </ul>
         <h2>No warranty</h2>
         <p>Epixo is provided as is. Exported code is tested, but always test on your hardware before you ship a product.</p>

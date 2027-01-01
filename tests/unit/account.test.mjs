@@ -36,6 +36,7 @@ const { checkBackup, dropBackup, makeBackup, readBackup } = await import(new URL
 const { moveVersions, openVersion } = await import(new URL("archive.ts", LIB));
 const { inUse, sweep, toRemove } = await import(new URL("leftovers.ts", LIB));
 const core = createRequire(import.meta.url)("../../apps/editor/core.js");
+const { deleteAccount, deletePost, everythingOf } = await import(new URL("account.ts", LIB));
 const { leaveAllTeams, removeMember } = await import(new URL("teams.ts", LIB));
 
 const MB = 1024 * 1024, text = n => "x".repeat(n);
@@ -118,6 +119,36 @@ test("leaving a team cannot push its owner past the limit, but deleting an accou
 // Files, the way the site's storage keeps them.
 const storage = () => { const files = new Map(); return { files, put: async (k, v) => void files.set(k, v), get: async k => files.get(k)?.slice().buffer ?? null, delete: async k => void files.delete(k) }; };
 const TABLES = db => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(t => t.name);
+
+test("a download holds everything about someone, and deleting their account leaves nothing behind", async () => {
+  const db = open(), q = (sql, ...a) => db.prepare(sql).run(...a);
+  person("ann"); person("bob"); person("cat");
+  for (const who of ["ann", "bob"]) q("INSERT INTO posts (id, owner_id, title, w, h, json, created_at, updated_at) VALUES (?, ?, 'T', 1, 1, '{}', 1, 1)", `post-${who}`, who);
+  q("INSERT INTO projects (id, owner_id, name, w, h, json, created_at, updated_at) VALUES ('pr', 'ann', 'P', 1, 1, '{}', 1, 1)");
+  q("INSERT INTO versions (id, project_id, at, saved_by, name, size, json) VALUES ('v', 'pr', 1, 'ann', 'First idea', 2, '{}')");
+  q("INSERT INTO parts (id, owner_id, name, w, h, json, created_at) VALUES ('part', 'ann', 'Dial', 1, 1, '{}', 1)");
+  q("INSERT INTO comments (id, post_id, user_id, body, created_at) VALUES ('c', 'post-bob', 'ann', 'Nice', 1)");
+  for (const t of ["likes", "saves"]) q(`INSERT INTO ${t} (post_id, user_id, created_at) VALUES ('post-bob', 'ann', 1)`);
+  q("INSERT INTO follows VALUES ('ann', 'bob', 1)");
+  q("INSERT INTO hire_requests (id, to_user, from_user, name, email, message, created_at) VALUES ('h', 'bob', 'ann', 'Ann', 'ann@example.com', 'Hi', 1)");
+  q("INSERT INTO reports VALUES ('r1', 'post-bob', 'ann', 'Copied', 1), ('r2', 'post-ann', 'bob', 'Spam', 1), ('r3', 'post-bob', 'cat', 'Spam', 1)");
+  q("INSERT INTO ai_connections (id, token_hash, user_id, label, created_at) VALUES ('ai', 'x', 'ann', 'Claude', 1)");
+  q("INSERT INTO notifications (id, user_id, kind, created_at) VALUES ('n', 'ann', 'like', 1)");
+  q("INSERT INTO teams VALUES ('team', 'Lab', 1)"); q("INSERT INTO team_members (team_id, user_id, role, created_at, joined_at) VALUES ('team', 'ann', 'owner', 1, 1)");
+  q("INSERT INTO sessions (id, user_id, expires_at, agent, place) VALUES ('hidden-session', 'ann', 9, 'Firefox', 'IN')"); q("INSERT INTO active_days VALUES ('2026-12-31', 'ann')");
+
+  const file = await everythingOf({ ...db.prepare("SELECT * FROM users WHERE id = 'ann'").get(), session: "hidden-session" });
+  for (const k of ["projects", "versions", "posts", "comments", "likes", "saves", "following", "hire_requests_sent", "ai_connections", "teams", "library", "notifications", "reports", "sign_ins", "active_days"]) assert.equal(file[k]?.length, 1, `${k} is missing from the download`);
+  assert.doesNotMatch(JSON.stringify(file), /hidden-session|token_hash/);
+
+  await deleteAccount({ id: "ann", avatar: null });
+  const left = [];
+  for (const { name } of db.prepare("SELECT name FROM pragma_table_list WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all())
+    for (const row of db.prepare(`SELECT * FROM "${name}"`).all()) if (Object.values(row).some(v => typeof v === "string" && /\bann\b|post-ann/i.test(v))) left.push(name);
+  assert.deepEqual(left, []);
+  await deletePost("post-bob", "[]");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM reports").get().n, 0, "a report outlived its project");
+});
 
 test("a backup put into an empty database brings back every row, and its projects open", async () => {
   const db = open(), kv = storage();
