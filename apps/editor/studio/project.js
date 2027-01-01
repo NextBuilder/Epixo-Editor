@@ -142,7 +142,7 @@ function genDisplay(P, theme) {
 /* ---------------- the project ---------------- */
 // Returns {name, files: [{name, text}], ready, notes}. fileOf gives the bytes of a font file of your own.
 function make(project, fileOf) {
-  const P = project, known = E.BOARDS.find(x => x.id == P.board.id) || P.board, mono = oneColour = !!isMono(known), notes = new Set(), assets = [], headers = new Set(), looks = new Map(), used = new Map(), fonts = [];
+  const P = project, known = E.BOARDS.find(x => x.id == P.board.id) || P.board, mono = oneColour = !!isMono(known), notes = new Set(), assets = [], headers = new Set(), looks = new Map(), fonts = [];
   E.usedFaces(P);  // learns the project's own fonts
   const words = new Map();  // every font with the text it has to draw
   const spell = (face, text) => { const k = face || ''; words.set(k, (words.get(k) || '') + text); }, FULL = 'Ag';
@@ -178,7 +178,7 @@ function make(project, fileOf) {
   const shapes = new Set();
   const decl = [], setup = [], glow = [], lives = [];
   const all = P.screens.map(s => {
-    const page = 'ui_' + E.ident(s.name), D = [], S = [], groups = new Set();
+    const page = 'ui_' + E.ident(s.name), D = [], S = [];
     D.push(`epx::Page ${page}(screen);`); S.push(`${page}.back(${hex(s.bg)});`);
     const pairs = E.keyboardPairs(s), keyboards = [];
     s.widgets.forEach(w => {

@@ -4,7 +4,6 @@ export type Board = (typeof core.boards)[number];
 export const BOARDS: Board[] = core.boards;
 export const TEMPLATES = core.templates;
 export const KINDS = core.kinds;
-export const WIDGETS = core.widgets;
 
 export const findBoard = (id: string) => BOARDS.find(b => b.id === id) ?? null;
 

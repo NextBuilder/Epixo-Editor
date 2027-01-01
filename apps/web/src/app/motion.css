@@ -36,7 +36,6 @@
 }
 @keyframes m-roll-up { from { opacity: 0; transform: translateY(60%) } }
 @keyframes m-roll-down { from { opacity: 0; transform: translateY(-60%) } }
-@keyframes m-grow-x { from { transform: scaleX(0) } }
 @keyframes m-check { from { stroke-dashoffset: 24 } to { stroke-dashoffset: 0 } }
 
 /* No fade: the first picture must be there at once. */
@@ -196,24 +195,12 @@
   .sheet-out { animation: m-pop-out 0.22s var(--ease-in-out) both }
 }
 
-.grow-x {
-  transform-origin: left;
-  animation: m-grow-x 1.2s var(--ease-out) both;
-  animation-delay: 0.2s;
-}
-
 .check-draw {
   stroke-dasharray: 24;
   animation: m-check 0.5s var(--ease-out) 0.15s both;
 }
 
 .scale-in { animation: m-scale-in 0.45s var(--spring) both }
-
-.tilt {
-  transform-style: preserve-3d;
-  transition: transform 0.8s var(--ease-out);
-  will-change: transform;
-}
 
 .nav-pill {
   position: absolute;
@@ -246,7 +233,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .html-m [data-reveal] { opacity: 1; transform: none; filter: none; transition: none }
-  .stagger > *, .settle, .page-enter, .sheet-in, .scrim-in, .grow-x, .menu-in > *, .rise, .notice-in, .bar-in { animation: none }
+  .stagger > *, .settle, .page-enter, .sheet-in, .scrim-in, .menu-in > *, .rise, .notice-in, .bar-in { animation: none }
   .img-fade { opacity: 1; transform: none }
   .shimmer, .shimmer-dark { animation: none }
   .lift:hover, .group:hover .hover-device > * { transform: none }

@@ -374,7 +374,7 @@ function syncCurrent() {
 }
 // When a screen opens in preview, its readings rise to their value. A touch finishes the rise at once.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let last = 0, rafQ = false, riseAt = 0;
+let last = 0, riseAt = 0;
 function frame(t) {
   if (engineState != 'on') return;
   try { advance(t); } catch (e) { report(e); engineLost(e); return; }

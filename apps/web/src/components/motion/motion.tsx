@@ -42,32 +42,6 @@ export function FadeImg({ className = "", now = false, ...p }: React.ImgHTMLAttr
   return <img ref={ref} {...p} loading="lazy" alt={p.alt ?? ""} className={`img-fade ${ok ? "ready" : ""} ${className}`} onLoad={() => setOk(true)} />;
 }
 
-export function Tilt({ children, className = "", max = 7, style }: { children: ReactNode; className?: string; max?: number; style?: CSSProperties }) {
-  const el = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const d = el.current;
-    if (!d || reduced() || matchMedia("(pointer: coarse)").matches) return;
-    const host = d.parentElement ?? d;
-    const move = (e: PointerEvent) => {
-      const r = host.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      d.style.transform = `perspective(1100px) rotateY(${x * max}deg) rotateX(${-y * max}deg) translateZ(0)`;
-      d.style.transitionDuration = "0.25s";
-    };
-    const leave = () => {
-      d.style.transform = "";
-      d.style.transitionDuration = "";
-    };
-    host.addEventListener("pointermove", move);
-    host.addEventListener("pointerleave", leave);
-    return () => {
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerleave", leave);
-    };
-  }, [max]);
-  return <div ref={el} className={`tilt ${className}`} style={style}>{children}</div>;
-}
-
 export function Roll({ value }: { value: number }) {
   const prev = useRef(value);
   const dir = value >= prev.current ? "roll-up" : "roll-down";

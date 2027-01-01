@@ -135,7 +135,7 @@ p { text-wrap-style: pretty }
 ::selection { background: color-mix(in srgb, var(--color-signal) 24%, transparent) }
 :root { caret-color: var(--color-signal); accent-color: var(--color-signal); scrollbar-color: var(--color-line-strong) transparent }
 a { text-underline-offset: 3px; text-decoration-thickness: 1px }
-dd, td, .tabular { font-variant-numeric: tabular-nums }
+dd, td { font-variant-numeric: tabular-nums }
 
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-signal) 55%, transparent);
@@ -304,7 +304,6 @@ select.row-input {
 .avatar { display: grid; place-items: center; flex: none; border-radius: 999px; color: #fff; font-weight: 600; letter-spacing: 0; overflow: hidden; object-fit: cover }
 
 .divider { height: 0.5px; background: var(--color-line-strong) }
-.kbd { font: 500 12px var(--font-sans); padding: 1px 6px; border-radius: 6px; background: var(--color-fill); color: var(--color-graphite) }
 
 .prose-epx { font-size: 17px; line-height: 1.6 }
 .prose-epx p { margin: 0 0 1.1rem; color: var(--color-graphite); max-width: 68ch }
