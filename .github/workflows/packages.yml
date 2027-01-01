@@ -1,0 +1,30 @@
+name: Packages
+
+# Every Monday: known security problems and newer versions of packages and actions, listed on the run's page.
+# It only reads, so it never makes a branch or a pull request. GitHub emails the owner when it finds a security problem.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Security problems and newer versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: apps/web
+      - name: List them
+        run: |
+          set -o pipefail
+          scripts/outdated.sh | tee "$GITHUB_STEP_SUMMARY"
