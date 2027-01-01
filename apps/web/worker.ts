@@ -42,6 +42,8 @@ async function render(request: Request, env: CloudflareEnv, ctx: ExecutionContex
 
 // The site's announcement travels inside every page, so nobody has to ask for it. Remembered for a minute.
 let notice: { at: number; text: string | null } | null = null;
+// When an announcement last changed here. Copies from before that, also those in Cloudflare's cache, are made again first.
+let noticeChanged = 0;
 async function noticeNow(env: CloudflareEnv): Promise<string | null> {
   if (notice && Date.now() - notice.at < 60_000) return notice.text;
   try {
@@ -144,14 +146,14 @@ async function sharedPage(key: string, env: CloudflareEnv, ctx: ExecutionContext
     }
     return make(true);
   };
-  const hit = await recall(id, cache), age = hit ? Date.now() - hit.at : 0;
+  const hit = await recall(id, cache), age = hit ? Date.now() - hit.at : 0, outdated = !!hit && hit.at <= noticeChanged;
   let made: Response | null = null;
   if (!hit) made = await makeOnce();
-  else if (age > fresh * 1000 && !hit.refreshing && Date.now() > (hit.wait ?? 0)) {
+  else if ((outdated || age > fresh * 1000) && !hit.refreshing && Date.now() > (hit.wait ?? 0)) {
     hit.refreshing = true;
     // After a fault, the next try waits a little, so a broken database is not asked by every visitor.
     const next = make().then(r => { if (r.status >= 500) hit.wait = Date.now() + 5000; return r; }).finally(() => { hit.refreshing = false; });
-    if (age <= stale * 1000) ctx.waitUntil(next.then(r => r.body?.cancel()));
+    if (!outdated && age <= stale * 1000) ctx.waitUntil(next.then(r => r.body?.cancel()));
     else {
       made = await next;
       if (made.status >= 500) made = (await made.body?.cancel(), null);
@@ -280,7 +282,7 @@ export default {
       res = await ask(elsewhere);
     }
     // A new announcement shows at once, at least from this copy of the site. The others follow within a minute.
-    if (writes && res.ok && url.pathname.startsWith("/api/admin/announcements")) notice = null, memory.clear();
+    if (writes && res.ok && url.pathname.startsWith("/api/admin/announcements")) notice = null, noticeChanged = Date.now();
     if (agent !== OWN_CHECK) {
       // Someone who is signed in is counted by the answer about them, which knows whether the project is their own.
       const seen = res.headers.get("x-epixo-view") ?? (request.method === "GET" && res.status === 200 && !hasSession(request.headers) && !request.headers.has("next-router-prefetch") ? projectOf(url.pathname) : null);

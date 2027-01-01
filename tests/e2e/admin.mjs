@@ -104,6 +104,8 @@ await step("settings: features switch off for others on the server, not for the 
 
 await step("announcements appear for everyone and can be closed", async () => {
   expect((await boss.call("POST", "/api/admin/announcements", { body: "Bad link", link: "javascript:alert(1)" })).status === 400, "a script link was accepted");
+  // Copies of the page made before the message must not hide it.
+  await (await fetch(BASE + "/pricing", { headers: { accept: "text/html" } })).text();
   expect((await boss.call("POST", "/api/admin/announcements", { body: "Dashboard test message", link: "/templates", days: 1 })).status === 200, "it was not posted");
   const ctx = await browser.newContext(), page = await ctx.newPage();
   await page.goto(BASE + "/pricing");
